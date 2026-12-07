@@ -1,0 +1,50 @@
+@using ExGrid.Data
+
+<label>
+    Culture
+    <select @bind="_name" class="ml-2">
+        @foreach (var name in HeldCultures.Names)
+        {
+            <option value="@name">@name</option>
+        }
+    </select>
+</label>
+
+<table style="border-spacing: 16px 4px; margin-left: -16px" class="mt-3">
+    <thead>
+        <tr><th></th><th>The Culture Table's</th><th>This runtime's own</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var (what, write) in Rows)
+        {
+            <tr>
+                <td>@what</td>
+                <td><code>@write(Held)</code></td>
+                <td><code>@write(Own)</code></td>
+            </tr>
+        }
+    </tbody>
+</table>
+<p class="mt-3">The table was written from @HeldCultures.Source.</p>
+
+@code {
+    private static readonly DateTime Day = new(2026, 3, 5, 14, 7, 9);
+
+    // What .NET writes with a culture's conventions. The family's own formats read the same conventions.
+    private static readonly (string What, Func<CultureInfo, string> Write)[] Rows =
+    [
+        ("A number", culture => 1234567.5.ToString("N2", culture)),
+        ("A currency amount", culture => 1234567.5.ToString("C", culture)),
+        ("A percentage", culture => 0.125.ToString("P1", culture)),
+        ("A long date", culture => Day.ToString("D", culture)),
+        ("A short date and time", culture => Day.ToString("g", culture)),
+    ];
+
+    private string _name = "de-CH";
+
+    // The culture the family reads: the table's conventions under that name, on every machine.
+    private CultureInfo Held => HeldCultures.Of(CultureInfo.GetCultureInfo(_name));
+
+    // What .NET alone gives under the same name: the data of the machine, or of the app in a browser.
+    private CultureInfo Own => CultureInfo.GetCultureInfo(_name);
+}

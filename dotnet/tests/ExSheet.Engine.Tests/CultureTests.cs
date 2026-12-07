@@ -8,8 +8,9 @@ namespace ExSheet.Engine.Tests;
 /// What a Sheet's culture reads and shows (ADR-0047, ADR-0048, ADR-0071) is in the shared cases
 /// (<c>tests/cases/sheet/culture.json</c>). What stays here: a date typed without a year, which takes the year from the
 /// machine's clock, which a case does not set; Format Cells' reading of a typed code (<see cref="NumberFormat.TryParseLocal"/>)
-/// and the built-in currency's code, which no Sheet Edit makes; sv-SE, a culture the Script Core holds no data for; and
-/// the corrections of a machine's ICU data, which only a .NET culture carries.
+/// and the built-in currency's code, which no Sheet Edit makes; sv-SE, a culture the Script Core holds no data for; the
+/// corrections of .NET's data towards Excel, which only a .NET culture carries; and a Held Culture read from the Culture
+/// Table whatever the machine holds (ADR-0510).
 /// </summary>
 public class CultureTests
 {
@@ -80,7 +81,7 @@ public class CultureTests
         Assert.Equal("Jan", NumberFormat.AbbreviatedMonthNamesOf(culture)[0]);
     }
 
-    // ---- de-CH's group separator (ADR-0071's note of 2026-12-07) ----
+    // ---- A Held Culture is read from the Culture Table, by its name (ADR-0510) ----
 
     /// <summary>
     /// de-CH as ICU 78 holds it (CLDR 48): the apostrophe U+0027 between groups, where ICU 77 and
@@ -100,7 +101,7 @@ public class CultureTests
     private static CultureInfo SwissGerman(string which) =>
         which == "ICU 78's" ? SwissGermanAsIcu78Holds() : CultureInfo.GetCultureInfo("de-CH");
 
-    [Theory] // ADR-0071 (note of 2026-12-07): de-CH groups a number with U+2019, whatever ICU data the machine holds
+    [Theory] // ADR-0510: de-CH groups a number with U+2019, the Culture Table's separator, whatever ICU data the machine holds
     [MemberData(nameof(SwissGermanCultures))]
     public void De_CH_groups_with_the_right_single_quotation_mark_on_every_platform(string which)
     {
@@ -109,14 +110,14 @@ public class CultureTests
         var a1 = CellAddress.Parse("A1");
         sheet.SetEntry(a1, Entry.FromValue(Value.FromNumber(-1234567.5)));
 
-        Assert.Equal("\u2019", NumberFormat.GroupSeparatorOf(culture));
+        Assert.Equal("\u2019", sheet.Culture.NumberFormat.NumberGroupSeparator);
         Assert.Equal("-1\u2019234\u2019567.50", Shown(sheet, NumberFormat.Parse("#,##0.00")));
         var currency = Shown(sheet, NumberFormat.BuiltInCurrency(culture));
         Assert.Contains("1\u2019234\u2019567.50", currency, StringComparison.Ordinal);
         Assert.DoesNotContain("'", currency, StringComparison.Ordinal);
     }
 
-    [Theory] // ADR-0071 (note of 2026-12-07) / ADR-0023: de-CH reads a typed number grouped with U+2019 on every machine, and one grouped with U+0027 on none
+    [Theory] // ADR-0510 / ADR-0023: de-CH reads a typed number grouped with U+2019 on every machine, and one grouped with U+0027 on none
     [MemberData(nameof(SwissGermanCultures))]
     public void De_CH_reads_the_group_separator_it_shows_on_every_platform(string which)
     {
@@ -137,15 +138,40 @@ public class CultureTests
         Assert.Equal(Value.FromError(ErrorValue.Value), sheet.GetValue(a4));
     }
 
-    [Fact] // ADR-0071 (note of 2026-12-07): only de-CH's apostrophe is read as ICU's change; another culture's is its own
-    public void An_apostrophe_between_groups_is_kept_outside_de_CH()
+    [Fact] // ADR-0510: hu-HU's currency keeps the Culture Table's two decimals where the machine's ICU (78, CLDR 48) holds none
+    public void Hu_HU_currency_has_two_decimals_on_every_platform()
+    {
+        var culture = (CultureInfo)CultureInfo.GetCultureInfo("hu-HU").Clone();
+        culture.NumberFormat.CurrencyDecimalDigits = 0;
+
+        Assert.Equal("$#,##0.00_);[Red]($#,##0.00)", NumberFormat.BuiltInCurrency(culture).Code);
+        Assert.Equal(2, new Sheet(culture).Culture.NumberFormat.CurrencyDecimalDigits);
+    }
+
+    [Fact] // ADR-0510: a Held Culture is read by its name, so one whose conventions were changed by hand is read as its name's
+    public void A_Held_Culture_changed_by_hand_is_read_as_its_names()
     {
         var culture = (CultureInfo)CultureInfo.GetCultureInfo("en-US").Clone();
         culture.NumberFormat.NumberGroupSeparator = "'";
+        culture.NumberFormat.NumberDecimalSeparator = ",";
+        var sheet = new Sheet(culture);
+        var a1 = CellAddress.Parse("A1");
+        sheet.SetEntry(a1, Entry.FromValue(Value.FromNumber(1234.5)));
+
+        Assert.Equal("en-US", sheet.Culture.Name);
+        Assert.Equal("1,234.50", Shown(sheet, NumberFormat.Parse("#,##0.00")));
+        Assert.Equal(Value.FromNumber(1234.5), Entry.Parse("1,234.5", culture)!.Constant);
+    }
+
+    [Fact] // ADR-0510: a culture the Culture Table does not hold is read as it was given, the machine's or the Consumer's own
+    public void A_culture_the_table_does_not_hold_is_read_as_given()
+    {
+        var culture = (CultureInfo)CultureInfo.GetCultureInfo("is-IS").Clone();
+        culture.NumberFormat.NumberGroupSeparator = "'";
+        culture.NumberFormat.NumberDecimalSeparator = ".";
         var sheet = new Sheet(culture);
         sheet.SetEntry(CellAddress.Parse("A1"), Entry.FromValue(Value.FromNumber(1234.5)));
 
-        Assert.Equal("'", NumberFormat.GroupSeparatorOf(culture));
         Assert.Equal("1'234.50", Shown(sheet, NumberFormat.Parse("#,##0.00")));
     }
 

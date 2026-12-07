@@ -1,1 +1,6 @@
 #nullable enable
+ExGrid.Data.HeldCultures
+static ExGrid.Data.HeldCultures.Holds(string! name) -> bool
+static ExGrid.Data.HeldCultures.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static ExGrid.Data.HeldCultures.Of(System.Globalization.CultureInfo! culture) -> System.Globalization.CultureInfo!
+static ExGrid.Data.HeldCultures.Source.get -> string!

@@ -178,7 +178,72 @@ const { before, after, removed, added: brought } = applyChangeBatch(snapshot, ba
         </p>
     </DocsSection>
 
+    <DocsSection Title="Cultures">
+        <p>
+            .NET holds no culture data of its own. It reads a culture's separators, digits, patterns and names from the
+            ICU of the machine it runs on, from Windows, or in a Blazor WebAssembly app from the reduced data the app was
+            built with, and versions of that data differ: de-CH groups a number with <code>’</code> under ICU 76 and
+            with <code>'</code> under ICU 78, hu-HU's currency has two decimal digits under one and none under the
+            other, and en-ZA's decimal separator is a point on Ubuntu 24.04 and a comma under ICU 76. A server would
+            write another text after an operating system update.
+        </p>
+        <p>
+            So the family holds a <b>Culture Table</b>: the number and date conventions of @(global::ExGrid.Data.HeldCultures.Names.Count)
+            <b>Held Cultures</b>, as .NET gave them on one named version of ICU, generated once and read by the C#
+            packages and by the Script Cores' engines alike. A Format Code, a CSV column's culture, ExSheet's engine
+            and ExPivot's engine read a Held Culture from it, the same on every machine, and the table changes only in
+            a release whose notes say so.
+        </p>
+        <ul>
+            <li>
+                <b>A Held Culture is read by its name.</b> <code>HeldCultures.Of(culture)</code> answers the culture the
+                family reads, and every C# member that takes a <code>CultureInfo</code> applies it. The conventions of
+                the object you pass are not read: a de-CH culture whose separators you changed is read as de-CH. A way
+                to put your own conventions over a culture's is planned and not yet there.
+            </li>
+            <li>
+                <b>Any other culture is the machine's</b>, as you gave it: one the table does not hold
+                (<code>HeldCultures.Holds(name)</code> says), and one given another calendar than the Gregorian, th-TH
+                among them. The TypeScript engines refuse a culture they do not hold, by name.
+            </li>
+            <li>
+                <b>What the table holds</b> is what a number, a currency amount, a percentage, a date and a time are
+                written with. How text is ordered and cased, and the name of an era, stay the machine's.
+            </li>
+            <li>
+                <b>In a Blazor WebAssembly app</b>, whose runtime carries data for few cultures, a Held Culture is
+                written with its own conventions all the same, since they come from the table.
+            </li>
+        </ul>
+        <p>How far each Held Culture's conventions were checked:</p>
+        <table style="border-spacing: 16px 4px; margin-left: -16px">
+            <thead>
+                <tr><th>Checked how</th><th>Cultures</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Read against Excel on Windows, where ExSheet shows them, and corrected where Excel differs</td>
+                    <td>en-US, en-GB, de-DE, ja-JP</td>
+                </tr>
+                <tr>
+                    <td>Compared with Windows' own regional data</td>
+                    <td>None yet</td>
+                </tr>
+                <tr>
+                    <td>CLDR's conventions as .NET reads them from ICU, not checked further</td>
+                    <td>Every other Held Culture</td>
+                </tr>
+            </tbody>
+        </table>
+        <DocsExample Builtin="typeof(HeldCultureConventions)" CodeOpen="true">
+            Choose a culture. The second column is what the family reads; the third is what .NET gives by itself where
+            this page runs. That is a Blazor WebAssembly app, which carries data for few cultures: under de-CH .NET
+            gives de's conventions here, and under hu-HU or ja-JP hardly any of the culture's own.
+        </DocsExample>
+    </DocsSection>
+
     <DocsSection Title="API">
+        <ApiTable Type="typeof(global::ExGrid.Data.HeldCultures)" />
         <ApiTable Type="typeof(global::ExGrid.Data.Snapshot)" />
         <ApiTable Type="typeof(global::ExGrid.Data.SnapshotBuilder<>)" />
         <ApiTable Type="typeof(global::ExGrid.Data.CsvSchema)" />

@@ -41,7 +41,7 @@ public sealed partial class Workbook
     {
         ArgumentNullException.ThrowIfNull(culture);
         ArgumentNullException.ThrowIfNull(sheetNames);
-        Culture = CultureInfo.ReadOnly(culture);
+        Culture = CultureInfo.ReadOnly(HeldCulture.Of(culture));
         foreach (var name in sheetNames)
         {
             ArgumentNullException.ThrowIfNull(name, nameof(sheetNames));

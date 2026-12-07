@@ -26,4 +26,10 @@
     <InternalsVisibleTo Include="ExSheet.Xlsx.Tests" />
   </ItemGroup>
 
+  <!-- The Culture Table and its reader (ADR-0510): compiled into this package, since the engine references no other package (ADR-0047). -->
+  <ItemGroup>
+    <Compile Include="..\Shared\Cultures\*.cs" LinkBase="Cultures" />
+    <Using Include="ExGrid.Cultures" />
+  </ItemGroup>
+
 </Project>

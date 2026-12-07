@@ -21,7 +21,7 @@ internal static class NumberText
     /// decimal separator, and scientific notation for very large and very small magnitudes. It is
     /// the number as a text concatenation or the Cell Editor writes it, not fitted to any width.
     /// </summary>
-    public static string General(double number, CultureInfo culture) => Formulas.Arithmetic.AtFifteenDigits(number).ToString("G15", culture);
+    public static string General(double number, CultureInfo culture) => Formulas.Arithmetic.AtFifteenDigits(number).ToString("G15", HeldCulture.Of(culture));
 
     /// <summary>The most characters, not counting a minus sign, that a number written into text takes in full (<see cref="Written"/>).</summary>
     internal const int WrittenLongest = 20;
@@ -44,6 +44,7 @@ internal static class NumberText
     /// </summary>
     public static string Written(double number, CultureInfo culture, int longest = WrittenLongest)
     {
+        culture = HeldCulture.Of(culture);
         if (number == 0) return "0";
         var (fifteen, exponent) = Formulas.Arithmetic.FifteenDigits(Math.Abs(number));
         var digits = fifteen.TrimEnd('0');
@@ -81,7 +82,7 @@ internal static class NumberText
     /// neither form fits: the cell shows <c>####</c>.
     /// </summary>
     public static string? General(double number, int characters, CultureInfo culture) =>
-        GeneralForm(number, characters, culture)?.Text;
+        GeneralForm(number, characters, HeldCulture.Of(culture))?.Text;
 
     /// <summary>
     /// Whether General, fitted to <paramref name="characters"/>, writes the number in scientific

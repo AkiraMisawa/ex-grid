@@ -1180,6 +1180,16 @@ culture's number conventions compared.
   Site says so beside the engine; whether the engine should refuse a culture whose data the runtime does not hold
   is open, for the user to decide.
 
+*(Replaced on 2026-12-07, later the same day, by [ADR-0510](./0510-a-held-cultures-conventions-are-read-from-the-familys-culture-table-not-from-the-machine.md), decided with the user. The
+single correction above became the rule for every convention of 78 cultures: ExSheet.Engine, with the rest of
+the C# side, reads a Held Culture's conventions from the family's Culture Table, which was written on ICU 76 and
+holds U+2019 for de-CH. `NumberFormat.GroupSeparatorOf` is removed, since the table answers what it answered.
+hu-HU's currency, left open above, has the table's two decimal digits on every machine, and it-CH and fr-CH,
+which are Held Cultures, keep ICU 76's separators too. What Excel shows under de-CH and hu-HU is still not
+read, and the comparison with Windows' own data is owed there. What was said above of a Blazor WebAssembly app
+no longer holds for a Held Culture: the conventions come from the table, so ExSheet.Engine under de-CH shows
+`1’234’567.50` on the Docs Site too.)*
+
 ## Consequences
 
 - **Notes on other ADRs**, each saying what changed:

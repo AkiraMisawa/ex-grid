@@ -20,4 +20,10 @@
     <InternalsVisibleTo Include="ExGrid.Data.Tests" />
   </ItemGroup>
 
+  <!-- The Culture Table and its reader (ADR-0510): compiled into this package, since it references no other. -->
+  <ItemGroup>
+    <Compile Include="..\Shared\Cultures\*.cs" LinkBase="Cultures" />
+    <Using Include="ExGrid.Cultures" />
+  </ItemGroup>
+
 </Project>

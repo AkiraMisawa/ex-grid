@@ -32,7 +32,11 @@ request, because the Docs Site's generator tests read those documents (a ticket 
 `Roadmap:` line fails there). A push to `main`, the weekly run and a release run every layer as
 before, so nothing reaches `main` or a tag without layer 3 having run on it.)*
 
-- **Build, then layers 1 and 2**, on `ubuntu-latest`. The SDK comes from `global.json`, and the
+- **Build, then layers 1 and 2**, on `ubuntu-latest`. *(Since 2026-12-07 every Linux job names its image,
+  `ubuntu-24.04`: `ubuntu-latest` became Ubuntu 26.04 between 2026-11-16 and 2026-11-23, its ICU went from 74
+  to 78 with it, and CI went red with `main` unchanged. The image now changes when a pull request changes it.
+  That the suites answer alike on each ICU is [ADR-0510](./0510-a-held-cultures-conventions-are-read-from-the-familys-culture-table-not-from-the-machine.md)
+  section 2's doing, and section 7 says how it is run.)* The SDK comes from `global.json`, and the
   .NET 8 runtime is installed beside it, because the gating tests execute on `net8.0`
   ([ADR-0022](./0022-packages-target-net10-and-run-on-everything-newer.md)). *(Since 2026-09-25, when ADR-0022 moved the target to `net10.0`,
   the SDK's own runtime is the one they execute on, and no second runtime is installed.)* This is

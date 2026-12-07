@@ -48,7 +48,7 @@ public sealed partial class Sheet
     {
         ArgumentNullException.ThrowIfNull(culture);
         ArgumentNullException.ThrowIfNull(name);
-        Culture = CultureInfo.ReadOnly(culture);
+        Culture = CultureInfo.ReadOnly(HeldCulture.Of(culture));
         Name = CheckName(name, nameof(name));
         Workbook = new Workbook(this);
     }

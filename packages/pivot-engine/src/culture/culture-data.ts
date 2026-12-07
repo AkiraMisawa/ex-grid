@@ -1,7 +1,9 @@
 // A culture's number and date conventions, as .NET's NumberFormatInfo and DateTimeFormatInfo hold them
 // (ADR-0370, section 10). The engine formats labels and values from this table, never from `Intl`, so a
-// figure does not change with the runtime's ICU: the table is .NET's on Linux, which a .NET server pivots
-// in, and the shared cases hold the two engines to it.
+// figure does not change with the runtime's ICU. The table is the family's Culture Table (ADR-0510): .NET's
+// conventions under one named ICU, which the C# engine reads from its own copy and not from the machine,
+// so a .NET server pivots in the same conventions whatever ICU it runs on. Both copies are held to
+// tests/cases/data/held-cultures.json.
 
 import { cultureTable } from './culture-table';
 

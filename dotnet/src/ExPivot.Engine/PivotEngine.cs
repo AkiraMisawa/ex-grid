@@ -281,8 +281,10 @@ public sealed record PivotOptions
     /// <summary>The invariant culture's report, in English.</summary>
     public static PivotOptions Default { get; } = new();
 
-    /// <summary>The culture labels and values are formatted in, and text Items ordered by.</summary>
-    public CultureInfo Culture { get; init; } = CultureInfo.InvariantCulture;
+    /// <summary>The culture labels and values are formatted in, and text Items ordered by. A Held Culture
+    /// is read by its name, from the family's Culture Table and not from the machine
+    /// (<see cref="ExGrid.Data.HeldCultures.Of"/>, ADR-0510), so the culture read back is that one.</summary>
+    public CultureInfo Culture { get; init => field = ExGrid.Data.HeldCultures.Of(value); } = CultureInfo.InvariantCulture;
 
     /// <summary>The Consumer's word for an id of <see cref="PivotWords"/>, or null to keep the
     /// English.</summary>

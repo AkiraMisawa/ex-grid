@@ -783,6 +783,13 @@ typed into a sheet, and ExSheet's formats. C# reads `CultureInfo`; TypeScript ha
   [ADR-0390](./0390-react-takes-two-design-system-wrappers-mantine-first-and-mui-over-the-same-chrome-slots.md),
   takes the family's tables and the label function only: Mantine's components carry no words of their own.)*
 
+*(Note of 2026-12-07, [ADR-0510](./0510-a-held-cultures-conventions-are-read-from-the-familys-culture-table-not-from-the-machine.md):
+"C# reads `CultureInfo`" above was a reading of the machine's ICU, which differs between Ubuntu 24.04, the flake
+and Ubuntu 26.04. The C# side now reads a Held Culture's conventions from the family's Culture Table, the one
+`@ex-grid/pivot-engine` reads its copy of, and `CultureInfo` only names the culture. Section 3's packages are the
+ones this reaches. `packages/core`'s and `packages/data`'s reading of `Intl.NumberFormat`, the second bullet's,
+still stands and is the next to move to the table.)*
+
 ### 11. Layer 3 judges a behaviour once, and a Blazor host what Blazor touches
 
 *(Decided with the user, 2026-10-25, after this ADR merged. Asked what else was left, the thread had

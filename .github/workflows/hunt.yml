@@ -84,7 +84,7 @@ jobs:
   # As in ci.yml: the hosts published once in Release and handed to every runner.
   hosts:
     name: Layer 3's hosts, published in Release
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -125,7 +125,7 @@ jobs:
   hunt:
     name: Hunt, ${{ github.event_name == 'pull_request' && 'three' || 'ten' }} times, against ${{ matrix.hosting }} on ${{ matrix.project }}, shard ${{ matrix.shard }}/10 (Linux, headed)
     needs: hosts
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 150
     strategy:
       fail-fast: false
@@ -202,7 +202,7 @@ jobs:
   widened:
     name: Widened against ${{ matrix.hosting }} on ${{ matrix.project }}, shard ${{ matrix.shard }}/4 (Linux, headed)
     needs: hosts
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 150
     strategy:
       fail-fast: false
@@ -268,7 +268,7 @@ jobs:
     name: Differential sweep against ${{ matrix.hosting }}, slice ${{ matrix.slice }}/8 (Linux, headed)
     if: github.event_name == 'workflow_dispatch' && inputs.diff_seeds != ''
     needs: hosts
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 150
     strategy:
       fail-fast: false

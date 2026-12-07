@@ -110,7 +110,7 @@ internal sealed class CsvPlan
 
     private static void CheckNumber(CsvColumn column)
     {
-        var format = (column.Culture ?? CultureInfo.InvariantCulture).NumberFormat;
+        var format = HeldCulture.Of(column.Culture ?? CultureInfo.InvariantCulture).NumberFormat;
         var point = column.DecimalPoint ?? (column.Culture is null ? "." : format.NumberDecimalSeparator);
         var thousands = column.ThousandsSeparator ?? (column.Culture is null ? "" : format.NumberGroupSeparator);
         if (point.Length == 0)
@@ -129,7 +129,7 @@ internal sealed class CsvPlan
             return;
         if (column.DateFormats.Count == 0)
             throw Wrong($"Column '{column.Name}' declares no date format.");
-        var culture = column.Culture ?? CultureInfo.InvariantCulture;
+        var culture = HeldCulture.Of(column.Culture ?? CultureInfo.InvariantCulture);
         foreach (var format in column.DateFormats)
         {
             if (string.IsNullOrEmpty(format))

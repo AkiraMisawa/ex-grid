@@ -58,7 +58,7 @@ jobs:
   # those documents. Every other event, a push to main and a release among them, runs everything.
   changes:
     name: What the change touches
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       layer3: ${{ steps.which.outputs.layer3 }}
@@ -100,7 +100,7 @@ jobs:
 
   tests:
     name: Build, layers 1 and 2, coverage
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     # Every dotnet command runs in dotnet/, where the SDK finds global.json and the tool manifest
     # (ADR-0370 section 9).
@@ -183,7 +183,7 @@ jobs:
   # tests/cases/ that the tests job runs against the C# core.
   script-core:
     name: Script Core, layers 1 and 2 (npm)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
@@ -234,8 +234,9 @@ jobs:
       # ExPivot's engine held to the C# engine on random inputs (ADR-0370, section 2): dotnet/tools/pivot-oracle
       # answers what .NET and ExPivot.Engine give. The seed is fixed, so the gate answers alike on every
       # run; another seed is drawn by hand with EXGRID_PIVOT_SEED (packages/pivot-engine/differential/README.md).
-      # The oracle runs on the flake's .NET, whose ICU is the one the Script Core's culture table was written
-      # from: the runner's own ICU is another version, and formats en-ZA otherwise (1.5 against 1,5).
+      # The oracle runs on the flake's .NET, whose ICU is the one the Script Core's tables were written from.
+      # A Held Culture's conventions no longer depend on it, since the C# engine reads the Culture Table
+      # (ADR-0510); how text is ordered and cased is still the machine's ICU's.
       - uses: cachix/install-nix-action@v31
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
@@ -269,7 +270,7 @@ jobs:
   # it, under Vitest's own timeout: coverage slows the CPU-bound property tests, and this run gives each 30 seconds.
   script-coverage:
     name: Script Core coverage (npm)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -312,7 +313,7 @@ jobs:
     name: Layer 3's hosts, published in Release
     needs: changes
     if: needs.changes.outputs.layer3 == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -358,7 +359,7 @@ jobs:
   browser:
     name: Layer 3 on ${{ matrix.project }}, shard ${{ matrix.shard }}/${{ matrix.project == 'chrome-150' && 1 || 2 }} (Linux, headed)
     needs: hosts
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -416,7 +417,7 @@ jobs:
     name: Layer 3 on Chrome and Edge (Linux, headed)
     needs: [changes, browser]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       # Passed when every shard did, or when a pull request of documents alone skipped them all.
       - name: Every shard passed
@@ -431,7 +432,7 @@ jobs:
   browser-react:
     name: Layer 3 against the React host on ${{ matrix.project }} (Linux, headed)
     needs: hosts
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -483,7 +484,7 @@ jobs:
     name: Layer 3 on Chrome and Edge against the React host (Linux, headed)
     needs: [changes, browser-react]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       # Passed when every project did, or when a pull request of documents alone skipped them all.
       - name: Every project passed
@@ -494,7 +495,7 @@ jobs:
   browser-server:
     name: Layer 3 against the Server host on ${{ matrix.project }}, shard ${{ matrix.shard }}/${{ matrix.project == 'chrome-150' && 1 || 2 }} (Linux, headed)
     needs: hosts
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -545,7 +546,7 @@ jobs:
     name: Layer 3 on Chrome and Edge against the Server host (Linux, headed)
     needs: [changes, browser-server]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       # Passed when every shard did, or when a pull request of documents alone skipped them all.
       - name: Every shard passed
@@ -761,7 +762,7 @@ jobs:
     name: Layer 3's Blazor hosts at the Wrappers' MudBlazor floor
     needs: changes
     if: github.event_name == 'schedule' || inputs.long == true || inputs.desktops == true || needs.changes.outputs.floor == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
       range: ${{ steps.floor.outputs.range }}
@@ -822,7 +823,7 @@ jobs:
   mudblazor-floor:
     name: WR-10, layer 3 at the MudBlazor floor against ${{ matrix.hosting }} on ${{ matrix.project }}, shard ${{ matrix.shard }}/${{ matrix.project == 'chrome-150' && 1 || 2 }} (Linux, headed)
     needs: mudblazor-floor-hosts
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -881,7 +882,7 @@ jobs:
   mudblazor-range:
     name: WR-10, the Wrappers' layer 2 at every MudBlazor of their range
     needs: mudblazor-floor-hosts
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -925,7 +926,7 @@ jobs:
     name: Changed specs, three times, against ${{ matrix.hosting }} on ${{ matrix.project }} (Linux, headed)
     needs: hosts
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # Three times over is three full runs of each file, on one runner: a pull request that changes
     # a third of the suite takes about two hours.
     timeout-minutes: 150
@@ -1016,7 +1017,7 @@ jobs:
 
   package:
     name: Packages, taken as a Consumer takes them
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -1047,7 +1048,7 @@ jobs:
     name: Publish the coverage badges
     needs: [tests, script-coverage]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:

@@ -81,7 +81,7 @@ internal static class CsvSuggester
         var (sample, eof) = await SampleAsync(stream, options.Rows + 1, cancellationToken).ConfigureAwait(false);
         var start = CsvLoad.Preamble(sample, options.Encoding, out var encoding);
         var bytes = sample.AsMemory(start);
-        var culture = options.Culture ?? CultureInfo.InvariantCulture;
+        var culture = HeldCulture.Of(options.Culture ?? CultureInfo.InvariantCulture);
         var fileMarks = new List<CsvMark>();
 
         var separator = options.Separator ?? Detect(bytes.Span, eof, options.Rows + 1, culture, fileMarks);

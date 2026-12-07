@@ -11,6 +11,7 @@ internal static class EntryText
 {
     public static string Write(Value constant, NumberFormat format, CultureInfo culture)
     {
+        culture = HeldCulture.Of(culture);
         switch (constant.Kind)
         {
             case ValueKind.Number:
