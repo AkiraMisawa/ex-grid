@@ -467,6 +467,22 @@ public sealed class NumberFormat : IEquatable<NumberFormat>
     }
 
     /// <summary>
+    /// The separator a number's groups are written and read with under <paramref name="culture"/>:
+    /// the culture's own, with the one difference found between versions of the ICU data .NET
+    /// reads. Under de-CH, ICU 77 and earlier give the right single quotation mark U+2019, as
+    /// Windows' regional settings do, and ICU 78 (CLDR 48, Ubuntu 26.04's) gives the apostrophe
+    /// U+0027, so a Sheet's text would differ by the machine it ran on. U+2019 is taken everywhere
+    /// (ADR-0071's note of 2026-12-07; Excel under de-CH has not been asked). Only de-CH's apostrophe
+    /// is read so: another culture's is its own.
+    /// </summary>
+    internal static string GroupSeparatorOf(CultureInfo culture)
+    {
+        ArgumentNullException.ThrowIfNull(culture);
+        var separator = culture.NumberFormat.NumberGroupSeparator;
+        return culture.Name == "de-CH" && separator == "'" ? "\u2019" : separator;
+    }
+
+    /// <summary>
     /// The built-in currency format as Excel spells it under <paramref name="culture"/>, built from
     /// the culture's currency symbol and where it puts the symbol and the sign, as Windows' regional
     /// settings give Excel the same three: <c>£#,##0.00;[Red]-£#,##0.00</c> under en-GB and
@@ -1007,7 +1023,7 @@ public sealed class NumberFormat : IEquatable<NumberFormat>
             }
             if (_thousands)
             {
-                var joined = Group(string.Concat(integerOutput), format);
+                var joined = Group(string.Concat(integerOutput), format, GroupSeparatorOf(culture));
                 for (var k = 0; k < integerOutput.Length; k++) integerOutput[k] = k == 0 ? joined : "";
             }
 
@@ -1072,13 +1088,12 @@ public sealed class NumberFormat : IEquatable<NumberFormat>
             return output.ToString();
         }
 
-        private static string Group(string integer, NumberFormatInfo format)
+        private static string Group(string integer, NumberFormatInfo format, string separator)
         {
             var digits = integer.TrimStart(' ');
             var padding = integer[..(integer.Length - digits.Length)];
             if (digits.Length == 0) return integer;
             var sizes = format.NumberGroupSizes;
-            var separator = format.NumberGroupSeparator;
             var groups = new List<string>();
             var end = digits.Length;
             var sizeIndex = 0;

@@ -1125,6 +1125,61 @@ at the standard width (8.09), showing `########`.
   through `SetCellFormatAsync`, as bold widens through Format Cells' OK and not through
   `SetCellFormatAsync`.
 
+## What Ubuntu 26.04's ICU changed under de-CH *(2026-12-07, decided with the user)*
+
+CI's layers 1 and 2 went red on 2026-11-23, with `main` as it had stood since 2026-11-14. `ubuntu-latest` had
+become Ubuntu 26.04, whose ICU is 78 where Ubuntu 24.04's is 74. CLDR 48, which ICU 78 carries, changed de-CH's
+group symbol from the right single quotation mark U+2019 to the apostrophe U+0027
+([its release note](https://cldr.unicode.org/downloads/cldr-48): "`de_CH`: the group symbol was changed to `'`").
+ExSheet.Engine read the separator from .NET's culture, so 63 strings the built-in formats paint under de-CH changed,
+and `GlyphCorpusTests` failed, as it is made to when a format paints what was never measured (ADR-0016).
+
+**Decided.** ExSheet.Engine writes and reads de-CH's groups with U+2019 on every machine
+(`NumberFormat.GroupSeparatorOf`), as it takes Windows' month names and Windows' yen sign, so that a Sheet's text
+does not differ by the machine it ran on.
+
+- **Why U+2019 and not the apostrophe.**
+  - It is what Windows' regional settings hold for de-CH, which Excel reads, as far as that was read: .NET on
+    Windows gave character 8217 in 2018
+    ([a reading of that year](https://blog.codeinside.eu/2018/05/28/cultureinfo-getculture-vs-new-cultureinfo/)).
+    **Excel under de-CH has not been asked**, for this note or before it: `ExcelOracle`'s locales are en-GB, de-DE
+    and ja-JP. A Windows run that asks it, or a Windows whose own data follows CLDR 48, reopens this note.
+  - It is what every version up to 0.3.0 showed wherever the machine's ICU was 77 or earlier, Ubuntu 24.04 and the
+    flake's (ICU 76) included, and what the glyph corpus was measured with. So nothing changes on a machine where
+    nothing had changed, and the corpus stands.
+- **Reading follows showing** (ADR-0023). Under de-CH, `1’234.5` typed into a cell is a number and `1'234.5` is
+  text, and `NUMBERVALUE` reads its text the same way when no group separator is given.
+- **Only a culture named de-CH, and only the apostrophe.** The engine cannot tell the apostrophe ICU 78 gives from
+  one a Consumer set on a de-CH culture of their own, so that Consumer's Sheet shows U+2019 too. This is said on
+  the Docs Site and in the Change Note. Another culture's apostrophe is kept as it is.
+- **Considered and not taken.**
+  - **`runs-on: ubuntu-24.04`.** CI would be green again, and a Consumer's server on Ubuntu 26.04 would still
+    show another text than one on 24.04.
+  - **ICU 78's apostrophe on every machine.** It changes what 0.3.0 shows on every machine but the newest, needs
+    the corpus measured again, and is not what Windows held when read.
+
+**Measured the same day, and left as it is.** .NET 10.0.203 was run on ICU 74.2, 76.1 and 78.3, and every specific
+culture's number conventions compared.
+
+- **Of the 582 specific cultures ICU 74 and ICU 78 both hold, 40 differ in a number convention.** Of the 24 the
+  glyph corpus formats, two do:
+  - de-CH's group separator, corrected above;
+  - **hu-HU's currency decimal digits: 2 under ICU 74 and 76, 0 under ICU 78.** It decides hu-HU's built-in
+    currency (`NumberFormat.BuiltInCurrency`) and the places Format Cells offers for Currency
+    (`NumberFormatCodes.DefaultPlaces`). The corpus holds both spellings, so no test saw it. **Not corrected here**:
+    what Excel shows under hu-HU has not been read. Open, for the user to decide.
+- **The other Swiss cultures changed with de-CH**: de-LI, en-CH, it-CH, gsw-CH, gsw-FR, gsw-LI, lmo-IT and wae-CH
+  from U+2019 to U+0027, fr-CH from U+202F to U+0027, and rm-CH to U+202F with a comma for its decimal separator.
+  None is among the cultures the corpus measures, and Windows' data for them was not read: they stay the machine's.
+- **Nothing a Script Core shows changed.** `@ex-grid/sheet-engine` holds no data for de-CH and refuses it by name,
+  and `@ex-grid/pivot-engine`'s culture table holds U+2019. ExGrid.Data's CSV reading and ExPivot.Engine read .NET's
+  culture as the machine holds it, as before.
+- **In a Blazor WebAssembly app the data is the app's own, and the Docs Site's holds none for de-CH.** ExSheet.Engine
+  run there under de-CH showed `1.234.567,50`, de's conventions under de-CH's name, which is neither text above.
+  That is .NET's, from the globalization data the app was built with, and no correction here reaches it. The Docs
+  Site says so beside the engine; whether the engine should refuse a culture whose data the runtime does not hold
+  is open, for the user to decide.
+
 ## Consequences
 
 - **Notes on other ADRs**, each saying what changed:

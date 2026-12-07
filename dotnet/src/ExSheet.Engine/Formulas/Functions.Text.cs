@@ -361,7 +361,8 @@ internal static partial class FunctionLibrary
         if (!TryText(call, 0, out var text, out var failure)) return failure;
         var format = call.Evaluator.Culture.NumberFormat;
         var decimalSeparator = format.NumberDecimalSeparator[0];
-        var groupSeparator = format.NumberGroupSeparator.Length > 0 ? format.NumberGroupSeparator[0] : '\0';
+        var ownGroupSeparator = NumberFormat.GroupSeparatorOf(call.Evaluator.Culture);
+        var groupSeparator = ownGroupSeparator.Length > 0 ? ownGroupSeparator[0] : '\0';
         if (call.Has(1))
         {
             if (!TryText(call, 1, out var given, out failure)) return failure;
