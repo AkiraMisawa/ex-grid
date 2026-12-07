@@ -80,6 +80,75 @@ public class CultureTests
         Assert.Equal("Jan", NumberFormat.AbbreviatedMonthNamesOf(culture)[0]);
     }
 
+    // ---- de-CH's group separator (ADR-0071's note of 2026-12-07) ----
+
+    /// <summary>
+    /// de-CH as ICU 78 holds it (CLDR 48): the apostrophe U+0027 between groups, where ICU 77 and
+    /// earlier held U+2019. Made by hand, so the test asks the same on every machine.
+    /// </summary>
+    private static CultureInfo SwissGermanAsIcu78Holds()
+    {
+        var culture = (CultureInfo)CultureInfo.GetCultureInfo("de-CH").Clone();
+        culture.NumberFormat.NumberGroupSeparator = "'";
+        culture.NumberFormat.CurrencyGroupSeparator = "'";
+        culture.NumberFormat.PercentGroupSeparator = "'";
+        return culture;
+    }
+
+    public static TheoryData<string> SwissGermanCultures => new() { "the machine's", "ICU 78's" };
+
+    private static CultureInfo SwissGerman(string which) =>
+        which == "ICU 78's" ? SwissGermanAsIcu78Holds() : CultureInfo.GetCultureInfo("de-CH");
+
+    [Theory] // ADR-0071 (note of 2026-12-07): de-CH groups a number with U+2019, whatever ICU data the machine holds
+    [MemberData(nameof(SwissGermanCultures))]
+    public void De_CH_groups_with_the_right_single_quotation_mark_on_every_platform(string which)
+    {
+        var culture = SwissGerman(which);
+        var sheet = new Sheet(culture);
+        var a1 = CellAddress.Parse("A1");
+        sheet.SetEntry(a1, Entry.FromValue(Value.FromNumber(-1234567.5)));
+
+        Assert.Equal("\u2019", NumberFormat.GroupSeparatorOf(culture));
+        Assert.Equal("-1\u2019234\u2019567.50", Shown(sheet, NumberFormat.Parse("#,##0.00")));
+        var currency = Shown(sheet, NumberFormat.BuiltInCurrency(culture));
+        Assert.Contains("1\u2019234\u2019567.50", currency, StringComparison.Ordinal);
+        Assert.DoesNotContain("'", currency, StringComparison.Ordinal);
+    }
+
+    [Theory] // ADR-0071 (note of 2026-12-07) / ADR-0023: de-CH reads a typed number grouped with U+2019 on every machine, and one grouped with U+0027 on none
+    [MemberData(nameof(SwissGermanCultures))]
+    public void De_CH_reads_the_group_separator_it_shows_on_every_platform(string which)
+    {
+        var sheet = new Sheet(SwissGerman(which));
+        var a1 = CellAddress.Parse("A1");
+        var a2 = CellAddress.Parse("A2");
+        var a3 = CellAddress.Parse("A3");
+        var a4 = CellAddress.Parse("A4");
+
+        sheet.Enter(a1, "1\u2019234\u2019567.5");
+        sheet.Enter(a2, "1'234'567.5");
+        sheet.Enter(a3, "=NUMBERVALUE(\"1\u2019234.5\")");
+        sheet.Enter(a4, "=NUMBERVALUE(\"1'234.5\")");
+
+        Assert.Equal(Value.FromNumber(1234567.5), sheet.GetValue(a1));
+        Assert.Equal(Value.FromText("1'234'567.5"), sheet.GetValue(a2));
+        Assert.Equal(Value.FromNumber(1234.5), sheet.GetValue(a3));
+        Assert.Equal(Value.FromError(ErrorValue.Value), sheet.GetValue(a4));
+    }
+
+    [Fact] // ADR-0071 (note of 2026-12-07): only de-CH's apostrophe is read as ICU's change; another culture's is its own
+    public void An_apostrophe_between_groups_is_kept_outside_de_CH()
+    {
+        var culture = (CultureInfo)CultureInfo.GetCultureInfo("en-US").Clone();
+        culture.NumberFormat.NumberGroupSeparator = "'";
+        var sheet = new Sheet(culture);
+        sheet.SetEntry(CellAddress.Parse("A1"), Entry.FromValue(Value.FromNumber(1234.5)));
+
+        Assert.Equal("'", NumberFormat.GroupSeparatorOf(culture));
+        Assert.Equal("1'234.50", Shown(sheet, NumberFormat.Parse("#,##0.00")));
+    }
+
     // ---- mmm under ja-JP, and a code typed into Format Cells (the fourteenth Windows run, cases 10 and 11) ----
 
     /// <summary>5 January 2026, as the run's cells held it.</summary>

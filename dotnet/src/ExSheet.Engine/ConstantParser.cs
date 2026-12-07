@@ -111,7 +111,7 @@ internal static partial class ConstantParser
         if (text.Length == 0) return false;
         var format = culture.NumberFormat;
         var decimalSeparator = format.NumberDecimalSeparator;
-        var groupSeparator = format.NumberGroupSeparator;
+        var groupSeparator = NumberFormat.GroupSeparatorOf(culture);
         var i = 0;
         var negative = false;
         var parenthesised = false;
