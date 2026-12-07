@@ -53,19 +53,19 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 |||
 |:---|:---|
-| Generated on: | 11/14/2026 - 16:58:12 |
+| Generated on: | 12/07/2026 - 23:08:48 |
 | Parser: | MultiReport (19x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1120 |
 | Files: | 500 |
-| **Line coverage:** | 86.9% (60735 of 69828) |
-| Covered lines: | 60735 |
-| Uncovered lines: | 9093 |
-| Coverable lines: | 69828 |
-| Total lines: | 106462 |
-| **Branch coverage:** | 82.8% (36586 of 44163) |
-| Covered branches: | 36586 |
-| Total branches: | 44163 |
+| **Line coverage:** | 86.9% (60740 of 69832) |
+| Covered lines: | 60740 |
+| Uncovered lines: | 9092 |
+| Coverable lines: | 69832 |
+| Total lines: | 106478 |
+| **Branch coverage:** | 82.8% (36595 of 44167) |
+| Covered branches: | 36595 |
+| Total branches: | 44167 |
 | **Method coverage:** | [Feature is only available for sponsors](https://reportgenerator.io/pro) |
 
 </details>
@@ -989,8 +989,8 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExPivot.Engine.RecordColumns.FieldColumns<TRecord>|89.7%|93.8%|
 |ExPivot.Engine.RecordColumns<TRecord>|91.5%|94.1%|
 |ExPivot.Engine.RecordColumns<TRecord>|90%|90%|
-|ExPivot.Engine.RecordPivotSource<TRecord>|94.1%|56.2%|
 |ExPivot.Engine.RecordPivotSource<TRecord>|100%|100%|
+|ExPivot.Engine.RecordPivotSource<TRecord>|94.1%|56.2%|
 |ExPivot.Engine.ReportBuilder|99.8%|99.3%|
 |ExPivot.Engine.ReportBuilder.ChildOrder|100%|100%|
 |ExPivot.Engine.ReportBuilder.CollapseState|100%|100%|
@@ -1145,7 +1145,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExSheet.Engine.Formulas.FormulaText|100%|98.1%|
 |ExSheet.Engine.Formulas.FunctionCall|100%|100%|
 |ExSheet.Engine.Formulas.FunctionDefinition|100%||
-|ExSheet.Engine.Formulas.FunctionLibrary|95.8%|86.6%|
+|ExSheet.Engine.Formulas.FunctionLibrary|95.9%|86.7%|
 |ExSheet.Engine.Formulas.FunctionLibrary.CriteriaRange|79.1%|43.7%|
 |ExSheet.Engine.Formulas.FunctionLibrary.Criterion|96.7%|77.7%|
 |ExSheet.Engine.Formulas.FunctionLibrary.DoubleDouble|100%||
