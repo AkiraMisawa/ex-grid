@@ -411,7 +411,7 @@ internal sealed class DateFieldReader : FieldReader
         : base(column, blankTexts, context, false)
     {
         this.builder = builder;
-        var culture = column.Culture ?? CultureInfo.InvariantCulture;
+        var culture = HeldCulture.Of(column.Culture ?? CultureInfo.InvariantCulture);
         formats = [.. (column.DateFormats ?? CsvColumn.IsoDateFormats).Select(f => new DateFormat(f, culture))];
     }
 

@@ -22,6 +22,12 @@
     <ProjectReference Include="..\..\src\ExGrid.Data\ExGrid.Data.csproj" />
   </ItemGroup>
 
+  <!-- The Culture Table's entry reader (ADR-0510), the one its writer reads a machine's culture with: the tests read
+       with it what the family answers for a Held Culture, so the two name a member alike. -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\culture-table\CultureEntry.cs" Link="Cultures\CultureEntry.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- The shared Change Batch cases (ADR-0370 section 5): written once as data, run here against
          ExGrid.Data and by Vitest against @ex-grid/data. tests/cases/README.md says what a file holds. -->

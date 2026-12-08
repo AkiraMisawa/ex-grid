@@ -119,6 +119,7 @@ public sealed class Entry : IEquatable<Entry>
     {
         ArgumentNullException.ThrowIfNull(typed);
         ArgumentNullException.ThrowIfNull(culture);
+        culture = HeldCulture.Of(culture);
         if (typed.Length == 0) return null;
         if (typed[0] == '=') return FromFormula(typed);
         var constant = ConstantParser.Parse(typed, culture);

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Writes the Culture Table (ADR-0510): the conventions of each Held Culture, as .NET holds them on the
+       ICU this tool runs on, into the three files the family reads them from. It reads the host's cultures
+       and nothing of the family's, so a table that is wrong can always be written again. Real cultures, so
+       no InvariantGlobalization. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>ExGrid.CultureTable</RootNamespace>
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+
+</Project>

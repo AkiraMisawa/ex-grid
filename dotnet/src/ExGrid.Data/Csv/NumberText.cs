@@ -12,7 +12,7 @@ internal sealed class NumberReading
 {
     public NumberReading(CsvColumn column, CsvEncoding encoding)
     {
-        var format = (column.Culture ?? CultureInfo.InvariantCulture).NumberFormat;
+        var format = HeldCulture.Of(column.Culture ?? CultureInfo.InvariantCulture).NumberFormat;
         PointText = column.DecimalPoint ?? (column.Culture is null ? "." : format.NumberDecimalSeparator);
         ThousandsText = column.ThousandsSeparator ?? (column.Culture is null ? "" : format.NumberGroupSeparator);
         // A point the encoding cannot write cannot stand in a field: no value has one.

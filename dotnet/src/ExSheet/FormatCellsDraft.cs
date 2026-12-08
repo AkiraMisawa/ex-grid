@@ -45,7 +45,8 @@ public sealed class FormatCellsDraft
 
     private FormatCellsDraft(CellFormat opening, FormatCellsSpread spread, CultureInfo culture)
     {
-        _culture = culture;
+        // A Held Culture's symbol, places and patterns are the Culture Table's, as the engine's are (ADR-0510).
+        _culture = culture = ExGrid.Data.HeldCultures.Of(culture);
         Opening = opening;
         HasInsideHorizontal = spread.InsideHorizontal;
         HasInsideVertical = spread.InsideVertical;

@@ -193,7 +193,7 @@ public sealed record PivotReportMetadata(PivotReportVersion Version, string Sour
     /// again.</summary>
     public IReadOnlyList<PivotReportVersion> ChangeMarks { get; init; } = [];
     /// <summary>The explicitly selected culture.</summary>
-    [JsonIgnore] public CultureInfo Culture => CultureInfo.GetCultureInfo(Settings.CultureName);
+    [JsonIgnore] public CultureInfo Culture => ExGrid.Data.HeldCultures.Of(CultureInfo.GetCultureInfo(Settings.CultureName));
     /// <summary>Whether the layout asks for no report.</summary>
     [JsonIgnore] public bool IsEmpty => Layout.Rows.Count == 0 && Layout.Columns.Count == 0 && Layout.Values.Count == 0;
 

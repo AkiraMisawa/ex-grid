@@ -40,7 +40,7 @@ One directory per area, one file per group of cases. Each file is an object:
 | Key | Meaning |
 |---|---|
 | `about` | What the file covers, and where its cases came from |
-| `kind` | Which runner reads it: `selection`, `scriptSelection`, `range`, `edgeBand`, `held`, `calls`, `clipboard`, `query`, `source`, `fetch`, `displayText`, `operand`, `find`, `replace`, `summary`, `arrowRead`, `arrowShape`, `arrowWrite`, `changeBatch`, `csvRead`, `csvSuggest`, `listSeparator`, `xlsxRead`, `xlsxWrite`, `xlsxReference`, `xlsxEscape`, `xlsxColor`, `sheetXlsx`, `sheetXlsxCall`, `boardInput`, `boardSpec`, `boardDiff`, `chart`, `wireValue`, `documentChanges`, ExPivot's (`pivot/`), `scriptCalls`, read as `calls` by the Script Core's runner alone (a behaviour new to the Script Core), `sheetKeys`, no runner's: the keys ExSheet takes, which `@ex-grid/sheet` and the Docs Site's Keyboard page are both held to (`sheet/sheet-keys.json`), and `keyboardReference`, no runner's either: the keys the Script Core's table takes and answers, which the Docs Site's Keyboard page is held to (`keys/keyboard-reference.json`) |
+| `kind` | Which runner reads it: `selection`, `scriptSelection`, `range`, `edgeBand`, `held`, `calls`, `clipboard`, `query`, `source`, `fetch`, `displayText`, `operand`, `find`, `replace`, `summary`, `arrowRead`, `arrowShape`, `arrowWrite`, `changeBatch`, `csvRead`, `csvSuggest`, `listSeparator`, `heldCultures`, `xlsxRead`, `xlsxWrite`, `xlsxReference`, `xlsxEscape`, `xlsxColor`, `sheetXlsx`, `sheetXlsxCall`, `boardInput`, `boardSpec`, `boardDiff`, `chart`, `wireValue`, `documentChanges`, ExPivot's (`pivot/`), `scriptCalls`, read as `calls` by the Script Core's runner alone (a behaviour new to the Script Core), `sheetKeys`, no runner's: the keys ExSheet takes, which `@ex-grid/sheet` and the Docs Site's Keyboard page are both held to (`sheet/sheet-keys.json`), and `keyboardReference`, no runner's either: the keys the Script Core's table takes and answers, which the Docs Site's Keyboard page is held to (`keys/keyboard-reference.json`) |
 | `extent` | `[rows, columns]`, the grid every case of the file runs against unless it names its own |
 | `cases` | The cases. Each has a `name`, which starts with the ADR it holds to (CLAUDE.md, "Put the ADR number in the test name") |
 
@@ -644,6 +644,16 @@ suggestion takes to break a tie between two separators: a comma, a semicolon, or
 a table of its own that `Intl` does not hold, so `@ex-grid/data` carries a copy (`listSeparatorOf` in `src/csv/culture.ts`).
 xUnit holds the file to .NET (`ListSeparatorCaseTests.cs`, which writes it with `EXGRID_WRITE_DATA_CASES=1`) and Vitest holds
 the copy to the file (`list-separators.test.ts`).
+
+## `heldCultures`
+
+`data/held-cultures.json` is the Culture Table (ADR-0510): under `cultures`, each Held Culture's number and date
+conventions by its .NET name, with `invariant` for .NET's InvariantCulture, as .NET gave them on the runtime and
+ICU named under `source`. It is written by `dotnet/tools/culture-table` (`dotnet run --project tools/culture-table
+-- write ..`, from `dotnet/`) together with the two copies the engines read, and never by hand. xUnit holds the
+C# copy to it by reading every Held Culture through `HeldCultures.Of` (`HeldCultureTests`), and Vitest holds
+`@ex-grid/pivot-engine`'s copy to it (`packages/pivot-engine/test/culture-table.test.ts`). A member's name is
+the one `dotnet/tools/culture-table/CultureEntry.cs` gives it.
 
 ## `xlsxRead`, `xlsxWrite`, `xlsxReference`, `xlsxEscape` and `xlsxColor`
 

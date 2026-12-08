@@ -34,7 +34,10 @@ what makes the difference.
 A random value is written as JSON keeps it: a `-0` the generator makes is `{"double": "-0"}`, since
 `JSON.stringify` writes it as `0` and the oracle would be asked about another number.
 
-The oracle also writes the tables the engine reads .NET's conventions from: `cultures`
-(`src/culture/culture-table.ts`), `kana` (`src/text/tailored-ranks.ts`), `casing` (`src/text/upper-table.ts`,
-.NET's simple upper case, which no JavaScript engine's own matches in every version) and `words`
-(`src/words/word-tables.ts`), each with `dotnet run --project tools/pivot-oracle -- <command> <file>`, run in `dotnet/`.
+The oracle also writes the tables the engine reads .NET's conventions from: `kana` (`src/text/tailored-ranks.ts`),
+`casing` (`src/text/upper-table.ts`, .NET's simple upper case, which no JavaScript engine's own matches in every
+version) and `words` (`src/words/word-tables.ts`), each with
+`dotnet run --project tools/pivot-oracle -- <command> <file>`, run in `dotnet/`. The cultures
+(`src/culture/culture-table.ts`) are the family's Culture Table (ADR-0510), which the C# engines read too:
+`dotnet run --project tools/culture-table -- write ..` writes every copy of it, and `-- differences ..` says what
+the ICU of the machine it runs on would change.

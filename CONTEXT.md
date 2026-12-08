@@ -369,6 +369,20 @@ guessed; one suggested from a file's first rows is used only once the user has c
 ([ADR-0064](./docs/adr/0064-the-snapshot-is-the-familys-immutable-data-held-in-columns.md)).
 _Avoid_: import settings, mapping, dialect, type inference (there is none)
 
+**Culture Table**:
+The number and date conventions of each Held Culture, as .NET gave them on one named version of ICU,
+generated once and read by the C# engines and the Script Cores alike. It is written again only on
+purpose, and its diff is a change in what the family shows
+([ADR-0510](./docs/adr/0510-a-held-cultures-conventions-are-read-from-the-familys-culture-table-not-from-the-machine.md)).
+_Avoid_: locale data, CLDR data (the table is one reading of it), culture cache
+
+**Held Culture**:
+A culture the Culture Table has an entry for. It is read by its name: what a number, a currency amount,
+a percentage, a date and a time are written with comes from the table, whatever the machine's ICU, the
+browser's `Intl` or the culture object given holds. Any other culture's conventions are the machine's.
+_Avoid_: supported culture (a culture that is not held still works under C#, as the machine has it),
+pinned culture, built-in culture
+
 **Change Batch**:
 The records added, the records changed and the keys removed since one version of the data, applied
 as one to make the next: a Snapshot's next Snapshot, by Record Key, or a bundled Grid Source's next

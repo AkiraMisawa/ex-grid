@@ -90,6 +90,7 @@ public sealed class FormatCode : IEquatable<FormatCode>
     /// it: refused rather than shown as some other text, as the Script Core's reader refuses it.</exception>
     public string Format(object value, CultureInfo culture)
     {
+        culture = HeldCulture.Of(culture);
         if (IsDate)
         {
             return value switch

@@ -74,7 +74,7 @@ concurrency:
 jobs:
   admit:
     name: The tag, and what its version must carry
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
@@ -170,7 +170,7 @@ jobs:
   publish:
     name: Publish to nuget.org
     needs: [admit, verify]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     # A required reviewer can be added to this environment in the repository's settings.
     environment: nuget
@@ -333,7 +333,7 @@ jobs:
   publish-npm:
     name: Publish to npm
     needs: [admit, verify, publish]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     # A required reviewer can be added to this environment in the repository's settings. Each package's
     # Trusted Publisher on npmjs.com names it.

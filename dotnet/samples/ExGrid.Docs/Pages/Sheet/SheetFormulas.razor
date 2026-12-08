@@ -403,16 +403,15 @@
         <DocsExample Builtin="typeof(EngineOnly)" CodeOpen="true" />
         <p>
             On a server, .NET reads a culture's conventions from the ICU data of the machine it runs on, and versions
-            of that data differ. Where one was found to change what a Sheet shows, the engine takes one text on every
-            machine, Windows' regional settings, which Excel reads: <code>Sep</code> for September under en-GB, the
-            month's number for <code>mmm</code> under ja-JP, the yen sign U+00A5 under ja-JP, and under de-CH the right
-            single quotation mark U+2019 between a number's groups, <code>1’234’567.50</code>, where the ICU of Ubuntu
-            26.04 writes the apostrophe U+0027. Typed text is read as it is shown: under de-CH <code>1’234.5</code> is a
-            number and <code>1'234.5</code> is text, whichever the machine's data writes. A de-CH culture you set the
-            apostrophe on yourself is read as the machine's, and shows U+2019 too. Every other convention is the
-            culture's as the machine holds it. A Blazor WebAssembly app carries .NET's own data in place of a
-            machine's, and not for every culture: this site's holds none for de-CH, and .NET gives the engine de's
-            conventions under that name, <code>1.234.567,50</code>.
+            of that data differ. The engine does not read them from there: for a
+            <a href="data#cultures">Held Culture</a> it reads the family's Culture Table, so a Sheet shows and reads
+            the same text on every machine, <code>1’234’567.50</code> under de-CH whichever ICU the server has. Typed
+            text is read as it is shown: under de-CH <code>1’234.5</code> is a number and <code>1'234.5</code> is text.
+            A culture is read by its name, so a de-CH culture you changed the separator of shows de-CH's. Over the
+            table, the engine takes Excel's text where Excel's differs from it: <code>Sep</code> for September under
+            en-GB, the month's number for <code>mmm</code> under ja-JP, the yen sign U+00A5 under ja-JP. A culture the
+            table does not hold is the machine's, and in a Blazor WebAssembly app that is the data the app was built
+            with.
         </p>
         <p>
             Every operation a user can perform is a <code>SheetEdit</code> — insert or delete rows and columns, set

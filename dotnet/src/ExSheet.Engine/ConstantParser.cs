@@ -16,6 +16,7 @@ internal static partial class ConstantParser
     /// <summary>The constant, and the number format Excel applies to a General cell when it is typed (a date's, a percentage's).</summary>
     public static (Value Value, NumberFormat? Implied) ParseWithFormat(string typed, CultureInfo culture)
     {
+        culture = HeldCulture.Of(culture);
         // A leading apostrophe makes the rest text, whatever it looks like, as in Excel.
         if (typed.Length > 0 && typed[0] == '\'') return (Value.FromText(typed[1..]), null);
         if (typed.Equals("TRUE", StringComparison.OrdinalIgnoreCase)) return (Value.FromBoolean(true), null);
@@ -84,11 +85,12 @@ internal static partial class ConstantParser
 
     /// <summary>Whether the typed text is a number written without <c>%</c>, a currency symbol or a date's shape: what Excel's automatic percent entry divides by 100.</summary>
     public static bool IsPlainNumber(string typed, CultureInfo culture) =>
-        TryParseNumber(typed.Trim(' '), culture, out _, out var shape) && !shape.HasFlag(NumberShape.Percent);
+        TryParseNumber(typed.Trim(' '), HeldCulture.Of(culture), out _, out var shape) && !shape.HasFlag(NumberShape.Percent);
 
     /// <summary>Text read as a number the way a typed number is: what Excel's arithmetic does with numeric text.</summary>
     public static bool TryParseNumber(string text, CultureInfo culture, out double number)
     {
+        culture = HeldCulture.Of(culture);
         var trimmed = text.Trim(' ');
         if (TryParseNumber(trimmed, culture, out number, out _)) return true;
         // A dollar amount reads as it does typed (TYPED-021): "$1,000" is 1000 to VALUE and to the operators.
@@ -111,7 +113,7 @@ internal static partial class ConstantParser
         if (text.Length == 0) return false;
         var format = culture.NumberFormat;
         var decimalSeparator = format.NumberDecimalSeparator;
-        var groupSeparator = NumberFormat.GroupSeparatorOf(culture);
+        var groupSeparator = format.NumberGroupSeparator;
         var i = 0;
         var negative = false;
         var parenthesised = false;
@@ -254,6 +256,7 @@ internal static partial class ConstantParser
     /// </summary>
     internal static bool TryParseDateTime(string text, CultureInfo culture, int currentYear, out double serial, out NumberFormat? format)
     {
+        culture = HeldCulture.Of(culture);
         serial = 0;
         format = null;
         string datePart = text;
@@ -432,6 +435,7 @@ internal static partial class ConstantParser
     /// <summary>The order of year, month and day in the culture's short date pattern: "mdy", "dmy" or "ymd".</summary>
     internal static string DayOrder(CultureInfo culture)
     {
+        culture = HeldCulture.Of(culture);
         var pattern = culture.DateTimeFormat.ShortDatePattern;
         var order = new StringBuilder();
         foreach (var c in pattern)
@@ -452,6 +456,7 @@ internal static partial class ConstantParser
     /// <summary>The culture's short date pattern as an Excel format code: <c>M/d/yyyy</c> becomes <c>m/d/yyyy</c>.</summary>
     internal static string DateCode(CultureInfo culture)
     {
+        culture = HeldCulture.Of(culture);
         var pattern = culture.DateTimeFormat.ShortDatePattern;
         var code = new StringBuilder();
         var separator = culture.DateTimeFormat.DateSeparator;
