@@ -6,19 +6,19 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 | Product | TS line | TS branch | .NET line | .NET branch |
 |---|---|---|---|---|
 | ExGrid | 93.8% | 84.9% | 88.2% | 78.4% |
-| ExSheet | 93.7% | 85.7% | 86.2% | 85.8% |
+| ExSheet | 93.7% | 85.7% | 86.5% | 85.8% |
 | ExPivot | 93.1% | 82.1% | 86.1% | 82.1% |
 | ExChart | 92.3% | 83.2% | 91.1% | 84.9% |
 | ExBoard | 93.2% | 75.8% | 67.3% | 59.6% |
-| Data | 94.3% | 83.6% | 94.5% | 89.9% |
-| **Total** | **93.5%** | **84.1%** | **86.9%** | **82.8%** |
+| Data | 94.3% | 83.6% | 94.7% | 89.9% |
+| **Total** | **93.5%** | **84.1%** | **87.1%** | **82.8%** |
 
 <details><summary>TypeScript coverage per package</summary>
 
 | Package | Product | Line | Branch | Lines |
 |---|---|---|---|---|
-| `packages/core` | ExGrid | 95% | 86.7% | 14909 |
-| `packages/react` | ExGrid | 87.9% | 81.6% | 183 |
+| `packages/core` | ExGrid | 95% | 86.7% | 14919 |
+| `packages/react` | ExGrid | 88% | 81.6% | 184 |
 | `packages/mantine` | ExGrid | 83.1% | 71.1% | 95 |
 | `packages/mui` | ExGrid | 85.5% | 73.4% | 104 |
 | `packages/blazor` | ExGrid | 83.9% | 66.6% | 1502 |
@@ -30,7 +30,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 | `packages/sheet-mui` | ExSheet | 83.8% | 74% | 180 |
 | `packages/sheet-blazor` | ExSheet | 86.1% | 65.4% | 664 |
 | `packages/pivot` | ExPivot | 94.3% | 81% | 3240 |
-| `packages/pivot-engine` | ExPivot | 93.8% | 84.2% | 6944 |
+| `packages/pivot-engine` | ExPivot | 93.8% | 84.2% | 6952 |
 | `packages/pivot-react` | ExPivot | 94.1% | 76.6% | 86 |
 | `packages/pivot-mantine` | ExPivot | 87.2% | 74.6% | 94 |
 | `packages/pivot-mui` | ExPivot | 89.5% | 75.5% | 105 |
@@ -53,19 +53,19 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 |||
 |:---|:---|
-| Generated on: | 12/07/2026 - 23:08:48 |
+| Generated on: | 12/08/2026 - 13:41:39 |
 | Parser: | MultiReport (19x Cobertura) |
 | Assemblies: | 16 |
-| Classes: | 1120 |
-| Files: | 500 |
-| **Line coverage:** | 86.9% (60740 of 69832) |
-| Covered lines: | 60740 |
-| Uncovered lines: | 9092 |
-| Coverable lines: | 69832 |
-| Total lines: | 106478 |
-| **Branch coverage:** | 82.8% (36595 of 44167) |
-| Covered branches: | 36595 |
-| Total branches: | 44167 |
+| Classes: | 1131 |
+| Files: | 504 |
+| **Line coverage:** | 87.1% (61657 of 70750) |
+| Covered lines: | 61657 |
+| Uncovered lines: | 9093 |
+| Coverable lines: | 70750 |
+| Total lines: | 107054 |
+| **Branch coverage:** | 82.8% (36618 of 44187) |
+| Covered branches: | 36618 |
+| Total branches: | 44187 |
 | **Method coverage:** | [Feature is only available for sponsors](https://reportgenerator.io/pro) |
 
 </details>
@@ -538,11 +538,16 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExGrid.ViewStateDocument|100%||
 
 </details>
-<details><summary>ExGrid.Data - 95.8%</summary>
+<details><summary>ExGrid.Data - 96.1%</summary>
 
 |**Name**|**Line**|**Branch**|
 |:---|---:|---:|
-|**ExGrid.Data**|**95.8%**|**92.3%**|
+|**ExGrid.Data**|**96.1%**|**92.3%**|
+|ExGrid.Cultures.HeldCulture|100%|100%|
+|ExGrid.Cultures.HeldCultureConventions|100%||
+|ExGrid.Cultures.HeldCultureTable|100%||
+|ExGrid.Cultures.HeldDateConventions|100%||
+|ExGrid.Cultures.HeldNumberConventions|100%||
 |ExGrid.Data.AggregateAccumulator|93%|92.4%|
 |ExGrid.Data.AggregateArithmetic|97.8%|95.7%|
 |ExGrid.Data.AggregateResult|86.2%|50%|
@@ -594,6 +599,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExGrid.Data.DoubleColumn|100%||
 |ExGrid.Data.DoubleColumnBuilder|100%|100%|
 |ExGrid.Data.FormatCode|94.2%|87.1%|
+|ExGrid.Data.HeldCultures|100%||
 |ExGrid.Data.IntegerColumn|100%||
 |ExGrid.Data.IntegerColumnBuilder|100%|100%|
 |ExGrid.Data.ScriptFunction|93.3%|100%|
@@ -935,7 +941,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExPivot.Engine.PivotLevelWindow.ParentKey|88.8%|50%|
 |ExPivot.Engine.PivotNumber|82.6%|50%|
 |ExPivot.Engine.PivotNumberFormat|85.1%|92.8%|
-|ExPivot.Engine.PivotOptions|80%||
+|ExPivot.Engine.PivotOptions|100%||
 |ExPivot.Engine.PivotQuery|89.5%|90.2%|
 |ExPivot.Engine.PivotQueryField|86.6%|100%|
 |ExPivot.Engine.PivotQueryValue|83.3%|50%|
@@ -1092,11 +1098,16 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExSheet.ToolbarRow|100%|50%|
 
 </details>
-<details><summary>ExSheet.Engine - 97%</summary>
+<details><summary>ExSheet.Engine - 97.1%</summary>
 
 |**Name**|**Line**|**Branch**|
 |:---|---:|---:|
-|**ExSheet.Engine**|**97%**|**89.7%**|
+|**ExSheet.Engine**|**97.1%**|**89.8%**|
+|ExGrid.Cultures.HeldCulture|93.8%|91.6%|
+|ExGrid.Cultures.HeldCultureConventions|100%||
+|ExGrid.Cultures.HeldCultureTable|100%||
+|ExGrid.Cultures.HeldDateConventions|100%||
+|ExGrid.Cultures.HeldNumberConventions|100%||
 |ExSheet.Engine.ArgumentHint|100%||
 |ExSheet.Engine.ArgumentValue|100%||
 |ExSheet.Engine.AxisFormat|100%|100%|
@@ -1113,11 +1124,11 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExSheet.Engine.CellRange|100%|88%|
 |ExSheet.Engine.CellState|62.5%|0%|
 |ExSheet.Engine.CompletionCandidate|100%||
-|ExSheet.Engine.ConstantParser|96.4%|81.5%|
+|ExSheet.Engine.ConstantParser|96.5%|81.5%|
 |ExSheet.Engine.DateSerial|100%|100%|
 |ExSheet.Engine.DeclaredFunction|100%|100%|
 |ExSheet.Engine.DocumentChangesReader|91.4%|78.8%|
-|ExSheet.Engine.Entry|91.6%|83.3%|
+|ExSheet.Engine.Entry|96.7%|90.4%|
 |ExSheet.Engine.EntryText|100%|100%|
 |ExSheet.Engine.ErrorValues|100%|90%|
 |ExSheet.Engine.FormulaCompletion|100%||
