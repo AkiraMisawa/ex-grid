@@ -5,6 +5,7 @@
 // is a tab stop: the grid is one (ADR-0020). The fields wear the C# core's classes, so one stylesheet lays out
 // both cores' bars.
 
+import { isA } from './any-window';
 import { GridMetrics, type GridDensity } from '../grid-metrics';
 import type { CellPosition } from '../selection/cell';
 import type { SelectionRange } from '../selection/range';
@@ -152,7 +153,7 @@ export class FormulaBar {
             // Only Enter's implicit submission, by the default button or with none named (a script's requestSubmit(),
             // which some DOMs name the form for): a button of the contents' that submits is no Enter in the box.
             const by: unknown = Reflect.get(event, 'submitter');
-            if (by instanceof HTMLElement && by !== submit && by !== this.#form) return;
+            if (isA(by, 'HTMLElement') && by !== submit && by !== this.#form) return;
             const typed = this.#typed;
             this.#typed = undefined;
             // Enter on the label shown, nothing typed, names nothing new: the keyboard goes back, as Escape's does.
@@ -196,10 +197,10 @@ export class FormulaBar {
             const typed = this.#text.field();
             if (typed === undefined || !this.#text.is(event.target)) return;
             this.#shownText = typed.value;
-            hooks.textTyped(typed.value, event instanceof InputEvent ? event.inputType : 'insertText');
+            hooks.textTyped(typed.value, isA(event, 'InputEvent') ? event.inputType : 'insertText');
         });
         this.band.addEventListener('beforeinput', event => {
-            if (event instanceof InputEvent && this.#text.is(event.target) && hooks.textInputAsked(event.inputType)) event.preventDefault();
+            if (isA(event, 'InputEvent') && this.#text.is(event.target) && hooks.textInputAsked(event.inputType)) event.preventDefault();
         });
         this.band.addEventListener('focusin', event => {
             if (this.#text.is(event.target)) hooks.textFocused();
@@ -215,7 +216,7 @@ export class FormulaBar {
      * (ADR-0057). */
     get builtInText(): HTMLInputElement | undefined {
         const text = this.#text.field();
-        return this.#text.mount === undefined && text instanceof HTMLInputElement ? text : undefined;
+        return this.#text.mount === undefined && isA(text, 'HTMLInputElement') ? text : undefined;
     }
 
     /** The text field's box: the built-in field itself, or the box a Chrome's slot draws in. */

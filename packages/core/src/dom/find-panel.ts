@@ -7,6 +7,7 @@
 //
 // The DOM is the C# core's built-in panel's, so ex-grid.css and layer 3 read both alike.
 
+import { isA } from './any-window';
 import { findPanelLabelIds } from '../chrome/find-panel-labels';
 import type { GridFindAllList } from './find-all-list';
 
@@ -87,7 +88,7 @@ export function findForm(doc: Document, answers: Pick<FindPanelAnswers, 'answere
     form.addEventListener('keydown', event => {
         if (event.key !== 'Enter') return;
         const target = event.target;
-        backward = event.shiftKey && target instanceof HTMLInputElement && !['button', 'submit', 'reset', 'image'].includes(target.type);
+        backward = event.shiftKey && isA(target, 'HTMLInputElement') && !['button', 'submit', 'reset', 'image'].includes(target.type);
     });
     form.addEventListener('submit', event => {
         event.preventDefault();
@@ -95,7 +96,7 @@ export function findForm(doc: Document, answers: Pick<FindPanelAnswers, 'answere
         backward = false;
         const by: unknown = Reflect.get(event, 'submitter');
         // A requestSubmit() with no button names none (a DOM that names the form itself means the same).
-        if (by instanceof HTMLElement && by !== submit && by !== form) return;
+        if (isA(by, 'HTMLElement') && by !== submit && by !== form) return;
         answers.answered();
         answers.step(back);
     });

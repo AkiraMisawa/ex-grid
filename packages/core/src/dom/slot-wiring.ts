@@ -3,6 +3,7 @@
 // whose contents arrive later than their slot, Blazor's on a circuit, wires them in the browser from attributes the
 // contents write: nothing a key means waits on a round trip.
 
+import { isA } from './any-window';
 import type { FilterPanelView } from '../chrome/filter-panel-model';
 import type { FilterOperator } from '../query/filter';
 import type {
@@ -171,7 +172,7 @@ export function wireFilterPanel(contents: HTMLElement, context: GridFilterPanelS
     const marked = (target: EventTarget | null, attribute: string): Marked | undefined => markedIn(contents, target, attribute);
     const input = (event: Event): void => {
         const field = event.target;
-        if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
+        if (!(isA(field, 'HTMLInputElement') || isA(field, 'HTMLTextAreaElement'))) return;
         if (marked(field, filterPanelAttributes.search) !== undefined) {
             context.setSearch(field.value);
             return;
@@ -183,7 +184,7 @@ export function wireFilterPanel(contents: HTMLElement, context: GridFilterPanelS
     };
     const change = (event: Event): void => {
         const control = event.target;
-        if (control instanceof HTMLSelectElement) {
+        if (isA(control, 'HTMLSelectElement')) {
             const operator = marked(control, filterPanelAttributes.operator);
             if (operator === undefined) return;
             const view = drawn();
@@ -193,7 +194,7 @@ export function wireFilterPanel(contents: HTMLElement, context: GridFilterPanelS
             else context.setSecond(chosen === '' ? undefined : allowedOperator(chosen, view.allowed));
             return;
         }
-        if (!(control instanceof HTMLInputElement)) return;
+        if (!isA(control, 'HTMLInputElement')) return;
         if (marked(control, filterPanelAttributes.selectAll) !== undefined) {
             context.toggleAll();
             return;
@@ -223,8 +224,8 @@ export function wireFilterPanel(contents: HTMLElement, context: GridFilterPanelS
     };
     const keydown = (event: KeyboardEvent): void => {
         const target = event.target;
-        if (target instanceof HTMLInputElement && target.type !== 'checkbox' && target.type !== 'radio') return;
-        if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return;
+        if (isA(target, 'HTMLInputElement') && target.type !== 'checkbox' && target.type !== 'radio') return;
+        if (isA(target, 'HTMLTextAreaElement') || isA(target, 'HTMLSelectElement')) return;
         if (marked(target, filterPanelAttributes.values) !== undefined) answerValueListKey(context, event);
     };
     contents.addEventListener('input', input);
@@ -252,7 +253,7 @@ interface Marked {
 
 /** The element at or around `target`, inside `contents`, that carries `attribute`. */
 function markedIn(contents: HTMLElement, target: EventTarget | null, attribute: string): Marked | undefined {
-    if (!(target instanceof Element)) return undefined;
+    if (!isA(target, 'Element')) return undefined;
     const element = target.closest(`[${attribute}]`);
     if (element === null || !contents.contains(element)) return undefined;
     // oxlint-disable-next-line ex-grid/no-stand-in-default -- the element was found by the attribute, so it carries one
@@ -304,7 +305,7 @@ export function takeFindFocus(context: GridFindPanelSlotContext, field: HTMLElem
 export function wireFindPanel(contents: HTMLElement, context: GridFindPanelSlotContext, answered = false): () => void {
     const input = (event: Event): void => {
         const field = event.target;
-        if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
+        if (!(isA(field, 'HTMLInputElement') || isA(field, 'HTMLTextAreaElement'))) return;
         const marked = markedIn(contents, field, findPanelAttributes.field);
         if (marked === undefined) return;
         if (marked.value === 'find') context.setText(field.value);
@@ -313,7 +314,7 @@ export function wireFindPanel(contents: HTMLElement, context: GridFindPanelSlotC
     };
     const change = (event: Event): void => {
         const control = event.target;
-        if (!(control instanceof HTMLInputElement)) return;
+        if (!isA(control, 'HTMLInputElement')) return;
         const marked = markedIn(contents, control, findPanelAttributes.option);
         if (marked === undefined) return;
         if (marked.value === 'matchCase') context.setMatchCase(control.checked);
@@ -451,7 +452,7 @@ export function wireEditorCompletion(contents: HTMLElement, context: GridEditorC
         option.setAttribute('aria-selected', shown && index === context.selected ? 'true' : 'false');
     }
     const click = (event: MouseEvent): void => {
-        if (event.button !== 0 || !(event.target instanceof Element)) return;
+        if (event.button !== 0 || !isA(event.target, 'Element')) return;
         const option = event.target.closest<HTMLElement>(`[${completionAttributes.candidate}]`);
         if (option === null || !contents.contains(option) || !current()) return;
         context.accept(candidateIndex(option, context.candidates.length));

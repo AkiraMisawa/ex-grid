@@ -69,6 +69,15 @@
       }
     },
     {
+      // The grid's packages, which layer 3 holds in a window the page opened (popout.spec.mjs, issue #577): there an
+      // element or an event is another window's, and `instanceof` against this window's interface is false for it.
+      // ExSheet's, ExPivot's, ExChart's and ExBoard's own parts, and the Blazor adapters, are not held there yet.
+      "files": ["packages/core/src/**", "packages/react/src/**", "packages/mantine/src/**", "packages/mui/src/**", "tools/lint/fixtures/**"],
+      "rules": {
+        "ex-grid/no-window-bound-instanceof": "error"
+      }
+    },
+    {
       // Tests read the shared cases' JSON, whose shape the case format fixes (tests/cases/README.md).
       "files": ["packages/*/test/**"],
       "rules": {

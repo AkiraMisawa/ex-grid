@@ -8,6 +8,7 @@
 // screen, and the DOM is brought to them. Anything that changes them asks for a pass, which runs in a
 // microtask, so a burst of changes in one task paints once.
 
+import { isA } from './any-window';
 import { showCaret } from './caret-shown';
 import { AutoWidth } from '../columns/auto-width';
 import { assembleCopy, checkedCopyAnswer, fieldCopyFlavours, type CopyFlavours, type GridCopyAnswer, type GridCopyRequest } from '../clipboard/clipboard-data';
@@ -3930,14 +3931,14 @@ export class GridView<Row> {
         }
         const popover = this.#popover;
         const onGrid = event.target === this.#root || event.target === this.#keyField;
-        const inPopover = popover !== undefined && event.target instanceof Node && popover.element.contains(event.target);
+        const inPopover = popover !== undefined && isA(event.target, 'Node') && popover.element.contains(event.target);
         const escape = event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey;
         // A held Escape is one press (ADR-0012, refined with ADR-0070): the press peels its one layer, and the
         // repeats dismiss nothing more, nor end the release of Tab the press made. Otherwise a held key closed a
         // popover and then cancelled the edit under it, or released Tab and raised onLeave again and again (DC-62).
         // Only a press the grid answered: one it left to the page, a control or a chord keeps its repeats too, and a
         // control of the Consumer's in a cell keeps its own whatever brought the keyboard back to it.
-        const inCell = event.target instanceof Element && event.target !== this.#keyField && this.#viewport.contains(event.target);
+        const inCell = isA(event.target, 'Element') && event.target !== this.#keyField && this.#viewport.contains(event.target);
         if (!event.repeat) this.#escapeAnswered = false;
         else if (event.key === 'Escape' && this.#escapeAnswered && !inCell) {
             this.#taken(event);
@@ -4000,7 +4001,7 @@ export class GridView<Row> {
         // away from ends too. Not from a control of a grid nested in a cell, whose own Escape it is. A held
         // Escape's repeats are the control's: the press brought the keyboard back, and they bring nothing more.
         const target = event.target;
-        if (!event.repeat && target instanceof Element && target !== this.#keyField && this.#viewport.contains(target)
+        if (!event.repeat && isA(target, 'Element') && target !== this.#keyField && this.#viewport.contains(target)
             && target.closest('.ex-grid') === this.#root && resolveKey(press).kind === 'leave') {
             this.#taken(event);
             this.#interactive = undefined;
@@ -4443,8 +4444,8 @@ export class GridView<Row> {
     // click, as the row was painted when it was pressed.
     readonly #onActionPress = (event: MouseEvent): void => {
         const button = event.target;
-        const stands = button instanceof Element ? this.#actionButtons.get(button) : undefined;
-        if (stands === undefined || !(button instanceof Element)) return;
+        const stands = isA(button, 'Element') ? this.#actionButtons.get(button) : undefined;
+        if (stands === undefined || !isA(button, 'Element')) return;
         event.preventDefault();
         if (event.button !== 0) return;
         const pressed = this.#pressedRowOf(button);
@@ -4457,8 +4458,8 @@ export class GridView<Row> {
         const press = this.#actionPress;
         this.#actionPress = undefined;
         const button = event.target;
-        const stands = button instanceof Element ? this.#actionButtons.get(button) : undefined;
-        if (stands === undefined || !(button instanceof Element)) return;
+        const stands = isA(button, 'Element') ? this.#actionButtons.get(button) : undefined;
+        if (stands === undefined || !isA(button, 'Element')) return;
         const pressed = press !== undefined && press.button === button ? press.pressed : this.#pressedRowOf(button);
         if (pressed === undefined) return;
         // A press past an open editor commits it first, as any click away does; a Reject or a refusal holds it,
@@ -4476,7 +4477,7 @@ export class GridView<Row> {
         const target = event.target;
         if (press === undefined || target === press.button) return;
         this.#actionPress = undefined;
-        if (press.button.isConnected || !(target instanceof Element)) return;
+        if (press.button.isConnected || !isA(target, 'Element')) return;
         const over = this.#actionButtons.get(target);
         const overRow = this.#pressedRowOf(target);
         if (over === undefined || overRow === undefined || over.column.column.name !== press.column.column.name
@@ -4507,7 +4508,7 @@ export class GridView<Row> {
     // button does not, and the row it was painted in noted for its click (MK-9).
     readonly #onMarkPress = (event: MouseEvent): void => {
         const box = event.target;
-        if (!(box instanceof Element) || !this.#markBoxes.has(box)) return;
+        if (!isA(box, 'Element') || !this.#markBoxes.has(box)) return;
         event.preventDefault();
         if (event.button !== 0) return;
         const pressed = this.#pressedRowOf(box);
@@ -4520,7 +4521,7 @@ export class GridView<Row> {
         const press = this.#markPress;
         this.#markPress = undefined;
         const box = event.target;
-        if (!(box instanceof Element) || !this.#markBoxes.has(box)) return;
+        if (!isA(box, 'Element') || !this.#markBoxes.has(box)) return;
         const pressed = press !== undefined && press.box === box ? press.pressed : this.#pressedRowOf(box);
         if (pressed === undefined) return;
         if (!this.#answerRowCommand()) return;
@@ -4538,7 +4539,7 @@ export class GridView<Row> {
         const target = event.target;
         if (press === undefined || target === press.box) return;
         this.#markPress = undefined;
-        if (press.box.isConnected || !(target instanceof Element) || !this.#markBoxes.has(target)) return;
+        if (press.box.isConnected || !isA(target, 'Element') || !this.#markBoxes.has(target)) return;
         if (!this.#commitEdit()) return;
         this.#pressRowMark(press.pressed, this.#markBoxes.get(press.box) !== true);
     }
@@ -4557,7 +4558,7 @@ export class GridView<Row> {
             : undefined;
         // A Reference Outline's grip (ADR-0480) takes the pointer of its own, for its cursor: where it was drawn says
         // where on the rows the press is.
-        const grip = event.button === 0 && event.target instanceof Element ? this.#gripElements.get(event.target) : undefined;
+        const grip = event.button === 0 && isA(event.target, 'Element') ? this.#gripElements.get(event.target) : undefined;
         // Otherwise only a press on the rows' own box, whose cells take no pointer events: its offsets are the
         // Viewport's, which the arithmetic reads (ADR-0012).
         if (event.button !== 0 || (grip === undefined && event.target !== this.#viewport)) return;
@@ -4681,7 +4682,7 @@ export class GridView<Row> {
     // Whether a Heading drag takes this move or release: the Column Headings are what one over the header band is
     // over, so a Row Heading drag learns nothing there, as the C# core refuses it (ADR-0050, item 1).
     #headingHears(event: MouseEvent): boolean {
-        return this.#headingAxis !== 'rows' || !(event.target instanceof Node && this.#header.contains(event.target));
+        return this.#headingAxis !== 'rows' || !(isA(event.target, 'Node') && this.#header.contains(event.target));
     }
 
     // The pointer left the grid: the edge band stops, since outside it no event would contradict a running
@@ -4696,7 +4697,7 @@ export class GridView<Row> {
     // control, the band stands; on the header or a scrollbar no row is under the pointer, and it goes.
     readonly #onHover = (event: MouseEvent): void => {
         if (event.target !== this.#viewport) {
-            if (!(event.target instanceof Node && this.#viewport.contains(event.target))) this.#dropHover();
+            if (!(isA(event.target, 'Node') && this.#viewport.contains(event.target))) this.#dropHover();
             return;
         }
         const row = this.#cellUnder(event)?.row;
@@ -4979,7 +4980,7 @@ export class GridView<Row> {
             });
         const element = slot?.box ?? doc.createElement('input');
         element.className = 'ex-editor';
-        if (element instanceof HTMLInputElement) element.value = text;
+        if (isA(element, 'HTMLInputElement')) element.value = text;
         // One uncommitted text in two places: what is typed in the cell is shown in the bar (ADR-0051), and a
         // press back into the cell types there again. Heard on the box a Chrome draws in, as its field's events rise.
         element.addEventListener('input', this.#onEditorTyped);
@@ -5128,7 +5129,7 @@ export class GridView<Row> {
             return;
         }
         const field = event.target;
-        if (this.#metaIsPrimary && appleCaretKeys.has(canonical) && (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) {
+        if (this.#metaIsPrimary && appleCaretKeys.has(canonical) && (isA(field, 'HTMLInputElement') || isA(field, 'HTMLTextAreaElement'))) {
             this.#taken(event);
             keyDefault(field, event, true);
         }
@@ -5398,7 +5399,7 @@ export class GridView<Row> {
     // it hears as they are typed.
     #takeTyped(input: HeldInput): boolean {
         const holder = this.#keyboardHolder();
-        const put = input.kind === 'event' && input.event.type === 'beforeinput' && input.event.target instanceof Element && input.event.target.isConnected
+        const put = input.kind === 'event' && input.event.type === 'beforeinput' && isA(input.event.target, 'Element') && input.event.target.isConnected
             ? input.event.target : holder;
         const edit = this.#edit;
         const own = put === this.#keyField || (edit !== undefined && edit.slot === undefined && put === this.#editorField(edit));
@@ -5445,15 +5446,15 @@ export class GridView<Row> {
                 break;
         }
         const { event } = input;
-        if (event instanceof CompositionEvent && event.type === 'compositionend') {
+        if (isA(event, 'CompositionEvent') && event.type === 'compositionend') {
             // A composition held whole is taken as its text (ADR-0380 section 3).
             if (field !== undefined && event.data !== '') typeText(field, event.data, 'insertText');
             return true;
         }
         // A key held had its default prevented, so no text followed it: text put in a field while input was held came
         // with no key, a drop, a dictation or an automation's fill, and is put in again (ADR-0380 section 3).
-        if (event.type === 'beforeinput' && event instanceof InputEvent && !event.isComposing && !event.inputType.includes('Composition')) {
-            const target = typedField(event.target instanceof Element && event.target.isConnected ? event.target : holder);
+        if (event.type === 'beforeinput' && isA(event, 'InputEvent') && !event.isComposing && !event.inputType.includes('Composition')) {
+            const target = typedField(isA(event.target, 'Element') && event.target.isConnected ? event.target : holder);
             // An undo or a redo asked by the browser's menu, in an open edit: its history's (ADR-0380 section 3's note
             // of 2026-11-07).
             const walk = target === undefined ? undefined : this.#historyOf(target);
@@ -5467,7 +5468,7 @@ export class GridView<Row> {
             return true;
         }
         let again = eventAgain(event, input.offset);
-        if (event instanceof KeyboardEvent) {
+        if (isA(event, 'KeyboardEvent')) {
             // A key an IME was composing carries none of its text: it cannot be typed again.
             if (event.type === 'keydown' && (event.isComposing || event.keyCode === 229)) return false;
             this.#heldText.handOn(holder, event, () => holder.dispatchEvent(again));
@@ -5484,16 +5485,16 @@ export class GridView<Row> {
             if (this.#pressFocusing === letThrough) this.#pressFocusing = undefined;
             // Its drag has run, and may have taken what it pressed away: the press is not made again on what stands there
             // since.
-            if (!(target instanceof Element) || !target.isConnected) return true;
+            if (!isA(target, 'Element') || !target.isConnected) return true;
         }
-        if (!(target instanceof Element) || !target.isConnected) {
+        if (!isA(target, 'Element') || !target.isConnected) {
             const doc = this.#root.ownerDocument;
-            const under = event instanceof MouseEvent && typeof doc.elementFromPoint === 'function' ? doc.elementFromPoint(event.clientX, event.clientY) : null;
+            const under = isA(event, 'MouseEvent') && typeof doc.elementFromPoint === 'function' ? doc.elementFromPoint(event.clientX, event.clientY) : null;
             target = under !== null && this.#inputRoot.contains(under) ? under : null;
             // Its offsets were into what it pressed: into what stands there now, the browser works them out from the point.
             again = eventAgain(event, undefined);
         }
-        if (!(target instanceof Element)) return false;
+        if (!isA(target, 'Element')) return false;
         target.dispatchEvent(again);
         if (event.type !== 'mousedown' || again.defaultPrevented) return true;
         if (letThrough === undefined) {
@@ -5522,7 +5523,7 @@ export class GridView<Row> {
         // was pressed from, unless an answer since moved it on (ADR-0362).
         const waiting = this.#pressesWaiting[0];
         if (waiting !== undefined && active === waiting.control && waiting.from !== null && waiting.from.isConnected) active = waiting.from;
-        if (active instanceof HTMLElement && (this.#root.contains(active) || this.#inProductSurface(active))) return active;
+        if (isA(active, 'HTMLElement') && (this.#root.contains(active) || this.#inProductSurface(active))) return active;
         const edit = this.#edit;
         if (edit !== undefined && edit.element.isConnected) return this.#editorField(edit) ?? edit.element;
         return this.#keyField.isConnected ? this.#keyField : this.#root;
@@ -5556,9 +5557,9 @@ export class GridView<Row> {
         const pending = this.#pending;
         if (!this.#holds(event)) return;
         if (pending === undefined) {
-            if (event.target instanceof Node && this.#root.contains(event.target)) this.#input = event;
+            if (isA(event.target, 'Node') && this.#root.contains(event.target)) this.#input = event;
             // The repeats of an Escape that cancelled are that Escape's, and close nothing (ADR-0012).
-            if (event instanceof KeyboardEvent && event.type === 'keydown') {
+            if (isA(event, 'KeyboardEvent') && event.type === 'keydown') {
                 if (event.repeat && event.key === 'Escape' && this.#escapeCancelled) {
                     event.stopImmediatePropagation();
                     event.preventDefault();
@@ -5568,7 +5569,7 @@ export class GridView<Row> {
             }
             return;
         }
-        if (event instanceof MouseEvent && event.type === 'mousemove' && event.buttons === 0) return;
+        if (isA(event, 'MouseEvent') && event.type === 'mousemove' && event.buttons === 0) return;
         event.stopImmediatePropagation();
         // The release of a press let through for its drag: the focus its default made is the product's again to hear.
         if (event.type === 'mouseup') this.#pressFocusing = undefined;
@@ -5577,7 +5578,7 @@ export class GridView<Row> {
         const workPlaced = this.#works.some(work => work.tooLate !== undefined);
         if (cancelsPending(event) && (workPlaced || pending.phase !== 'work')) {
             event.preventDefault();
-            if (workPlaced) this.#cancelWork(pending, event instanceof KeyboardEvent && event.repeat);
+            if (workPlaced) this.#cancelWork(pending, isA(event, 'KeyboardEvent') && event.repeat);
             else this.#cancelPending(pending);
             return;
         }
@@ -5592,7 +5593,7 @@ export class GridView<Row> {
         } else if (event.cancelable && !isClipboardKey(event)) {
             event.preventDefault();
         }
-        if (event instanceof MouseEvent && this.#holdRowCommand(event, pending)) return;
+        if (isA(event, 'MouseEvent') && this.#holdRowCommand(event, pending)) return;
         pending.held.push(heldInputOf(event));
     };
 
@@ -5618,7 +5619,7 @@ export class GridView<Row> {
     // at their turn. True where the click was one of these, and is taken care of.
     #holdRowCommand(event: MouseEvent, pending: PendingCommit<Row>): boolean {
         const target = event.target;
-        if (!(target instanceof Element)) return false;
+        if (!isA(target, 'Element')) return false;
         const action = this.#actionButtons.get(target);
         const box = this.#markBoxes.has(target);
         if (action === undefined && !box) return false;
@@ -5707,11 +5708,11 @@ export class GridView<Row> {
     // them. A press on any other control there keeps its own default, which a press taken again could not bring about.
     #holds(event: Event): boolean {
         const { target } = event;
-        if (!(target instanceof Node)) return false;
+        if (!isA(target, 'Node')) return false;
         if (this.#root.contains(target)) return true;
         if (!this.#inProductSurface(target)) return false;
-        if (!(event instanceof MouseEvent)) return true;
-        const element = target instanceof Element ? target : target.parentElement;
+        if (!isA(event, 'MouseEvent')) return true;
+        const element = isA(target, 'Element') ? target : target.parentElement;
         const claimant = element?.closest('[data-ex-claims]');
         return claimant !== null && claimant !== undefined && this.#inputRoot.contains(claimant);
     }
@@ -5720,7 +5721,7 @@ export class GridView<Row> {
     // grid or Input Root inside it.
     #inProductSurface(node: Node): boolean {
         if (this.#inputRoot === this.#root || !this.#inputRoot.contains(node)) return false;
-        const element = node instanceof Element ? node : node.parentElement;
+        const element = isA(node, 'Element') ? node : node.parentElement;
         return element?.closest('[data-ex-input-root], .ex-grid') === this.#inputRoot;
     }
 
@@ -6407,7 +6408,7 @@ export class GridView<Row> {
     // the input came from a field of its own. A Chrome's field not yet drawn takes the caret at the text's end once it
     // is (#focusEditor).
     #editState(edit: OpenEdit<Row>, from?: EventTarget | null): EditState {
-        const field = from instanceof HTMLInputElement || from instanceof HTMLTextAreaElement ? from : this.#surfaceOf(edit);
+        const field = isA(from, 'HTMLInputElement') || isA(from, 'HTMLTextAreaElement') ? from : this.#surfaceOf(edit);
         const text = this.#editorText(edit);
         if (field === undefined || field.selectionStart === null || field.selectionEnd === null) return { text, start: text.length, end: text.length };
         return { text, start: field.selectionStart, end: field.selectionEnd };
@@ -6443,7 +6444,7 @@ export class GridView<Row> {
     // An input about to be made in the cell's editor: an undo or a redo there is the edit's history's.
     readonly #onEditorInputAsked = (event: Event): void => {
         const edit = this.#edit;
-        if (!(event instanceof InputEvent) || !isHistoryInput(event.inputType) || edit === undefined || !this.#inEditor(edit, event.target)) return;
+        if (!isA(event, 'InputEvent') || !isHistoryInput(event.inputType) || edit === undefined || !this.#inEditor(edit, event.target)) return;
         event.preventDefault();
         this.#walkHistory(edit, event.inputType === 'historyRedo');
     };
@@ -7242,7 +7243,7 @@ export class GridView<Row> {
     };
 
     readonly #onCompositionStarted = (event: Event): void => {
-        if (event.target instanceof HTMLInputElement) this.#composingIn = event.target;
+        if (isA(event.target, 'HTMLInputElement')) this.#composingIn = event.target;
         this.#gateReferenceTexts();
     };
 
@@ -7254,7 +7255,7 @@ export class GridView<Row> {
     readonly #onSurfaceScrolled = (event: Event): void => {
         const field = event.target;
         const layers = this.#referenceText;
-        if (layers === undefined || !(field instanceof HTMLInputElement)) return;
+        if (layers === undefined || !isA(field, 'HTMLInputElement')) return;
         if (field === this.#bar.builtInText) layers.bar.scrollTo(field.scrollLeft);
         else if (field === this.#edit?.element) layers.cell.scrollTo(field.scrollLeft);
     };
@@ -7638,7 +7639,7 @@ export class GridView<Row> {
      * the Focus nor the Selection and scrolls nothing. Once the grid is gone, it does nothing.
      */
     returnKeyboard(from?: Element): void {
-        if (from !== undefined && !(from instanceof Element)) throw new TypeError('returnKeyboard is handed the frame that holds the keyboard.');
+        if (from !== undefined && !isA(from, 'Element')) throw new TypeError('returnKeyboard is handed the frame that holds the keyboard.');
         if (this.#destroyed) return;
         const active = this.#root.ownerDocument.activeElement;
         const fromFrame = from !== undefined && active !== null && from.contains(active);
@@ -7656,7 +7657,7 @@ export class GridView<Row> {
      * takes the keyboard by its own focus.
      */
     handKeyboardTo(control: HTMLElement, options?: { readonly preventScroll?: boolean }): void {
-        if (!(control instanceof HTMLElement)) throw new TypeError('handKeyboardTo is handed the element that takes the keyboard.');
+        if (!isA(control, 'HTMLElement')) throw new TypeError('handKeyboardTo is handed the element that takes the keyboard.');
         // A control taken away since has nothing to hand the keyboard to.
         if (!control.isConnected) return;
         const { target, field } = keyboardTargetIn(control, 'handKeyboardTo');
@@ -7757,7 +7758,7 @@ export class GridView<Row> {
         if (edit !== undefined && this.#formulaBarDeclared.shown) this.#bar.showText(this.#editorText(edit));
         if (edit === undefined) return;
         // A step of the edit's history; an undo or a redo given back by the history is its own.
-        const inputType = event instanceof InputEvent ? event.inputType : 'insertText';
+        const inputType = isA(event, 'InputEvent') ? event.inputType : 'insertText';
         if (!isHistoryInput(inputType)) edit.history.typed(inputType, this.#editState(edit, event?.target));
         this.#afterTyping(edit);
     };
@@ -8177,7 +8178,7 @@ export class GridView<Row> {
         }, (error: unknown) => {
             // Given up by whoever answers, who says why itself, as a Find step is: no menu stands, and nothing more is
             // said (ADR-0055). Any other failure reaches the page.
-            if (error instanceof DOMException && error.name === 'AbortError') return;
+            if (isA(error, 'DOMException') && error.name === 'AbortError') return;
             throw error;
         }), undefined, undefined);
     }
@@ -8370,7 +8371,7 @@ export class GridView<Row> {
             },
         });
         const contents: unknown = content(context);
-        if (!(contents instanceof HTMLElement)) throw new TypeError("A Consumer's popover's content function answers the element to show (ADR-0050, item 16).");
+        if (!isA(contents, 'HTMLElement')) throw new TypeError("A Consumer's popover's content function answers the element to show (ADR-0050, item 16).");
         // The contents may have opened another popover as they were made: this one takes its place.
         this.#closePopover(false);
         const frame = new ConsumerPopoverFrame(this.#root.ownerDocument, label, contents, this.#answer);
@@ -8793,14 +8794,14 @@ export class GridView<Row> {
             this.#findStepping = undefined;
             // Given up by a source since replaced: whatever stopped it, it was about rows the grid no longer shows,
             // which the panel says as any answer from such a source (ADR-0142).
-            if (source !== this.#source && error instanceof DOMException && error.name === 'AbortError') {
+            if (source !== this.#source && isA(error, 'DOMException') && error.name === 'AbortError') {
                 this.#refuseFind('sourceChanged');
                 return;
             }
             this.#setFindOutcome({ kind: 'none' });
             // Given up by whoever answers, who says why itself: nothing moves, and no "No match" is claimed for
             // cells nobody read (ADR-0055, ADR-0025).
-            if (error instanceof DOMException && error.name === 'AbortError') return;
+            if (isA(error, 'DOMException') && error.name === 'AbortError') return;
             throw error;
         });
         // Cancelled by an Escape: nothing moves, and no "No match" is claimed, as for a step given up.
@@ -8885,7 +8886,7 @@ export class GridView<Row> {
             this.#invalidate();
             // Given up by whoever answers, who says why itself: nothing moves, and no "no error" is claimed for cells
             // nobody read (ADR-0055's rule for a Find step).
-            if (error instanceof DOMException && error.name === 'AbortError') return;
+            if (isA(error, 'DOMException') && error.name === 'AbortError') return;
             throw error;
         });
         this.#pendStep(landed, stepping, () => {
@@ -9241,14 +9242,14 @@ export class GridView<Row> {
         const doc = this.#root.ownerDocument;
         const pressed = doc.activeElement;
         let lentTo: Element | null = null;
-        if (pressed instanceof HTMLButtonElement && popover.element.contains(pressed)) {
+        if (isA(pressed, 'HTMLButtonElement') && popover.element.contains(pressed)) {
             popover.panel.focusField();
             lentTo = doc.activeElement;
         }
         popover.panel.waitForReplace(true);
         this.#invalidate();
         const giveBack = (): void => {
-            if (!this.#destroyed && lentTo !== null && doc.activeElement === lentTo && pressed instanceof HTMLButtonElement && pressed.isConnected
+            if (!this.#destroyed && lentTo !== null && doc.activeElement === lentTo && isA(pressed, 'HTMLButtonElement') && pressed.isConnected
                 && !pressed.disabled) {
                 pressed.focus();
             }
@@ -9276,7 +9277,7 @@ export class GridView<Row> {
         }, (error: unknown) => {
             answered();
             // Given up by whoever answers, who says why itself (ADR-0240 section 11).
-            if (error instanceof DOMException && error.name === 'AbortError') return;
+            if (isA(error, 'DOMException') && error.name === 'AbortError') return;
             throw error;
         });
     }
@@ -9501,7 +9502,7 @@ export class GridView<Row> {
             list.asking.delete(page);
             if (pended !== undefined) this.#invalidate();
             // Given up by whoever answers, who says why itself: the list claims nothing about cells nobody read.
-            if (error instanceof DOMException && error.name === 'AbortError') {
+            if (isA(error, 'DOMException') && error.name === 'AbortError') {
                 if (pended === 'first' && this.#findAll === list) this.#dropFindAll();
                 else next();
                 return;
@@ -9846,7 +9847,7 @@ export class GridView<Row> {
             } catch (error) {
                 if (signal.aborted || this.#destroyed) return undefined;
                 // Given up by whoever answers, who says why itself (ADR-0240 section 11): nothing is written.
-                if (error instanceof DOMException && error.name === 'AbortError') return undefined;
+                if (isA(error, 'DOMException') && error.name === 'AbortError') return undefined;
                 // Said, and the failure itself left to surface, as a gather's is: the refusal is the user's, the error
                 // the Consumer's.
                 this.#refuse({ kind: 'copy', reason: 'rowsUnavailable' });
@@ -10128,9 +10129,9 @@ export class GridView<Row> {
         // waited for it is judged where the keyboard is going, since DOM focus is on nothing meanwhile.
         if (this.#imeKeyTold) {
             this.#imeKeyTold = false;
-            this.#focusEditor(next instanceof Element ? next : undefined);
+            this.#focusEditor(isA(next, 'Element') ? next : undefined);
         }
-        if (!(next instanceof Node) || !this.#root.contains(next)) {
+        if (!isA(next, 'Node') || !this.#root.contains(next)) {
             this.#tabReleased = false;
             this.#keyboardByPress = false;
         }
@@ -10177,13 +10178,13 @@ export class GridView<Row> {
         // decides where the keyboard goes (ADR-0010, ADR-0039).
         // The ▾ of the column menu standing is not elsewhere: its click closes that menu, as a toggle.
         const popover = this.#popover;
-        const toggle = popover?.kind === 'column' && event.target instanceof Element && this.#menuButtons.get(event.target) === popover.column;
-        if (popover !== undefined && !toggle && !(event.target instanceof Node && popover.element.contains(event.target))) {
+        const toggle = popover?.kind === 'column' && isA(event.target, 'Element') && this.#menuButtons.get(event.target) === popover.column;
+        if (popover !== undefined && !toggle && !(isA(event.target, 'Node') && popover.element.contains(event.target))) {
             this.#closePopover(false);
         }
         // A press anywhere on the rows or the header leaves an Interactive cell, and keeps its own meaning
         // (ADR-0037): the chosen button's paint goes even where the press moves nothing.
-        if (this.#interactive !== undefined && event.target instanceof Node && this.#scroller.contains(event.target)) {
+        if (this.#interactive !== undefined && isA(event.target, 'Node') && this.#scroller.contains(event.target)) {
             this.#interactive = undefined;
             this.#invalidate();
         }
@@ -10196,7 +10197,7 @@ export class GridView<Row> {
     readonly #onRootRelease = (event: MouseEvent): void => {
         if (event.target !== this.#rowMarks.headerBox) this.#headerMarkPress = undefined;
         if (event.target !== this.#markResult) this.#markResultPress = undefined;
-        if (!(event.target instanceof Node && this.#viewport.contains(event.target))) this.#markPress = undefined;
+        if (!(isA(event.target, 'Node') && this.#viewport.contains(event.target))) this.#markPress = undefined;
         // Control with the primary button raises the Context Menu as it is pressed on macOS, and none elsewhere: released,
         // it is no press a later contextmenu (a long touch, the menu key) was raised by. The secondary button's raises
         // it after its release on Windows, so that press stays noted, and so does one whose contextmenu a pending
@@ -10230,8 +10231,8 @@ export class GridView<Row> {
     // it — a full-width space, a character some IMEs commit at once — is carried as a composition's text is;
     // anything else — the browser's own undo, a drop — is not typing the grid takes, and goes.
     readonly #onKeyFieldInput = (event: Event): void => {
-        if (this.#composing || (event instanceof InputEvent && event.isComposing)) return;
-        if (event instanceof InputEvent && (event.inputType === 'insertText' || event.inputType === 'insertReplacementText')) {
+        if (this.#composing || (isA(event, 'InputEvent') && event.isComposing)) return;
+        if (isA(event, 'InputEvent') && (event.inputType === 'insertText' || event.inputType === 'insertReplacementText')) {
             this.#keyField.classList.add('ex-key-field-composing');
             this.#carryKeyFieldText();
         } else {
@@ -10557,12 +10558,12 @@ export class GridView<Row> {
         // A press on a ▾ is the button's: its click opens the menu, and it neither sorts nor drags. It never takes
         // the keyboard itself: an edit the click cannot commit keeps it in the editor (ADR-0034), and a menu the
         // click opens takes it from where it is.
-        if (event.target instanceof Element && (this.#menuButtons.has(event.target) || this.#groupToggles.has(event.target))) {
+        if (isA(event.target, 'Element') && (this.#menuButtons.has(event.target) || this.#groupToggles.has(event.target))) {
             event.preventDefault();
             return;
         }
         // A press on a grip begins a resize (ADR-0016); its click is the gesture's, never the header's.
-        const grip = event.target instanceof Element ? this.#grips.get(event.target) : undefined;
+        const grip = isA(event.target, 'Element') ? this.#grips.get(event.target) : undefined;
         if (grip !== undefined) {
             this.#beginResize(grip, event);
             return;
@@ -10632,7 +10633,7 @@ export class GridView<Row> {
         }
         // A ▾ carries its column's name, so a click that lands after the columns moved and before the header is
         // painted again acts on the column it showed, or on nothing once that column has gone (principle 6).
-        const menu = event.target instanceof Element ? this.#menuButtons.get(event.target) : undefined;
+        const menu = isA(event.target, 'Element') ? this.#menuButtons.get(event.target) : undefined;
         if (menu !== undefined && event.button === 0) {
             this.#toggleColumnMenu(menu);
             return;
@@ -10640,7 +10641,7 @@ export class GridView<Row> {
         // A toggle carries its group's id, so a click that lands after the groups changed acts on the group as it
         // shows now, or on nothing once the group draws no toggle (ADR-0400 section 5). An open edit is settled first,
         // as by a press on a header.
-        const toggled = event.target instanceof Element ? this.#groupToggles.get(event.target) : undefined;
+        const toggled = isA(event.target, 'Element') ? this.#groupToggles.get(event.target) : undefined;
         if (toggled !== undefined) {
             if (event.button !== 0 || !this.#commitEdit()) return;
             const group = this.#headerGroups.find(candidate => candidate.id === toggled);
@@ -10677,7 +10678,7 @@ export class GridView<Row> {
     // header's need and every value the grid holds, not only the painted rows, or a column fitted a moment ago
     // shows #### a few rows down; bounded by the declaration.
     readonly #onHeaderDoubleClick = (event: MouseEvent): void => {
-        const grip = event.target instanceof Element ? this.#grips.get(event.target) : undefined;
+        const grip = isA(event.target, 'Element') ? this.#grips.get(event.target) : undefined;
         const heard = this.#onColumnWidthChanged;
         if (grip === undefined || heard === undefined || this.#handedOver()) return;
         this.#answered += 1;
@@ -12397,7 +12398,7 @@ export class GridView<Row> {
         // which takes DOM focus off it, so it is given back once the rows stand (ADR-0020).
         const active = doc.activeElement;
         const edit = this.#edit;
-        const slotHeld = active instanceof HTMLElement && active !== this.#keyField && (edit === undefined || !this.#inEditor(edit, active))
+        const slotHeld = isA(active, 'HTMLElement') && active !== this.#keyField && (edit === undefined || !this.#inEditor(edit, active))
             && viewport.contains(active) ? active : undefined;
         // The Template slots this pass paints; every other is taken away after it (ADR-0020).
         const used = new Set<MountedTemplate<Row>>();
@@ -12536,7 +12537,7 @@ export class GridView<Row> {
         }
         // Moving a focused field blurs it: the editor taken into or out of the pinned anchor keeps the keyboard.
         const editing = this.#edit;
-        const editorHeld = editing !== undefined && doc.activeElement instanceof HTMLElement && this.#inEditor(editing, doc.activeElement)
+        const editorHeld = editing !== undefined && isA(doc.activeElement, 'HTMLElement') && this.#inEditor(editing, doc.activeElement)
             ? doc.activeElement : undefined;
         if (!editor.includes(this.#editorPinned)) this.#editorPinned.remove();
         let at: ChildNode | null = viewport.firstChild;
@@ -12630,7 +12631,7 @@ export class GridView<Row> {
     // DOM focus inside its root or on nothing (ADR-0204). A container hands it to its first enabled text field,
     // with its text selected, or else to its first enabled control.
     readonly #takeKeyboardFor = (control: HTMLElement): void => {
-        if (!(control instanceof HTMLElement)) {
+        if (!isA(control, 'HTMLElement')) {
             throw new TypeError('takeKeyboard is handed the element that takes the keyboard.');
         }
         // Content taken away since, or a grid gone, has nothing to hand the keyboard to.
@@ -12801,7 +12802,7 @@ export class GridView<Row> {
 
     // Whether `target` is the editor's: its own field, or anything in the box a Chrome draws it in.
     #inEditor(edit: OpenEdit<Row>, target: EventTarget | null): boolean {
-        return target instanceof Node && edit.element.contains(target);
+        return isA(target, 'Node') && edit.element.contains(target);
     }
 
     // The field an edit's text is typed in: the core's own, or the one a Chrome drew, once it has.
@@ -13144,15 +13145,15 @@ interface LetThroughPress {
 /** Whether `event` is a press the browser may start a drag from: the primary button's, on an element of the Input Root
  * marked draggable (ADR-0362). */
 function startsDrag(event: Event, inputRoot: HTMLElement): boolean {
-    if (!(event instanceof MouseEvent) || event.type !== 'mousedown' || event.button !== 0) return false;
-    const element = event.target instanceof Element ? event.target : null;
+    if (!isA(event, 'MouseEvent') || event.type !== 'mousedown' || event.button !== 0) return false;
+    const element = isA(event.target, 'Element') ? event.target : null;
     const draggable = element?.closest<HTMLElement>('[draggable="true"]');
     return draggable !== null && draggable !== undefined && inputRoot.contains(draggable);
 }
 
 /** The control a press on `target` focuses by its default: the nearest focusable element around it. */
 function pressedControl(target: EventTarget | null): HTMLElement | undefined {
-    if (!(target instanceof Element)) return undefined;
+    if (!isA(target, 'Element')) return undefined;
     const control = target.closest<HTMLElement>('input, textarea, select, button, [tabindex]');
     return control === null ? undefined : control;
 }
@@ -13161,7 +13162,7 @@ function pressedControl(target: EventTarget | null): HTMLElement | undefined {
  * as a Field List field's caption names its tick, before a focusable box around the press (ADR-0362). */
 function labelledControl(target: Element): HTMLElement | undefined {
     const label = target.closest('label');
-    return label?.control instanceof HTMLElement ? label.control : pressedControl(target);
+    return isA(label?.control, 'HTMLElement') ? label.control : pressedControl(target);
 }
 
 /** A cell's kind as `cellType` answered it, checked where it arrives: one that is not a kind is refused by name
@@ -13251,6 +13252,6 @@ function headerClass(align: GridColumn<unknown>['align'], pinned: boolean, mark:
 
 // The core's own editor, the field its edit's box is (ADR-0010).
 function builtInEditor(element: HTMLElement): HTMLInputElement {
-    if (!(element instanceof HTMLInputElement)) throw new Error('Internal: the built-in Cell Editor is an input.');
+    if (!isA(element, 'HTMLInputElement')) throw new Error('Internal: the built-in Cell Editor is an input.');
     return element;
 }

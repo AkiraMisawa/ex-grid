@@ -166,6 +166,57 @@ const noFieldHistory = {
     },
 };
 
+// A window's interfaces are that window's own: `value instanceof HTMLInputElement` asks the window the script runs in,
+// and a grid drawn in a window its page opened holds the other window's elements and hears its events. There the check
+// answers false for the very field the grid made, so the Cell Editor threw, and a guard on a press or a key answered
+// false without a word: a column menu that never opened (issue #577; ADR-0090's note of 2026-12-08). The grid's
+// packages ask the value instead, with `isA` (core/src/dom/any-window.ts).
+const browserInterface = /^(?:Node|Element|Document|DocumentFragment|ShadowRoot|CharacterData|Text|Comment|Attr|Range|Selection|Window|EventTarget|DOMException|DOMRect|DOMRectReadOnly|DataTransfer|File|FileList|Blob|(?:HTML|SVG|MathML)\w*Element|\w*Event)$/;
+
+/** The names a file declares or imports at its top: a class of the workspace's own that shares a browser interface's
+ * name (the core's `Selection`) is asked with `instanceof` as any class is. */
+function ownNames(program) {
+    const names = new Set();
+    for (const statement of program.body) {
+        const declared = statement.type === 'ExportNamedDeclaration' || statement.type === 'ExportDefaultDeclaration' ? statement.declaration : statement;
+        if (declared === null || declared === undefined) {
+            continue;
+        }
+        if (declared.type === 'ImportDeclaration') {
+            for (const specifier of declared.specifiers) {
+                names.add(specifier.local.name);
+            }
+        } else if ((declared.type === 'ClassDeclaration' || declared.type === 'FunctionDeclaration') && declared.id !== null) {
+            names.add(declared.id.name);
+        }
+    }
+    return names;
+}
+
+const noWindowBoundInstanceof = {
+    meta: {
+        type: 'problem',
+        docs: { description: 'An element or an event is asked what it is by its own interfaces, not by those of the window the script runs in.' },
+        messages: {
+            bound: '`instanceof {{name}}` asks the window this script runs in, and is false for every {{name}} of a window the page opened, where a grid can be drawn (issue #577). Ask the value: `isA(value, \'{{name}}\')` (core/src/dom/any-window.ts); where the value can only be this window\'s, disable this rule on the line with `-- <why>`.',
+        },
+        schema: [],
+    },
+    create(context) {
+        let own = new Set();
+        return {
+            Program(node) {
+                own = ownNames(node);
+            },
+            BinaryExpression(node) {
+                if (node.operator === 'instanceof' && node.right.type === 'Identifier' && browserInterface.test(node.right.name) && !own.has(node.right.name)) {
+                    context.report({ node: node.right, messageId: 'bound', data: { name: node.right.name } });
+                }
+            },
+        };
+    },
+};
+
 const directive = /^\s*(?:oxlint|eslint)-disable(?:-next-line|-line)?\b/;
 
 const disableStatesWhy = {
@@ -205,5 +256,6 @@ export default {
         'disable-states-why': disableStatesWhy,
         'no-script-edit': noScriptEdit,
         'no-field-history': noFieldHistory,
+        'no-window-bound-instanceof': noWindowBoundInstanceof,
     },
 };

@@ -151,7 +151,14 @@ export function useMenuItems(context: GridMenuSlotContext): (index: number) => M
 
 /** Whether an event happened inside the item it reached, in the page and not only in React's tree. */
 function within(event: SyntheticEvent): boolean {
-    return event.target instanceof Node && event.currentTarget instanceof Node && event.currentTarget.contains(event.target);
+    return isNode(event.target) && isNode(event.currentTarget) && event.currentTarget.contains(event.target);
+}
+
+/** Whether what an event names is a node, of whichever window: a grid drawn in a window its page opened holds that
+ * window's nodes, which the `Node` of the window this script runs in does not know (issue #577). Of everything an
+ * event reaches, only a node has a node type. */
+function isNode(target: EventTarget): target is Node {
+    return 'nodeType' in target;
 }
 
 /** What {@link useFilterPanel} hands a filter panel's contents. */
