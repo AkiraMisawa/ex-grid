@@ -360,9 +360,9 @@ export interface GridOptions<Row> extends CellPaintOptions<Row>, FormulaBarOptio
      * is shown below the cell until the Focus moves or the pointer leaves the grid; `undefined` or an empty
      * sentence shows nothing. It is drawn as an error's where `cellState` answers `'error'` for the cell, and as a
      * plain description of it otherwise, so a message meant as an error needs its cell in that state. While an edit
-     * is open its own message outranks it. While this is not given the grid does not hear the pointer move for it. It may answer later, as Blazor's ExGrid does across the circuit
-     * (ADR-0380 section 5): the message opens once answered, if its cell is still the one settled on, and the grid
-     * is not settled meanwhile.
+     * is open its own message outranks it. While this is not given the grid does not hear the pointer move for it.
+     * It may answer later, as Blazor's ExGrid does across the circuit (ADR-0380 section 5): the message opens once
+     * answered, if its cell is still the one settled on, and the grid is not settled meanwhile.
      */
     readonly cellMessage?: (row: Row, column: GridColumn<Row>) => string | undefined | PromiseLike<string | undefined>;
     /**
@@ -12737,7 +12737,8 @@ export class GridView<Row> {
         if (shown !== undefined && (this.#rowAt(shown.cell.row)?.row !== shown.row || this.#columns[shown.cell.column]?.column.name !== shown.column)) {
             this.#shownMessage = undefined;
         }
-        // An editor's cell is asked about by the row the Window holds there, as its verdict is (ADR-0034).
+        // An editor's message names the row the Window holds at its cell, or the row it opened on once the Window
+        // holds none there, as its verdict is judged against (ADR-0034).
         const said = edit === undefined ? this.#shownMessage
             : edit.error === undefined ? undefined : { cell: edit.cell, text: edit.error, row: this.#rowAt(edit.cell.row)?.row ?? edit.openedOn };
         if (said === undefined || geometry === undefined || visible === undefined || this.#editorAway(said.cell, visible)) {
