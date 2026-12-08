@@ -656,7 +656,9 @@ nobody had asked for. What that means when writing a test:
   `ResizeObserver` loop through density changes and window resizes, heard as `error` events
   on `window`, which Chrome does not send to the console (CON-4), Visual Tokens recolour from
   an ancestor (UX-5), nothing under the Viewport animates (UX-6), forced colors keep every
-  Cell State and Row Kind tellable without their grounds, each required on `/cells` (UX-7), a Stale or
+  Cell State and Row Kind tellable without their grounds, each required on `/cells` (UX-7), a cell's
+  message painted in the error colour for an Error cell alone, and as a description in the header's text for a
+  Stale, a Missing and a Modified one, on `/cells?messages=1` (ED-17d), a Stale or
   Error state outranks a theme's tone colour on `/tones` (ADR-0006/0029), the Modified mark a
   triangle in the corner alone, in its token's colour, a pinned one still sticky (UX-20), the dark
   scheme stays readable (UX-8), the LTR island inside an RTL page (DIR-2), an Arabic value

@@ -255,6 +255,90 @@ describe('a flagged cell\'s message', () => {
     });
 });
 
+// The box's classes: `ex-message` alone is a description's, and `ex-message-error` beside it an error's.
+const look = (root: HTMLElement): string => q(root, '.ex-message').className;
+
+describe('a message\'s look follows what it is (ADR-0034, issue #579)', () => {
+    it.each(['normal', 'stale', 'missing', 'modified'] as const)(
+        'ADR-0034: the message of a cell in the %s state describes it, and is not drawn as an error\'s', async state => {
+            const { root, told } = mount({
+                columns, rows: trades(20), rowHeight: 24, viewportHeight: 480, cellState: () => state, cellMessage: () => 'Set by you.',
+            });
+            await painted();
+            click(root, 130, 5);
+            await painted();
+            told.clock.advance(300);
+            await painted();
+            expect([shown(root), look(root)]).toEqual(['Set by you.', 'ex-message']);
+        });
+
+    it('ADR-0034: a grid that answers no Cell State draws a message as a description', async () => {
+        const { root, told } = mount({ columns, rows: trades(20), rowHeight: 24, viewportHeight: 480, cellMessage: () => 'Set by you.' });
+        await painted();
+        mouse(root, 'mousemove', 150, 50);
+        told.clock.advance(300);
+        await painted();
+        expect([shown(root), look(root)]).toEqual(['Set by you.', 'ex-message']);
+    });
+
+    it('ADR-0034: the message of a cell in Error is drawn as an error\'s, cell by cell, by the Focus and by a rest alike', async () => {
+        const { root, told } = mount({
+            columns, rows: trades(20), rowHeight: 24, viewportHeight: 480,
+            cellState: (_row, column) => (column.name === 'Notional' ? 'error' : 'modified'), cellMessage: (_row, column) => `About ${column.name}.`,
+        });
+        await painted();
+        click(root, 130, 5);
+        await painted();
+        told.clock.advance(300);
+        await painted();
+        expect([shown(root), look(root)]).toEqual(['About Notional.', 'ex-message ex-message-error']);
+        // The next cell's message takes the same box: no error's look is left on a description.
+        click(root, 10, 5);
+        await painted();
+        told.clock.advance(300);
+        await painted();
+        expect([shown(root), look(root)]).toEqual(['About Book.', 'ex-message']);
+        mouse(root, 'mousemove', 150, 50);
+        told.clock.advance(300);
+        await painted();
+        expect([shown(root), look(root)]).toEqual(['About Notional.', 'ex-message ex-message-error']);
+    });
+
+    it('ADR-0034: a Reject is drawn as an error\'s whatever its cell wears, and the description that follows it is not', async () => {
+        const editable = columns.map(column => ({ ...column, editable: true, validate: () => ({ kind: 'reject', message: 'not a number' }) as const }));
+        const { root, told } = mount({
+            columns: editable, rows: trades(20), rowHeight: 24, viewportHeight: 480, cellState: () => 'modified', cellMessage: () => 'Set by you.',
+            onEdit: () => undefined,
+        });
+        await painted();
+        click(root, 130, 5);
+        await painted();
+        key(q(root, '.ex-key-field'), 'F2');
+        await painted();
+        key(q(root, '.ex-editor'), 'Enter');
+        await painted();
+        expect([shown(root), look(root)]).toEqual(['not a number', 'ex-message ex-message-error']);
+        key(q(root, '.ex-editor'), 'Escape');
+        told.clock.advance(300);
+        await painted();
+        expect([shown(root), look(root)]).toEqual(['Set by you.', 'ex-message']);
+    });
+
+    it('ADR-0034: a new Cell State lookup under a message that stands redraws its box, as it repaints the cell (ADR-0006)', async () => {
+        const options = { columns, rows: trades(20), rowHeight: 24, viewportHeight: 480, cellMessage: (): string => 'Above the limit.' };
+        const { root, view, told } = mount({ ...options, cellState: () => 'stale' });
+        await painted();
+        click(root, 130, 5);
+        await painted();
+        told.clock.advance(300);
+        await painted();
+        expect(look(root)).toBe('ex-message');
+        view.update({ ...options, cellState: () => 'error' });
+        await painted();
+        expect([shown(root), look(root)]).toEqual(['Above the limit.', 'ex-message ex-message-error']);
+    });
+});
+
 const rules = (): GridRuleset<Trade> => new GridRuleset<Trade>()
     .column('Notional', (_row, text) => (Number(text) < 0 ? { kind: 'flag', message: 'negative' } : { kind: 'accept' }))
     .row(row => (row.book === 'Book-1' ? [{ column: 'Book', message: 'book closed' }] : []));

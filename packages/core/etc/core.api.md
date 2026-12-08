@@ -777,6 +777,7 @@ export interface GridCellEditorSlotContext {
 
 // @public
 export interface GridCellMessageSlotContext {
+    readonly cellState: CellState;
     readonly close: () => void;
     readonly column: string;
     readonly editorError: boolean;

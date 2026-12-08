@@ -247,7 +247,9 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
 
     /// <summary>A cell's message, asked for by (row, column) (ADR-0034):
     /// asked of .NET at the moment a popover would open, once the Focus or the pointer has settled on the cell,
-    /// never while painting (ED-17), and the popover opens once it has answered. Null means nothing opens.</summary>
+    /// never while painting (ED-17), and the popover opens once it has answered. Null means nothing opens.
+    /// The message is drawn as an error's where <see cref="CellState"/> answers <c>Error</c> for the cell, and as a
+    /// plain description of it otherwise, so a message meant as an error needs its cell in that state.</summary>
     [Parameter] public Func<TRow, GridColumn<TRow>, string?>? CellMessageOf { get; set; }
 
     /// <summary>

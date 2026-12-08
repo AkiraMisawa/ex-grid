@@ -73,6 +73,8 @@ describe('a cell\'s message slot', () => {
         await painted();
         const message = q(root, '.ex-message');
         expect([message.getAttribute('role'), message.textContent, last(drawn).editorError]).toEqual(['tooltip', 'Notional: out of range', false]);
+        // No Cell State is answered here, so the cell is in none.
+        expect(last(drawn).cellState).toBe('normal');
         last(drawn).close();
         await painted();
         expect([root.querySelector('.ex-message'), drawn.cleanups]).toEqual([null, 1]);
@@ -84,6 +86,23 @@ describe('a cell\'s message slot', () => {
         click(root, 10, 101);
         await painted();
         expect([root.querySelector('.ex-message'), drawn.cleanups]).toEqual([null, 2]);
+    });
+
+    it('ADR-0034: the contents are handed the cell\'s state, so they tell an error\'s message from a description, and another state mounts them again (issue #579)', async () => {
+        const { drawn, slot } = plain<GridCellMessageSlotContext>(context => `${context.cellState}: ${context.message}`);
+        const options = { columns, rows: trades(20), rowHeight: 24, viewportHeight: 480, cellMessage: (): string => 'Set by you.', chrome: { cellMessage: slot } };
+        const { root, view, told } = mount({ ...options, cellState: (_row, column) => (column.name === 'Notional' ? 'modified' : 'normal') });
+        await painted();
+        click(root, 130, 53);
+        await painted();
+        told.clock.advance(300);
+        await painted();
+        expect([q(root, '.ex-message').className, q(root, '.ex-message').textContent, last(drawn).editorError])
+            .toEqual(['ex-message', 'modified: Set by you.', false]);
+        view.update({ ...options, cellState: () => 'error' });
+        await painted();
+        expect([q(root, '.ex-message').className, q(root, '.ex-message').textContent, drawn.contexts.length, drawn.cleanups])
+            .toEqual(['ex-message ex-message-error', 'error: Set by you.', 2, 1]);
     });
 
     it('ADR-0034: a Reject is drawn as the editor\'s error, which describes the editor; its close leaves it, and Escape takes it away', async () => {
@@ -104,6 +123,8 @@ describe('a cell\'s message slot', () => {
         const message = q(root, '.ex-message');
         expect([message.textContent, last(drawn).editorError, q(root, 'input.ex-editor').getAttribute('aria-describedby')])
             .toEqual(['\'a\' is not a number', true, message.id]);
+        // The Reject is the editor's; its cell is in no state of its own, and the box is an error's all the same.
+        expect([last(drawn).cellState, message.className]).toEqual(['normal', 'ex-message ex-message-error']);
         last(drawn).close();
         await painted();
         expect(q(root, '.ex-message').textContent).toBe('\'a\' is not a number');
