@@ -119,7 +119,7 @@ public class CsvReadCaseTests
                 Header = (string?)column["header"],
                 Position = (int?)column["position"],
                 Caption = (string?)column["caption"],
-                Culture = column["culture"] is { } culture ? CultureInfo.GetCultureInfo((string)culture!) : null,
+                Culture = column["culture"] is { } culture ? HeldCultures.Named((string)culture!) : null,
                 DecimalPoint = (string?)column["decimalPoint"],
                 ThousandsSeparator = (string?)column["thousandsSeparator"],
                 DateFormats = Texts(column["dateFormats"]),

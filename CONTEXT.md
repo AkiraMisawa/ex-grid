@@ -379,9 +379,18 @@ _Avoid_: locale data, CLDR data (the table is one reading of it), culture cache
 **Held Culture**:
 A culture the Culture Table has an entry for. It is read by its name: what a number, a currency amount,
 a percentage, a date and a time are written with comes from the table, whatever the machine's ICU, the
-browser's `Intl` or the culture object given holds. Any other culture's conventions are the machine's.
+browser's `Intl` or the culture object given holds, and from the Culture Conventions its name carries
+where it carries some. Any other culture's conventions are the machine's.
 _Avoid_: supported culture (a culture that is not held still works under C#, as the machine has it),
 pinned culture, built-in culture
+
+**Culture Conventions**:
+A Consumer's own number and date conventions for a Held Culture: data in the Culture Table's shape that
+holds only the members to change. They travel in the culture's name, a BCP 47 tag whose private-use
+part holds them, so every reader of the culture reads them or refuses the name
+([ADR-0511](./docs/adr/0511-a-held-culture-takes-a-consumers-own-conventions-and-carries-them-in-its-name.md)).
+_Avoid_: culture override, custom culture (.NET's word for one registered with the system), locale
+settings, format options
 
 **Change Batch**:
 The records added, the records changed and the keys removed since one version of the data, applied

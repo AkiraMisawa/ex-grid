@@ -8,6 +8,7 @@
 // dragged it marks a target in Rows or Columns where the layout the drop would make passes the leaf cap
 // (ADR-0370 section 3). The mark is a hint from the counts, never a refusal: the drop is asked as any other.
 
+import { machineLocale } from '@ex-grid/data';
 import {
     formatPivotCount, isValuesPseudoField, moveEntry, pivotLeafBound, placeField, placementOf, placementsIn, placesField, removeEntry,
     tickField, untickField, valuesPseudoField, type PivotArea, type PivotEntry, type PivotField, type PivotItemCounts, type PivotLayout,
@@ -168,7 +169,7 @@ interface FieldItem {
 
 /** Text lowered for the search as the pivot's locale lowers it, never as the host's (ADR-0370 section 10). */
 export function lowered(text: string, locale: string): string {
-    return locale === 'invariant' ? text.toLowerCase() : text.toLocaleLowerCase(locale);
+    return locale === 'invariant' ? text.toLowerCase() : text.toLocaleLowerCase(machineLocale(locale));
 }
 
 interface AreaElements {

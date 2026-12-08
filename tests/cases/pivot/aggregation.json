@@ -400,6 +400,21 @@
       }
     },
     {
+      "name": "ADR-0511: a Value Field's number format, under a culture with a Consumer's own group separator",
+      "layout": {
+        "rows": [{"field": "Region"}],
+        "values": [{"field": "Amount", "aggregation": "sum", "numberFormat": "#,##0.00"}, {"field": "Amount", "aggregation": "sum", "numberFormat": "N1"}]
+      },
+      "data": "sales",
+      "locale": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-e4rh27i",
+      "records": [["East", "Apples", {"date": "2026-01-10"}, {"decimal": "1234.5"}, {"integer": "10"}, true]],
+      "expect": {
+        "headers": ["Row Labels", "Sum of Amount", "Sum of Amount2"],
+        "lines": ["i East || 1'234.50 | 1'234.5", "t Grand Total || 1'234.50 | 1'234.5"],
+        "spans": []
+      }
+    },
+    {
       "name": "ADR-0060/0061: a number format that cannot be used, or would run away, is refused: \"N999999999\"",
       "layout": {"values": [{"field": "Amount", "aggregation": "sum", "numberFormat": "N999999999"}]},
       "data": "sales",

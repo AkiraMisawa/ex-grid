@@ -37,7 +37,8 @@ public sealed record PivotReportSettings
     public static PivotReportSettings Invariant { get; } = new();
     /// <summary>How long data-change evidence must remain available for cells first requested after the change.</summary>
     public TimeSpan ChangeHighlightDuration { get; init; } = TimeSpan.FromSeconds(1);
-    /// <summary>The .NET culture name; the empty name is invariant.</summary>
+    /// <summary>The culture's name as <see cref="ExGrid.Data.HeldCultures.NameOf"/> gives it: the .NET culture name, which carries a
+    /// Consumer's own conventions where the culture has some (ADR-0511); the empty name is invariant.</summary>
     public string CultureName { get; init; } = "";
     /// <summary>Resolved word overrides, by PivotWords or PivotDateWords identifier.</summary>
     public IReadOnlyDictionary<string, string> Words { get; init; } = new Dictionary<string, string>();
@@ -53,12 +54,12 @@ public sealed record PivotReportSettings
         foreach (var id in PivotWords.Ids.Concat(PivotDateWords.Ids))
             if (options.Label?.Invoke(id) is { } word)
                 words[id] = word;
-        return new() { CultureName = options.Culture.Name, Words = words };
+        return new() { CultureName = ExGrid.Data.HeldCultures.NameOf(options.Culture), Words = words };
     }
     /// <summary>These explicit settings as local engine options.</summary>
     public PivotOptions ToOptions() => new()
     {
-        Culture = CultureInfo.GetCultureInfo(CultureName),
+        Culture = ExGrid.Data.HeldCultures.Named(CultureName),
         Label = id => Words.TryGetValue(id, out var word) ? word : null,
     };
 }
@@ -193,7 +194,7 @@ public sealed record PivotReportMetadata(PivotReportVersion Version, string Sour
     /// again.</summary>
     public IReadOnlyList<PivotReportVersion> ChangeMarks { get; init; } = [];
     /// <summary>The explicitly selected culture.</summary>
-    [JsonIgnore] public CultureInfo Culture => ExGrid.Data.HeldCultures.Of(CultureInfo.GetCultureInfo(Settings.CultureName));
+    [JsonIgnore] public CultureInfo Culture => ExGrid.Data.HeldCultures.Of(ExGrid.Data.HeldCultures.Named(Settings.CultureName));
     /// <summary>Whether the layout asks for no report.</summary>
     [JsonIgnore] public bool IsEmpty => Layout.Rows.Count == 0 && Layout.Columns.Count == 0 && Layout.Values.Count == 0;
 

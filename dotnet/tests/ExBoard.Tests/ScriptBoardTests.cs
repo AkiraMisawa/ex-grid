@@ -511,4 +511,14 @@ public sealed class ScriptBoardTests : BunitContext
         Assert.Equal([new PivotFieldItem("day", PivotItemKey.Date(new DateTime(2026, 10, 16)))], items.Column);
         Assert.Equal("""[{"desk":"FX","pnl":12345678901234567890.25},{"desk":"Rates","pnl":null}]""", answer);
     }
+
+    [Fact] // ADR-0511: the Board tells its Script Core the culture by the name that carries a Consumer's own conventions
+    public void ADR0511_the_locale_carries_the_cultures_own_conventions()
+    {
+        var culture = HeldCultures.With(System.Globalization.CultureInfo.GetCultureInfo("de-CH"), new() { Number = new() { Group = "'" } });
+        Draw(new Dictionary<string, Snapshot> { ["trades"] = Trades("""[{"desk": "Rates", "day": "2026-10-19"}]""") }, ps => ps.Add(p => p.Culture, culture));
+
+        var options = Parsed(Assert.Single(_module.Invocations["attach"]).Arguments[2]).GetProperty("options");
+        Assert.Equal("de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-e4rh27i", options.GetProperty("locale").GetString());
+    }
 }

@@ -325,4 +325,29 @@ public class CultureTests
         Assert.Equal(typed, format.LocalCode(info));
         Assert.Equal(shown, Shown(sheet, format));
     }
+
+    /// <summary>A culture that carries a Consumer's own conventions, as <c>ExGrid.Data</c>'s <c>HeldCultures.With</c>
+    /// makes one: .NET's de-DE by its name, which writes itself as the name that carries the conventions. The engine
+    /// references no package, so it knows one by that alone (ADR-0511 section 2).</summary>
+    private sealed class Carrying() : CultureInfo("de-DE")
+    {
+        internal const string Written = "de-DE-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-e4rh27i";
+
+        public override string ToString() => Written;
+    }
+
+    [Fact] // ADR-0511 section 4: the engine refuses a culture that carries a Consumer's own conventions, by name, wherever it takes one
+    public void A_culture_with_its_own_conventions_is_refused_by_name()
+    {
+        var culture = new Carrying();
+        const string Saying = $"The culture '{Carrying.Written}' carries a Consumer's own conventions, which a Sheet does not read yet (ADR-0511, section 4).";
+
+        Assert.Equal(Saying, Assert.Throws<NotSupportedException>(() => new Sheet(culture)).Message);
+        Assert.Equal(Saying, Assert.Throws<NotSupportedException>(() => new Workbook(culture)).Message);
+        Assert.Equal(Saying, Assert.Throws<NotSupportedException>(() => NumberFormat.BuiltInCurrency(culture)).Message);
+        Assert.Equal(Saying, Assert.Throws<NotSupportedException>(() => new SheetDocument(culture, "Sheet1", [])).Message);
+        // A clone, read-only or not, is refused as the culture is, and the plain culture is read as before.
+        Assert.Throws<NotSupportedException>(() => new Sheet(CultureInfo.ReadOnly(culture)));
+        Assert.Equal(".", new Sheet(CultureInfo.GetCultureInfo("de-DE")).Culture.NumberFormat.NumberGroupSeparator);
+    }
 }

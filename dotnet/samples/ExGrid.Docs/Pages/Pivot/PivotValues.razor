@@ -70,7 +70,9 @@
     <DocsSection Title="Number formats and ####">
         <p>
             <code>NumberFormat</code> is a .NET format string, applied under the report's <code>Culture</code>:
-            <code>#,##0</code>, <code>#,##0.00</code>, <code>0.0%</code>. Without one a value is shown in
+            <code>#,##0</code>, <code>#,##0.00</code>, <code>0.0%</code>. A Held Culture's separators, digits and
+            symbols are the family's Culture Table's, and where your users write one another way the culture takes
+            <a href="data#your-own-conventions-for-a-culture">conventions of your own</a>, which the report then writes. Without one a value is shown in
             General as Excel's PivotTable shows it: at most eleven characters besides a minus sign, whatever the
             column's width, so √2 reads <code>1.414213562</code> and a sum with twelve or more integer digits
             <code>1.23457E+11</code>. Its minus sign is <code>-</code> in every culture. A field's

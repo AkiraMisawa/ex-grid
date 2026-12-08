@@ -316,7 +316,7 @@ internal static class PivotCases
         var locale = (string)Inherited(file, entry, "locale")!;
         return new PivotOptions
         {
-            Culture = locale == "invariant" ? CultureInfo.InvariantCulture : CultureInfo.GetCultureInfo(locale),
+            Culture = locale == "invariant" ? CultureInfo.InvariantCulture : ExGrid.Data.HeldCultures.Named(locale),
             Label = Words(Inherited(file, entry, "words")),
         };
     }

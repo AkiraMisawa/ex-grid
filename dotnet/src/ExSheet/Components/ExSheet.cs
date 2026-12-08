@@ -333,6 +333,7 @@ public sealed partial class ExSheet : ComponentBase, IAsyncDisposable
             _initialised = true;
             _cultureParameter = Culture;
             _culture = Culture ?? CultureInfo.CurrentCulture;
+            RefuseConventions(_culture);
             _documentParameter = document;
             _documentJson = JsonOf(document);
             _documentOwed = document is not null;
@@ -606,6 +607,15 @@ public sealed partial class ExSheet : ComponentBase, IAsyncDisposable
         json.WriteBoolean("circuit", !OperatingSystem.IsBrowser());
         json.WriteEndObject();
     });
+
+    /// <summary>Refuses a culture that carries a Consumer's own conventions, by name, as both Sheet engines do
+    /// (ADR-0511 section 4): the Sheet would be told the culture's name alone, and show the Culture Table's.</summary>
+    private static void RefuseConventions(CultureInfo culture)
+    {
+        var name = global::ExGrid.Data.HeldCultures.NameOf(culture);
+        if (name != culture.Name)
+            throw new NotSupportedException($"The culture '{name}' carries a Consumer's own conventions, which a Sheet does not read yet (ADR-0511, section 4).");
+    }
 
     private static void WriteDocument(Utf8JsonWriter json, string? document)
     {

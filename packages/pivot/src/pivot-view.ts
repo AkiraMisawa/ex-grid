@@ -10,6 +10,7 @@
 // gathered, and asked for at most once per interval, which decides when the newest data reaches the screen, never
 // which data it is.
 
+import { machineLocale } from '@ex-grid/data';
 import {
     CellTextMetrics, GridPresentationDefaults, gridTextGeometry, type GridColumnWidthChange, type GridDensity, type GridHandle, type GridOptions,
     type GridSelection, type GridTextGeometry, type GridTextOptions,
@@ -1259,7 +1260,7 @@ export class PivotView {
         const today = new Date().toDateString() === at.toDateString();
         const key = `${this.#shownAt} ${this.#locale} ${today ? 'today' : 'before'}`;
         if (this.#asOfSaid?.key !== key) {
-            const text = new Intl.DateTimeFormat(this.#locale, today ? { timeStyle: 'medium' } : { dateStyle: 'short', timeStyle: 'medium' }).format(at);
+            const text = new Intl.DateTimeFormat(machineLocale(this.#locale), today ? { timeStyle: 'medium' } : { dateStyle: 'short', timeStyle: 'medium' }).format(at);
             this.#asOfSaid = { key, text };
         }
         return this.#asOfSaid.text;

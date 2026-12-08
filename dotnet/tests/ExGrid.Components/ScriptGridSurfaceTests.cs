@@ -441,4 +441,20 @@ public class ScriptGridSurfaceTests : BunitContext
         public IReadOnlyList<ChromeStylesheet> Stylesheets { get; } = [new("acme-grid.css", Stamp)];
 
     }
+
+    [Fact] // ADR-0511: the grid tells its Script Core the culture by the name that carries a Consumer's own conventions
+    public void ADR0511_the_locale_carries_the_current_cultures_own_conventions()
+    {
+        var before = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = HeldCultures.With(CultureInfo.GetCultureInfo("de-CH"), new() { Number = new() { Group = "'" } });
+            Grid();
+            Assert.Equal("de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-e4rh27i", Attached().GetProperty("options").GetProperty("locale").GetString());
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
+    }
 }

@@ -90,5 +90,5 @@ public class PivotValueCaseTests
     }
 
     private static CultureInfo Culture(string locale)
-        => locale == "invariant" ? CultureInfo.InvariantCulture : CultureInfo.GetCultureInfo(locale);
+        => locale == "invariant" ? CultureInfo.InvariantCulture : ExGrid.Data.HeldCultures.Named(locale);
 }

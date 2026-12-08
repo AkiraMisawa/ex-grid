@@ -1,0 +1,40 @@
+@using ExGrid.Data
+@using ExPivot.Components
+@using ExPivot.Engine
+
+<label>
+    <input type="checkbox" @bind="_own" />
+    This desk's own conventions
+</label>
+
+<div class="mt-3">
+    <ExPivot Source="_source" @bind-Layout="_layout" Culture="Culture" ShowFieldList="false" ViewportHeight="200" />
+</div>
+<p class="mt-3">The culture's name, as the pivot's Script Core is told it: <code style="word-break: break-all">@HeldCultures.NameOf(Culture)</code></p>
+
+@code {
+    private static readonly CultureInfo Swiss = CultureInfo.GetCultureInfo("de-CH");
+
+    // Only the members to change, under the Culture Table's names. Everything else stays the table's.
+    private static readonly CultureInfo Desk = HeldCultures.With(Swiss, new()
+    {
+        Number = new() { Group = "'", CurrencyGroup = "'", CurrencySymbol = "Fr." },
+    });
+
+    private readonly PivotSource _source = PivotSource.From(Holdings.Sample(), Holdings.Fields);
+
+    private PivotLayout _layout = new()
+    {
+        Rows = [new PivotFieldPlacement("Custodian")],
+        Values =
+        [
+            new PivotValueField("MarketValue", PivotAggregation.Sum) { NumberFormat = "#,##0.00" },
+            new PivotValueField("MarketValue", PivotAggregation.Sum) { NumberFormat = "C2", Caption = "As currency" },
+        ],
+    };
+
+    private bool _own;
+
+    // A culture like any other: passed wherever one is taken, or set as the current culture.
+    private CultureInfo Culture => _own ? Desk : Swiss;
+}

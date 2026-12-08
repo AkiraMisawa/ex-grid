@@ -36,7 +36,8 @@ internal static class HeldCulture
     /// <b>by its name</b>: the answer is a read-only culture of that name whose number and date conventions are
     /// the Culture Table's, whatever the given object or the machine holds. Any other culture is answered as
     /// it was given: the invariant culture, a culture the table does not hold, and a culture given another
-    /// calendar than the Gregorian, which the table does not describe.
+    /// calendar than the Gregorian, which the table does not describe. A culture that carries a Consumer's own
+    /// conventions (ADR-0511) is answered with them, whatever was changed on the object since.
     /// </summary>
     internal static CultureInfo Of(CultureInfo culture)
     {
@@ -53,17 +54,19 @@ internal static class HeldCulture
 
     private static CultureInfo Resolve(CultureInfo culture)
     {
+        // A culture that carries a Consumer's own conventions (ADR-0511) is read by the name it carries them in.
+        if (ConventionsName.Of(culture) is { } carried) return CulturesWithConventions.Read(carried);
         var name = culture.Name;
         if (name.Length == 0 || !HeldCultureTable.Cultures.TryGetValue(name, out var held)) return culture;
         if (culture.DateTimeFormat.Calendar is not GregorianCalendar) return culture;
-        return Read.GetOrAdd(name, static (key, conventions) => Held(key, conventions), held);
+        return Read.GetOrAdd(name, static (key, conventions) => Held((CultureInfo)CultureInfo.GetCultureInfo(key).Clone(), conventions), held);
     }
 
     // The machine's culture of that name gives what the table does not hold (its comparison of text, its casing,
     // its era's name); every number convention, and every date convention .NET lets be set, is the table's.
-    private static CultureInfo Held(string name, HeldCultureConventions held)
+    /// <summary><paramref name="culture"/>, which can still be written to, with <paramref name="held"/> as its conventions, read-only.</summary>
+    internal static CultureInfo Held(CultureInfo culture, HeldCultureConventions held)
     {
-        var culture = (CultureInfo)CultureInfo.GetCultureInfo(name).Clone();
         culture.NumberFormat = NumberOf(held.Number);
         Write(culture.DateTimeFormat, held.Date);
         return CultureInfo.ReadOnly(culture);

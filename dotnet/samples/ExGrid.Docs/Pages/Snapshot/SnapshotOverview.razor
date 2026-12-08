@@ -199,8 +199,8 @@ const { before, after, removed, added: brought } = applyChangeBatch(snapshot, ba
             <li>
                 <b>A Held Culture is read by its name.</b> <code>HeldCultures.Of(culture)</code> answers the culture the
                 family reads, and every C# member that takes a <code>CultureInfo</code> applies it. The conventions of
-                the object you pass are not read: a de-CH culture whose separators you changed is read as de-CH. A way
-                to put your own conventions over a culture's is planned and not yet there.
+                the object you pass are not read: a de-CH culture whose separators you changed is read as de-CH. To change
+                a Held Culture's conventions, give it <a href="data#your-own-conventions-for-a-culture">your own</a>.
             </li>
             <li>
                 <b>Any other culture is the machine's</b>, as you gave it: one the table does not hold
@@ -261,8 +261,72 @@ const { before, after, removed, added: brought } = applyChangeBatch(snapshot, ba
         </DocsExample>
     </DocsSection>
 
+    <DocsSection Title="Your own conventions for a culture">
+        <p>
+            The table is CLDR's data as .NET read it once, and for most Held Cultures nobody has compared it with
+            what the culture's own users expect. Where your users write a convention another way, give the culture
+            <b>your own conventions</b>: the table's two parts, <code>number</code> and <code>date</code>, holding
+            only the members to change, under the table's own names. It is the same data on both platforms.
+        </p>
+        <ul>
+            <li>
+                <b>In C#</b>, <code>HeldCultures.With(culture, conventions)</code> answers a read-only
+                <code>CultureInfo</code>. Pass it wherever the family takes a culture (<code>FormatCode.Format</code>,
+                a CSV column's culture, <code>PivotOptions.Culture</code>, a component's <code>Culture</code>), or set
+                it as the current culture, which ExGrid reads. Every reader takes the members you gave and the
+                table's for the rest, and a Blazor component tells its Script Core, so the screen shows them too.
+            </li>
+            <li>
+                <b>In TypeScript</b>, <code>localeWith(locale, conventions)</code> of <code>@@ex-grid/data</code>
+                answers a locale: a string to pass wherever a <code>locale</code> or a <code>culture</code> is taken.
+            </li>
+            <li>
+                <b>The conventions travel in the culture's name.</b> The locale <code>localeWith</code> answers is the
+                Held Culture's name with a BCP 47 private-use part that holds the conventions, and the culture
+                <code>With</code> answers writes itself (<code>ToString()</code>) as the same name, while its
+                <code>Name</code> stays the Held Culture's. So no reader can be handed the culture and miss the
+                conventions. The name is long and is not for showing. <code>HeldCultures.NameOf(culture)</code> and
+                <code>HeldCultures.Named(name)</code> take a culture to its name and back, for a name you send
+                between a server and a browser yourself. Handed the name directly, .NET and <code>Intl</code> read
+                the plain culture and drop the conventions without a word: give <code>Intl</code>
+                <code>machineLocale(locale)</code> instead.
+            </li>
+            <li>
+                <b>What is refused</b>, by <code>With</code> and by <code>localeWith</code> alike, naming the member:
+                a culture the table does not hold, and the invariant culture; a digit in a separator or a sign; a
+                decimal separator equal to its group separator; an empty text, but for a group separator and the
+                currency symbol; a list that is not seven day names or twelve month names; a short date pattern
+                that names no year, month or day.
+            </li>
+            <li>
+                <b>A month's name beside a day follows its name</b> where the culture has no form of its own for it:
+                under en-US, <code>months</code> alone changes <code>March 2026</code> and <code>5 March 2026</code>.
+                Where it has one (ru-RU's genitive names, de-DE's abbreviated ones), give
+                <code>genitiveMonths</code> or <code>abbreviatedGenitiveMonths</code> as well.
+            </li>
+            <li>
+                <b>ExSheet does not read them yet.</b> A Sheet corrects a culture's text to Excel's by the culture's
+                name and records that name in its document, so a culture with conventions of its own is refused by
+                name, by the component and by both engines.
+            </li>
+            <li>
+                <b>What the table does not hold</b> stays the machine's with your conventions too: how text is
+                ordered and cased, an era's name, a list separator.
+            </li>
+        </ul>
+        <DocsExample Builtin="typeof(ExGrid.Docs.Examples.Pivot.OwnConventions)" CodeOpen="true"
+                     Files="@(["Examples/Pivot/Holdings.cs"])">
+            A pivot under de-CH. Tick the box: the same culture with a plain apostrophe between a number's groups
+            and <code>Fr.</code> for its currency, and nothing else changed. The line below the pivot is the name
+            those conventions travel in.
+        </DocsExample>
+    </DocsSection>
+
     <DocsSection Title="API">
         <ApiTable Type="typeof(global::ExGrid.Data.HeldCultures)" />
+        <ApiTable Type="typeof(global::ExGrid.Data.CultureConventions)" />
+        <ApiTable Type="typeof(global::ExGrid.Data.NumberConventions)" />
+        <ApiTable Type="typeof(global::ExGrid.Data.DateConventions)" />
         <ApiTable Type="typeof(global::ExGrid.Data.Snapshot)" />
         <ApiTable Type="typeof(global::ExGrid.Data.SnapshotBuilder<>)" />
         <ApiTable Type="typeof(global::ExGrid.Data.CsvSchema)" />

@@ -135,7 +135,7 @@ public class CsvSuggestCaseTests
                 }
                 : null,
             HasHeader = (bool?)written["hasHeader"],
-            Culture = written["culture"] is { } culture ? CultureInfo.GetCultureInfo((string)culture!) : null,
+            Culture = written["culture"] is { } culture ? HeldCultures.Named((string)culture!) : null,
         };
     }
 
