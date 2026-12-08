@@ -1,10 +1,14 @@
 // The culture a CSV column reads its numbers and dates in (ADR-0064), as ExGrid.Data reads a CultureInfo's.
 // C# names one with a CultureInfo; the Script Core with a locale, a BCP 47 tag such as `de-DE`, and none for
-// .NET's invariant culture. A number's decimal point, thousands separator, group sizes and signs, and a
-// date's separators, names and calendar, come from `Intl`, which reads the same CLDR data .NET reads on ICU.
+// .NET's invariant culture. A Held Culture's decimal point, thousands separator, group sizes and signs, and
+// its date's separators, names and order, come from the family's Culture Table (ADR-0510), the same in every
+// browser and the ones C#'s `HeldCultures.Of` gives the C# reader. A culture the table does not hold reads
+// them from `Intl`, which reads the same CLDR data .NET reads on ICU, in the version the browser carries.
 // A tag that is not BCP 47's, or whose language the browser holds no data for, is refused; one it knows only
 // in part (`de-ZZ`) is read in the nearest it knows, as .NET on ICU reads it. A calendar this reader does not
 // keep is refused (`calendarRefusal`).
+
+import { heldCulture, shortDateOrder } from '../culture/held-culture';
 
 /** How a culture writes a number. */
 export interface NumberCulture {
@@ -59,6 +63,7 @@ const invariantDate: DateCulture = Object.freeze({
 /** Why `locale` cannot be read in: a tag that is not BCP 47's, or one whose language the browser holds no data for. */
 export function localeRefusal(locale: string): string | undefined {
     if (locale === '') return 'an empty culture; leave it out for the invariant culture';
+    if (held(locale) !== undefined) return undefined;
     let canonical: readonly string[];
     try {
         canonical = Intl.getCanonicalLocales(locale);
@@ -67,6 +72,12 @@ export function localeRefusal(locale: string): string | undefined {
     }
     if (Intl.NumberFormat.supportedLocalesOf(canonical).length === 0) return `'${locale}', which this platform holds no data for`;
     return undefined;
+}
+
+/** The Culture Table's conventions for `locale`, where it names a Held Culture. The table's `invariant` is
+ * not a culture a column names: the invariant culture is the one a column names none for. */
+function held(locale: string): ReturnType<typeof heldCulture> {
+    return locale.toLowerCase() === 'invariant' ? undefined : heldCulture(locale);
 }
 
 function part(parts: readonly Intl.NumberFormatPart[], type: Intl.NumberFormatPart['type'], what: string): string {
@@ -82,21 +93,37 @@ export function numberCulture(locale: string | undefined): NumberCulture {
     if (locale === undefined) return invariantNumber;
     const known = numberCultures.get(locale);
     if (known !== undefined) return known;
+    const culture = heldNumber(locale) ?? machineNumber(locale);
+    numberCultures.set(locale, culture);
+    return culture;
+}
+
+function heldNumber(locale: string): NumberCulture | undefined {
+    const number = held(locale)?.number;
+    if (number === undefined) return undefined;
+    return Object.freeze({
+        decimalPoint: number.decimal,
+        thousandsSeparator: number.group,
+        groupSizes: number.groupSizes,
+        negativeSign: number.negativeSign,
+        positiveSign: number.positiveSign,
+    });
+}
+
+function machineNumber(locale: string): NumberCulture {
     const format = new Intl.NumberFormat(locale, { useGrouping: 'always', maximumFractionDigits: 1 });
     // Twelve digits show every group size a culture uses: three, or three and then two. The leftmost group
     // may be short, so it says nothing.
     const groups = format.formatToParts(123_456_789_012.5).filter(each => each.type === 'integer').map(each => each.value.length).toReversed().slice(0, -1);
     const [rightmost, next] = groups;
     if (rightmost === undefined) throw new Error(`Internal: Intl wrote no groups for ${locale}.`);
-    const culture = Object.freeze({
+    return Object.freeze({
         decimalPoint: part(format.formatToParts(1.5), 'decimal', 'decimal point'),
         thousandsSeparator: part(format.formatToParts(123_456_789_012.5), 'group', 'thousands separator'),
         groupSizes: Object.freeze(next === undefined || next === rightmost ? [rightmost] : [rightmost, next]),
         negativeSign: part(format.formatToParts(-1), 'minusSign', 'negative sign'),
         positiveSign: part(new Intl.NumberFormat(locale, { signDisplay: 'always' }).formatToParts(1), 'plusSign', 'positive sign'),
     });
-    numberCultures.set(locale, culture);
-    return culture;
 }
 
 /** The calendar `locale` writes its dates in, as Intl names it: `gregory`, `buddhist`, `persian`… */
@@ -107,6 +134,8 @@ function calendarOf(locale: string): string {
 /** Why a date cannot be read in `locale`'s calendar here: only the Gregorian and the Thai Buddhist, which
  * counts the Gregorian's years from 543 BC, are kept. */
 export function calendarRefusal(locale: string): string | undefined {
+    // The table describes the Gregorian calendar, and holds no culture whose own is another.
+    if (held(locale) !== undefined) return undefined;
     const calendar = calendarOf(locale);
     return calendar === 'gregory' || calendar === 'buddhist' ? undefined : `writes its dates in the ${calendar} calendar, which is not read here`;
 }
@@ -130,6 +159,38 @@ export function dateCulture(locale: string | undefined): DateCulture {
     if (locale === undefined) return invariantDate;
     const known = dateCultures.get(locale);
     if (known !== undefined) return known;
+    const culture = heldDate(locale) ?? machineDate(locale);
+    dateCultures.set(locale, culture);
+    return culture;
+}
+
+/** Each month's name alone, and its name beside a day where the culture has another (.NET's genitive names). */
+function both(alone: readonly string[], beside: readonly string[]): readonly (readonly string[])[] {
+    return Object.freeze(alone.map((name, month) => {
+        const other = beside[month];
+        return Object.freeze(other === undefined || other === name ? [name] : [name, other]);
+    }));
+}
+
+function heldDate(locale: string): DateCulture | undefined {
+    const date = held(locale)?.date;
+    if (date === undefined) return undefined;
+    return Object.freeze({
+        dateSeparator: date.dateSeparator,
+        timeSeparator: date.timeSeparator,
+        months: both(date.months, date.genitiveMonths),
+        abbreviatedMonths: both(date.abbreviatedMonths, date.abbreviatedGenitiveMonths),
+        days: date.days,
+        abbreviatedDays: date.abbreviatedDays,
+        am: date.am,
+        pm: date.pm,
+        yearOffset: 0,
+        twoDigitYearMax: 2049,
+        locale,
+    });
+}
+
+function machineDate(locale: string): DateCulture {
     const utc = { timeZone: 'UTC' } as const;
     const numeric = new Intl.DateTimeFormat(locale, { ...utc, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(day(1, 3));
     // The separator between the first two numbers of a short date, whichever order the culture writes them in.
@@ -151,7 +212,7 @@ export function dateCulture(locale: string | undefined): DateCulture {
         return found;
     };
     const buddhist = calendarOf(locale) === 'buddhist';
-    const culture: DateCulture = Object.freeze({
+    return Object.freeze({
         dateSeparator: literalBetween(numeric, firstNumber === undefined ? 'year' : firstNumber.type, 'date separator'),
         timeSeparator: literalBetween(time, 'hour', 'time separator'),
         months: Object.freeze(monthNames('long')),
@@ -164,8 +225,6 @@ export function dateCulture(locale: string | undefined): DateCulture {
         twoDigitYearMax: buddhist ? 2572 : 2049,
         locale,
     });
-    dateCultures.set(locale, culture);
-    return culture;
 }
 
 /** The languages whose cultures .NET gives a semicolon as their list separator, and those it gives one that is
@@ -211,13 +270,19 @@ export function listSeparatorOf(locale: string | undefined): ',' | ';' | undefin
     return semicolonLanguages.has(language) ? ';' : ',';
 }
 
-/** Whether `locale` writes a short date with its day before its month, as .NET's `ShortDatePattern` does, which
- * .NET on ICU takes from the same CLDR pattern `Intl`'s short date style writes. The invariant culture's
- * (`MM/dd/yyyy`) has the month first. */
+/** Whether `locale` writes a short date with its day before its month, as .NET's `ShortDatePattern` does: the
+ * Culture Table's pattern for a Held Culture, and for another the CLDR pattern `Intl`'s short date style
+ * writes, which .NET on ICU takes its own from. The invariant culture's (`MM/dd/yyyy`) has the month first. */
 export function dayFirst(locale: string | undefined): boolean {
     if (locale === undefined) return false;
     const known = daysFirst.get(locale);
     if (known !== undefined) return known;
+    const date = held(locale)?.date;
+    if (date !== undefined) {
+        const { dayFirst: first } = shortDateOrder(date);
+        daysFirst.set(locale, first);
+        return first;
+    }
     const parts = new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeZone: 'UTC' }).formatToParts(0);
     const first = parts.find(each => each.type === 'day' || each.type === 'month' || each.type === 'year');
     const answer = first?.type === 'day';

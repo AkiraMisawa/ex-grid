@@ -162,6 +162,73 @@ export interface DoubleColumn extends SnapshotColumnBase<'double', number> {
 }
 
 // @public
+export function heldCulture(locale: string): HeldCultureConventions | undefined;
+
+// @public
+export interface HeldCultureConventions {
+    readonly date: HeldDateConventions;
+    readonly number: HeldNumberConventions;
+}
+
+// @public
+export function heldCultureName(locale: string): string | undefined;
+
+// @public
+export function heldCultureNames(): readonly string[];
+
+// @public
+export interface HeldDateConventions {
+    readonly abbreviatedDays: readonly string[];
+    readonly abbreviatedGenitiveMonths: readonly string[];
+    readonly abbreviatedMonths: readonly string[];
+    readonly am: string;
+    readonly dateSeparator: string;
+    readonly days: readonly string[];
+    readonly era: string;
+    readonly fullDateTime: string;
+    readonly genitiveMonths: readonly string[];
+    readonly longDate: string;
+    readonly longTime: string;
+    readonly monthDay: string;
+    readonly months: readonly string[];
+    readonly pm: string;
+    readonly shortDate: string;
+    readonly shortTime: string;
+    readonly timeSeparator: string;
+    readonly useGenitive: boolean;
+    readonly yearMonth: string;
+}
+
+// @public
+export interface HeldNumberConventions {
+    readonly currencyDecimal: string;
+    readonly currencyDigits: number;
+    readonly currencyGroup: string;
+    readonly currencyGroupSizes: readonly number[];
+    readonly currencyNegativePattern: number;
+    readonly currencyPositivePattern: number;
+    readonly currencySymbol: string;
+    readonly decimal: string;
+    readonly digits: number;
+    readonly group: string;
+    readonly groupSizes: readonly number[];
+    readonly nan: string;
+    readonly negativeInfinity: string;
+    readonly negativePattern: number;
+    readonly negativeSign: string;
+    readonly percentDecimal: string;
+    readonly percentDigits: number;
+    readonly percentGroup: string;
+    readonly percentGroupSizes: readonly number[];
+    readonly percentNegativePattern: number;
+    readonly percentPositivePattern: number;
+    readonly percentSymbol: string;
+    readonly perMilleSymbol: string;
+    readonly positiveInfinity: string;
+    readonly positiveSign: string;
+}
+
+// @public
 export type IntegerColumn = SnapshotColumnBase<'integer', bigint>;
 
 // @public
@@ -226,6 +293,12 @@ export function shapeColumn(shape: DataShape, name: string): DataShapeColumn | u
 export interface ShapedSource {
     shape(signal?: AbortSignal): Promise<DataShape | undefined>;
 }
+
+// @public
+export function shortDateOrder(conventions: HeldDateConventions): {
+    readonly yearFirst: boolean;
+    readonly dayFirst: boolean;
+};
 
 // @public
 export interface Snapshot {

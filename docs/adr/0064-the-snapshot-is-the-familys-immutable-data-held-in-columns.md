@@ -105,7 +105,8 @@ The four ways in:
      how to read it: a date's format, the decimal point and the thousands separator, or a culture
      that gives them. *(Since 2026-12-07, [ADR-0510](./0510-a-held-cultures-conventions-are-read-from-the-familys-culture-table-not-from-the-machine.md):
      a Held Culture gives the family's Culture Table's separators, signs and names, the same on every machine;
-     any other culture gives the machine's, as before.)* It also declares the strings that count as a Blank, such as `NULL` or `-`.
+     any other culture gives the machine's, as before. Since 2026-12-08 the Script Core's reader does the same:
+     a Held Culture from `@ex-grid/data`'s copy of the table, any other from the browser's `Intl`.)* It also declares the strings that count as a Blank, such as `NULL` or `-`.
    - **For the file**, it declares the encoding, the separator (comma, tab or semicolon), and
      whether a header row comes first. Quoting follows RFC 4180.
    - **An empty field is a Blank, in every kind** (Q55), as Excel reads it.

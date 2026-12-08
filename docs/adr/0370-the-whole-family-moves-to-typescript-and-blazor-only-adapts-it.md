@@ -790,6 +790,13 @@ and Ubuntu 26.04. The C# side now reads a Held Culture's conventions from the fa
 ones this reaches. `packages/core`'s and `packages/data`'s reading of `Intl.NumberFormat`, the second bullet's,
 still stands and is the next to move to the table.)*
 
+*(Note of 2026-12-08, [ADR-0510](./0510-a-held-cultures-conventions-are-read-from-the-familys-culture-table-not-from-the-machine.md),
+its note of the same day: it moved. The table is `@ex-grid/data`'s (`heldCulture(locale)`), and
+`packages/core`'s grid culture and Format Code, `packages/data`'s CSV culture and `@ex-grid/pivot-engine` read a
+Held Culture from it, by its name. "A culture's separators come from `Intl.NumberFormat`" now holds only for a
+locale the table does not hold, and so does "a locale the table does not hold refuses a code that names a
+month": the table gives all 78 Held Cultures their names, where the core held five by hand.)*
+
 ### 11. Layer 3 judges a behaviour once, and a Blazor host what Blazor touches
 
 *(Decided with the user, 2026-10-25, after this ADR merged. Asked what else was left, the thread had

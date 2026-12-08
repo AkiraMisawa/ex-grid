@@ -8,7 +8,7 @@ namespace ExGrid.Data.Tests;
 /// <summary>
 /// The Culture Table (ADR-0510): what the family reads for a Held Culture is <c>tests/cases/data/held-cultures.json</c>,
 /// member by member, whatever ICU the machine these tests run on holds, and whatever the culture object it was handed
-/// holds. <c>packages/pivot-engine/test/culture-table.test.ts</c> holds the Script Core's copy to the same file.
+/// holds. <c>packages/data/test/culture-table.test.ts</c> holds the Script Cores' copy to the same file.
 /// </summary>
 public class HeldCultureTests
 {

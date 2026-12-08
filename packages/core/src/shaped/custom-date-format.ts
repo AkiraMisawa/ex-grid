@@ -123,7 +123,7 @@ function digits(value: number, length: number): string {
 function namesIn(culture: FormatCulture, what: string): DateNames {
     const { names } = culture;
     if (names === undefined) {
-        throw new RangeError(`The locale '${culture.name}' has no names in the core's table, so a date code that shows ${what} `
+        throw new RangeError(`The locale '${culture.name}' is not a culture the Culture Table holds, so a date code that shows ${what} `
             + 'cannot be written in it; its numbers and numeric dates can (ADR-0370 section 10).');
     }
     return names;

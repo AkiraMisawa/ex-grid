@@ -76,14 +76,17 @@ describe('FormatCode', () => {
         expect(() => reading.format.format(-1n, 'invariant')).toThrow(RangeError);
     });
 
-    it('ADR-0370 section 10: a locale whose calendar is not the Gregorian is refused for a date, and one with no names for a name', () => {
+    it('ADR-0370 section 10, ADR-0510: a locale whose calendar is not the Gregorian is refused for a date, and one the Culture Table does not hold for a name', () => {
         const date = FormatCode.tryParse('yyyy-mm-dd');
         const named = FormatCode.tryParse('d mmm yyyy');
         if (!('format' in date) || !('format' in named)) throw new Error('A date code was refused.');
         const ticks = ticksFromText('2026-10-20T09:05:07');
         expect(() => date.format.format(ticks, 'th-TH')).toThrow(RangeError);
-        expect(date.format.format(ticks, 'fr-FR')).toBe('2026-10-20');
-        expect(() => named.format.format(ticks, 'fr-FR')).toThrow(/no names in the core's table/u);
+        expect(date.format.format(ticks, 'is-IS')).toBe('2026-10-20');
+        expect(() => named.format.format(ticks, 'is-IS')).toThrow(/not a culture the Culture Table holds/u);
+        // A Held Culture's names are the table's, whatever the case its name is given in.
+        expect(named.format.format(ticks, 'fr-FR')).toBe('20 oct. 2026');
+        expect(named.format.format(ticks, 'fr-fr')).toBe('20 oct. 2026');
     });
 
     it('ADR-0370 section 10: a locale that is no BCP 47 tag is refused', () => {

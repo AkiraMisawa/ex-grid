@@ -1,9 +1,14 @@
 // The culture a grid reads typed text in (ADR-0370 section 10): a filter's operand, and in time a pasted
 // cell's displayed text. C# reads `CultureInfo`; the Script Core is told its locale once, as an option, and
-// never reads the browser's on its own, so one instance never reads two cultures. A culture's separators come
-// from `Intl.NumberFormat`'s parts for the locale, and the invariant culture's from this module's own table,
-// as .NET's InvariantCulture holds them, since `Intl` has no culture of that name.
+// never reads the browser's on its own, so one instance never reads two cultures. A Held Culture's separators,
+// signs, groups and date order come from the family's Culture Table (ADR-0510, `@ex-grid/data`), the same in
+// every browser and the ones C#'s `HeldCultures.Of` gives; only its name in English is the browser's. A
+// culture the table does not hold reads `Intl.NumberFormat`'s parts for the locale, and so the browser's ICU.
+// The invariant culture's come from this module's own table, as .NET's InvariantCulture holds them, since
+// `Intl` has no culture of that name.
 
+import { heldCulture, shortDateOrder } from '@ex-grid/data';
+import type { HeldCultureConventions } from '@ex-grid/data';
 import { defined } from '../must';
 
 /** What a grid reads of a culture: the counterpart of the members of C#'s `NumberFormatInfo` and
@@ -66,6 +71,33 @@ export function gridCulture(locale: string): GridCulture {
     if (tag === undefined || locale.length === 0) {
         throw new RangeError(`The locale is empty; a grid's locale is a BCP 47 tag, or '${invariantLocale}'.`);
     }
+    const held = heldCulture(locale);
+    const culture = held === undefined ? machineCulture(locale, tag) : heldGridCulture(locale, tag, held);
+    made.set(locale, culture);
+    return culture;
+}
+
+function displayNameOf(tag: string): string {
+    return defined(new Intl.DisplayNames('en', { type: 'language', languageDisplay: 'standard' }).of(tag), `${tag}'s name`);
+}
+
+/** A Held Culture, read from the Culture Table by its name (ADR-0510). */
+function heldGridCulture(locale: string, tag: string, held: HeldCultureConventions): GridCulture {
+    const { group, groupSizes } = held.number;
+    return Object.freeze({
+        name: locale,
+        displayName: displayNameOf(tag),
+        decimal: held.number.decimal,
+        group,
+        negativeSign: held.number.negativeSign,
+        positiveSign: held.number.positiveSign,
+        ...shortDateOrder(held.date),
+        grouped: (integer: bigint) => groupedBySizes((integer < 0n ? -integer : integer).toString(), groupSizes, group),
+    });
+}
+
+/** A culture the Culture Table does not hold, read from the browser's `Intl`. */
+function machineCulture(locale: string, tag: string): GridCulture {
     // Grouped always, as C#'s N0 groups 1234 in every culture: ICU leaves a four-digit number ungrouped in
     // some (es-ES), where Windows does not, and a text typed with the group would then read as refused.
     const numbers = new Intl.NumberFormat(tag, { useGrouping: 'always', maximumFractionDigits: 1, numberingSystem: 'latn' });
@@ -80,9 +112,9 @@ export function gridCulture(locale: string): GridCulture {
         .map(found => found.type);
     const at = (type: Intl.DateTimeFormatPartTypes): number => dateParts.indexOf(type);
     const whole = new Intl.NumberFormat(tag, { useGrouping: 'always', maximumFractionDigits: 0, numberingSystem: 'latn' });
-    const culture: GridCulture = Object.freeze({
+    return Object.freeze({
         name: locale,
-        displayName: defined(new Intl.DisplayNames('en', { type: 'language', languageDisplay: 'standard' }).of(tag), `${tag}'s name`),
+        displayName: displayNameOf(tag),
         decimal: part('decimal'),
         group: part('group'),
         negativeSign: part('minusSign'),
@@ -91,12 +123,22 @@ export function gridCulture(locale: string): GridCulture {
         dayFirst: at('day') < at('month'),
         grouped: (integer: bigint) => whole.format(integer < 0n ? -integer : integer),
     });
-    made.set(locale, culture);
-    return culture;
 }
 
 function groupedInThrees(digits: string, group: string): string {
+    return groupedBySizes(digits, [3], group);
+}
+
+/** `digits` in groups of `sizes`, the rightmost first and the last repeating, as .NET's `N0` groups them; a
+ * size of 0 ends the grouping. */
+function groupedBySizes(digits: string, sizes: readonly number[], group: string): string {
     const runs: string[] = [];
-    for (let end = digits.length; end > 0; end -= 3) runs.unshift(digits.slice(Math.max(0, end - 3), end));
+    let end = digits.length;
+    for (let at = 0; end > 0; at += 1) {
+        const size = defined(sizes[Math.min(at, sizes.length - 1)], 'a group size');
+        const start = size === 0 ? 0 : Math.max(0, end - size);
+        runs.unshift(digits.slice(start, end));
+        end = start;
+    }
     return runs.join(group);
 }

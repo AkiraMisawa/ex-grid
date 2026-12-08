@@ -9,7 +9,7 @@ using ExGrid.CultureTable;
 //
 //   write <repository root>         writes the table, as this runtime holds each Held Culture, into
 //                                   tests/cases/data/held-cultures.json, the table every other copy is held to;
-//                                   packages/pivot-engine/src/culture/culture-table.ts; and
+//                                   packages/data/src/culture/culture-table.ts; and
 //                                   dotnet/src/Shared/Cultures/HeldCultureTable.cs
 //   differences <repository root>   says where this runtime's cultures differ from the table, and changes nothing:
 //                                   what a newer ICU, or Windows' own data, would change
@@ -47,7 +47,7 @@ internal static class Table
 
     private const string Invariant = "invariant";
     private const string TablePath = "tests/cases/data/held-cultures.json";
-    private const string ScriptPath = "packages/pivot-engine/src/culture/culture-table.ts";
+    private const string ScriptPath = "packages/data/src/culture/culture-table.ts";
     private const string SharpPath = "dotnet/src/Shared/Cultures/HeldCultureTable.cs";
 
     // The members of a date the TypeScript table holds; the C# one also holds the rest (Extra).
@@ -79,7 +79,7 @@ internal static class Table
             ["about"] = "The Culture Table (ADR-0510): the number and date conventions of each Held Culture, as .NET held them "
                 + "on the ICU named under `source` when dotnet/tools/culture-table wrote this file. The C# engines and the "
                 + "TypeScript engines read their own generated copies (dotnet/src/Shared/Cultures/HeldCultureTable.cs, "
-                + "packages/pivot-engine/src/culture/culture-table.ts), and each is held to this file. Never edited by hand: "
+                + "packages/data/src/culture/culture-table.ts), and each is held to this file. Never edited by hand: "
                 + "`dotnet run --project tools/culture-table -- write ..` from dotnet/ writes all three, and the diff is "
                 + "the change in what the family shows.",
             ["kind"] = "heldCultures",
@@ -210,14 +210,14 @@ internal static class Table
             // the number and date conventions of each Held Culture (ADR-0510), as .NET holds them on Linux, ICU's data,
             // and as tests/cases/data/held-cultures.json records them. Edit the generator, not this file.
 
-            import type { CultureData } from './culture-data';
+            import type { HeldCultureConventions } from './held-culture';
 
 
             """);
         text.Append(declarations).Append('\n');
         text.Append("""
-            /** The cultures the engine formats in, by their .NET names; `invariant` is .NET's InvariantCulture. */
-            export const cultureTable: Readonly<Record<string, CultureData>> = {
+            /** The Held Cultures' conventions, by their .NET names; `invariant` is .NET's InvariantCulture. */
+            export const cultureTable: Readonly<Record<string, HeldCultureConventions>> = {
 
             """);
         text.Append(entries).Append("};\n");

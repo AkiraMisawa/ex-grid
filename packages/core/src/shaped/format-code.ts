@@ -77,8 +77,8 @@ export class FormatCode {
      * code, a date for a date code, whose value is a Date's ticks. A date code given a number, which a checked
      * column never hands it, is refused with a `TypeError` rather than shown as some other text, and ticks
      * outside 0001 to 9999 with a `RangeError`, as is a locale whose calendar is not the Gregorian (a year
-     * written in it would not be the year the Date holds), and one with no names in the core's table under a
-     * code that names a month, a day, or AM and PM.
+     * written in it would not be the year the Date holds), and one the Culture Table does not hold (ADR-0510)
+     * under a code that names a month, a day, or AM and PM.
      */
     format(value: FormatCodeValue, locale: string): string {
         const culture = formatCulture(locale);

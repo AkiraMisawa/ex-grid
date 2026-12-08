@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { gridCulture } from '../src/chrome/grid-culture';
 import { operandText, readOperand } from '../src/chrome/operand-reading';
 
+const number = (text: string, locale: string): unknown => readOperand('number', text, gridCulture(locale)).value;
+
 describe('gridCulture', () => {
     it('ADR-0370 section 10: a locale that is no BCP 47 tag is refused by name, never read as some other culture', () => {
         expect(() => gridCulture('not a tag!')).toThrow(/'not a tag!'/u);
@@ -18,7 +20,7 @@ describe('gridCulture', () => {
         expect(invariant.grouped(1234567n)).toBe('1,234,567');
     });
 
-    it('ADR-0370 section 10: a culture\'s separators and date order come from Intl', () => {
+    it('ADR-0510: a Held Culture\'s separators, signs, groups and date order are the Culture Table\'s, whatever ICU the browser carries', () => {
         const de = gridCulture('de-DE');
         expect([de.decimal, de.group]).toEqual([',', '.']);
         expect(de.dayFirst).toBe(true);
@@ -26,6 +28,37 @@ describe('gridCulture', () => {
         expect(gridCulture('en-US').dayFirst).toBe(false);
         // Grouped even where ICU leaves four digits alone, as C#'s N0 groups them.
         expect(gridCulture('es-ES').grouped(1234n)).toBe('1.234');
+        // Where ICU 76 and ICU 78 differ, the table's: de-CH's U+2019, not CLDR 48's U+0027.
+        const swiss = gridCulture('de-CH');
+        expect([swiss.decimal, swiss.group]).toEqual(['.', '\u2019']);
+        expect(swiss.grouped(1234567n)).toBe('1\u2019234\u2019567');
+        expect(gridCulture('fr-CH').group).toBe('\u202F');
+        expect([gridCulture('en-ZA').decimal, gridCulture('en-ZA').group]).toEqual([',', '\u00A0']);
+        // A culture's group sizes, as its NumberGroupSizes holds them.
+        expect(gridCulture('en-IN').grouped(1234567n)).toBe('12,34,567');
+        // The order of its short date pattern, d/M/yyyy, as .NET reads zh-SG's.
+        expect([gridCulture('zh-SG').yearFirst, gridCulture('zh-SG').dayFirst]).toEqual([false, true]);
+        // By its name, whatever its case, as .NET matches a culture's.
+        expect(gridCulture('DE-ch').group).toBe('\u2019');
+    });
+
+    it('ADR-0370 section 10: a culture the Culture Table does not hold reads its separators and date order from Intl', () => {
+        const icelandic = gridCulture('is-IS');
+        expect([icelandic.decimal, icelandic.group]).toEqual([',', '.']);
+        expect(icelandic.dayFirst).toBe(true);
+        expect(icelandic.grouped(1234567n)).toBe('1.234.567');
+    });
+
+    it('ADR-0510: a group or a sign the table holds in a form no keyboard types is read as typed too', () => {
+        // de-CH's group is U+2019; a keyboard's apostrophe stands for it, as a space stands for fr-FR's.
+        expect(number('1\u2019234.5', 'de-CH')).toBe(1234.5);
+        expect(number("1'234.5", 'de-CH')).toBe(1234.5);
+        expect(readOperand('number', "12'34.5", gridCulture('de-CH')).refusal).toBe('notReadable');
+        // he-IL's signs stand behind U+200E; the sign alone is read as well, and the value reopens as written.
+        expect(number('-5', 'he-IL')).toBe(-5);
+        expect(number('\u200E-5', 'he-IL')).toBe(-5);
+        expect(number('+5', 'he-IL')).toBe(5);
+        expect(operandText(-5, gridCulture('he-IL'))).toBe('\u200E-5');
     });
 });
 

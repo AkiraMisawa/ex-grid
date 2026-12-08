@@ -154,6 +154,14 @@ as 1 May; under de-DE, 1234.5 returned as 12345. That is principle 1's quiet wro
 - **Reading a typed date** follows the same rule (ticket 97): the ISO forms exactly, and anything
   else in the culture alone, never invariant first. Under en-GB `05/01/2026` is 5 January.
 
+*(Note of 2026-12-08, [ADR-0510](./0510-a-held-cultures-conventions-are-read-from-the-familys-culture-table-not-from-the-machine.md): "the culture" a typed
+number is read in is the Culture Table's for a Held Culture, and the table holds some separators and signs in a
+form no keyboard has. The reader takes the typed form for them too, as it already took a space for fr-FR's
+narrow no-break space and a hyphen for sv-SE's U+2212: an apostrophe, U+0027, for a group separator that is
+U+2019 (de-CH, it-CH), and a sign without its direction mark where the culture's stands behind U+200E (he,
+he-IL). Grouping is still checked, so `12'34.5` is refused under de-CH. Without the second, `-5` would be
+refused under he-IL, where every browser's `Intl` read it before the table was read.)*
+
 ## A Date column declares its date type, and a typed operand takes it *(2026-10-02, ticket 98)*
 
 `ColumnType.Date` admitted three CLR types, one per column, but no column said which. Both

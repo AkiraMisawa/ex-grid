@@ -2,7 +2,7 @@
 // the number and date conventions of each Held Culture (ADR-0510), as .NET holds them on Linux, ICU's data,
 // and as tests/cases/data/held-cultures.json records them. Edit the generator, not this file.
 
-import type { CultureData } from './culture-data';
+import type { HeldCultureConventions } from './held-culture';
 
 const n0 = {"decimal":".","group":",","groupSizes":[3],"digits":2,"negativePattern":1,"negativeSign":"-","positiveSign":"+","currencyDecimal":".","currencyGroup":",","currencyGroupSizes":[3],"currencyDigits":2,"currencySymbol":"¤","currencyPositivePattern":0,"currencyNegativePattern":0,"percentDecimal":".","percentGroup":",","percentGroupSizes":[3],"percentDigits":2,"percentSymbol":"%","perMilleSymbol":"‰","percentPositivePattern":0,"percentNegativePattern":0,"nan":"NaN","positiveInfinity":"Infinity","negativeInfinity":"-Infinity"};
 const d1 = {"shortDate":"MM/dd/yyyy","longDate":"dddd, dd MMMM yyyy","shortTime":"HH:mm","longTime":"HH:mm:ss","fullDateTime":"dddd, dd MMMM yyyy HH:mm:ss","monthDay":"MMMM dd","yearMonth":"yyyy MMMM","am":"AM","pm":"PM","dateSeparator":"/","timeSeparator":":","era":"A.D.","useGenitive":false};
@@ -228,8 +228,8 @@ const a220 = ["B.","B.E.","Ç.A.","Ç.","C.A.","C.","Ş."];
 const a221 = ["yanvar","fevral","mart","aprel","may","iyun","iyul","avqust","sentyabr","oktyabr","noyabr","dekabr"];
 const a222 = ["yan","fev","mar","apr","may","iyn","iyl","avq","sen","okt","noy","dek"];
 
-/** The cultures the engine formats in, by their .NET names; `invariant` is .NET's InvariantCulture. */
-export const cultureTable: Readonly<Record<string, CultureData>> = {
+/** The Held Cultures' conventions, by their .NET names; `invariant` is .NET's InvariantCulture. */
+export const cultureTable: Readonly<Record<string, HeldCultureConventions>> = {
     invariant: { number: n0, date: { ...d1, days: a2, abbreviatedDays: a3, months: a4, abbreviatedMonths: a5, genitiveMonths: a4, abbreviatedGenitiveMonths: a5 } },
     'en': { number: n6, date: { ...d7, days: a2, abbreviatedDays: a3, months: a4, abbreviatedMonths: a5, genitiveMonths: a4, abbreviatedGenitiveMonths: a5 } },
     'en-US': { number: n8, date: { ...d7, days: a2, abbreviatedDays: a3, months: a4, abbreviatedMonths: a5, genitiveMonths: a4, abbreviatedGenitiveMonths: a5 } },

@@ -93,8 +93,9 @@ const snapshot = await readCsvSnapshot({
 }, file, { onProgress: ({ rows }) => { status.textContent = `${rows} rows`; } });</code></pre>
         <p>
             A refusal is a <code>SnapshotError</code> worded as <code>SnapshotException</code> words it, row, column and line
-            included: both packages run the same cases, under <code>tests/cases/data/</code>. A culture is a language tag, read
-            through the browser's <code>Intl</code>; a date in a calendar other than the Gregorian or the Thai Buddhist, a standard
+            included: both packages run the same cases, under <code>tests/cases/data/</code>. A culture is a language tag: a
+            <a href="data#cultures">Held Culture</a> is read from the family's Culture Table, as the C# reader reads it, and
+            any other through the browser's <code>Intl</code>; a date in a calendar other than the Gregorian or the Thai Buddhist, a standard
             date format in a culture, the standard format <code>U</code>, and the era (<code>g</code>) are refused when the Schema is read rather than read some other
             way.
         </p>
@@ -190,9 +191,9 @@ const { before, after, removed, added: brought } = applyChangeBatch(snapshot, ba
         <p>
             So the family holds a <b>Culture Table</b>: the number and date conventions of @(global::ExGrid.Data.HeldCultures.Names.Count)
             <b>Held Cultures</b>, as .NET gave them on one named version of ICU, generated once and read by the C#
-            packages and by the Script Cores' engines alike. A Format Code, a CSV column's culture, ExSheet's engine
-            and ExPivot's engine read a Held Culture from it, the same on every machine, and the table changes only in
-            a release whose notes say so.
+            packages and by the Script Cores alike. A Format Code, a CSV column's culture, a grid's typed filter value,
+            ExSheet's engine and ExPivot's engine read a Held Culture from it, the same on every machine and in every
+            browser, and the table changes only in a release whose notes say so.
         </p>
         <ul>
             <li>
@@ -205,6 +206,21 @@ const { before, after, removed, added: brought } = applyChangeBatch(snapshot, ba
                 <b>Any other culture is the machine's</b>, as you gave it: one the table does not hold
                 (<code>HeldCultures.Holds(name)</code> says), and one given another calendar than the Gregorian, th-TH
                 among them. The TypeScript engines refuse a culture they do not hold, by name.
+            </li>
+            <li>
+                <b>In TypeScript the table is <code>@@ex-grid/data</code>'s.</b> <code>heldCulture(locale)</code>
+                answers a Held Culture's conventions, matched by name whatever its case, and <code>undefined</code>
+                for any other; <code>heldCultureNames()</code> lists them. A grid's <code>locale</code>, a Format
+                Code and a CSV column's <code>culture</code> read a Held Culture from it and never from the browser's
+                <code>Intl</code>, whose data is the browser's ICU: Chrome 158 groups de-CH with <code>'</code> where
+                the table, and a .NET server, write <code>’</code>. A locale the table does not hold still reads
+                <code>Intl</code> for its separators, and a Format Code that names a month or a day is refused in it.
+            </li>
+            <li>
+                <b>What is typed is read as typed.</b> Where the table holds a separator or a sign in a form no
+                keyboard has, a grid's filter reads the typed one too: an apostrophe for de-CH's <code>’</code>,
+                a space for fr-FR's narrow no-break space, a hyphen for sv-SE's minus sign and for he-IL's, which
+                stands behind a direction mark.
             </li>
             <li>
                 <b>What the table holds</b> is what a number, a currency amount, a percentage, a date and a time are
@@ -236,9 +252,12 @@ const { before, after, removed, added: brought } = applyChangeBatch(snapshot, ba
             </tbody>
         </table>
         <DocsExample Builtin="typeof(HeldCultureConventions)" CodeOpen="true">
-            Choose a culture. The second column is what the family reads; the third is what .NET gives by itself where
-            this page runs. That is a Blazor WebAssembly app, which carries data for few cultures: under de-CH .NET
-            gives de's conventions here, and under hu-HU or ja-JP hardly any of the culture's own.
+            Choose a culture. The second column is what the family reads; the third is what the platform gives by
+            itself where this page runs. For Blazor that is .NET in a WebAssembly app, which carries data for few
+            cultures: under de-CH .NET gives de's conventions here, and under hu-HU or ja-JP hardly any of the
+            culture's own. For React it is the browser's <code>Intl</code>, whose data is the ICU the browser was
+            built with: in Chrome 158 de-CH's and it-CH's group separator, pt-PT's AM and PM and vi-VN's short day
+            names are not the table's.
         </DocsExample>
     </DocsSection>
 
