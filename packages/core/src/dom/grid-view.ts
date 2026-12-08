@@ -61,7 +61,7 @@ import {
 } from '../keys/grid-keys';
 import type { GridErrorCount, GridErrorCountRequest, GridErrorStepRequest } from '../cells/grid-ruleset';
 import { ErrorCountBox, ErrorCountQuestions } from './error-count';
-import { cellClasses, type CellTone, type MatchMark } from '../paint/cell-classes';
+import { cellClasses, type CellState, type CellTone, type MatchMark } from '../paint/cell-classes';
 import { columnMark, rowMark } from '../paint/heading-mark-styles';
 import { rowClasses, type RowKind } from '../paint/row-classes';
 import { rowMarkHeaderPress, rowMarkHeaderState, type MarkRefusalReason, type RowMarkIntent, type RowMarks } from '../rows/row-marks';
@@ -358,8 +358,9 @@ export interface GridOptions<Row> extends CellPaintOptions<Row>, FormulaBarOptio
      * Why a cell wears its Cell State, asked of the Consumer for one cell at a time (ADR-0034): once the Focus has
      * stood on it for 300 ms, or the pointer has come to rest over it as long, never while painting. The answer
      * is shown below the cell until the Focus moves or the pointer leaves the grid; `undefined` or an empty
-     * sentence shows nothing. While an edit is open its own message outranks it. While this is not given the
-     * grid does not hear the pointer move for it. It may answer later, as Blazor's ExGrid does across the circuit
+     * sentence shows nothing. It is drawn as an error's where `cellState` answers `'error'` for the cell, and as a
+     * plain description of it otherwise, so a message meant as an error needs its cell in that state. While an edit
+     * is open its own message outranks it. While this is not given the grid does not hear the pointer move for it. It may answer later, as Blazor's ExGrid does across the circuit
      * (ADR-0380 section 5): the message opens once answered, if its cell is still the one settled on, and the grid
      * is not settled meanwhile.
      */
@@ -12736,23 +12737,31 @@ export class GridView<Row> {
         if (shown !== undefined && (this.#rowAt(shown.cell.row)?.row !== shown.row || this.#columns[shown.cell.column]?.column.name !== shown.column)) {
             this.#shownMessage = undefined;
         }
-        const said = edit === undefined ? this.#shownMessage : edit.error === undefined ? undefined : { cell: edit.cell, text: edit.error };
+        // An editor's cell is asked about by the row the Window holds there, as its verdict is (ADR-0034).
+        const said = edit === undefined ? this.#shownMessage
+            : edit.error === undefined ? undefined : { cell: edit.cell, text: edit.error, row: this.#rowAt(edit.cell.row)?.row ?? edit.openedOn };
         if (said === undefined || geometry === undefined || visible === undefined || this.#editorAway(said.cell, visible)) {
             this.#messageSlot.hide();
             this.#message.remove();
             return;
         }
+        // What the cell wears, asked as a painted cell's state is (ADR-0006). The box is the error's only where the
+        // message is one: what an editor is held with, or what an Error cell says. Any other sentence describes its
+        // cell, and is drawn so that nobody takes it for a Reject (ADR-0034's note of 2026-12-08).
+        const askState = this.#cellPaint.cellState;
+        const cellState = askState === undefined ? 'normal' : askState(said.row, itemAt(this.#columns, said.cell.column).column);
+        setAttribute(this.#message, 'class', edit !== undefined || cellState === 'error' ? 'ex-message ex-message-error' : 'ex-message');
         const width = Math.min(messageMaxWidthPx, this.#visibleWidthPx);
         const left = Math.min(Math.max(0, this.#cellLeftPx(said.cell.column)), Math.max(0, this.#visibleWidthPx - width));
         const top = this.#bandHeightPx + geometry.viewportTopPxOf(said.cell.row, this.#scrollTopPx) + this.#metrics.rowHeightPx;
         setAttribute(this.#message, 'style', this.#underBar(`left: ${left}px; top: ${top}px; max-width: ${width}px`));
-        this.#sayMessage(said.cell, said.text, edit !== undefined);
+        this.#sayMessage(said.cell, said.text, edit !== undefined, cellState);
         if (this.#message.parentNode !== this.#root) this.#scroller.after(this.#message);
     }
 
     // Writes the message's text, or has the Chrome's cellMessage slot draw it (ADR-0390). The slot's close takes away
     // the flagged cell's message it was mounted for, and nothing after another has taken its place.
-    #sayMessage(cell: CellPosition, text: string, editorError: boolean): void {
+    #sayMessage(cell: CellPosition, text: string, editorError: boolean, cellState: CellState): void {
         const mount = this.#chrome?.cellMessage;
         if (mount === undefined) {
             // The slot's element goes with its contents, whatever text it was left showing.
@@ -12762,9 +12771,9 @@ export class GridView<Row> {
             return;
         }
         const column = itemAt(this.#columns, cell.column).column.name;
-        const key = JSON.stringify([cell.row, column, text, editorError]);
+        const key = JSON.stringify([cell.row, column, text, editorError, cellState]);
         this.#messageSlot.show(mount, key, standing => Object.freeze({
-            column, message: text, editorError,
+            column, message: text, editorError, cellState,
             close: () => {
                 if (this.#destroyed || !standing() || editorError) return;
                 if (this.#closeMessage()) this.#invalidate();

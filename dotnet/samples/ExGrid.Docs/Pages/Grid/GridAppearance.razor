@@ -55,6 +55,7 @@
                 <tr><td><code>--ex-focus-row-fill</code>, <code>--ex-focus-column-fill</code>, <code>--ex-row-hover-background</code></td><td>The Focus row, Focus column and hover bands. They lie over the cells' text, as the selection does, so give each a translucent colour: an opaque one hides the values in its row. The Focus column's is the Focus row's unless set.</td></tr>
                 <tr><td><code>--ex-tone-positive-color</code>, <code>--ex-tone-negative-color</code></td><td>Tones. Unset, a toned cell looks like any other.</td></tr>
                 <tr><td><code>--ex-state-stale-color</code>, <code>--ex-state-error-color</code>, <code>--ex-state-missing-background</code>, <code>--ex-state-modified-mark</code></td><td>Cell States. Each is a colour: the modified mark's is the corner triangle's.</td></tr>
+                <tr><td><code>--ex-message-color</code>, <code>--ex-message-outline</code></td><td>A cell's message that is no error's: its text, the header's unless you set it, and its whole outline, by default one pixel of the text's colour at 45%. The message of an Error cell, and a Reject's, are drawn in <code>--ex-state-error-color</code>.</td></tr>
                 <tr><td><code>--ex-change-highlight-background</code></td><td>The Change Highlight on live data.</td></tr>
                 <tr><td><code>--ex-match-mark-fill</code>, <code>--ex-match-mark-current-fill</code></td><td>The matches on screen while the find panel holds a search, and the current match: by default a light and a strong tint of one orange (<code>#ff9632</code> at 25% and 55%), apart from the Change Highlight's yellow.</td></tr>
                 <tr><td><code>--ex-pasting-bar</code>, <code>--ex-pasting-bar-height</code>, <code>--ex-pasting-cursor</code></td><td>A paste under way: the bar across the grid's top edge (<code>Highlight</code>, 3px) and the pointer over it (<code>progress</code>), from the paste's start until it lands or is refused. See Clipboard. They paint work you run through <code>CancellableInOrderAsync</code> the same way, such as ExSheet opening a file.</td></tr>
@@ -150,6 +151,14 @@
             <code>'modified'</code> or <code>'normal'</code>. Under <code>MantineExGrid</code> or <code>MuiExGrid</code>,
             a token in the Wrapper's <code>style</code> overrides the one its stylesheet maps onto the theme.
         </p>
+        <p>
+            A state says that something is unusual, and <code>CellMessageOf</code> (<code>cellMessage</code> in
+            React) says what, in your words, when the Focus or the pointer rests on the cell. The message's box
+            follows the state. For a cell in <code>Error</code> it is drawn in the error colour, as a Reject at the
+            editor is. For any other cell it is a description, in the header's text colour inside a thin line, so a
+            sentence such as "Overridden by the desk" on a <code>Modified</code> cell is not read as an error. A
+            message you mean as an error therefore needs its cell to answer <code>Error</code>.
+        </p>
         <DocsExample Title="A theme, tones and a stale price" Builtin="typeof(ThemedGrid)" Mud="typeof(ThemedGridMud)"
                      Files="@(["Examples/Grid/Position.cs"])" />
     </DocsSection>
@@ -181,7 +190,8 @@
             unpainted would read as a one-colour mark you did not ask for. Two equal colours paint as a plain Fill.
             Below, two drafts start from the same rows: a cell the first draft changed is blue, one the second changed
             is amber, and one both changed is split. The colour is never the only signal, so the cell's message says
-            the same in words: rest the pointer on a coloured cell.
+            the same in words: rest the pointer on a coloured cell. None of these cells is in error, so the message
+            is drawn as a description, not in the error colour.
         </p>
         <p>
             Copying reads values, never appearance, so neither kind of Fill reaches the clipboard. ExSheet's Fill
@@ -332,8 +342,11 @@
         </p>
         <p>
             Three slots only show what the grid decides. <code>cellMessage</code> draws a cell's message in the grid's
-            tooltip below the cell: <code>context.message</code> is the Consumer's sentence or the Reject's, and
-            <code>editorError</code> says which. <code>selectionSummary</code> draws <code>context.figures</code> in the
+            tooltip below the cell: <code>context.message</code> is the Consumer's sentence or the Reject's,
+            <code>editorError</code> says which, and <code>cellState</code> is the state the cell is in. The grid's box
+            is drawn as an error's for a Reject and for a cell in <code>'error'</code>, and as a description's
+            otherwise; contents that colour the sentence themselves tell the two apart the same way.
+            <code>selectionSummary</code> draws <code>context.figures</code> in the
             status line, each with the id of its name and its text as the grid formatted it, and the pending words or
             the decline's reason while there are none; the right-click that opens the figures menu stays the grid's.
             <code>loadingIndicator</code> stands at the grid's foot and is handed whether rows are on their way and how

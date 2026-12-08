@@ -1080,8 +1080,10 @@
 }
 /* A cell's message (ADR-0034): the same popover machinery, carrying a sentence rather
    than commands. Never an element in the row — the row's height does not move
-   (ADR-0013) — and outside the scroll container like every other popover. The error
-   token names it, so a theme recolours it without the core knowing (ADR-0027). */
+   (ADR-0013) — and outside the scroll container like every other popover. A sentence
+   describes its cell unless it is an error's, so the box is drawn in the message's own
+   tokens, which default to the header's text and a thinned line of it; tokens name each
+   look, so a theme recolours either without the core knowing (ADR-0027). */
 .ex-message {
     position: absolute;
     z-index: 11;
@@ -1093,6 +1095,13 @@
        same number its clamp keeps on screen (ADR-0027). */
     padding: 4px;
     background: var(--ex-header-background, Canvas);
+    color: var(--ex-message-color, var(--ex-header-color, inherit));
+    outline: var(--ex-message-outline, 1px solid color-mix(in srgb, currentColor 45%, transparent));
+}
+/* An error's message: what an editor is held with, a Reject or a refusal, and what a
+   cell in the Error state says (ADR-0034's note of 2026-12-08). The core says which
+   with this class; the error token colours it, as it colours the cell. */
+.ex-message.ex-message-error {
     color: var(--ex-state-error-color, #b3261e);
     outline: 1px solid var(--ex-state-error-color, #b3261e);
 }
@@ -1517,6 +1526,8 @@
     .ex-cell.ex-state-stale { color: GrayText; }
     .ex-cell.ex-state-missing { outline: 1px dotted GrayText; outline-offset: -2px; }
     .ex-cell.ex-state-error { color: LinkText; }
+    /* An error's message is told from a description as its cell is from its neighbours. */
+    .ex-message.ex-message-error { color: LinkText; outline-color: LinkText; }
     .ex-cell.ex-state-modified { outline: 1px solid Highlight; outline-offset: -2px; }
     /* A Header Group's toggle and its Hidden Mark keep their pictures (ADR-0400 section 7): the
        toggle's icon in ButtonText and the mark's shape in Highlight, so neither disappears. */

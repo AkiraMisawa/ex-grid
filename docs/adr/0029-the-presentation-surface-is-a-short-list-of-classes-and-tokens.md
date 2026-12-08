@@ -111,6 +111,7 @@ kept with their names and defaults; the vocabulary this ADR fixes is:
 | Pinned | `--ex-pinned-background` *(exists)* |
 | Selection | `--ex-selection-fill` *(exists)*, `--ex-focus-row-fill` *(the Focus band, [ADR-0008](./0008-selection-is-painted-by-an-overlay.md))*, `--ex-focus-column-fill` *(the Focus column band, added by [ADR-0008](./0008-selection-is-painted-by-an-overlay.md) on 2026-11-03; it defaults to `--ex-focus-row-fill`)*, `--ex-selection-outline` *(the border Excel draws around the range's perimeter, reserved here and taken up by [ADR-0008](./0008-selection-is-painted-by-an-overlay.md) on 2026-09-29; it defaults to `--ex-focus-outline`)*, `--ex-focus-outline` *(exists)*, `--ex-focus-among-ranges-outline` *(the thin border of the Focus among several ranges, added by [ADR-0008](./0008-selection-is-painted-by-an-overlay.md) on 2026-10-12; (2026-10-12, decided with the user: it defaults to `--ex-focus-outline`))*, `--ex-heading-mark-background` *(the ordinary marked Heading shade, ADR-0008 D1)*, `--ex-heading-mark-whole-background` *(the whole-axis shade, ADR-0008 D1)*, `--ex-heading-mark` *(the Heading Mark's line, letters and selected corner, added by [ADR-0008](./0008-selection-is-painted-by-an-overlay.md) on 2026-10-13; (2026-10-13, decided with the user: it defaults to `--ex-focus-outline`))*, `--ex-grid-focus-outline` *(exists)* |
 | Cell State | the six `--ex-state-*` *(exist)* — each a colour; `--ex-state-modified-mark` is the corner mark's *(a whole `box-shadow` until 2026-10-07; see the fourth correction below)* |
+| Cell message | `--ex-message-color` and `--ex-message-outline`: the text and the whole outline of a message that is no error's. The text defaults to `--ex-header-color`, and the outline to one pixel of the text's colour at 45%. An error's message keeps `--ex-state-error-color` *(added later, by [ADR-0034](./0034-validation-is-a-consumer-verdict-enforced-only-at-the-editor.md)'s note of 2026-12-08)* |
 | Tone | `--ex-tone-positive-color`, `--ex-tone-negative-color` — default `inherit`, so a declared tone paints nothing until a theme says what colour it is ([ADR-0006](./0006-grid-owns-a-generic-cell-state-vocabulary.md)) |
 | Row Kind | the four `--ex-row-group/total-*` *(exist)* |
 | Row Stripe | `--ex-row-stripe-background` — a faint neutral by default, so turning stripes on shows them; unpainted under `forced-colors`, because a stripe carries no meaning ([ADR-0038](./0038-row-stripes-are-painted-from-the-rows-absolute-position.md)) |
@@ -591,3 +592,16 @@ class, **internal**, and no token.
   header's colour, in the box `--ex-menu-button-width` and `--ex-menu-button-inset` already size; under
   forced colours they are painted in `CanvasText`. A Wrapper sets nothing for them.
 
+## Added by ADR-0034's note of 2026-12-08
+
+A message's box says whether it is an error's
+([ADR-0034](./0034-validation-is-a-consumer-verdict-enforced-only-at-the-editor.md), issue #579). It adds one
+class, **internal**, and two Visual Tokens.
+
+- `ex-message-error`: beside `ex-message` on the box of a message an editor is held with, or of a cell whose Cell
+  State is Error. The core decides it from the Cell State. UX-4's walk names it.
+- **Visual Tokens:** `--ex-message-color`, the text of a message that is no error's, and `--ex-message-outline`,
+  its whole outline, as `--ex-size-tip-outline` is one. Without a theme the text is the header's
+  (`--ex-header-color`) and the outline is one pixel of the text's colour at 45%. No Wrapper maps them: the
+  header's text is already mapped, and the outline follows it.
+- An error's box takes `--ex-state-error-color` for both, as before. Under forced colours it is in `LinkText`.

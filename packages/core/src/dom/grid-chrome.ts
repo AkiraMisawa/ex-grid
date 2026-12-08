@@ -14,6 +14,7 @@ import type { CompletionCandidate, EditorHint } from '../cells/editor-text';
 import type { FilterPanelModel, FilterPanelView, FilterUi } from '../chrome/filter-panel-model';
 import { findPanelLabelIds } from '../chrome/find-panel-labels';
 import { letterOf, menuKeyNothing, type MenuKey } from '../chrome/menu-keys';
+import type { CellState } from '../paint/cell-classes';
 import type { ColumnType, DateType } from '../query/columns';
 import type { FilterCombinator, FilterOperator, FilterSpec } from '../query/filter';
 import type { SelectionRange } from '../selection/range';
@@ -325,6 +326,11 @@ export interface GridCellMessageSlotContext {
     readonly message: string;
     /** Whether it is the Reject an editor holds with, rather than a flagged cell's message. */
     readonly editorError: boolean;
+    /** The Cell State of the cell the message stands below, as the grid's `cellState` answers it (ADR-0006), and
+     * `'normal'` where the grid has none. The core's box is drawn as an error's for a Reject and for a cell in
+     * `'error'`, and as a plain description's otherwise; contents that paint the message themselves tell the two
+     * apart the same way. Another state mounts the contents again. */
+    readonly cellState: CellState;
     /** Takes a flagged cell's message away, as the pointer leaving does. A Reject stays while its editor holds. */
     readonly close: () => void;
 }

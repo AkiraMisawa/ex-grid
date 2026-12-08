@@ -68,6 +68,17 @@ const stateOf = (row: DemoPosition, column: GridColumn<DemoPosition>): CellState
     return 'normal';
 };
 
+// ?messages=1: a cell in a state says why, in the page's words (ADR-0034). Only the Error cell's sentence is an
+// error's; the others describe their cell, and the grid draws the two apart.
+const sentences: Readonly<Record<CellState, string | undefined>> = Object.freeze({
+    normal: undefined,
+    stale: 'As of the last close: this batch did not reach the book.',
+    missing: 'No close of business figure was received.',
+    error: 'The close of business figure failed its check.',
+    modified: 'Overridden by the desk.',
+});
+const messageOf = (row: DemoPosition, column: GridColumn<DemoPosition>): string | undefined => sentences[stateOf(row, column)];
+
 // ?editable=1: Book takes typing, so the grid holds the keyboard in its Keyboard Field (ADR-0080) beside an
 // Interactive cell.
 const editableColumns: readonly GridColumn<DemoPosition>[] = Object.freeze([{ ...book, editable: true }, ...columns.slice(1)]);
@@ -120,6 +131,7 @@ export function Cells(): ReactElement {
     const listensToLeave = useQuery('leave') === '1';
     const listensToDoubleClick = useQuery('dblclick') === '1';
     const second = useQuery('second') === '1';
+    const messages = useQuery('messages') === '1';
     const [status, setStatus] = useState('No action pressed yet.');
     const source = useMemo(() => unsearched(GridSource.from(demoPositions)), []);
     const secondSource = useMemo(() => unsearched(GridSource.from(demoPositions)), []);
@@ -182,6 +194,7 @@ export function Cells(): ReactElement {
                 onAction={onAction}
                 {...(editable ? { onEdit } : {})}
                 {...(listensToLeave ? { onLeave } : {})}
+                {...(messages ? { cellMessage: messageOf } : {})}
                 {...(listensToDoubleClick ? { onCellDoubleClick, marks } : {})}
                 rowHeight={28}
                 viewportHeight={420}

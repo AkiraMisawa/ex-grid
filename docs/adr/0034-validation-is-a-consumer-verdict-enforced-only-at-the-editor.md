@@ -256,6 +256,51 @@ adds rules over the whole collection. They are Flag-tier and judged after apply,
 valid collection often passes through invalid ones. They are refused at the Consumer's own save, never at
 the editor.)*
 
+## A message's box says whether it is an error's *(2026-12-08)*
+
+*(Asked for by the user in issue #579, found in a Consumer whose description of a changed value was read as an
+error.)*
+
+**What was wrong.** The message's box took its text and its line from the error token whatever it said. That was
+right while the only sentences were a Flag's and a Reject's. But `cellMessage` is asked about any cell, and a
+Consumer also uses it to describe one that is in no error: what a Modified cell's value was before, or which draft
+changed it. [ADR-0490](./0490-a-cells-fill-may-be-split-diagonally-between-two-colours.md) tells a Consumer to say
+what its colours mean there. Such a sentence was painted exactly as a Reject is, and a reader took it for one. That
+is quietly wrong in the direction this component most forbids: it cries error over a value that has none.
+
+- **The box is an error's in two cases, and only then:** the message an editor is held with (a Reject, a refusal or
+  `Refuse`), whatever its cell wears; and the message of a cell whose Cell State is Error. Every other message, of a
+  Stale, a Missing, a Modified or a Normal cell, is a description: the header's text on the header's ground, inside
+  a thin line of that text's colour.
+- **The core decides which, from the Cell State the cell wears.** As it paints the message it asks `cellState`
+  about that cell, the lookup a painted cell is asked with (ADR-0006), and marks an error's box with the internal
+  class `ex-message-error`. A new lookup redraws the box as it repaints the cell. A grid that answers no Cell State
+  has no cell in Error, so its messages describe. The Consumer is asked nothing new, and on Blazor nothing new
+  crosses: a row comes with its states.
+- **Two Visual Tokens carry the description's look**, `--ex-message-color` and `--ex-message-outline`
+  ([ADR-0029](./0029-the-presentation-surface-is-a-short-list-of-classes-and-tokens.md)). An error's box keeps
+  `--ex-state-error-color`, the colour its cell is painted in. Under forced colours an error's message is in
+  `LinkText`, as an Error cell is.
+- **The Chrome's `cellMessage` slot is handed the cell's state**, `cellState`, beside `editorError`, so contents
+  that paint the sentence themselves tell the two apart the way the core's box does.
+- **A Consumer sees one change:** a message on a cell it does not answer `error` for is no longer red. A Consumer
+  that flags a cell answers `error` for it, as the bundled ruleset does and as "Cell State plus a popover" above
+  already says.
+
+Rejected: **a colour per state**, the message of a Stale cell in the stale colour and so on. Missing has a ground
+and no text colour, and Modified's token is a mark's colour that nothing holds to a text's contrast. The state is
+already on the cell. What the box owes the reader is narrower: not to say error where there is none, and to say it
+where there is.
+
+Rejected: **a kind the Consumer answers with the sentence**, `cellMessage` answering `{ text, kind }`. It is a
+second answer about the same cell that can disagree with the first, an Error cell with a calm message, and every
+existing `cellMessage` would have to change. The Cell State is the one place a Consumer says a cell is wrong.
+
+Rejected: **the Wrappers' own border colours for the description's line.** They were tried and read in the dark
+scheme: Mantine's default border is `#424242` on a body of `#242424`, and MUI's divider is white at 12%. Either is
+too faint to edge a box that stands over other cells. The default line is the text's colour at 45%, and the text is
+the header's, which every Wrapper already maps. So no Wrapper maps either token.
+
 ## Consequences
 
 - `CONTEXT.md` gains **Edit Verdict**.

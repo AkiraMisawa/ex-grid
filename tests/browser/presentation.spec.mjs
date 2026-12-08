@@ -241,6 +241,46 @@ test('UX-7 / ADR-0027, ADR-0029: under forced colors every Cell State and Row Ki
     expect(new Set(values).size, JSON.stringify(kinds, null, 1)).toBe(values.length);
 });
 
+// A cell's message as painted (ADR-0034's note of 2026-12-08, issue #579). /cells?messages=1 gives every cell in a
+// state a sentence. Until the note, every message was painted in the error colour, so a description read as a Reject.
+test('ED-17d / ADR-0034: an Error cell\'s message is painted in the error colour, and a Stale, a Missing or a Modified cell\'s as a description in the header\'s, on /cells @behaviour', async ({ page }) => {
+    await page.goto('/cells?messages=1');
+    const g = grid(page);
+    await expect(g.locator('.ex-row').first()).toBeVisible();
+    const detail = '.ex-row:not(.ex-row-group):not(.ex-row-total)';
+    const message = g.locator('.ex-message');
+    const sentences = {
+        stale: 'As of the last close: this batch did not reach the book.',
+        missing: 'No close of business figure was received.',
+        error: 'The close of business figure failed its check.',
+        modified: 'Overridden by the desk.',
+    };
+    // The pointer rests on a cell of each state in turn; each message is read once it is that cell's and the grid
+    // has settled.
+    const looks = {};
+    for (const [state, sentence] of Object.entries(sentences)) {
+        await g.locator(`${detail} .ex-state-${state}`).first().hover({ force: true });
+        await expect(message).toHaveText(sentence);
+        await settled(g);
+        looks[state] = await message.evaluate((box) => {
+            const s = getComputedStyle(box);
+            return { text: s.color, line: `${s.outlineStyle} ${s.outlineColor}` };
+        });
+    }
+    const { header, error } = await g.evaluate((root, rows) => ({
+        header: getComputedStyle(root.querySelector('.ex-header')).color,
+        error: getComputedStyle(root.querySelector(`${rows} .ex-state-error`)).color,
+    }), detail);
+    // The two looks can be told apart on this page: the header's text is not the error colour.
+    expect(header).not.toBe(error);
+    expect(looks.error, 'an Error cell\'s message, text and line, is the error colour its cell is painted in').toEqual({ text: error, line: `solid ${error}` });
+    for (const state of ['stale', 'missing', 'modified']) {
+        expect(looks[state].text, `a ${state} cell's message is the header's text`).toBe(header);
+        expect(looks[state].line, `a ${state} cell's message has a line of its own, not the error's`).toMatch(/^solid /);
+        expect(looks[state].line).not.toBe(`solid ${error}`);
+    }
+});
+
 // Tone and Cell State on /tones (ticket 84): the page's theme sets the tone tokens on an element
 // around the grid and leaves every Cell State at the grid's default. Rows: a gain 0, a loss 1, and
 // a flat value 2, which has no tone. Columns: Book 0 (pinned), then one per state, every cell in
@@ -674,6 +714,8 @@ const INTERNAL_CLASSES = [
     'ex-focus-column',
     // A compact header's Header Box where the column has no menu button (ADR-0500, entered in ADR-0029).
     'ex-header-state',
+    // An error's message, told from a description (ADR-0034 of 2026-12-08, entered in ADR-0029).
+    'ex-message-error',
 ];
 
 /** The same section's prefixes: every popover part not named above, and every part of Find. */
