@@ -3,6 +3,7 @@
 // in the Formula Bar alike, and its answer is painted beneath the surface typed in, a list of candidates and a hint.
 // The grid does not know what a Formula is: what is offered, and what accepting it writes, are the Consumer's.
 
+import { isA } from './any-window';
 import { EditorCompletion } from '../cells/editor-text';
 import { editingKeysByMode } from '../keys/editing-keys';
 import { ShownSlot, type GridChromeSlot, type GridEditorCompletionSlotContext } from './grid-chrome';
@@ -140,7 +141,7 @@ export class CompletionBox {
             event.preventDefault();
             event.stopPropagation();
             const painted = this.#painted;
-            if (event.button !== 0 || !(event.target instanceof Element) || painted === undefined) return;
+            if (event.button !== 0 || !isA(event.target, 'Element') || painted === undefined) return;
             const option = event.target.closest('[data-ex-candidate]');
             const index = option === null ? undefined : Number(option.getAttribute('data-ex-candidate'));
             if (index !== undefined) accept(index, painted.answer);

@@ -95,3 +95,24 @@ export function walked(field: HTMLInputElement, redo: boolean): boolean {
 export function typedThrough(field: HTMLInputElement): boolean {
     return field.ownerDocument.execCommand('insertText', false, 'typed');
 }
+
+export function isField(target: EventTarget | null): boolean {
+    return target instanceof HTMLInputElement; // expect: ex-grid(no-window-bound-instanceof)
+}
+
+export function isPress(event: Event): boolean {
+    return event instanceof MouseEvent && event.button === 0; // expect: ex-grid(no-window-bound-instanceof)
+}
+
+class Selection {
+    readonly ranges: readonly number[] = [];
+}
+
+/** A class of the file's own that shares a browser interface's name is asked as any class is. */
+export function isOwnSelection(value: unknown): boolean {
+    return value instanceof Selection;
+}
+
+export function isRefusal(error: unknown): boolean {
+    return error instanceof TypeError;
+}

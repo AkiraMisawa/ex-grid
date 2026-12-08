@@ -4,6 +4,7 @@
 // data is readable only inside the event, so a held paste keeps its flavours, and a held copy or cut is done at its
 // turn by the grid's asynchronous route.
 
+import { isA } from './any-window';
 import { showCaret } from './caret-shown';
 import { ownStepInputs } from './edit-history';
 
@@ -41,13 +42,13 @@ export interface PressOffset {
  * was made on (the sweep of 2026-11-08, ExGrid's differential seed 2006 on the Server host).
  */
 export function heldEvent(event: Event): HeldInput {
-    return { kind: 'event', event, offset: event instanceof MouseEvent ? { x: event.offsetX, y: event.offsetY } : undefined };
+    return { kind: 'event', event, offset: isA(event, 'MouseEvent') ? { x: event.offsetX, y: event.offsetY } : undefined };
 }
 
 /** What a held event becomes. A clipboard event keeps what only it could tell, and every other event is kept to be
  * dispatched again, a press with where it was made (`heldEvent`). */
 export function heldInputOf(event: Event): HeldInput {
-    if (event instanceof ClipboardEvent && event.type === 'paste') {
+    if (isA(event, 'ClipboardEvent') && event.type === 'paste') {
         const data = event.clipboardData;
         return { kind: 'paste', flavours: data === null ? undefined : { text: data.getData('text/plain'), html: data.getData('text/html') } };
     }
@@ -58,7 +59,7 @@ export function heldInputOf(event: Event): HeldInput {
 /** Whether a keydown is the Escape that cancels a Pending Commit: the plain key, as Escape cancels an edit
  * (ADR-0380 section 3, ADR-0240 section 12). */
 export function cancelsPending(event: Event): boolean {
-    if (!(event instanceof KeyboardEvent) || event.type !== 'keydown') return false;
+    if (!isA(event, 'KeyboardEvent') || event.type !== 'keydown') return false;
     return event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey && !event.isComposing;
 }
 
@@ -70,7 +71,7 @@ export function cancelsPending(event: Event): boolean {
 export function eventAgain(event: Event, offset: PressOffset | undefined): Event {
     const base = { bubbles: event.bubbles, cancelable: event.cancelable, composed: event.composed };
     let again: Event;
-    if (event instanceof KeyboardEvent) {
+    if (isA(event, 'KeyboardEvent')) {
         again = new KeyboardEvent(event.type, {
             ...base, key: event.key, code: event.code, location: event.location, repeat: event.repeat,
             isComposing: event.isComposing, ctrlKey: event.ctrlKey, shiftKey: event.shiftKey, altKey: event.altKey,
@@ -78,7 +79,7 @@ export function eventAgain(event: Event, offset: PressOffset | undefined): Event
         });
         // keyCode is read where an IME's key is told apart (229, ADR-0080); the constructor cannot set it.
         Object.defineProperty(again, 'keyCode', { value: event.keyCode });
-    } else if (event instanceof MouseEvent) {
+    } else if (isA(event, 'MouseEvent')) {
         again = new MouseEvent(event.type, {
             ...base, clientX: event.clientX, clientY: event.clientY, screenX: event.screenX, screenY: event.screenY,
             button: event.button, buttons: event.buttons, detail: event.detail, relatedTarget: event.relatedTarget,
@@ -90,9 +91,9 @@ export function eventAgain(event: Event, offset: PressOffset | undefined): Event
             Object.defineProperty(again, 'offsetX', { value: offset.x });
             Object.defineProperty(again, 'offsetY', { value: offset.y });
         }
-    } else if (typeof CompositionEvent !== 'undefined' && event instanceof CompositionEvent) {
+    } else if (typeof CompositionEvent !== 'undefined' && isA(event, 'CompositionEvent')) {
         again = new CompositionEvent(event.type, { ...base, data: event.data });
-    } else if (typeof InputEvent !== 'undefined' && event instanceof InputEvent) {
+    } else if (typeof InputEvent !== 'undefined' && isA(event, 'InputEvent')) {
         again = new InputEvent(event.type, { ...base, data: event.data, inputType: event.inputType, isComposing: event.isComposing });
     } else {
         again = new Event(event.type, base);
@@ -103,8 +104,8 @@ export function eventAgain(event: Event, offset: PressOffset | undefined): Event
 /** A text field the browser would type into: an input or a text area that takes text now, at a caret. An email or a
  * number input has no selection to type at, and is not one. */
 export function typedField(target: EventTarget | null): HTMLInputElement | HTMLTextAreaElement | undefined {
-    if (target instanceof HTMLTextAreaElement) return target.readOnly || target.disabled ? undefined : target;
-    if (target instanceof HTMLInputElement) {
+    if (isA(target, 'HTMLTextAreaElement')) return target.readOnly || target.disabled ? undefined : target;
+    if (isA(target, 'HTMLInputElement')) {
         const takesText = ['text', 'search', 'url', 'tel', 'password'].includes(target.type);
         return takesText && !target.readOnly && !target.disabled ? target : undefined;
     }
@@ -114,7 +115,7 @@ export function typedField(target: EventTarget | null): HTMLInputElement | HTMLT
 /** Whether a keydown is one of the clipboard's commands, whose default is the browser's copy, cut or paste event: the
  * root holds the event that follows, and so lets the key's default run. */
 export function isClipboardKey(event: Event): boolean {
-    if (!(event instanceof KeyboardEvent) || event.type !== 'keydown' || event.altKey) return false;
+    if (!isA(event, 'KeyboardEvent') || event.type !== 'keydown' || event.altKey) return false;
     const primary = event.ctrlKey || event.metaKey;
     const letter = event.key.toLowerCase();
     if (primary && !event.shiftKey && (letter === 'c' || letter === 'x' || letter === 'v')) return true;
@@ -133,7 +134,7 @@ export function isClipboardKey(event: Event): boolean {
 export function editsAsTyped(field: HTMLInputElement | HTMLTextAreaElement): boolean {
     const doc = field.ownerDocument;
     const root = field.getRootNode();
-    const active = root === doc ? doc.activeElement : root instanceof ShadowRoot ? root.activeElement : null;
+    const active = root === doc ? doc.activeElement : isA(root, 'ShadowRoot') ? root.activeElement : null;
     return active === field && typeof doc.execCommand === 'function';
 }
 
@@ -320,7 +321,7 @@ export function keyDefault(field: HTMLInputElement | HTMLTextAreaElement, key: K
             const to = key.key === 'ArrowUp' ? 0 : value.length;
             if (line) return reach(to);
             if (!plain && !(metaIsPrimary && word)) return 'none';
-            if (field instanceof HTMLTextAreaElement || field.list !== null) return 'lost';
+            if (isA(field, 'HTMLTextAreaElement') || field.list !== null) return 'lost';
             return reach(to);
         }
         case 'Home':
@@ -350,11 +351,11 @@ export function keyDefault(field: HTMLInputElement | HTMLTextAreaElement, key: K
 export function elementDefault(target: HTMLElement, key: KeyboardEvent): KeyDefault {
     if (key.ctrlKey || key.metaKey || key.altKey) return 'none';
     if (key.key === 'Tab') return tabFrom(target, key.shiftKey);
-    const presses = target instanceof HTMLButtonElement || (target instanceof HTMLAnchorElement && target.href !== '')
-        || (target instanceof HTMLInputElement && ['button', 'submit', 'reset'].includes(target.type));
-    const ticks = target instanceof HTMLInputElement && (target.type === 'checkbox' || target.type === 'radio');
+    const presses = isA(target, 'HTMLButtonElement') || (isA(target, 'HTMLAnchorElement') && target.href !== '')
+        || (isA(target, 'HTMLInputElement') && ['button', 'submit', 'reset'].includes(target.type));
+    const ticks = isA(target, 'HTMLInputElement') && (target.type === 'checkbox' || target.type === 'radio');
     // Shift+Enter in a field submits its form as Enter does, and the form reads the Shift: a find step runs backward.
-    if (key.key === 'Enter' && key.shiftKey && target instanceof HTMLInputElement && target.form !== null && !ticks && !presses) {
+    if (key.key === 'Enter' && key.shiftKey && isA(target, 'HTMLInputElement') && target.form !== null && !ticks && !presses) {
         target.form.requestSubmit();
         return 'done';
     }
@@ -364,13 +365,13 @@ export function elementDefault(target: HTMLElement, key: KeyboardEvent): KeyDefa
             target.click();
             return 'done';
         }
-        if (target instanceof HTMLInputElement && target.form !== null && !ticks) {
+        if (isA(target, 'HTMLInputElement') && target.form !== null && !ticks) {
             target.form.requestSubmit();
             return 'done';
         }
         return 'none';
     }
-    if (key.key === ' ' && (ticks || (presses && !(target instanceof HTMLAnchorElement)))) {
+    if (key.key === ' ' && (ticks || (presses && !isA(target, 'HTMLAnchorElement')))) {
         target.click();
         return 'done';
     }
@@ -383,7 +384,7 @@ function tabFrom(target: HTMLElement, back: boolean): KeyDefault {
     const tabbable = [...target.ownerDocument.querySelectorAll<HTMLElement>(
         'a[href], button, input, select, textarea, [tabindex], [contenteditable="true"]',
     )].filter(element => element.tabIndex >= 0 && !('disabled' in element && element.disabled === true)
-        && !(element instanceof HTMLInputElement && element.type === 'hidden') && element.closest('[hidden], [inert]') === null);
+        && !(isA(element, 'HTMLInputElement') && element.type === 'hidden') && element.closest('[hidden], [inert]') === null);
     const order = [...tabbable.filter(element => element.tabIndex > 0).toSorted((a, b) => a.tabIndex - b.tabIndex),
         ...tabbable.filter(element => element.tabIndex === 0)];
     const at = order.indexOf(target);

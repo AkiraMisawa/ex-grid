@@ -7,6 +7,8 @@
 // `@bind`, a MudBlazor text field) would show the text while its owner still held the old value. The grid knows which
 // field it typed into and supplies only the notification the browser does not.
 
+import { isA } from './any-window';
+
 /** The field held typing last changed, its value before, the value the grid last wrote there, and whether that last
  * edit was the browser's own, which the browser commits itself. */
 interface Typed {
@@ -59,7 +61,7 @@ export class HeldTextCommit {
         } finally {
             this.#replaying = false;
         }
-        if (key.type === 'keydown' && key.key === 'Enter' && field instanceof HTMLInputElement && this.#typed?.field === field) this.#supply();
+        if (key.type === 'keydown' && key.key === 'Enter' && isA(field, 'HTMLInputElement') && this.#typed?.field === field) this.#supply();
     }
 
     /** Forgets the record without committing it: the grid is going, or held typing went to another field. */
@@ -98,7 +100,7 @@ export class HeldTextCommit {
 
     readonly #enter = (event: Event): void => {
         // A textarea takes Enter as a line, and commits nothing on it.
-        if (this.#replaying || !(event instanceof KeyboardEvent) || event.key !== 'Enter' || event.isComposing) return;
-        if (event.currentTarget instanceof HTMLInputElement) this.#commit();
+        if (this.#replaying || !isA(event, 'KeyboardEvent') || event.key !== 'Enter' || event.isComposing) return;
+        if (isA(event.currentTarget, 'HTMLInputElement')) this.#commit();
     };
 }

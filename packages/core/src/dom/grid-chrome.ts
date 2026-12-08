@@ -10,6 +10,7 @@
 // the same slot, as it does a Template cell's (ADR-0020): a framework that keys its rendering by the slot,
 // as `@ex-grid/react`'s portals do, keeps its component and that component's state across the two.
 
+import { isA } from './any-window';
 import type { CompletionCandidate, EditorHint } from '../cells/editor-text';
 import type { FilterPanelModel, FilterPanelView, FilterUi } from '../chrome/filter-panel-model';
 import { findPanelLabelIds } from '../chrome/find-panel-labels';
@@ -663,7 +664,7 @@ class SlotMount<Context> {
     };
 
     readonly takeFocus = (control: HTMLElement, options?: { readonly preventScroll?: boolean }): void => {
-        if (!(control instanceof HTMLElement)) throw new TypeError('takeFocus is handed the element that takes the keyboard.');
+        if (!isA(control, 'HTMLElement')) throw new TypeError('takeFocus is handed the element that takes the keyboard.');
         if (!this.#live) return;
         const owed = this.#owed;
         this.#owed = false;
@@ -997,7 +998,7 @@ export class SlottedFindPanel implements FindPlace {
         const focusing: ChromeFocus = (control, preventScroll, owed) => {
             takeFocus(control, preventScroll, owed);
             const active = doc.activeElement;
-            if (owed && this.#selecting && (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) && slot.contains(active)) {
+            if (owed && this.#selecting && (isA(active, 'HTMLInputElement') || isA(active, 'HTMLTextAreaElement')) && slot.contains(active)) {
                 active.select();
             }
         };
@@ -1232,13 +1233,13 @@ export class SlottedEditor {
 /** The field `control` names inside `box`, as `method` of `chrome.name` is handed it: the control itself, or the one
  * text field it holds; a text input where `inputOnly`, since Enter in a textarea submits nothing. */
 export function fieldIn(name: string, method: string, box: HTMLElement, control: unknown, inputOnly = false): EditorField {
-    if (!(control instanceof HTMLElement) || !box.contains(control) || control === box) {
+    if (!isA(control, 'HTMLElement') || !box.contains(control) || control === box) {
         throw new TypeError(`${method} is handed the field chrome.${name} drew, or an element holding it, inside the slot.`);
     }
     const kinds = inputOnly ? 'input' : 'input, textarea';
-    const field = control instanceof HTMLInputElement || (!inputOnly && control instanceof HTMLTextAreaElement) ? control
+    const field = isA(control, 'HTMLInputElement') || (!inputOnly && isA(control, 'HTMLTextAreaElement')) ? control
         : control.querySelector<EditorField>(kinds);
-    if (field === null || (inputOnly && !(field instanceof HTMLInputElement))) {
+    if (field === null || (inputOnly && !isA(field, 'HTMLInputElement'))) {
         throw new Error(`chrome.${name} handed over no text field: draw one ${inputOnly ? 'input' : 'input or textarea'} in the slot.`);
     }
     return field;

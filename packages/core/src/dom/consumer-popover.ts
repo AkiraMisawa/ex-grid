@@ -5,6 +5,8 @@
 // core's classes, so one stylesheet lays out both cores' frames. The core holds nothing the contents render beyond
 // the element they hand it.
 
+import { isA } from './any-window';
+
 /** What a Consumer's popover's contents are handed (ADR-0050, item 16). */
 export interface GridPopoverContext {
     /** Closes the popover, as a Cancel as far as the grid is concerned; the keyboard returns to the grid. */
@@ -66,7 +68,7 @@ export class ConsumerPopoverFrame {
         element.setAttribute('data-ex-claims', 'focus');
         element.addEventListener('focus', event => {
             const from = event.relatedTarget;
-            wrap(from instanceof Node && this.#body.contains(from));
+            wrap(isA(from, 'Node') && this.#body.contains(from));
         });
         return element;
     }

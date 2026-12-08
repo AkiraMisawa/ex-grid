@@ -66,6 +66,25 @@ stops matching, the display scale or the page zoom has moved, and the listener r
     the second window through a portal is created there, and its Device Pixel needs nothing more.
     What else such a grid hears through the opener's script (its ResizeObservers are the opener's) is
     not judged by this note.
+  - **What an element or an event is, is asked of the value, not of a window.** *(Added 2026-12-08,
+    issue #577.)* A window's interfaces are its own: an element of the second window is an instance
+    of that window's `HTMLInputElement` and of none of the opener's, and so are the events that window
+    dispatches. The core asked the opener's (`value instanceof HTMLInputElement`), since that is the
+    window its script runs in. In the second window the Cell Editor's own field was "no input", so an
+    edit threw as it opened, the built-in editor's and a Chrome's alike, and under React the error
+    unmounted the tree and took the window with it. Every other such check answered `false` without a
+    word: a press on a column's menu button, "no element", opened nothing. Now the question is put to
+    the value, by the names of the interfaces on its prototype chain (`isA`,
+    `packages/core/src/dom/any-window.ts`), which are the same names in every window. No window is
+    the right one to ask in its place: an element made in one window and moved into another's document
+    keeps the first window's interfaces (measured in Chromium 158), and an event a script makes is its
+    own window's wherever it is dispatched. The check costs a walk of the chain: between 0.05 and 0.4
+    microseconds where `instanceof` took between 0.006 and 0.07 (Chromium 158, two million calls
+    each), and none stands in a path that runs per cell. `npm run lint` refuses the `instanceof` in the grid's packages
+    (`ex-grid/no-window-bound-instanceof`): the core, the React adapter and the Mantine and MUI
+    Wrappers. ExSheet's, ExPivot's, ExChart's and ExBoard's own parts and the Blazor adapters still
+    ask the script's window, and are not judged by this note: only the grid has been drawn and used
+    in a second window (DOM-6).
   - **Considered: a call by which the Consumer tells the grid it was moved.** It adds a member to the
     core, to both adapters and to C#, and a Consumer who forgets it is where one who forgets to create
     the grid again is. Left out until a Consumer cannot afford the new grid.

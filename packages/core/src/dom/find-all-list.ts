@@ -4,6 +4,8 @@
 // shows, which is active and what a choice does are the grid's, read through its model; it draws them and says what
 // the user did.
 
+import { isA } from './any-window';
+
 /** One line of a Find All's list: where the match is, and the text it displays. */
 export interface GridFindAllLine {
     /** Where the match is, in the grid's words: "Row 12, Trader", "Header Trader", "Sheet2!B12". */
@@ -102,8 +104,8 @@ export class FindAllList {
             this.refresh();
         });
         element.addEventListener('click', event => {
-            const line = event.target instanceof Element ? event.target.closest('.ex-find-all-line') : null;
-            if (!(line instanceof HTMLElement) || !element.contains(line)) return;
+            const line = isA(event.target, 'Element') ? event.target.closest('.ex-find-all-line') : null;
+            if (!isA(line, 'HTMLElement') || !element.contains(line)) return;
             const index = Number(line.dataset['exIndex']);
             if (!Number.isInteger(index)) throw new Error('Internal: a Find All line without its index.');
             model.answered();
