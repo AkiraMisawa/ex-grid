@@ -3,6 +3,7 @@
 // tests/cases/chrome/operand-reading.json.
 import { Temporal } from 'temporal-polyfill';
 import { describe, expect, it } from 'vitest';
+import { localeWith } from '@ex-grid/data';
 import { gridCulture } from '../src/chrome/grid-culture';
 import { operandText, readOperand } from '../src/chrome/operand-reading';
 
@@ -40,6 +41,20 @@ describe('gridCulture', () => {
         expect([gridCulture('zh-SG').yearFirst, gridCulture('zh-SG').dayFirst]).toEqual([false, true]);
         // By its name, whatever its case, as .NET matches a culture's.
         expect(gridCulture('DE-ch').group).toBe('\u2019');
+    });
+
+    it("ADR-0511: a culture with a Consumer's own conventions is read with them, and named as the Held Culture is", () => {
+        const swiss = gridCulture(localeWith('de-CH', { number: { group: "'", decimal: ',' }, date: { shortDate: 'yyyy-MM-dd' } }));
+        expect([swiss.decimal, swiss.group]).toEqual([',', "'"]);
+        expect(swiss.grouped(1234567n)).toBe("1'234'567");
+        expect([swiss.yearFirst, swiss.dayFirst]).toEqual([true, false]);
+        // A language's name is the browser's, asked by the Held Culture's own name: Intl.DisplayNames refuses the longer one.
+        expect(swiss.displayName).toBe(gridCulture('de-CH').displayName);
+        expect(readOperand('number', "1'234,5", swiss).value).toBe(1234.5);
+        // The plain culture is untouched.
+        expect(gridCulture('de-CH').group).toBe('\u2019');
+        // A name that says it carries conventions and holds none is refused, never read as the plain culture.
+        expect(() => gridCulture('de-CH-x-exgrid-abcdefgh')).toThrow(RangeError);
     });
 
     it('ADR-0370 section 10: a culture the Culture Table does not hold reads its separators and date order from Intl', () => {

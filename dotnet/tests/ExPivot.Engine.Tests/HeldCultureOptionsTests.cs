@@ -35,4 +35,23 @@ public class HeldCultureOptionsTests
         Assert.Equal("hu-HU", settings.CultureName);
         Assert.Same(HeldCultures.Of(CultureInfo.GetCultureInfo("hu-HU")), settings.ToOptions().Culture);
     }
+
+    [Fact] // ADR-0511: PivotOptions reads a culture's own conventions, and a report's settings carry them by name, both ways
+    public void A_cultures_own_conventions_are_read_and_carried_by_a_reports_settings()
+    {
+        var culture = HeldCultures.With(CultureInfo.GetCultureInfo("de-CH"), new() { Number = new() { Group = "'" } });
+        var options = new PivotOptions { Culture = culture };
+        Assert.Same(culture, options.Culture);
+
+        var settings = PivotReportSettings.From(options);
+        Assert.Equal("de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-e4rh27i", settings.CultureName);
+        Assert.Same(culture, settings.ToOptions().Culture);
+        Assert.Equal("'", settings.ToOptions().Culture.NumberFormat.NumberGroupSeparator);
+        // The settings as a transport carries them, and as the other side reads them.
+        var carried = System.Text.Json.JsonSerializer.Deserialize<PivotReportSettings>(System.Text.Json.JsonSerializer.Serialize(settings))!;
+        Assert.Same(culture, carried.ToOptions().Culture);
+        // Two cultures with different conventions are different settings.
+        var other = PivotReportSettings.From(new PivotOptions { Culture = CultureInfo.GetCultureInfo("de-CH") });
+        Assert.NotEqual(other.CultureName, settings.CultureName);
+    }
 }

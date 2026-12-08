@@ -559,7 +559,8 @@ public sealed class ExBoard : ComponentBase, IAsyncDisposable
             throw new ArgumentOutOfRangeException(nameof(Width), Width, "A Board's width is a number of CSS pixels above 0.");
         json.WriteNumber("width", Width);
         // The culture the component reads, the invariant one unless set (ADR-0370 section 10).
-        var culture = (Culture ?? CultureInfo.InvariantCulture).Name;
+        // By the name that carries a Consumer's own conventions, where the culture has some (ADR-0511).
+        var culture = global::ExGrid.Data.HeldCultures.NameOf(Culture ?? CultureInfo.InvariantCulture);
         json.WriteString("locale", culture.Length == 0 ? "invariant" : culture);
         json.WriteStartArray("hears");
         if (OnOutput.HasDelegate)

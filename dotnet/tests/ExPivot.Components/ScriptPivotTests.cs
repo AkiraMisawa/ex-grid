@@ -436,4 +436,14 @@ public class ScriptPivotTests : BunitContext
         Assert.True(crossed[11].GetProperty("boolean").GetBoolean());
         Assert.Equal("Wide", crossed[12].GetProperty("text").GetString());
     }
+
+    [Fact] // ADR-0511: the pivot tells its Script Core the culture by the name that carries a Consumer's own conventions
+    public void ADR0511_the_locale_carries_the_cultures_own_conventions()
+    {
+        var culture = global::ExGrid.Data.HeldCultures.With(CultureInfo.GetCultureInfo("de-CH"), new() { Number = new() { Group = "'" } });
+        Pivot(SalesData.Bundled(), ps => ps.Add(p => p.Culture, culture));
+
+        var options = Parsed(Assert.Single(_module.Invocations["attach"]).Arguments[2]).GetProperty("options");
+        Assert.Equal("de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-e4rh27i", options.GetProperty("locale").GetString());
+    }
 }

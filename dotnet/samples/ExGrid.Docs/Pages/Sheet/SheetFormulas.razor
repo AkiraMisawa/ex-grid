@@ -411,7 +411,8 @@
             table, the engine takes Excel's text where Excel's differs from it: <code>Sep</code> for September under
             en-GB, the month's number for <code>mmm</code> under ja-JP, the yen sign U+00A5 under ja-JP. A culture the
             table does not hold is the machine's, and in a Blazor WebAssembly app that is the data the app was built
-            with.
+            with. A culture given <a href="data#your-own-conventions-for-a-culture">conventions of your own</a> is refused by name, by
+            the component and by the engine: a Sheet does not read them yet.
         </p>
         <p>
             Every operation a user can perform is a <code>SheetEdit</code> — insert or delete rows and columns, set

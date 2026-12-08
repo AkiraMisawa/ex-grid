@@ -656,6 +656,22 @@ C# copy to it by reading every Held Culture through `HeldCultures.Of` (`HeldCult
 the Script Cores' copy, `@ex-grid/data`'s, to it (`packages/data/test/culture-table.test.ts`). A member's name is
 the one `dotnet/tools/culture-table/CultureEntry.cs` gives it.
 
+## `cultureConventions`
+
+`data/culture-conventions.json` is a Consumer's own conventions for a Held Culture (ADR-0511). Under `written`,
+each case names a `culture` (a Held Culture's name, or a name with conventions), the `conventions` given to it
+and the name both platforms write for the result, `is`; `reads` holds members of the culture then read, which
+each platform checks where it holds the member (`firstDayOfWeek`, `calendarWeekRule` and `shortestDays` are
+C#'s alone). Under `read`, a `locale` is answered as the name `is`. Under `refused`, `conventions` are refused
+with a reason that contains `because`; a case C#'s types cannot hold (a value of another kind, a member the
+table does not have) is the compiler's there, and the same conventions carried in a name are under
+`refusedNames`, where a `locale` is refused by both. Vitest runs it against `localeWith` and `heldCulture`
+(`packages/data/test/culture-conventions.test.ts`), xUnit against `HeldCultures.With`, `NameOf` and `Named`
+(`CultureConventionsTests`). The names were written by the Script Core; the C# side, written apart from it,
+is held to them. A case of another kind may name such a culture wherever it names a locale: the Format Code's,
+the CSV reader's and the pivot's cases named for ADR-0511 do, and their C# runners read the name with
+`HeldCultures.Named`.
+
 ## `xlsxRead`, `xlsxWrite`, `xlsxReference`, `xlsxEscape` and `xlsxColor`
 
 The `.xlsx` reader and writer ([ADR-0330](../../docs/adr/0330-exsheet-opens-and-saves-xlsx-with-a-reader-and-writer-of-its-own.md),

@@ -83,6 +83,8 @@ public sealed class SheetDocument
     /// <summary>Refuses a culture a document could not be opened under again: one this engine does not know by its name.</summary>
     internal static void CheckCulture(CultureInfo culture, string parameter)
     {
+        // A culture that carries a Consumer's own conventions is refused by name: a document records a culture's name alone (ADR-0511 section 4).
+        if (ConventionsName.Of(culture) is { } carried) CulturesWithConventions.Read(carried);
         try
         {
             ResolveCulture(culture.Name);

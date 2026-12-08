@@ -574,7 +574,8 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
             source.OnColumnsChanged([.. taken.Select(column => column.Info)]);
             _toldColumns = taken;
         }
-        var culture = CultureInfo.CurrentCulture.Name;
+        // The name a Script Core takes the culture by, which carries a Consumer's own conventions where it has some (ADR-0511).
+        var culture = global::ExGrid.Data.HeldCultures.NameOf(CultureInfo.CurrentCulture);
         var sameColumns = SameColumns(_numberedColumns, Columns);
         if (!sameColumns || culture != _toldCulture)
         {
@@ -1161,7 +1162,7 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
         ScriptColumns.Write(json, TakenColumns, _formats, _toldCulture ?? throw new InvalidOperationException("Internal: options written before the parameters were set."));
         json.WriteNumber("columnsVersion", _columnsVersion);
         // The culture the component reads (ADR-0370 section 10).
-        var culture = CultureInfo.CurrentCulture.Name;
+        var culture = global::ExGrid.Data.HeldCultures.NameOf(CultureInfo.CurrentCulture);
         json.WriteString("locale", culture.Length == 0 ? "invariant" : culture);
         if (Density is { } density)
             json.WriteString("density", ScriptJson.Camel(density));

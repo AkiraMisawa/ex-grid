@@ -10,6 +10,7 @@
 // any later letter differs. Character by character: where a full-width or kana form meets a contraction
 // (Danish aa, which is å), or an expansion, the order can differ from .NET's.
 
+import { machineLocale } from '@ex-grid/data';
 import { tailoredRanks } from './tailored-ranks';
 
 const collators = new Map<string, Intl.Collator>();
@@ -18,7 +19,8 @@ const baseCollators = new Map<string, Intl.Collator>();
 function collator(culture: string, sensitivity: 'accent' | 'base', cache: Map<string, Intl.Collator>): Intl.Collator {
     let found = cache.get(culture);
     if (found === undefined) {
-        found = new Intl.Collator(culture === 'invariant' ? 'und' : culture, { sensitivity, usage: 'sort' });
+        // How text is compared is the machine's (ADR-0510), asked by the culture's own name where the name carries conventions (ADR-0511).
+        found = new Intl.Collator(culture === 'invariant' ? 'und' : machineLocale(culture), { sensitivity, usage: 'sort' });
         cache.set(culture, found);
     }
     return found;

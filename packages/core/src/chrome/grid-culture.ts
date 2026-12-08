@@ -7,7 +7,7 @@
 // The invariant culture's come from this module's own table, as .NET's InvariantCulture holds them, since
 // `Intl` has no culture of that name.
 
-import { heldCulture, shortDateOrder } from '@ex-grid/data';
+import { heldCulture, machineLocale, shortDateOrder } from '@ex-grid/data';
 import type { HeldCultureConventions } from '@ex-grid/data';
 import { defined } from '../must';
 
@@ -72,7 +72,7 @@ export function gridCulture(locale: string): GridCulture {
         throw new RangeError(`The locale is empty; a grid's locale is a BCP 47 tag, or '${invariantLocale}'.`);
     }
     const held = heldCulture(locale);
-    const culture = held === undefined ? machineCulture(locale, tag) : heldGridCulture(locale, tag, held);
+    const culture = held === undefined ? machineCulture(locale, tag) : heldGridCulture(locale, held);
     made.set(locale, culture);
     return culture;
 }
@@ -82,11 +82,12 @@ function displayNameOf(tag: string): string {
 }
 
 /** A Held Culture, read from the Culture Table by its name (ADR-0510). */
-function heldGridCulture(locale: string, tag: string, held: HeldCultureConventions): GridCulture {
+function heldGridCulture(locale: string, held: HeldCultureConventions): GridCulture {
     const { group, groupSizes } = held.number;
     return Object.freeze({
         name: locale,
-        displayName: displayNameOf(tag),
+        // A language's name is the browser's, asked by the culture's own name where the name carries conventions (ADR-0511).
+        displayName: displayNameOf(machineLocale(locale)),
         decimal: held.number.decimal,
         group,
         negativeSign: held.number.negativeSign,

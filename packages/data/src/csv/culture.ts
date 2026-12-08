@@ -8,7 +8,7 @@
 // in part (`de-ZZ`) is read in the nearest it knows, as .NET on ICU reads it. A calendar this reader does not
 // keep is refused (`calendarRefusal`).
 
-import { heldCulture, shortDateOrder } from '../culture/held-culture';
+import { heldCulture, machineLocale, shortDateOrder } from '../culture/held-culture';
 
 /** How a culture writes a number. */
 export interface NumberCulture {
@@ -186,7 +186,8 @@ function heldDate(locale: string): DateCulture | undefined {
         pm: date.pm,
         yearOffset: 0,
         twoDigitYearMax: 2049,
-        locale,
+        // How a name's case is ignored is the machine's, asked by the culture's own name (ADR-0511).
+        locale: machineLocale(locale),
     });
 }
 
@@ -259,7 +260,7 @@ const listSeparatorExceptions = new Map<string, ',' | ';'>([
 export function listSeparatorOf(locale: string | undefined): ',' | ';' | undefined {
     if (locale === undefined) return ',';
     // A culture is named by its language, script and region; extensions and variants name none .NET holds.
-    const { language, script, region } = new Intl.Locale(locale);
+    const { language, script, region } = new Intl.Locale(machineLocale(locale));
     const names = [[language, script, region], [language, region], [language, script]]
         .map(parts => parts.filter(each => each !== undefined).join('-').toLowerCase());
     for (const name of names) {

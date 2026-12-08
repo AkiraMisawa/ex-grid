@@ -126,6 +126,9 @@ export class Culture {
         if (locale === 'invariant') return Culture.invariant;
         if (locale === '') throw new RangeError('The invariant culture is named "invariant", never an empty tag (ADR-0370, section 10).');
         const culture = Culture.#byName.get(locale.toLowerCase());
+        if (culture === undefined && locale.toLowerCase().includes('-x-exgrid-')) {
+            throw new RangeError(`The locale '${locale}' carries a Consumer's own conventions, which a Sheet does not read yet (ADR-0511, section 4).`);
+        }
         if (culture === undefined) {
             throw new RangeError(`The locale '${locale}' is not one the engine holds data for: en-US, en-GB, de-DE, ja-JP, fr-FR and "invariant".`);
         }

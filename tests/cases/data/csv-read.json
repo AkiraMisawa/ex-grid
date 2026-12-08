@@ -3356,6 +3356,100 @@
           }
         ]
       }
+    },
+    {
+      "name": "ADR-0511: a culture with a Consumer's own conventions reads a number by them, and by the Culture Table's for the rest",
+      "schema": {
+        "separator": "semicolon",
+        "columns": [
+          {
+            "name": "D",
+            "kind": "decimal",
+            "culture": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgizld-nfwwc3bc-hircyirm-ejtxe33v-oarduirh-eiwcezdj-m5uxi4zc-hizx27i"
+          },
+          {
+            "name": "F",
+            "kind": "double",
+            "culture": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgizld-nfwwc3bc-hircyirm-ejtxe33v-oarduirh-eiwcezdj-m5uxi4zc-hizx27i"
+          },
+          {
+            "name": "I",
+            "kind": "integer",
+            "culture": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-e4rh27i"
+          }
+        ]
+      },
+      "file": [
+        "D;F;I\n1'234,5;1'234'567,89;1'234\n-0,25;3,5e2;-12\n"
+      ],
+      "expect": {
+        "rows": 2,
+        "recordKey": null,
+        "columns": [
+          {
+            "name": "D",
+            "caption": "D",
+            "kind": "decimal",
+            "values": [
+              "1234.5",
+              "-0.25"
+            ]
+          },
+          {
+            "name": "F",
+            "caption": "F",
+            "kind": "double",
+            "values": [
+              1234567.89,
+              350
+            ]
+          },
+          {
+            "name": "I",
+            "caption": "I",
+            "kind": "integer",
+            "values": [
+              1234,
+              -12
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "ADR-0511: a month is read by the name a Consumer gave it, and beside a day by the Culture Table's where the culture has its own",
+      "schema": {
+        "columns": [
+          {
+            "name": "V",
+            "kind": "date",
+            "culture": "ru-RU-x-exgrid-pmrgiylu-murdu6zc-mfrge4tf-ozuwc5df-mrgw63tu-nbzseos3-eliy7uf5-2czcelbc-2gcnbnoq-wircyiwq-xtilbuma-eiwcfufq-2c75dabc-fqrnbpgq-wdilsirm-elilrumo-2c6selbc-2c4nddwq-xmrcyiwq-wdilfuft-eiwcfumb-2c25bpjc-fqrnbpwq-xliyeirm-elil3uf6-2ghselbc-2c2nbnoq-xirf27l5",
+            "dateFormats": [
+              "d MMM yyyy",
+              "MMM yyyy"
+            ]
+          }
+        ]
+      },
+      "file": [
+        "V\nмар 2026\n5 мар. 2026\nМАР 2026\n"
+      ],
+      "expect": {
+        "rows": 3,
+        "recordKey": null,
+        "columns": [
+          {
+            "name": "V",
+            "caption": "V",
+            "kind": "date",
+            "values": [
+              "2026-03-01",
+              "2026-03-05",
+              "2026-03-01"
+            ]
+          }
+        ]
+      }
     }
   ]
 }

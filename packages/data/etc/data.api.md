@@ -134,6 +134,12 @@ export interface CsvSuggestionOptions {
 }
 
 // @public
+export interface CultureConventions {
+    readonly date?: DateConventions;
+    readonly number?: NumberConventions;
+}
+
+// @public
 export interface DataShape {
     readonly columns: readonly DataShapeColumn[];
 }
@@ -146,6 +152,13 @@ export interface DataShapeColumn {
 
 // @public
 export type DateColumn = SnapshotColumnBase<'date', bigint>;
+
+// @public
+export interface DateConventions extends Partial<Omit<HeldDateConventions, 'era' | 'useGenitive'>> {
+    readonly calendarWeekRule?: number;
+    readonly firstDayOfWeek?: number;
+    readonly shortestDays?: readonly string[];
+}
 
 // @public
 export type DecimalColumn = SnapshotColumnBase<'decimal', SnapshotDecimal>;
@@ -273,6 +286,15 @@ export class JsonTextError extends Error {
 
 // @public
 export type JsonValue = null | boolean | JsonNumber | string | readonly JsonValue[] | JsonObject;
+
+// @public
+export function localeWith(locale: string, conventions: CultureConventions): string;
+
+// @public
+export function machineLocale(locale: string): string;
+
+// @public
+export type NumberConventions = Partial<HeldNumberConventions>;
 
 // @public
 export function readArrowShape(arrow: Uint8Array | ArrayBuffer): DataShape;

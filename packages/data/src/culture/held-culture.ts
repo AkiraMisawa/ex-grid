@@ -4,6 +4,7 @@
 // `Intl`, whose data is the browser's ICU and changes when that does. The C# engines read their own copy of
 // the same table (`HeldCultures.Of`); both copies are held to tests/cases/data/held-cultures.json.
 
+import { carried, saysConventions, tableNames } from './culture-conventions';
 import { cultureTable } from './culture-table';
 
 /** How a Held Culture writes a number, a currency amount and a percentage: `NumberFormatInfo`'s members. A
@@ -115,30 +116,39 @@ export interface HeldCultureConventions {
 /** The locale that names .NET's InvariantCulture to a Script Core. */
 const invariantName = 'invariant';
 
-let lowerNames: ReadonlyMap<string, string> | undefined;
-
-function byLowerName(): ReadonlyMap<string, string> {
-    lowerNames ??= new Map(Object.keys(cultureTable).map(name => [name.toLowerCase(), name]));
-    return lowerNames;
-}
-
 /**
- * The name the Culture Table holds `locale` under, or `undefined` where it holds none: a Held Culture is
- * matched **by its name**, ignoring case, as .NET matches a culture's (`de-ch` is `de-CH`), and `invariant`
- * is .NET's InvariantCulture. A tag that names a Held Culture another way (`de-CH-u-nu-latn`) is not held.
+ * The name the family reads `locale` under, or `undefined` where the Culture Table holds none: a Held
+ * Culture is matched **by its name**, ignoring case, as .NET matches a culture's (`de-ch` is `de-CH`), and
+ * `invariant` is .NET's InvariantCulture. A tag that names a Held Culture another way (`de-CH-u-nu-latn`) is
+ * not held. A name `localeWith` wrote (ADR-0511) is answered whole, as `localeWith` writes it, so two
+ * locales with different conventions never share a name; one that says it carries conventions and holds no
+ * valid ones is refused with a `RangeError`.
  */
 export function heldCultureName(locale: string): string | undefined {
-    return byLowerName().get(locale.toLowerCase());
+    return tableNames().get(locale.toLowerCase()) ?? (saysConventions(locale) ? carried(locale).name : undefined);
 }
 
 /**
- * The conventions the Culture Table holds for `locale` (ADR-0510), or `undefined` where it holds none. They
- * are the same in every browser and on every server, and the ones `HeldCultures.Of` gives the C# engines; a
- * locale the table does not hold is the reader's own matter (`Intl`'s data, or a refusal).
+ * The conventions the family reads for `locale` (ADR-0510), or `undefined` where the Culture Table holds
+ * none. They are the same in every browser and on every server, and the ones `HeldCultures.Of` gives the C#
+ * engines; a locale the table does not hold is the reader's own matter (`Intl`'s data, or a refusal). For a
+ * name `localeWith` wrote they are the Held Culture's with the Consumer's own members in place (ADR-0511),
+ * and a name that says it carries conventions and holds no valid ones is refused with a `RangeError`.
  */
 export function heldCulture(locale: string): HeldCultureConventions | undefined {
-    const name = heldCultureName(locale);
-    return name === undefined ? undefined : cultureTable[name];
+    const name = tableNames().get(locale.toLowerCase());
+    if (name !== undefined) return cultureTable[name];
+    return saysConventions(locale) ? carried(locale).held : undefined;
+}
+
+/**
+ * The locale to ask the machine about for what the Culture Table does not hold: how text is compared and
+ * cased, a language's display name. It is `locale` itself, except for a name `localeWith` wrote (ADR-0511),
+ * where it is the Held Culture's own name: `Intl` would take the longer name as that culture anyway, and
+ * `Intl.DisplayNames` refuses it.
+ */
+export function machineLocale(locale: string): string {
+    return saysConventions(locale) ? carried(locale).base : locale;
 }
 
 /** The names of the Held Cultures, as .NET spells them, in the table's order; the invariant culture, which

@@ -1,0 +1,1140 @@
+{
+  "about": "A Consumer's own conventions for a Held Culture (ADR-0511): under `written`, the name both platforms write for a culture given conventions (`localeWith`, `HeldCultures.NameOf` of `HeldCultures.With`), and under `reads` some of what is then read from it, member by member; under `refused`, conventions both refuse, with a part of the reason; under `read`, a name answered as it is written; under `refusedNames`, a name neither reads. A member only the C# engines read (firstDayOfWeek, calendarWeekRule, shortestDays) is checked there alone. Run by packages/data/test/culture-conventions.test.ts and dotnet/tests/ExGrid.Data.Tests/CultureConventionsTests.cs.",
+  "kind": "cultureConventions",
+  "written": [
+    {
+      "name": "ADR-0511: one member changed, and the rest the table's",
+      "culture": "de-CH",
+      "conventions": {
+        "number": {
+          "group": "'"
+        }
+      },
+      "reads": {
+        "number": {
+          "group": "'",
+          "currencyGroup": "’",
+          "decimal": "."
+        }
+      },
+      "is": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-e4rh27i"
+    },
+    {
+      "name": "ADR-0511: a Held Culture is named in any case, and the name spells it as the table does",
+      "culture": "DE-ch",
+      "conventions": {
+        "number": {
+          "group": "'"
+        }
+      },
+      "is": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-e4rh27i"
+    },
+    {
+      "name": "ADR-0511: conventions with no member are the culture's own name",
+      "culture": "de-CH",
+      "conventions": {},
+      "is": "de-CH"
+    },
+    {
+      "name": "ADR-0511: conventions given to a culture that has some change those members and keep the rest",
+      "culture": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-e4rh27i",
+      "conventions": {
+        "number": {
+          "decimal": ",",
+          "digits": 3
+        }
+      },
+      "reads": {
+        "number": {
+          "decimal": ",",
+          "group": "'",
+          "digits": 3
+        }
+      },
+      "is": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgizld-nfwwc3bc-hircyirm-ejtxe33v-oarduirh-eiwcezdj-m5uxi4zc-hizx27i"
+    },
+    {
+      "name": "ADR-0511: a member given again replaces the one the culture had",
+      "culture": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-e4rh27i",
+      "conventions": {
+        "number": {
+          "group": "’"
+        }
+      },
+      "reads": {
+        "number": {
+          "group": "’"
+        }
+      },
+      "is": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-4kajsit5-pu"
+    },
+    {
+      "name": "ADR-0511: a part with no member is left out of the name",
+      "culture": "de-CH",
+      "conventions": {
+        "number": {},
+        "date": {
+          "am": "vorm."
+        }
+      },
+      "reads": {
+        "date": {
+          "am": "vorm.",
+          "pm": "PM"
+        }
+      },
+      "is": "de-CH-x-exgrid-pmrgiylu-murdu6zc-mfwseorc-ozxxe3jo-ej6x2"
+    },
+    {
+      "name": "ADR-0511: members are written in the table's order, whatever order they were given in",
+      "culture": "hu-HU",
+      "conventions": {
+        "date": {
+          "timeSeparator": ".",
+          "shortDate": "yyyy-MM-dd"
+        },
+        "number": {
+          "currencyDigits": 0,
+          "currencySymbol": "",
+          "groupSizes": [
+            3,
+            2,
+            0
+          ]
+        }
+      },
+      "reads": {
+        "number": {
+          "currencyDigits": 0,
+          "currencySymbol": "",
+          "groupSizes": [
+            3,
+            2,
+            0
+          ],
+          "digits": 3
+        },
+        "date": {
+          "timeSeparator": ".",
+          "shortDate": "yyyy-MM-dd"
+        }
+      },
+      "is": "hu-HU-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyfg2l2-mvzseos3-gmwdelbq-luwcey3v-ojzgk3td-pfcgsz3j-orzseorq-fqrgg5ls-ojsw4y3z-kn4w2ytp-nqrduirc-puwcezdb-orsseot3-ejzwq33s-orcgc5df-ei5ce6lz-pf4s2tkn-fvsgiirm-ej2gs3lf-knsxayls-mf2g64rc-hirc4it5-pu"
+    },
+    {
+      "name": "ADR-0511: a text is carried as it is: a narrow no-break space, a quote, a backslash",
+      "culture": "fr-CH",
+      "conventions": {
+        "number": {
+          "group": "\u202f",
+          "nan": "n\"a\\n"
+        },
+        "date": {
+          "longDate": "dddd, d MMMM yyyy 'à' HH"
+        }
+      },
+      "reads": {
+        "number": {
+          "group": "\u202f",
+          "nan": "n\"a\\n"
+        },
+        "date": {
+          "longDate": "dddd, d MMMM yyyy 'à' HH"
+        }
+      },
+      "is": "fr-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-4kak6irm-ejxgc3rc-hirg4xbc-mfofy3rc-puwcezdb-orsseot3-ejwg63th-irqxizjc-hirgizde-mqwcazba-jvgu2tja-pf4xs6ja-e7b2ajza-jbece7l5"
+    },
+    {
+      "name": "ADR-0511: a month's name beside a day follows its name where the culture has no genitive of its own",
+      "culture": "en-US",
+      "conventions": {
+        "date": {
+          "months": [
+            "J",
+            "F",
+            "M",
+            "A",
+            "M",
+            "J",
+            "J",
+            "A",
+            "S",
+            "O",
+            "N",
+            "D"
+          ]
+        }
+      },
+      "reads": {
+        "date": {
+          "months": [
+            "J",
+            "F",
+            "M",
+            "A",
+            "M",
+            "J",
+            "J",
+            "A",
+            "S",
+            "O",
+            "N",
+            "D"
+          ],
+          "genitiveMonths": [
+            "J",
+            "F",
+            "M",
+            "A",
+            "M",
+            "J",
+            "J",
+            "A",
+            "S",
+            "O",
+            "N",
+            "D"
+          ],
+          "abbreviatedGenitiveMonths": [
+            "Jan",
+            "Feb",
+            "Mar",
+            "Apr",
+            "May",
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Oct",
+            "Nov",
+            "Dec"
+          ],
+          "useGenitive": false
+        }
+      },
+      "is": "en-US-x-exgrid-pmrgiylu-murdu6zc-nvxw45di-omrduwzc-jircyisg-eiwcetjc-fqrecirm-ejgselbc-jircyisk-eiwceqjc-fqrfgirm-ejhselbc-jyrcyise-ejox27i"
+    },
+    {
+      "name": "ADR-0511: where the culture has genitive names, each list is changed only by being given",
+      "culture": "ru-RU",
+      "conventions": {
+        "date": {
+          "abbreviatedMonths": [
+            "янв",
+            "фев",
+            "мар",
+            "апр",
+            "май",
+            "июн",
+            "июл",
+            "авг",
+            "сен",
+            "окт",
+            "ноя",
+            "дек"
+          ]
+        }
+      },
+      "reads": {
+        "date": {
+          "abbreviatedMonths": [
+            "янв",
+            "фев",
+            "мар",
+            "апр",
+            "май",
+            "июн",
+            "июл",
+            "авг",
+            "сен",
+            "окт",
+            "ноя",
+            "дек"
+          ],
+          "abbreviatedGenitiveMonths": [
+            "янв.",
+            "февр.",
+            "мар.",
+            "апр.",
+            "мая",
+            "июн.",
+            "июл.",
+            "авг.",
+            "сент.",
+            "окт.",
+            "нояб.",
+            "дек."
+          ],
+          "genitiveMonths": [
+            "января",
+            "февраля",
+            "марта",
+            "апреля",
+            "мая",
+            "июня",
+            "июля",
+            "августа",
+            "сентября",
+            "октября",
+            "ноября",
+            "декабря"
+          ],
+          "useGenitive": true
+        }
+      },
+      "is": "ru-RU-x-exgrid-pmrgiylu-murdu6zc-mfrge4tf-ozuwc5df-mrgw63tu-nbzseos3-eliy7uf5-2czcelbc-2gcnbnoq-wircyiwq-xtilbuma-eiwcfufq-2c75dabc-fqrnbpgq-wdilsirm-elilrumo-2c6selbc-2c4nddwq-xmrcyiwq-wdilfuft-eiwcfumb-2c25bpjc-fqrnbpwq-xliyeirm-elil3uf6-2ghselbc-2c2nbnoq-xirf27l5"
+    },
+    {
+      "name": "ADR-0511: genitive names given beside the names are read as given",
+      "culture": "en-US",
+      "conventions": {
+        "date": {
+          "months": [
+            "J",
+            "F",
+            "M",
+            "A",
+            "M",
+            "J",
+            "J",
+            "A",
+            "S",
+            "O",
+            "N",
+            "D"
+          ],
+          "genitiveMonths": [
+            "J's",
+            "F's",
+            "M's",
+            "A's",
+            "M's",
+            "J's",
+            "J's",
+            "A's",
+            "S's",
+            "O's",
+            "N's",
+            "D's"
+          ]
+        }
+      },
+      "reads": {
+        "date": {
+          "months": [
+            "J",
+            "F",
+            "M",
+            "A",
+            "M",
+            "J",
+            "J",
+            "A",
+            "S",
+            "O",
+            "N",
+            "D"
+          ],
+          "genitiveMonths": [
+            "J's",
+            "F's",
+            "M's",
+            "A's",
+            "M's",
+            "J's",
+            "J's",
+            "A's",
+            "S's",
+            "O's",
+            "N's",
+            "D's"
+          ],
+          "useGenitive": true
+        }
+      },
+      "is": "en-US-x-exgrid-pmrgiylu-murdu6zc-nvxw45di-omrduwzc-jircyisg-eiwcetjc-fqrecirm-ejgselbc-jircyisk-eiwceqjc-fqrfgirm-ejhselbc-jyrcyise-ejosyith-mvxgs5dj-ozsu233o-oruhgir2-lmreuj3t-eiwcerrh-omrcyisn-e5zselbc-ietxgirm-ejgso4zc-fqreuj3t-eiwcesrh-omrcyisb-e5zselbc-kmtxgirm-ejhso4zc-fqre4j3t-eiwcerbh-omrf27l5"
+    },
+    {
+      "name": "ADR-0511: the members only the C# engines read are carried in the name",
+      "culture": "en-GB",
+      "conventions": {
+        "date": {
+          "firstDayOfWeek": 0,
+          "calendarWeekRule": 0,
+          "shortestDays": [
+            "S",
+            "M",
+            "T",
+            "W",
+            "T",
+            "F",
+            "S"
+          ]
+        }
+      },
+      "reads": {
+        "date": {
+          "firstDayOfWeek": 0,
+          "calendarWeekRule": 0,
+          "shortestDays": [
+            "S",
+            "M",
+            "T",
+            "W",
+            "T",
+            "F",
+            "S"
+          ],
+          "days": [
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday"
+          ]
+        }
+      },
+      "is": "en-GB-x-exgrid-pmrgiylu-murdu6zc-mzuxe43u-irqxst3g-k5swk2zc-hiycyitd-mfwgk3te-mfzfozlf-nnjhk3df-ei5dalbc-onug64tu-mvzxirdb-pfzseos3-ejjselbc-jurcyisu-eiwcevzc-fqrfiirm-ejdcelbc-kmrf27l5"
+    },
+    {
+      "name": "ADR-0511: every pattern number .NET has is taken",
+      "culture": "en-US",
+      "conventions": {
+        "number": {
+          "negativePattern": 0,
+          "currencyPositivePattern": 3,
+          "currencyNegativePattern": 16,
+          "percentPositivePattern": 3,
+          "percentNegativePattern": 11,
+          "digits": 99
+        }
+      },
+      "reads": {
+        "number": {
+          "negativePattern": 0,
+          "currencyNegativePattern": 16,
+          "percentNegativePattern": 11,
+          "digits": 99
+        }
+      },
+      "is": "en-US-x-exgrid-pmrg45ln-mjsxeir2-pmrgi2lh-nf2hgir2-he4syito-mvtwc5dj-ozsvaylu-orsxe3rc-hiycyitd-ovzhezlo-mn4va33t-nf2gs5tf-kbqxi5df-ojxceort-fqrgg5ls-ojsw4y3z-jzswoylu-nf3gkudb-or2gk4to-ei5dcnrm-ejygk4td-mvxhiudp-onuxi2lw-mvigc5du-mvzg4ir2-gmwce4df-ojrwk3tu-jzswoylu-nf3gkudb-or2gk4to-ei5dcml5-pu"
+    },
+    {
+      "name": "ADR-0511: every member the table holds, given at once",
+      "culture": "de-CH",
+      "conventions": {
+        "number": {
+          "decimal": ".",
+          "group": ",",
+          "groupSizes": [
+            3
+          ],
+          "digits": 3,
+          "negativePattern": 1,
+          "negativeSign": "-",
+          "positiveSign": "+",
+          "currencyDecimal": ".",
+          "currencyGroup": ",",
+          "currencyGroupSizes": [
+            3
+          ],
+          "currencyDigits": 2,
+          "currencySymbol": "$",
+          "currencyPositivePattern": 0,
+          "currencyNegativePattern": 1,
+          "percentDecimal": ".",
+          "percentGroup": ",",
+          "percentGroupSizes": [
+            3
+          ],
+          "percentDigits": 3,
+          "percentSymbol": "%",
+          "perMilleSymbol": "‰",
+          "percentPositivePattern": 1,
+          "percentNegativePattern": 1,
+          "nan": "NaN",
+          "positiveInfinity": "∞",
+          "negativeInfinity": "-∞"
+        },
+        "date": {
+          "shortDate": "M/d/yyyy",
+          "longDate": "dddd, MMMM d, yyyy",
+          "shortTime": "h:mm\u202ftt",
+          "longTime": "h:mm:ss\u202ftt",
+          "fullDateTime": "dddd, MMMM d, yyyy h:mm:ss\u202ftt",
+          "monthDay": "MMMM d",
+          "yearMonth": "MMMM yyyy",
+          "am": "AM",
+          "pm": "PM",
+          "dateSeparator": "/",
+          "timeSeparator": ":",
+          "firstDayOfWeek": 0,
+          "calendarWeekRule": 0,
+          "days": [
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday"
+          ],
+          "abbreviatedDays": [
+            "Sun",
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri",
+            "Sat"
+          ],
+          "shortestDays": [
+            "Su",
+            "Mo",
+            "Tu",
+            "We",
+            "Th",
+            "Fr",
+            "Sa"
+          ],
+          "months": [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December"
+          ],
+          "abbreviatedMonths": [
+            "Jan",
+            "Feb",
+            "Mar",
+            "Apr",
+            "May",
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Oct",
+            "Nov",
+            "Dec"
+          ],
+          "genitiveMonths": [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December"
+          ],
+          "abbreviatedGenitiveMonths": [
+            "Jan",
+            "Feb",
+            "Mar",
+            "Apr",
+            "May",
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Oct",
+            "Nov",
+            "Dec"
+          ]
+        }
+      },
+      "reads": {
+        "number": {
+          "decimal": ".",
+          "group": ",",
+          "groupSizes": [
+            3
+          ],
+          "digits": 3,
+          "negativePattern": 1,
+          "negativeSign": "-",
+          "positiveSign": "+",
+          "currencyDecimal": ".",
+          "currencyGroup": ",",
+          "currencyGroupSizes": [
+            3
+          ],
+          "currencyDigits": 2,
+          "currencySymbol": "$",
+          "currencyPositivePattern": 0,
+          "currencyNegativePattern": 1,
+          "percentDecimal": ".",
+          "percentGroup": ",",
+          "percentGroupSizes": [
+            3
+          ],
+          "percentDigits": 3,
+          "percentSymbol": "%",
+          "perMilleSymbol": "‰",
+          "percentPositivePattern": 1,
+          "percentNegativePattern": 1,
+          "nan": "NaN",
+          "positiveInfinity": "∞",
+          "negativeInfinity": "-∞"
+        },
+        "date": {
+          "shortDate": "M/d/yyyy",
+          "longDate": "dddd, MMMM d, yyyy",
+          "shortTime": "h:mm\u202ftt",
+          "longTime": "h:mm:ss\u202ftt",
+          "fullDateTime": "dddd, MMMM d, yyyy h:mm:ss\u202ftt",
+          "monthDay": "MMMM d",
+          "yearMonth": "MMMM yyyy",
+          "am": "AM",
+          "pm": "PM",
+          "dateSeparator": "/",
+          "timeSeparator": ":",
+          "firstDayOfWeek": 0,
+          "calendarWeekRule": 0,
+          "days": [
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday"
+          ],
+          "abbreviatedDays": [
+            "Sun",
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri",
+            "Sat"
+          ],
+          "shortestDays": [
+            "Su",
+            "Mo",
+            "Tu",
+            "We",
+            "Th",
+            "Fr",
+            "Sa"
+          ],
+          "months": [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December"
+          ],
+          "abbreviatedMonths": [
+            "Jan",
+            "Feb",
+            "Mar",
+            "Apr",
+            "May",
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Oct",
+            "Nov",
+            "Dec"
+          ],
+          "genitiveMonths": [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December"
+          ],
+          "abbreviatedGenitiveMonths": [
+            "Jan",
+            "Feb",
+            "Mar",
+            "Apr",
+            "May",
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Oct",
+            "Nov",
+            "Dec"
+          ]
+        }
+      },
+      "is": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgizld-nfwwc3bc-hirc4irm-ejtxe33v-oarduirm-eiwcez3s-n52xau3j-pjsxgir2-lmzv2lbc-mruwo2lu-omrdumzm-ejxgkz3b-oruxmzkq-mf2hizls-nyrdumjm-ejxgkz3b-oruxmzkt-nftw4ir2-eiwselbc-obxxg2lu-nf3gku3j-m5xceorc-fmrcyitd-ovzhezlo-mn4uizld-nfwwc3bc-hirc4irm-ejrxk4ts-mvxgg6kh-ojxxk4bc-hircyirm-ejrxk4ts-mvxgg6kh-ojxxk4ct-nf5gk4zc-hjntgxjm-ejrxk4ts-mvxgg6ke-nftws5dt-ei5delbc-mn2xe4tf-nzrxsu3z-nvrg63bc-hirciirm-ejrxk4ts-mvxgg6kq-n5zws5dj-ozsvaylu-orsxe3rc-hiycyitd-ovzhezlo-mn4u4zlh-mf2gs5tf-kbqxi5df-ojxceorr-fqrhazls-mnsw45ce-mvrws3lb-nqrduiro-eiwce4df-ojrwk3tu-i5zg65lq-ei5celbc-fqrhazls-mnsw45ch-ojxxk4ct-nf5gk4zc-hjntgxjm-ejygk4td-mvxhirdj-m5uxi4zc-hizsyitq-mvzggzlo-orjxs3lc-n5wceorc-eurcyitq-mvze22lm-nrsvg6ln-mjxwyir2-elribmbc-fqrhazls-mnsw45cq-n5zws5dj-ozsvaylu-orsxe3rc-hiysyitq-mvzggzlo-orhgkz3b-oruxmzkq-mf2hizls-nyrdumjm-ejxgc3rc-hire4yko-eiwce4dp-onuxi2lw-mvew4ztj-nzuxi6jc-hirofce6-eiwce3tf-m5qxi2lw-mvew4ztj-nzuxi6jc-hirc3yui-tyrh2lbc-mrqxizjc-hj5se43i-n5zhirdb-orsseorc-juxwil3z-pf4xsirm-ejwg63th-irqxizjc-hirgizde-mqwcatkn-jvgsazbm-eb4xs6lz-eiwce43i-n5zhivdj-nvsseorc-na5g23pc-qcxxi5bc-fqrgy33o-m5kgs3lf-ei5ce2b2-nvwtu43t-4kak65du-eiwceztv-nrweiylu-mvkgs3lf-ei5cezde-mrscyicn-jvgu2ide-fqqhs6lz-peqgqotn-nu5hg47c-qcxxi5bc-fqrg233o-orueiylz-ei5cetkn-jvgsazbc-fqrhszlb-ojgw63tu-narduisn-jvgu2idz-pf4xsirm-ejqw2ir2-ejau2irm-ejyg2ir2-ejie2irm-ejsgc5df-knsxayls-mf2g64rc-hirc6irm-ej2gs3lf-knsxayls-mf2g64rc-hirduirm-ejtgs4tt-orcgc6kp-mzlwkzll-ei5dalbc-mnqwyzlo-mrqxev3f-mvvve5lm-murdumbm-ejsgc6lt-ei5fwist-ovxgiylz-eiwcetlp-nzsgc6jc-fqrfi5lf-onsgc6jc-fqrfozle-nzsxgzdb-percyisu-nb2xe43e-mf4selbc-izzgszdb-percyist-mf2hk4te-mf4sexjm-ejqweyts-mv3gsylu-mvseiylz-omrduwzc-kn2w4irm-ejgw63rc-fqrfi5lf-eiwcev3f-mqrcyisu-nb2selbc-izzgsirm-ejjwc5bc-luwce43i-n5zhizlt-orcgc6lt-ei5fwist-ourcyisn-n4rcyisu-ourcyisx-murcyisu-narcyisg-oircyist-merf2lbc-nvxw45di-omrduwzc-jjqw45lb-oj4selbc-izswe4tv-mfzhsirm-ejgwc4td-narcyisb-obzgs3bc-fqre2ylz-eiwcestv-nzsselbc-jj2wy6jc-fqrec5lh-ovzxiirm-ejjwk4du-mvwwezls-eiwcet3d-orxwezls-eiwcettp-ozsw2ytf-oircyise-mvrwk3lc-mvzcexjm-ejqweyts-mv3gsylu-mvse233o-oruhgir2-lmreuylo-eiwcertf-mircyisn-mfzcelbc-ifyheirm-ejgwc6jc-fqreu5lo-eiwcestv-nqrcyisb-ovtselbc-knsxairm-ejhwg5bc-fqre433w-eiwcerdf-mmrf2lbc-m5sw42lu-nf3gktlp-nz2gq4zc-hjnsestb-nz2wc4tz-eiwcertf-mjzhkyls-percyisn-mfzgg2bc-fqrec4ds-nfwcelbc-jvqxsirm-ejfhk3tf-eiwcestv-nr4selbc-if2wo5lt-oqrcyist-mvyhizln-mjsxeirm-ejhwg5dp-mjsxeirm-ejhg65tf-nvrgk4rc-fqreizld-mvwwezls-ejosyitb-mjrhezlw-nfqxizle-i5sw42lu-nf3gktlp-nz2gq4zc-hjnsestb-nyrcyisg-mvrcelbc-jvqxeirm-ejaxa4rc-fqre2ylz-eiwcestv-nyrcyisk-ovwcelbc-if2woirm-ejjwk4bc-fqre6y3u-eiwcettp-oyrcyise-mvrsexl5-pu"
+    }
+  ],
+  "read": [
+    {
+      "name": "ADR-0511: a name is read in any case, and answered as it is written",
+      "locale": "DE-CH-X-EXGRID-PMRG45LN-MJSXEIR2-PMRGO4TP-OVYCEORC-E4RH27I",
+      "is": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-e4rh27i"
+    }
+  ],
+  "refused": [
+    {
+      "name": "ADR-0511: a culture the table does not hold takes no conventions",
+      "culture": "is-IS",
+      "conventions": {
+        "number": {
+          "group": "'"
+        }
+      },
+      "because": "is not a Held Culture"
+    },
+    {
+      "name": "ADR-0511: the invariant culture takes no conventions",
+      "culture": "invariant",
+      "conventions": {
+        "number": {
+          "group": "'"
+        }
+      },
+      "because": "is not a Held Culture"
+    },
+    {
+      "name": "ADR-0511: an empty decimal separator",
+      "culture": "de-CH",
+      "conventions": {
+        "number": {
+          "decimal": ""
+        }
+      },
+      "because": "number.decimal must not be empty"
+    },
+    {
+      "name": "ADR-0511: an empty sign",
+      "culture": "de-CH",
+      "conventions": {
+        "number": {
+          "negativeSign": ""
+        }
+      },
+      "because": "number.negativeSign must not be empty"
+    },
+    {
+      "name": "ADR-0511: a digit in a group separator",
+      "culture": "de-CH",
+      "conventions": {
+        "number": {
+          "currencyGroup": "0"
+        }
+      },
+      "because": "number.currencyGroup must not hold a digit"
+    },
+    {
+      "name": "ADR-0511: a digit in a sign",
+      "culture": "de-CH",
+      "conventions": {
+        "number": {
+          "positiveSign": "+1"
+        }
+      },
+      "because": "number.positiveSign must not hold a digit"
+    },
+    {
+      "name": "ADR-0511: a decimal separator equal to the group separator the table holds",
+      "culture": "de-DE",
+      "conventions": {
+        "number": {
+          "decimal": "."
+        }
+      },
+      "because": "number.decimal and number.group must differ, and both are '.'"
+    },
+    {
+      "name": "ADR-0511: a percentage's separators made equal",
+      "culture": "en-US",
+      "conventions": {
+        "number": {
+          "percentGroup": "."
+        }
+      },
+      "because": "number.percentDecimal and number.percentGroup must differ"
+    },
+    {
+      "name": "ADR-0511: a control character in a text",
+      "culture": "de-CH",
+      "conventions": {
+        "number": {
+          "nan": "n\u0001a"
+        }
+      },
+      "because": "number.nan must not hold a control character or an unpaired surrogate"
+    },
+    {
+      "name": "ADR-0511: a count of decimal places past 99",
+      "culture": "de-CH",
+      "conventions": {
+        "number": {
+          "digits": 100
+        }
+      },
+      "because": "number.digits must be a whole number from 0 to 99"
+    },
+    {
+      "name": "ADR-0511: a count of decimal places that is not whole",
+      "culture": "de-CH",
+      "conventions": {
+        "number": {
+          "currencyDigits": 1.5
+        }
+      },
+      "because": "number.currencyDigits must be a whole number from 0 to 99"
+    },
+    {
+      "name": "ADR-0511: a pattern number .NET does not have",
+      "culture": "de-CH",
+      "conventions": {
+        "number": {
+          "negativePattern": 5
+        }
+      },
+      "because": "number.negativePattern must be a whole number from 0 to 4"
+    },
+    {
+      "name": "ADR-0511: a negative pattern number",
+      "culture": "de-CH",
+      "conventions": {
+        "number": {
+          "currencyNegativePattern": -1
+        }
+      },
+      "because": "number.currencyNegativePattern must be a whole number from 0 to 16"
+    },
+    {
+      "name": "ADR-0511: a group size of 0 that is not the last",
+      "culture": "de-CH",
+      "conventions": {
+        "number": {
+          "groupSizes": [
+            0,
+            3
+          ]
+        }
+      },
+      "because": "number.groupSizes must be a list of group sizes"
+    },
+    {
+      "name": "ADR-0511: no group size",
+      "culture": "de-CH",
+      "conventions": {
+        "number": {
+          "percentGroupSizes": []
+        }
+      },
+      "because": "number.percentGroupSizes must be a list of group sizes"
+    },
+    {
+      "name": "ADR-0511: a group size past 9",
+      "culture": "de-CH",
+      "conventions": {
+        "number": {
+          "currencyGroupSizes": [
+            10
+          ]
+        }
+      },
+      "because": "number.currencyGroupSizes must be a list of group sizes"
+    },
+    {
+      "name": "ADR-0511: six day names",
+      "culture": "de-CH",
+      "conventions": {
+        "date": {
+          "days": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "because": "date.days must be a list of 7 names"
+    },
+    {
+      "name": "ADR-0511: an empty month name",
+      "culture": "de-CH",
+      "conventions": {
+        "date": {
+          "abbreviatedMonths": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f",
+            "g",
+            "h",
+            "i",
+            "j",
+            "k",
+            ""
+          ]
+        }
+      },
+      "because": "date.abbreviatedMonths[11] must not be empty"
+    },
+    {
+      "name": "ADR-0511: a short date pattern that names no year",
+      "culture": "de-CH",
+      "conventions": {
+        "date": {
+          "shortDate": "dd.MM"
+        }
+      },
+      "because": "date.shortDate must name a year (y), a month (M) and a day (d)"
+    },
+    {
+      "name": "ADR-0511: a short date pattern whose year is only quoted",
+      "culture": "de-CH",
+      "conventions": {
+        "date": {
+          "shortDate": "dd.MM 'yyyy'"
+        }
+      },
+      "because": "date.shortDate must name a year (y), a month (M) and a day (d)"
+    },
+    {
+      "name": "ADR-0511: an empty pattern",
+      "culture": "de-CH",
+      "conventions": {
+        "date": {
+          "longTime": ""
+        }
+      },
+      "because": "date.longTime must not be empty"
+    },
+    {
+      "name": "ADR-0511: a first day of the week past Saturday",
+      "culture": "de-CH",
+      "conventions": {
+        "date": {
+          "firstDayOfWeek": 7
+        }
+      },
+      "because": "date.firstDayOfWeek must be a whole number from 0 to 6"
+    },
+    {
+      "name": "ADR-0511: a text where a number is",
+      "culture": "de-CH",
+      "conventions": {
+        "number": {
+          "digits": "2"
+        }
+      },
+      "because": "number.digits must be a whole number from 0 to 99"
+    },
+    {
+      "name": "ADR-0511: a number where a text is",
+      "culture": "de-CH",
+      "conventions": {
+        "number": {
+          "group": 39
+        }
+      },
+      "because": "number.group must be text"
+    },
+    {
+      "name": "ADR-0511: a text where a list is",
+      "culture": "de-CH",
+      "conventions": {
+        "date": {
+          "months": "January"
+        }
+      },
+      "because": "date.months must be a list of 12 names"
+    },
+    {
+      "name": "ADR-0511: a member the table does not have",
+      "culture": "de-CH",
+      "conventions": {
+        "number": {
+          "grouping": "'"
+        }
+      },
+      "because": "number.grouping is not a member of a culture's conventions"
+    },
+    {
+      "name": "ADR-0511: the era's name, which .NET lets no one set",
+      "culture": "de-CH",
+      "conventions": {
+        "date": {
+          "era": "CE"
+        }
+      },
+      "because": "date.era is not a member of a culture's conventions"
+    },
+    {
+      "name": "ADR-0511: a part the table does not have",
+      "culture": "de-CH",
+      "conventions": {
+        "time": {
+          "am": "a"
+        }
+      },
+      "because": "time is not a part of a culture's conventions"
+    },
+    {
+      "name": "ADR-0511: a part that is not an object",
+      "culture": "de-CH",
+      "conventions": {
+        "number": "'"
+      },
+      "because": "number must be an object of the members to change"
+    }
+  ],
+  "refusedNames": [
+    {
+      "name": "ADR-0511: a name whose private-use part is not base 32",
+      "locale": "de-CH-x-exgrid-10189",
+      "because": "is not a culture's name as localeWith writes it"
+    },
+    {
+      "name": "ADR-0511: a name whose private-use part is not JSON",
+      "locale": "de-CH-x-exgrid-abcdefgh",
+      "because": "is not a culture's name as localeWith writes it"
+    },
+    {
+      "name": "ADR-0511: a name with no private-use part after the marker",
+      "locale": "de-CH-x-exgrid-",
+      "because": "is not a culture's name as localeWith writes it"
+    },
+    {
+      "name": "ADR-0511: a name whose conventions are written with a space",
+      "because": "is not a culture's name as localeWith writes it",
+      "locale": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-eb5sez3s-n52xair2-eitse7l5"
+    },
+    {
+      "name": "ADR-0511: a name whose members are not in the table's order",
+      "because": "is not a culture's name as localeWith writes it",
+      "locale": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-e4rcyite-mvrws3lb-nqrduirm-ej6x2"
+    },
+    {
+      "name": "ADR-0511: a name whose date part comes first",
+      "because": "is not a culture's name as localeWith writes it",
+      "locale": "de-CH-x-exgrid-pmrgiylu-murdu6zc-mfwseorc-merh2lbc-nz2w2ytf-oirdu6zc-m5zg65lq-ei5cejzc-pv6q"
+    },
+    {
+      "name": "ADR-0511: a name that carries no member",
+      "because": "is not a culture's name as localeWith writes it",
+      "locale": "de-CH-x-exgrid-pn6q"
+    },
+    {
+      "name": "ADR-0511: a name that carries an empty part",
+      "because": "is not a culture's name as localeWith writes it",
+      "locale": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pn6x2"
+    },
+    {
+      "name": "ADR-0511: a name that gives a member twice",
+      "because": "is not a culture's name as localeWith writes it",
+      "locale": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-e4rcyith-ojxxk4bc-hircoit5-pu"
+    },
+    {
+      "name": "ADR-0511: a name of a culture the table does not hold",
+      "because": "is not a Held Culture",
+      "locale": "is-IS-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-e4rh27i"
+    },
+    {
+      "name": "ADR-0511: a name whose conventions are refused",
+      "because": "number.decimal and number.group must differ",
+      "locale": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-fyrh27i"
+    },
+    {
+      "name": "ADR-0511: a name that carries a member the table does not have",
+      "because": "number.grouping is not a member",
+      "locale": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovygs3th-ei5cejzc-pv6q"
+    },
+    {
+      "name": "ADR-0511: a name that carries a text where a number is",
+      "because": "number.digits must be a whole number from 0 to 99",
+      "locale": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgi2lh-nf2hgir2-eizce7l5"
+    },
+    {
+      "name": "ADR-0511: a name that carries a number that is not whole",
+      "because": "number.digits must be a whole number from 0 to 99",
+      "locale": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgi2lh-nf2hgir2-gexdk7l5"
+    },
+    {
+      "name": "ADR-0511: a name that carries a whole number written with a fraction",
+      "because": "is not a culture's name as localeWith writes it",
+      "locale": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgi2lh-nf2hgir2-gixda7l5"
+    },
+    {
+      "name": "ADR-0511: a name that carries a text where a list is",
+      "because": "date.months must be a list of 12 names",
+      "locale": "de-CH-x-exgrid-pmrgiylu-murdu6zc-nvxw45di-omrduisk-mfxhkyls-perh27i"
+    },
+    {
+      "name": "ADR-0511: a name that carries a list of lists",
+      "because": "number.groupSizes must be a list of group sizes",
+      "locale": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyfg2l2-mvzseos3-lmzv2xl5-pu"
+    },
+    {
+      "name": "ADR-0511: a name that carries a part that is not an object",
+      "because": "number must be an object of the members to change",
+      "locale": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-eitse7i"
+    },
+    {
+      "name": "ADR-0511: a name that carries a part the table does not have",
+      "because": "time is not a part of a culture's conventions",
+      "locale": "de-CH-x-exgrid-pmrhi2ln-murdu6zc-mfwseorc-merh27i"
+    },
+    {
+      "name": "ADR-0511: a name that carries a list and no parts",
+      "because": "they must be an object with a number part, a date part or both",
+      "locale": "de-CH-x-exgrid-lnoq"
+    },
+    {
+      "name": "ADR-0511: a name that carries null for a member",
+      "because": "number.group must be text",
+      "locale": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceoto-ovwgy7l5"
+    },
+    {
+      "name": "ADR-0511: a name that carries a text written with an escape it does not need",
+      "because": "is not a culture's name as localeWith writes it",
+      "locale": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-lr2tambs-g4rh27i"
+    },
+    {
+      "name": "ADR-0511: a name whose subtag before the last is short",
+      "locale": "de-CH-x-exgrid-pmrg45ln-mjsx-eir2pmrg-o4tpovyc-eorce4rh-27i",
+      "because": "is not a culture's name as localeWith writes it"
+    },
+    {
+      "name": "ADR-0511: a name whose subtag is longer than BCP 47 allows",
+      "locale": "de-CH-x-exgrid-pmrg45lnmjsxeir2-pmrgo4tp-ovyceorc-e4rh27i",
+      "because": "is not a culture's name as localeWith writes it"
+    }
+  ]
+}

@@ -561,7 +561,8 @@ public sealed class ExPivot : ComponentBase, IAsyncDisposable
     {
         json.WriteStartObject();
         // The culture the component reads (ADR-0370 section 10).
-        var culture = (Culture ?? CultureInfo.CurrentCulture).Name;
+        // By the name that carries a Consumer's own conventions, where the culture has some (ADR-0511).
+        var culture = global::ExGrid.Data.HeldCultures.NameOf(Culture ?? CultureInfo.CurrentCulture);
         json.WriteString("locale", culture.Length == 0 ? "invariant" : culture);
         json.WriteBoolean("showFieldList", ShowFieldList);
         if (FieldListWidth is { } fieldListWidth)

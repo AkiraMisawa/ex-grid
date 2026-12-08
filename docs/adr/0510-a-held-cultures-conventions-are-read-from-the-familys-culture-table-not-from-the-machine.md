@@ -151,7 +151,9 @@ own data (`System.Globalization.UseNls`) is compared when that is done.
 - **A Consumer's own conventions for a culture.** The proposal the user agreed to has a way to put them over
   a culture's, on both platforms, so that a Consumer who finds a culture wrong is not left waiting for a
   release. Its shape is asked of the user and is its own ADR. Until then a Held Culture cannot be changed
-  through a `CultureInfo`, and this is said on the Docs Site.
+  through a `CultureInfo`, and this is said on the Docs Site. *(Decided on 2026-12-08:
+  [ADR-0511](./0511-a-held-culture-takes-a-consumers-own-conventions-and-carries-them-in-its-name.md). A
+  Held Culture is still read by its name, and the name may carry the Consumer's conventions.)*
 - **The Script Cores that still read `Intl`.** `packages/core`'s Format Code and grid culture take a
   culture's separators from `Intl.NumberFormat`, and `packages/data`'s CSV culture reads `Intl`, so for
   those a browser's ICU still decides a Held Culture's separators (ADR-0370 section 10). They move to the

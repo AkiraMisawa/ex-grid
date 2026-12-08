@@ -34,8 +34,50 @@ public static class HeldCultures
     /// number and date conventions are the Culture Table's, whatever the given object holds: one whose
     /// separators were changed is read as its name's. Any other culture is answered as it was given: the
     /// invariant culture, a culture the table does not hold, whose conventions stay the machine's, and a culture
-    /// given another calendar than the Gregorian.</para>
+    /// given another calendar than the Gregorian. A culture <see cref="With"/> answered is read with the
+    /// conventions it was given there (ADR-0511).</para>
     /// </summary>
     /// <exception cref="ArgumentNullException"><paramref name="culture"/> is <see langword="null"/>.</exception>
     public static CultureInfo Of(CultureInfo culture) => HeldCulture.Of(culture);
+
+    /// <summary>
+    /// <paramref name="culture"/> with a Consumer's own conventions (ADR-0511): a read-only culture to pass
+    /// wherever the family takes one, or to set as the current culture. Every part of the family that takes a
+    /// culture reads the given members and the Culture Table's for the rest, and a Blazor component hands them
+    /// to its Script Core, so its screen shows them too.
+    /// <para><paramref name="culture"/> is a Held Culture, or a culture this method answered, whose conventions
+    /// are kept where <paramref name="conventions"/> gives no other. The answer's <see cref="CultureInfo.Name"/>
+    /// is the Held Culture's, so .NET compares and cases text as that culture's, and its
+    /// <see cref="CultureInfo.ToString"/> is the name that carries the conventions (<see cref="NameOf"/>).
+    /// A clone of it is read with the conventions given here, whatever is changed on the clone. Conventions
+    /// with no member answer the Held Culture as <see cref="Of"/> does.</para>
+    /// <para>ExSheet refuses such a culture for now, by name (ADR-0511 section 4).</para>
+    /// </summary>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">Naming the member: <paramref name="culture"/> is not a Held Culture, or
+    /// was given another calendar than the Gregorian; a text is empty where it may not be, or holds a control
+    /// character; a separator or a sign holds a digit; a decimal separator equals its group separator once the
+    /// conventions are applied; a number is outside its range; a list is not seven day names or twelve month
+    /// names; the short date pattern names no year, month or day.</exception>
+    public static CultureInfo With(CultureInfo culture, CultureConventions conventions) => CulturesWithConventions.With(culture, conventions);
+
+    /// <summary>
+    /// The name a Script Core takes <paramref name="culture"/> by, which is what a Blazor component of the family
+    /// sends its own: <see cref="CultureInfo.Name"/>, and for a culture <see cref="With"/> answered the name that
+    /// carries its conventions, the one <c>@ex-grid/data</c>'s <c>localeWith</c> writes for the same conventions.
+    /// The invariant culture's is empty, which a Script Core is told as <c>invariant</c>.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="culture"/> is <see langword="null"/>.</exception>
+    public static string NameOf(CultureInfo culture) => CulturesWithConventions.NameOf(culture);
+
+    /// <summary>
+    /// The culture of a name <see cref="NameOf"/> or a Script Core gave: for a name that carries conventions, the
+    /// culture <see cref="With"/> answers for them, and for any other <see cref="CultureInfo.GetCultureInfo(string)"/>'s.
+    /// Asked directly, .NET reads a name that carries conventions as the plain culture's and drops them without a word.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The name says it carries conventions and is not one written for a Held
+    /// Culture's, or holds conventions <see cref="With"/> refuses.</exception>
+    /// <exception cref="CultureNotFoundException">The name carries no conventions and .NET knows no culture by it.</exception>
+    public static CultureInfo Named(string name) => CulturesWithConventions.Named(name);
 }

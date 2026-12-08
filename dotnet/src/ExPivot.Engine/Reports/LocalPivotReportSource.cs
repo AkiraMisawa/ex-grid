@@ -592,7 +592,7 @@ public sealed class LocalPivotReportSource : PivotReportSource
                 format = field.NumberFormat ?? (field.ShowValuesAs != PivotShowValuesAs.NoCalculation ? "0.00%" : "G15");
             }
         }
-        return new(query.Version, counts, sum, extremes, error, format, held.Metadata.Culture.Name);
+        return new(query.Version, counts, sum, extremes, error, format, ExGrid.Data.HeldCultures.NameOf(held.Metadata.Culture));
     }
 
     // The union is represented by row bands and merged column intervals, not one stored

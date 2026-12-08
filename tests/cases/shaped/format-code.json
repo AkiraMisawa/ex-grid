@@ -367,6 +367,52 @@
         { "value": { "date": "2026-03-05T09:05:07" }, "locale": "ko-KR", "is": "9:05 오전" },
         { "value": { "date": "2026-03-05T15:05:07" }, "locale": "ko-KR", "is": "3:05 오후" }
       ]
+    },
+    {
+      "name": "ADR-0511: a culture with a Consumer's own conventions writes a number with them, and with the Culture Table's for the rest",
+      "code": "#,##0.00",
+      "isDate": false,
+      "texts": [
+        { "value": 1234567.891, "locale": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-e4rh27i", "is": "1'234'567.89" },
+        { "value": -1234.5, "locale": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-e4rh27i", "is": "-1'234.50" },
+        { "value": 1234567.891, "locale": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgizld-nfwwc3bc-hircyirm-ejtxe33v-oarduirh-eiwcezdj-m5uxi4zc-hizx27i", "is": "1'234'567,89" },
+        { "value": -1234.5, "locale": "de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgizld-nfwwc3bc-hircyirm-ejtxe33v-oarduirh-eiwcezdj-m5uxi4zc-hizx27i", "is": "-1'234,50" },
+        { "value": 1234567.891, "locale": "de-CH", "is": "1’234’567.89" }
+      ]
+    },
+    {
+      "name": "ADR-0511: a month's name beside a day follows the name given, where the culture has no genitive of its own",
+      "code": "d mmmm yyyy",
+      "isDate": true,
+      "texts": [
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "en-US-x-exgrid-pmrgiylu-murdu6zc-nvxw45di-omrduwzc-jircyisg-eiwcetjc-fqrecirm-ejgselbc-jircyisk-eiwceqjc-fqrfgirm-ejhselbc-jyrcyise-ejox27i", "is": "5 M 2026" },
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "en-US", "is": "5 March 2026" }
+      ]
+    },
+    {
+      "name": "ADR-0511: an abbreviated month's name given is written where it stands alone",
+      "code": "mmm yyyy",
+      "isDate": true,
+      "texts": [
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "ru-RU-x-exgrid-pmrgiylu-murdu6zc-mfrge4tf-ozuwc5df-mrgw63tu-nbzseos3-eliy7uf5-2czcelbc-2gcnbnoq-wircyiwq-xtilbuma-eiwcfufq-2c75dabc-fqrnbpgq-wdilsirm-elilrumo-2c6selbc-2c4nddwq-xmrcyiwq-wdilfuft-eiwcfumb-2c25bpjc-fqrnbpwq-xliyeirm-elil3uf6-2ghselbc-2c2nbnoq-xirf27l5", "is": "мар 2026" }
+      ]
+    },
+    {
+      "name": "ADR-0511: where the culture has names of its own beside a day, they change only by being given",
+      "code": "d mmm yyyy",
+      "isDate": true,
+      "texts": [
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "ru-RU-x-exgrid-pmrgiylu-murdu6zc-mfrge4tf-ozuwc5df-mrgw63tu-nbzseos3-eliy7uf5-2czcelbc-2gcnbnoq-wircyiwq-xtilbuma-eiwcfufq-2c75dabc-fqrnbpgq-wdilsirm-elilrumo-2c6selbc-2c4nddwq-xmrcyiwq-wdilfuft-eiwcfumb-2c25bpjc-fqrnbpwq-xliyeirm-elil3uf6-2ghselbc-2c2nbnoq-xirf27l5", "is": "5 мар. 2026" }
+      ]
+    },
+    {
+      "name": "ADR-0511: a designator given is written, and the other is the Culture Table's",
+      "code": "h:mm AM/PM",
+      "isDate": true,
+      "texts": [
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "de-CH-x-exgrid-pmrgiylu-murdu6zc-mfwseorc-ozxxe3jo-ej6x2", "is": "9:05 vorm." },
+        { "value": { "date": "2026-03-05T15:05:07" }, "locale": "de-CH-x-exgrid-pmrgiylu-murdu6zc-mfwseorc-ozxxe3jo-ej6x2", "is": "3:05 PM" }
+      ]
     }
   ]
 }

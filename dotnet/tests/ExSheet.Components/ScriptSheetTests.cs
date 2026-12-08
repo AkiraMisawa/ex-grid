@@ -935,4 +935,16 @@ public class ScriptSheetTests : BunitContext
         answers.SetResult(Parsed("""{"done":null}"""));
         await saving;
     }
+
+    [Fact] // ADR-0511 section 4: a Sheet refuses a culture that carries a Consumer's own conventions, by name, as both engines do
+    public void ADR0511_a_culture_with_its_own_conventions_is_refused_by_name()
+    {
+        var culture = global::ExGrid.Data.HeldCultures.With(CultureInfo.GetCultureInfo("de-DE"), new() { Number = new() { Group = "'" } });
+
+        var refused = Assert.Throws<NotSupportedException>(() => Sheet(ps => ps.Add(p => p.Culture, culture)));
+        Assert.Equal("The culture 'de-DE-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-e4rh27i' carries a Consumer's own conventions, which a Sheet does not read yet (ADR-0511, section 4).", refused.Message);
+        Assert.Empty(_module.Invocations["attach"]);
+        // The engine, which compiles the reader in and references no package, knows the same culture and refuses it too.
+        Assert.Equal(refused.Message, Assert.Throws<NotSupportedException>(() => new Workbook(culture)).Message);
+    }
 }

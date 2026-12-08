@@ -797,6 +797,12 @@ Held Culture from it, by its name. "A culture's separators come from `Intl.Numbe
 locale the table does not hold, and so does "a locale the table does not hold refuses a code that names a
 month": the table gives all 78 Held Cultures their names, where the core held five by hand.)*
 
+*(Note of 2026-12-08, [ADR-0511](./0511-a-held-culture-takes-a-consumers-own-conventions-and-carries-them-in-its-name.md):
+"a Blazor adapter passes the culture's name" now means the name `HeldCultures.NameOf` gives, which carries a
+Consumer's own conventions for a Held Culture where the culture has some, and a locale may be the name
+`localeWith` wrote for the same. A Script Core reads it through `heldCulture`. ExSheet's two engines and its
+component refuse such a name.)*
+
 ### 11. Layer 3 judges a behaviour once, and a Blazor host what Blazor touches
 
 *(Decided with the user, 2026-10-25, after this ADR merged. Asked what else was left, the thread had

@@ -35,7 +35,7 @@ public class FormatCodeCaseTests
         foreach (var text in texts.EnumerateArray())
         {
             var locale = text.GetProperty("locale").GetString()!;
-            var culture = locale == "invariant" ? CultureInfo.InvariantCulture : CultureInfo.GetCultureInfo(locale);
+            var culture = locale == "invariant" ? CultureInfo.InvariantCulture : HeldCultures.Named(locale);
             Assert.Equal(text.GetProperty("is").GetString(), format.Format(Value(text.GetProperty("value")), culture));
         }
     }
