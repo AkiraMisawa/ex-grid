@@ -3181,6 +3181,181 @@
       "expect": {
         "refused": "argument"
       }
+    },
+    {
+      "name": "ADR-0510: a Held Culture's thousands separator is the Culture Table's, whatever ICU the reader runs on: Swiss German",
+      "schema": {
+        "separator": "semicolon",
+        "columns": [
+          {
+            "name": "D",
+            "kind": "decimal",
+            "culture": "de-CH"
+          },
+          {
+            "name": "F",
+            "kind": "double",
+            "culture": "de-CH"
+          },
+          {
+            "name": "I",
+            "kind": "integer",
+            "culture": "de-CH"
+          }
+        ]
+      },
+      "file": [
+        "D;F;I\n1’234.5;1’234’567.89;1’234\n-0.25;3.5e2;-12\n"
+      ],
+      "expect": {
+        "rows": 2,
+        "recordKey": null,
+        "columns": [
+          {
+            "name": "D",
+            "caption": "D",
+            "kind": "decimal",
+            "values": [
+              "1234.5",
+              "-0.25"
+            ]
+          },
+          {
+            "name": "F",
+            "caption": "F",
+            "kind": "double",
+            "values": [
+              1234567.89,
+              350
+            ]
+          },
+          {
+            "name": "I",
+            "caption": "I",
+            "kind": "integer",
+            "values": [
+              1234,
+              -12
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "ADR-0510: a Held Culture's month is read by the name the Culture Table gives it, alone and beside a day: Russian",
+      "schema": {
+        "columns": [
+          {
+            "name": "V",
+            "kind": "date",
+            "culture": "ru-RU",
+            "dateFormats": [
+              "d MMMM yyyy",
+              "MMMM yyyy"
+            ]
+          }
+        ]
+      },
+      "file": [
+        "V\n5 марта 2026\nмарт 2026\n"
+      ],
+      "expect": {
+        "rows": 2,
+        "recordKey": null,
+        "columns": [
+          {
+            "name": "V",
+            "caption": "V",
+            "kind": "date",
+            "values": [
+              "2026-03-05",
+              "2026-03-01"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "ADR-0510: a Held Culture's AM and PM are the Culture Table's: Portuguese",
+      "schema": {
+        "columns": [
+          {
+            "name": "V",
+            "kind": "date",
+            "culture": "pt-PT",
+            "dateFormats": [
+              "d/M/yyyy h:mm tt"
+            ]
+          }
+        ]
+      },
+      "file": [
+        "V\n5/3/2026 9:05 da manhã\n5/3/2026 3:05 da tarde\n"
+      ],
+      "expect": {
+        "rows": 2,
+        "recordKey": null,
+        "columns": [
+          {
+            "name": "V",
+            "caption": "V",
+            "kind": "date",
+            "values": [
+              "2026-03-05T09:05:00",
+              "2026-03-05T15:05:00"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "ADR-0510: a Held Culture's date and time separators are the Culture Table's: Czech and Canadian French",
+      "schema": {
+        "separator": "semicolon",
+        "columns": [
+          {
+            "name": "C",
+            "kind": "date",
+            "culture": "cs-CZ",
+            "dateFormats": [
+              "d/M/yyyy"
+            ]
+          },
+          {
+            "name": "Q",
+            "kind": "date",
+            "culture": "fr-CA",
+            "dateFormats": [
+              "yyyy/MM/dd HH:mm"
+            ]
+          }
+        ]
+      },
+      "file": [
+        "C;Q\n5.3.2026;2026-03-05 15:05\n"
+      ],
+      "expect": {
+        "rows": 1,
+        "recordKey": null,
+        "columns": [
+          {
+            "name": "C",
+            "caption": "C",
+            "kind": "date",
+            "values": [
+              "2026-03-05"
+            ]
+          },
+          {
+            "name": "Q",
+            "caption": "Q",
+            "kind": "date",
+            "values": [
+              "2026-03-05T15:05:00"
+            ]
+          }
+        ]
+      }
     }
   ]
 }

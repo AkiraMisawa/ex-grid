@@ -127,6 +127,7 @@ U+2019, and holds hu-HU's two currency digits, which that note left open.
   written from;
 - `dotnet/src/Shared/Cultures/HeldCultureTable.cs`, compiled into `ExGrid.Data` and `ExSheet.Engine`;
 - `packages/pivot-engine/src/culture/culture-table.ts`, which `dotnet/tools/pivot-oracle` wrote before.
+  *(Since 2026-12-08 it is `packages/data/src/culture/culture-table.ts`: see the note under section 6.)*
 
 xUnit holds the C# copy to the JSON file by asking `HeldCultures.Of` for every Held Culture and comparing
 every member, so the test also proves that nothing of the machine's shows through: it passes unchanged on
@@ -155,13 +156,52 @@ own data (`System.Globalization.UseNls`) is compared when that is done.
   culture's separators from `Intl.NumberFormat`, and `packages/data`'s CSV culture reads `Intl`, so for
   those a browser's ICU still decides a Held Culture's separators (ADR-0370 section 10). They move to the
   table in the pull request that follows this one. `@ex-grid/sheet-engine`'s six cultures are a table
-  already, written by hand from the same .NET data.
+  already, written by hand from the same .NET data. *(Moved on 2026-12-08: the note below.)*
 - **A culture the table does not hold** stays the machine's under C#, and is refused by name by
   `@ex-grid/pivot-engine` and `@ex-grid/sheet-engine`. Whether C# should refuse it too is not decided.
 - **A runtime that refuses a Held Culture's name.** The read-only culture is made from the runtime's culture
   of that name, so one in invariant-globalization mode that refuses the name still refuses it, and a Sheet
   Document is still opened only under a culture the runtime knows as its own (`predefinedOnly`). Whether a
   Held Culture should open wherever the engine runs is not decided.
+
+*(Note of 2026-12-08: the Script Cores read the table.)* The third copy moved to `@ex-grid/data`
+(`packages/data/src/culture/`), the package every Script Core already depends on, and is public there:
+`heldCulture(locale)` answers a Held Culture's conventions and `undefined` for any other,
+`heldCultureNames()` lists them. Section 2's rule holds on this side as it is written for C#:
+
+- **By name, ignoring case**, as .NET matches a culture's. `de-ch` is de-CH; a tag that says de-CH another way
+  (`de-CH-u-nu-latn`) is not held. The Script Cores name .NET's InvariantCulture `invariant`, and the table
+  holds it under that name.
+- **What reads it.** `packages/core`'s grid culture (a typed filter value's separators, signs, groups and date
+  order) and Format Code (the same, with the texts of a number that is not finite and every name a date code
+  shows); `packages/data`'s CSV culture (a column's separators, signs, group sizes, date and time separators,
+  names, AM and PM, and whether its short date has the day first); `@ex-grid/pivot-engine`, as before, now
+  through the same package. The order of a short date is read from the table's `shortDate` pattern.
+- **A locale the table does not hold** is unchanged: the core and the CSV reader take its separators from
+  `Intl`, so the browser's ICU still decides them, and a Format Code that names a month or a day is refused in
+  it. `@ex-grid/pivot-engine` and `@ex-grid/sheet-engine` still refuse it by name.
+- **What stays the browser's for a Held Culture**: its name in English in a refusal's words
+  (`Intl.DisplayNames`), and how text is compared, as under C#.
+- **What this changed, measured** against `Intl` on ICU 78.3 (Node 22), over the 78 Held Cultures. A browser
+  carries data of its own: Chromium 158 gives de-CH and it-CH U+0027 as ICU 78 does, and fr-CH U+202F and
+  en-IE `p.m.` as ICU 76 does, so two runtimes of the same month already disagreed. A grid's reading and a Format Code's writing: de-CH and it-CH group with U+2019 and fr-CH
+  with U+202F, where CLDR 48 gives all three U+0027; he and he-IL write their signs behind U+200E, as .NET
+  does; zh-SG's numeric date is read day first, as its short date pattern `d/M/yyyy` says, where the core's
+  own probe of `Intl` said year first. A Format Code names months and days in all 78, where it refused 74
+  for lack of a table. The CSV reader, which had read `Intl`'s parts: ja, zh and others took a month's number
+  for its second name, cs took `. ` and zh-SG `年` for the date separator, fr-CA ` h ` for the time
+  separator, el held only the genitive months; each is now what .NET holds, and what the C# reader reads.
+  pt-PT's, en-IE's and es's AM and PM, en-AU's abbreviated months and vi's abbreviated days are ICU 76's.
+- **What is typed is still read.** The table holds de-CH's group as U+2019 and he's signs behind a direction
+  mark, which no keyboard types. The core's reader of a typed number takes the typed form too (ADR-0023's note
+  of 2026-12-08). The CSV readers already took a hyphen-minus and a plus under every culture. A CSV whose
+  de-CH numbers are grouped with U+0027 names its `thousandsSeparator`, as on the C# side.
+- **Shared cases hold both platforms to it**: `shaped/format-code.json` and `data/csv-read.json` gained cases
+  under Held Cultures where ICU versions differ, which xUnit and Vitest both run, so the C# and the TypeScript
+  readers are held to the same text and not only to the same table.
+- **What it costs.** The table is 67 KB minified, 8 KB compressed. The Shared Script every Blazor host loads
+  (`ex-grid-script.min.js`) goes from 704 KB to 763 KB, 221 KB to 230 KB compressed. `@ex-grid/pivot-engine`
+  no longer carries a copy of its own.
 
 ### 7. CI names its Linux image
 

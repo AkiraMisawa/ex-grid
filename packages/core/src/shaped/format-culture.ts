@@ -1,14 +1,16 @@
 // The culture a FormatCode writes its text in (ADR-0342, ADR-0370 section 10). C# hands FormatCode.Format a
-// CultureInfo; the Script Core is told a locale, a BCP 47 tag or `invariant`. The invariant culture's
-// conventions come from this module's own table, as .NET's InvariantCulture holds them, never from `Intl`,
-// which has no culture of that name. Another locale's separators come from `Intl.NumberFormat`'s parts, as
-// the core reads a typed operand's (`chrome/grid-culture.ts`). The names a date code shows (months, days,
-// AM and PM) come from the table below, as .NET holds them on Linux (ICU's data, the platform the shared
-// cases run C# on, and the one @ex-grid/pivot-engine's table was generated on): `Intl` writes a name in a
-// sentence's form, not as a list of names (ja-JP's month comes apart from its 月), so it is not read for them.
-// A locale the table does not hold formats numbers and numeric dates, and refuses a code that names a month
-// or a day, or AM and PM, rather than write a name some other way.
+// CultureInfo; the Script Core is told a locale, a BCP 47 tag or `invariant`. A Held Culture's conventions
+// (its separators, group sizes, signs, the texts of a number that is not finite, and the names a date code
+// shows) come from the family's Culture Table (ADR-0510, `@ex-grid/data`), the same in every browser and the
+// ones C#'s `HeldCultures.Of` gives FormatCode.Format. The invariant culture's come from this module's own
+// table, as .NET's InvariantCulture holds them, since `Intl` has no culture of that name. A locale the table
+// does not hold takes its separators from `Intl.NumberFormat`'s parts, as the core reads a typed operand's
+// (`chrome/grid-culture.ts`), formats numbers and numeric dates, and refuses a code that names a month or a
+// day, or AM and PM: `Intl` writes a name in a sentence's form, not as a list of names (ja-JP's month comes
+// apart from its 月), so it is not read for them.
 
+import { heldCulture } from '@ex-grid/data';
+import type { HeldCultureConventions } from '@ex-grid/data';
 import { gridCulture, invariantLocale } from '../chrome/grid-culture';
 import { defined } from '../must';
 import type { NumberCulture } from './custom-number-format';
@@ -35,52 +37,23 @@ export interface FormatCulture {
     readonly nan: string;
     readonly positiveInfinity: string;
     readonly negativeInfinity: string;
-    /** Its names, or `undefined` where the table holds none for the locale. */
+    /** Its names, or `undefined` for a locale the Culture Table does not hold. */
     readonly names: DateNames | undefined;
     /** The calendar a date is written in; only `gregory` writes the year a Date holds. */
     readonly calendar: string;
 }
 
-const englishDays = Object.freeze(['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']);
-const englishAbbreviatedDays = Object.freeze(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']);
-const englishMonths = Object.freeze(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September',
-    'October', 'November', 'December']);
-const englishAbbreviatedMonths = Object.freeze(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
-const britishAbbreviatedMonths = Object.freeze(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec']);
-const japaneseMonths = Object.freeze(['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']);
-
-// The names .NET holds on Linux for each culture, by its canonical tag (dotnet/tools/pivot-oracle's culture table).
-const namesTable: Readonly<Record<string, DateNames>> = Object.freeze({
-    [invariantLocale]: Object.freeze({
-        am: 'AM', pm: 'PM', days: englishDays, abbreviatedDays: englishAbbreviatedDays, months: englishMonths,
-        abbreviatedMonths: englishAbbreviatedMonths, genitiveMonths: englishMonths, abbreviatedGenitiveMonths: englishAbbreviatedMonths,
-    }),
-    'en-US': Object.freeze({
-        am: 'AM', pm: 'PM', days: englishDays, abbreviatedDays: englishAbbreviatedDays, months: englishMonths,
-        abbreviatedMonths: englishAbbreviatedMonths, genitiveMonths: englishMonths, abbreviatedGenitiveMonths: englishAbbreviatedMonths,
-    }),
-    'en-GB': Object.freeze({
-        am: 'am', pm: 'pm', days: englishDays, abbreviatedDays: englishAbbreviatedDays, months: englishMonths,
-        abbreviatedMonths: britishAbbreviatedMonths, genitiveMonths: englishMonths, abbreviatedGenitiveMonths: britishAbbreviatedMonths,
-    }),
-    'de-DE': Object.freeze({
-        am: 'AM', pm: 'PM',
-        days: Object.freeze(['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag']),
-        abbreviatedDays: Object.freeze(['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa']),
-        months: Object.freeze(['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober',
-            'November', 'Dezember']),
-        abbreviatedMonths: Object.freeze(['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez']),
-        genitiveMonths: Object.freeze(['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober',
-            'November', 'Dezember']),
-        abbreviatedGenitiveMonths: Object.freeze(['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.',
-            'Nov.', 'Dez.']),
-    }),
-    'ja-JP': Object.freeze({
-        am: '午前', pm: '午後',
-        days: Object.freeze(['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日']),
-        abbreviatedDays: Object.freeze(['日', '月', '火', '水', '木', '金', '土']),
-        months: japaneseMonths, abbreviatedMonths: japaneseMonths, genitiveMonths: japaneseMonths, abbreviatedGenitiveMonths: japaneseMonths,
-    }),
+const invariantNames: DateNames = Object.freeze({
+    am: 'AM',
+    pm: 'PM',
+    days: Object.freeze(['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']),
+    abbreviatedDays: Object.freeze(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']),
+    months: Object.freeze(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November',
+        'December']),
+    abbreviatedMonths: Object.freeze(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']),
+    genitiveMonths: Object.freeze(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
+        'November', 'December']),
+    abbreviatedGenitiveMonths: Object.freeze(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']),
 });
 
 const invariant: FormatCulture = Object.freeze({
@@ -91,7 +64,7 @@ const invariant: FormatCulture = Object.freeze({
     nan: 'NaN',
     positiveInfinity: 'Infinity',
     negativeInfinity: '-Infinity',
-    names: namesTable[invariantLocale],
+    names: invariantNames,
     calendar: 'gregory',
 });
 
@@ -103,6 +76,46 @@ export function formatCulture(locale: string): FormatCulture {
     if (locale.toLowerCase() === invariantLocale) return invariant;
     const known = made.get(locale);
     if (known !== undefined) return known;
+    const held = heldCulture(locale);
+    const culture = held === undefined ? machineCulture(locale) : heldFormatCulture(locale, held);
+    made.set(locale, culture);
+    return culture;
+}
+
+/** A Held Culture, read from the Culture Table by its name (ADR-0510). */
+function heldFormatCulture(locale: string, held: HeldCultureConventions): FormatCulture {
+    const { number, date } = held;
+    return Object.freeze({
+        name: locale,
+        number: Object.freeze({
+            decimal: number.decimal,
+            group: number.group,
+            groupSizes: number.groupSizes,
+            negativeSign: number.negativeSign,
+            positiveSign: number.positiveSign,
+            percentSymbol: number.percentSymbol,
+            perMilleSymbol: number.perMilleSymbol,
+        }),
+        nan: number.nan,
+        positiveInfinity: number.positiveInfinity,
+        negativeInfinity: number.negativeInfinity,
+        names: Object.freeze({
+            am: date.am,
+            pm: date.pm,
+            days: date.days,
+            abbreviatedDays: date.abbreviatedDays,
+            months: date.months,
+            abbreviatedMonths: date.abbreviatedMonths,
+            genitiveMonths: date.genitiveMonths,
+            abbreviatedGenitiveMonths: date.abbreviatedGenitiveMonths,
+        }),
+        // The table describes the Gregorian calendar, and holds no culture whose own is another.
+        calendar: 'gregory',
+    });
+}
+
+/** A culture the Culture Table does not hold, read from the browser's `Intl`. */
+function machineCulture(locale: string): FormatCulture {
     const separators = gridCulture(locale);
     const tag = defined(Intl.getCanonicalLocales(locale)[0], `${locale}'s canonical tag`);
     const numbers = new Intl.NumberFormat(tag, { useGrouping: 'always', maximumFractionDigits: 0, numberingSystem: 'latn' });
@@ -116,7 +129,7 @@ export function formatCulture(locale: string): FormatCulture {
         defined(format.formatToParts(value).find(found => found.type === type), `${tag}'s ${type} in Intl's parts`).value;
     const percent = new Intl.NumberFormat(tag, { style: 'percent', numberingSystem: 'latn' });
     const infinity = part(numbers, Infinity, 'infinity');
-    const culture: FormatCulture = Object.freeze({
+    return Object.freeze({
         name: locale,
         number: Object.freeze({
             decimal: separators.decimal,
@@ -130,9 +143,7 @@ export function formatCulture(locale: string): FormatCulture {
         nan: part(numbers, NaN, 'nan'),
         positiveInfinity: infinity,
         negativeInfinity: separators.negativeSign + infinity,
-        names: namesTable[tag],
+        names: undefined,
         calendar: new Intl.DateTimeFormat(tag).resolvedOptions().calendar,
     });
-    made.set(locale, culture);
-    return culture;
 }

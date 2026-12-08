@@ -341,8 +341,9 @@ names its `code` and either `refused`, the reason whole (the phrase that complet
 `isDate` and `texts`, each a `value`, the `locale` it is written in (`invariant` or a BCP 47 tag, ADR-0370
 section 10) and the text it `is`. A value is written as a Snapshot holds it: a JSON number a double,
 `{"decimal": text}` a decimal, `{"integer": text}` a long and a bigint, `{"double": text}` a double JSON cannot
-hold (`"NaN"`, `"Infinity"`), `{"date": text}` a DateTime and a Date's ticks. The names a date code shows are
-.NET's on Linux, ICU's, which the Script Core keeps in a table for the locales the cases cover.
+hold (`"NaN"`, `"Infinity"`), `{"date": text}` a DateTime and a Date's ticks. A Held Culture's separators and
+the names a date code shows are the Culture Table's (ADR-0510), which both platforms read their copy of; the
+cases named for ADR-0510 are written under cultures whose conventions differ between versions of ICU.
 
 ## `viewStateJson`
 
@@ -652,7 +653,7 @@ conventions by its .NET name, with `invariant` for .NET's InvariantCulture, as .
 ICU named under `source`. It is written by `dotnet/tools/culture-table` (`dotnet run --project tools/culture-table
 -- write ..`, from `dotnet/`) together with the two copies the engines read, and never by hand. xUnit holds the
 C# copy to it by reading every Held Culture through `HeldCultures.Of` (`HeldCultureTests`), and Vitest holds
-`@ex-grid/pivot-engine`'s copy to it (`packages/pivot-engine/test/culture-table.test.ts`). A member's name is
+the Script Cores' copy, `@ex-grid/data`'s, to it (`packages/data/test/culture-table.test.ts`). A member's name is
 the one `dotnet/tools/culture-table/CultureEntry.cs` gives it.
 
 ## `xlsxRead`, `xlsxWrite`, `xlsxReference`, `xlsxEscape` and `xlsxColor`

@@ -1,5 +1,5 @@
 {
-  "about": "An Excel number format code in the invariant spelling, as a grid built from a source's shape reads it (ADR-0342, ADR-0120): what it reads, what it refuses, and the text it writes under the invariant culture and under en-GB, de-DE and ja-JP (ADR-0370 section 10). Transcribed from dotnet/tests/ExGrid.Tests/ShapedGridTests.cs, with the locales added.",
+  "about": "An Excel number format code in the invariant spelling, as a grid built from a source's shape reads it (ADR-0342, ADR-0120): what it reads, what it refuses, and the text it writes under the invariant culture and under en-GB, de-DE and ja-JP (ADR-0370 section 10), and under other Held Cultures what the Culture Table holds for them (ADR-0510). Transcribed from dotnet/tests/ExGrid.Tests/ShapedGridTests.cs, with the locales added.",
   "kind": "formatCode",
   "cases": [
     {
@@ -299,6 +299,74 @@
     { "name": "ADR-0342: an E that is no exponent is refused", "code": "0.0E", "refused": "holds an 'E' that is no exponent such as E+00" },
     { "name": "ADR-0342: two decimal points in a section are refused", "code": "0.0.0", "refused": "holds two decimal points in a section" },
     { "name": "ADR-0342: five m are refused", "code": "mmmmm yyyy", "refused": "holds 'mmmmm', which the reader does not take" },
-    { "name": "ADR-0342: a code longer than 64 characters is refused", "code": "0.00000000000000000000000000000000000000000000000000000000000000000", "refused": "is longer than 64 characters" }
+    { "name": "ADR-0342: a code longer than 64 characters is refused", "code": "0.00000000000000000000000000000000000000000000000000000000000000000", "refused": "is longer than 64 characters" },
+    {
+      "name": "ADR-0510: a Held Culture's separators, groups and signs are the Culture Table's, whatever ICU the machine or the browser carries",
+      "code": "#,##0.00",
+      "isDate": false,
+      "texts": [
+        { "value": 1234567.891, "locale": "de-CH", "is": "1\u2019234\u2019567.89" },
+        { "value": -1234.5, "locale": "de-CH", "is": "-1\u2019234.50" },
+        { "value": 1234567.891, "locale": "it-CH", "is": "1\u2019234\u2019567.89" },
+        { "value": 1234567.891, "locale": "fr-CH", "is": "1\u202f234\u202f567,89" },
+        { "value": 1234567.891, "locale": "en-ZA", "is": "1\u00a0234\u00a0567,89" },
+        { "value": 1234567.891, "locale": "en-IN", "is": "12,34,567.89" },
+        { "value": 1234567.891, "locale": "hu-HU", "is": "1\u00a0234\u00a0567,89" },
+        { "value": -1234.5, "locale": "sv-SE", "is": "\u22121\u00a0234,50" },
+        { "value": -1234.5, "locale": "he-IL", "is": "\u200e-1,234.50" }
+      ]
+    },
+    {
+      "name": "ADR-0510: a Held Culture's month is named as the Culture Table names it beside a day",
+      "code": "d mmmm yyyy",
+      "isDate": true,
+      "texts": [
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "fr-FR", "is": "5 mars 2026" },
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "pt-PT", "is": "5 março 2026" },
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "ru-RU", "is": "5 марта 2026" },
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "pl-PL", "is": "5 marca 2026" },
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "el-GR", "is": "5 Μαρτίου 2026" },
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "fi-FI", "is": "5 maaliskuuta 2026" },
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "en-AU", "is": "5 March 2026" }
+      ]
+    },
+    {
+      "name": "ADR-0510: a Held Culture's month is named as the Culture Table names it alone",
+      "code": "mmmm yyyy",
+      "isDate": true,
+      "texts": [
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "ru-RU", "is": "март 2026" },
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "pl-PL", "is": "marzec 2026" },
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "el-GR", "is": "Μάρτιος 2026" },
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "fi-FI", "is": "maaliskuu 2026" }
+      ]
+    },
+    {
+      "name": "ADR-0510: a Held Culture's abbreviated day and month are the Culture Table's",
+      "code": "ddd d mmm",
+      "isDate": true,
+      "texts": [
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "fr-FR", "is": "jeu. 5 mars" },
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "vi-VN", "is": "Th 5 5 thg 3" },
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "en-AU", "is": "Thu 5 Mar" },
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "es-ES", "is": "jue 5 mar" },
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "fi-FI", "is": "to 5 maalis" }
+      ]
+    },
+    {
+      "name": "ADR-0510: a Held Culture's AM and PM are the Culture Table's",
+      "code": "h:mm AM/PM",
+      "isDate": true,
+      "texts": [
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "pt-PT", "is": "9:05 da manhã" },
+        { "value": { "date": "2026-03-05T15:05:07" }, "locale": "pt-PT", "is": "3:05 da tarde" },
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "en-IE", "is": "9:05 a.m." },
+        { "value": { "date": "2026-03-05T15:05:07" }, "locale": "en-IE", "is": "3:05 p.m." },
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "es-ES", "is": "9:05 a.\u00a0m." },
+        { "value": { "date": "2026-03-05T15:05:07" }, "locale": "es-ES", "is": "3:05 p.\u00a0m." },
+        { "value": { "date": "2026-03-05T09:05:07" }, "locale": "ko-KR", "is": "9:05 오전" },
+        { "value": { "date": "2026-03-05T15:05:07" }, "locale": "ko-KR", "is": "3:05 오후" }
+      ]
+    }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "about": "The Culture Table (ADR-0510): the number and date conventions of each Held Culture, as .NET held them on the ICU named under `source` when dotnet/tools/culture-table wrote this file. The C# engines and the TypeScript engines read their own generated copies (dotnet/src/Shared/Cultures/HeldCultureTable.cs, packages/pivot-engine/src/culture/culture-table.ts), and each is held to this file. Never edited by hand: `dotnet run --project tools/culture-table -- write ..` from dotnet/ writes all three, and the diff is the change in what the family shows.",
+  "about": "The Culture Table (ADR-0510): the number and date conventions of each Held Culture, as .NET held them on the ICU named under `source` when dotnet/tools/culture-table wrote this file. The C# engines and the TypeScript engines read their own generated copies (dotnet/src/Shared/Cultures/HeldCultureTable.cs, packages/data/src/culture/culture-table.ts), and each is held to this file. Never edited by hand: `dotnet run --project tools/culture-table -- write ..` from dotnet/ writes all three, and the diff is the change in what the family shows.",
   "kind": "heldCultures",
   "source": {
     "runtime": ".NET 10.0.7",

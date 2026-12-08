@@ -180,16 +180,19 @@ export function refusalText(reading: OperandReading, text: string, culture: Grid
 // ---- Numbers ----------------------------------------------------------------------------------------------
 
 const spaceLike = /[   ]/gu;
+const apostropheLike = /['\u2019]/gu;
 
 /**
  * A number read in the culture, with its grouping checked (ADR-0006, note of 2026-10-01): a text that carries
  * the group separator must group as the culture writes it. A space-like group separator (fr-FR's narrow
- * no-break space) is also typed as a space or a no-break space, so those stand for it.
+ * no-break space) is also typed as a space or a no-break space, so those stand for it. So is an apostrophe:
+ * de-CH's is U+2019 in the Culture Table (ADR-0510) and U+0027 on a keyboard, and either stands for it.
  */
 function readNumber(text: string, culture: GridCulture): OperandReading {
     const { group, decimal } = culture;
     const trimmed = text.trim();
-    const normalised = /^[   ]$/u.test(group) ? trimmed.replace(spaceLike, group) : trimmed;
+    const normalised = /^[   ]$/u.test(group) ? trimmed.replace(spaceLike, group)
+        : /^['\u2019]$/u.test(group) ? trimmed.replace(apostropheLike, group) : trimmed;
     const parsed = parseNumber(normalised, culture);
     if (parsed === undefined || !groupedAsWritten(parsed, culture)) return notReadable;
     const value = valueOf(parsed);
@@ -215,6 +218,15 @@ interface ParsedNumber {
     readonly fraction: string;
 }
 
+/** The marks that give a sign its direction in a right-to-left culture: U+200E, U+200F and U+061C. */
+const directionMarks = /[\u200E\u200F\u061C]/gu;
+
+/** A culture's sign as a keyboard types it, where the culture's own carries a direction mark. */
+function typedSign(sign: string, negative: boolean): readonly (readonly [string, boolean])[] {
+    const typed = sign.replaceAll(directionMarks, '');
+    return typed === sign || typed.length === 0 ? [] : [[typed, negative]];
+}
+
 /**
  * A number as C#'s `decimal.TryParse` reads it under `NumberStyles.Number`: white space either side, a sign
  * before or after, group separators anywhere in the integer part, and one decimal separator; no exponent and
@@ -225,9 +237,12 @@ function parseNumber(text: string, culture: GridCulture): ParsedNumber | undefin
     let negative = false;
     let signed = false;
     // A culture whose minus is U+2212 (sv-SE, fi-FI) takes the keyboard's hyphen for it too, as C#'s parser
-    // does (AllowHyphenDuringParsing).
+    // does (AllowHyphenDuringParsing). One whose signs stand behind a direction mark (he-IL's U+200E, as the
+    // Culture Table holds them, ADR-0510) takes the sign a keyboard types, without the mark, as well: C#'s
+    // parser does not, and a reader who types -5 would be refused a number they wrote correctly.
     const signs: readonly (readonly [string, boolean])[] = [
-        [culture.negativeSign, true], ...(culture.negativeSign === '\u2212' ? [['-', true] as const] : []), [culture.positiveSign, false],
+        [culture.negativeSign, true], ...(culture.negativeSign === '\u2212' ? [['-', true] as const] : []),
+        ...typedSign(culture.negativeSign, true), [culture.positiveSign, false], ...typedSign(culture.positiveSign, false),
     ];
     for (const [sign, isNegative] of signs) {
         if (signed || sign.length === 0) continue;

@@ -38,6 +38,6 @@ The oracle also writes the tables the engine reads .NET's conventions from: `kan
 `casing` (`src/text/upper-table.ts`, .NET's simple upper case, which no JavaScript engine's own matches in every
 version) and `words` (`src/words/word-tables.ts`), each with
 `dotnet run --project tools/pivot-oracle -- <command> <file>`, run in `dotnet/`. The cultures
-(`src/culture/culture-table.ts`) are the family's Culture Table (ADR-0510), which the C# engines read too:
+(`@ex-grid/data`'s `heldCulture`) are the family's Culture Table (ADR-0510), which the C# engines read too:
 `dotnet run --project tools/culture-table -- write ..` writes every copy of it, and `-- differences ..` says what
 the ICU of the machine it runs on would change.
