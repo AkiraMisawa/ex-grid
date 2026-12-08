@@ -5,19 +5,19 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 | Product | TS line | TS branch | .NET line | .NET branch |
 |---|---|---|---|---|
-| ExGrid | 93.8% | 84.9% | 88.2% | 78.4% |
+| ExGrid | 93.8% | 85% | 88.2% | 78.4% |
 | ExSheet | 93.7% | 85.7% | 86.5% | 85.8% |
-| ExPivot | 93.1% | 82.1% | 86.1% | 82.1% |
+| ExPivot | 93% | 82.1% | 86.1% | 82.1% |
 | ExChart | 92.3% | 83.2% | 91.1% | 84.9% |
 | ExBoard | 93.2% | 75.8% | 67.3% | 59.6% |
-| Data | 94.3% | 83.6% | 94.7% | 89.9% |
+| Data | 94.4% | 83.4% | 94.7% | 89.9% |
 | **Total** | **93.5%** | **84.1%** | **87.1%** | **82.8%** |
 
 <details><summary>TypeScript coverage per package</summary>
 
 | Package | Product | Line | Branch | Lines |
 |---|---|---|---|---|
-| `packages/core` | ExGrid | 95% | 86.7% | 14919 |
+| `packages/core` | ExGrid | 95% | 86.7% | 14933 |
 | `packages/react` | ExGrid | 88% | 81.6% | 184 |
 | `packages/mantine` | ExGrid | 83.1% | 71.1% | 95 |
 | `packages/mui` | ExGrid | 85.5% | 73.4% | 104 |
@@ -30,7 +30,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 | `packages/sheet-mui` | ExSheet | 83.8% | 74% | 180 |
 | `packages/sheet-blazor` | ExSheet | 86.1% | 65.4% | 664 |
 | `packages/pivot` | ExPivot | 94.3% | 81% | 3240 |
-| `packages/pivot-engine` | ExPivot | 93.8% | 84.2% | 6952 |
+| `packages/pivot-engine` | ExPivot | 93.6% | 84.2% | 6726 |
 | `packages/pivot-react` | ExPivot | 94.1% | 76.6% | 86 |
 | `packages/pivot-mantine` | ExPivot | 87.2% | 74.6% | 94 |
 | `packages/pivot-mui` | ExPivot | 89.5% | 75.5% | 105 |
@@ -43,7 +43,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 | `packages/board` | ExBoard | 93.3% | 77.4% | 1651 |
 | `packages/board-react` | ExBoard | 92.5% | 74.2% | 40 |
 | `packages/board-blazor` | ExBoard | 92.3% | 66.1% | 299 |
-| `packages/data` | Data | 96.4% | 87% | 3376 |
+| `packages/data` | Data | 96.4% | 86.6% | 3632 |
 | `packages/data-xlsx` | Data | 91.6% | 78.7% | 2524 |
 
 </details>
@@ -53,14 +53,14 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 |||
 |:---|:---|
-| Generated on: | 12/08/2026 - 13:41:39 |
+| Generated on: | 12/08/2026 - 14:17:32 |
 | Parser: | MultiReport (19x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1131 |
 | Files: | 504 |
-| **Line coverage:** | 87.1% (61657 of 70750) |
-| Covered lines: | 61657 |
-| Uncovered lines: | 9093 |
+| **Line coverage:** | 87.1% (61658 of 70750) |
+| Covered lines: | 61658 |
+| Uncovered lines: | 9092 |
 | Coverable lines: | 70750 |
 | Total lines: | 107054 |
 | **Branch coverage:** | 82.8% (36618 of 44187) |
@@ -598,7 +598,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExGrid.Data.DecimalValues|90%|50%|
 |ExGrid.Data.DoubleColumn|100%||
 |ExGrid.Data.DoubleColumnBuilder|100%|100%|
-|ExGrid.Data.FormatCode|94.2%|87.1%|
+|ExGrid.Data.FormatCode|94.5%|87.5%|
 |ExGrid.Data.HeldCultures|100%||
 |ExGrid.Data.IntegerColumn|100%||
 |ExGrid.Data.IntegerColumnBuilder|100%|100%|
