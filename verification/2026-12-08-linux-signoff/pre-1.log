@@ -1,0 +1,83 @@
+dotnet 10.0.203 (nix-managed)
+  Determining projects to restore...
+  Restored /home/claude/ex-grid/dotnet/tests/ExGrid.Data.Tests/ExGrid.Data.Tests.csproj (in 8.56 sec).
+  Restored /home/claude/ex-grid/dotnet/tests/ExGrid.Data.Xlsx.Tests/ExGrid.Data.Xlsx.Tests.csproj (in 8.56 sec).
+  Restored /home/claude/ex-grid/dotnet/tests/ExGrid.Data.Arrow.Tests/ExGrid.Data.Arrow.Tests.csproj (in 8.25 sec).
+  Restored /home/claude/ex-grid/dotnet/tests/ExChart.Engine.Tests/ExChart.Engine.Tests.csproj (in 4 ms).
+  Restored /home/claude/ex-grid/dotnet/tests/ExGrid.DemoApi.Tests/ExGrid.DemoApi.Tests.csproj (in 17.68 sec).
+  Restored /home/claude/ex-grid/dotnet/samples/ExGrid.DemoPages/ExGrid.DemoPages.csproj (in 1.48 sec).
+  Restored /home/claude/ex-grid/dotnet/samples/ExGrid.DemoHost/ExGrid.DemoHost.csproj (in 150 ms).
+  Restored /home/claude/ex-grid/dotnet/samples/ExGrid.DemoHost.Server/ExGrid.DemoHost.Server.csproj (in 6 ms).
+  Restored /home/claude/ex-grid/dotnet/samples/ExGrid.DemoApi/ExGrid.DemoApi.csproj (in 5 ms).
+  Restored /home/claude/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/ExGrid.MudBlazor.Tests.csproj (in 142 ms).
+  Restored /home/claude/ex-grid/dotnet/tests/ExGrid.Components/ExGrid.Components.csproj (in 10.93 sec).
+  Restored /home/claude/ex-grid/dotnet/tests/ExBoard.Tests/ExBoard.Tests.csproj (in 10.92 sec).
+  Restored /home/claude/ex-grid/dotnet/tests/ExChart.Components/ExChart.Components.csproj (in 10.93 sec).
+  Restored /home/claude/ex-grid/dotnet/tools/sheet-oracle/ExSheet.Oracle.csproj (in 1 ms).
+  Restored /home/claude/ex-grid/dotnet/tools/pivot-oracle/ExPivot.Oracle.csproj (in 1 ms).
+  Restored /home/claude/ex-grid/dotnet/tools/culture-table/ExGrid.CultureTable.csproj (in 2 ms).
+  Restored /home/claude/ex-grid/dotnet/tests/ExSheet.Xlsx.Tests/ExSheet.Xlsx.Tests.csproj (in 2 ms).
+  Restored /home/claude/ex-grid/dotnet/tests/ExSheet.Engine.Tests/ExSheet.Engine.Tests.csproj (in 2 ms).
+  Restored /home/claude/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/ExPivot.MudBlazor.Tests.csproj (in 4 ms).
+  Restored /home/claude/ex-grid/dotnet/tests/ExPivot.Engine.Tests/ExPivot.Engine.Tests.csproj (in 2 ms).
+  Restored /home/claude/ex-grid/dotnet/tests/ExPivot.Components/ExPivot.Components.csproj (in 4 ms).
+  Restored /home/claude/ex-grid/dotnet/tests/ExSheet.Components/ExSheet.Components.csproj (in 343 ms).
+  Restored /home/claude/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/ExSheet.MudBlazor.Tests.csproj (in 348 ms).
+  Restored /home/claude/ex-grid/dotnet/tests/ExGrid.Release.Tests/ExGrid.Release.Tests.csproj (in 1 ms).
+  Restored /home/claude/ex-grid/dotnet/tests/ExGrid.Docs.Generator.Tests/ExGrid.Docs.Generator.Tests.csproj (in 438 ms).
+  Restored /home/claude/ex-grid/dotnet/tests/ExGrid.Tests/ExGrid.Tests.csproj (in 897 ms).
+  20 of 46 projects are up-to-date for restore.
+  ExGrid.CultureTable -> /home/claude/ex-grid/dotnet/tools/culture-table/bin/Debug/net10.0/ExGrid.CultureTable.dll
+  ExGrid.Data -> /home/claude/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+  ExGrid.Release -> /home/claude/ex-grid/dotnet/tools/release/ExGrid.Release/bin/Debug/net10.0/ExGrid.Release.dll
+  ExGrid.Docs.Generator -> /home/claude/ex-grid/dotnet/samples/ExGrid.Docs.Generator/bin/Debug/netstandard2.0/ExGrid.Docs.Generator.dll
+  ExGrid.Data.Xlsx -> /home/claude/ex-grid/dotnet/src/ExGrid.Data.Xlsx/bin/Debug/net10.0/ExGrid.Data.Xlsx.dll
+  ExChart.Engine -> /home/claude/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+  ExSheet.Engine -> /home/claude/ex-grid/dotnet/src/ExSheet.Engine/bin/Debug/net10.0/ExSheet.Engine.dll
+  ExGrid -> /home/claude/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+  ExGrid.Data.Tests -> /home/claude/ex-grid/dotnet/tests/ExGrid.Data.Tests/bin/Debug/net10.0/ExGrid.Data.Tests.dll
+  ExPivot.Engine -> /home/claude/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+  ExGrid.Data.Arrow -> /home/claude/ex-grid/dotnet/src/ExGrid.Data.Arrow/bin/Debug/net10.0/ExGrid.Data.Arrow.dll
+  ExGrid.Tests -> /home/claude/ex-grid/dotnet/tests/ExGrid.Tests/bin/Debug/net10.0/ExGrid.Tests.dll
+  ExSheet.Oracle -> /home/claude/ex-grid/dotnet/tools/sheet-oracle/bin/Debug/net10.0/ExSheet.Oracle.dll
+  ExGrid.Data.Xlsx.Tests -> /home/claude/ex-grid/dotnet/tests/ExGrid.Data.Xlsx.Tests/bin/Debug/net10.0/ExGrid.Data.Xlsx.Tests.dll
+  ExSheet.Engine.Tests -> /home/claude/ex-grid/dotnet/tests/ExSheet.Engine.Tests/bin/Debug/net10.0/ExSheet.Engine.Tests.dll
+  ExChart -> /home/claude/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+  ExSheet.Xlsx -> /home/claude/ex-grid/dotnet/src/ExSheet.Xlsx/bin/Debug/net10.0/ExSheet.Xlsx.dll
+  ExChart.Engine.Tests -> /home/claude/ex-grid/dotnet/tests/ExChart.Engine.Tests/bin/Debug/net10.0/ExChart.Engine.Tests.dll
+  ExGrid.Components -> /home/claude/ex-grid/dotnet/tests/ExGrid.Components/bin/Debug/net10.0/ExGrid.Components.dll
+  ExSheet -> /home/claude/ex-grid/dotnet/src/ExSheet/bin/Debug/net10.0/ExSheet.dll
+  ExGrid.MudBlazor -> /home/claude/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+  ExGrid.Release.Tests -> /home/claude/ex-grid/dotnet/tests/ExGrid.Release.Tests/bin/Debug/net10.0/ExGrid.Release.Tests.dll
+  ExGrid.DemoApi -> /home/claude/ex-grid/dotnet/samples/ExGrid.DemoApi/bin/Debug/net10.0/ExGrid.DemoApi.dll
+  ExSheet.MudBlazor -> /home/claude/ex-grid/dotnet/src/ExSheet.MudBlazor/bin/Debug/net10.0/ExSheet.MudBlazor.dll
+  ExPivot.Engine.Tests -> /home/claude/ex-grid/dotnet/tests/ExPivot.Engine.Tests/bin/Debug/net10.0/ExPivot.Engine.Tests.dll
+  ExGrid.MudBlazor.Tests -> /home/claude/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll
+  ExPivot.Oracle -> /home/claude/ex-grid/dotnet/tools/pivot-oracle/bin/Debug/net10.0/ExPivot.Oracle.dll
+  ExChart.MudBlazor -> /home/claude/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+  ExGrid.Data.Arrow.Tests -> /home/claude/ex-grid/dotnet/tests/ExGrid.Data.Arrow.Tests/bin/Debug/net10.0/ExGrid.Data.Arrow.Tests.dll
+  ExSheet.Xlsx.Tests -> /home/claude/ex-grid/dotnet/tests/ExSheet.Xlsx.Tests/bin/Debug/net10.0/ExSheet.Xlsx.Tests.dll
+  ExSheet.Components -> /home/claude/ex-grid/dotnet/tests/ExSheet.Components/bin/Debug/net10.0/ExSheet.Components.Tests.dll
+  ExPivot -> /home/claude/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+  ExGrid.Docs.Generator.Tests -> /home/claude/ex-grid/dotnet/tests/ExGrid.Docs.Generator.Tests/bin/Debug/net10.0/ExGrid.Docs.Generator.Tests.dll
+  ExGrid.DemoApi.Tests -> /home/claude/ex-grid/dotnet/tests/ExGrid.DemoApi.Tests/bin/Debug/net10.0/ExGrid.DemoApi.Tests.dll
+  ExChart.Showcases -> /home/claude/ex-grid/dotnet/samples/ExChart.Showcases/bin/Debug/net10.0/ExChart.Showcases.dll
+  ExChart.Components -> /home/claude/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll
+  ExPivot.Components -> /home/claude/ex-grid/dotnet/tests/ExPivot.Components/bin/Debug/net10.0/ExPivot.Components.Tests.dll
+  ExPivot.MudBlazor -> /home/claude/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+  ExBoard -> /home/claude/ex-grid/dotnet/src/ExBoard/bin/Debug/net10.0/ExBoard.dll
+  ExPivot.MudBlazor.Tests -> /home/claude/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll
+  ExBoard.Tests -> /home/claude/ex-grid/dotnet/tests/ExBoard.Tests/bin/Debug/net10.0/ExBoard.Tests.dll
+  ExSheet.MudBlazor.Tests -> /home/claude/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll
+  ExGrid.Docs -> /home/claude/ex-grid/dotnet/samples/ExGrid.Docs/bin/Debug/net10.0/ExGrid.Docs.dll
+  ExGrid.Docs (Blazor output) -> /home/claude/ex-grid/dotnet/samples/ExGrid.Docs/bin/Debug/net10.0/wwwroot
+  ExGrid.DemoPages -> /home/claude/ex-grid/dotnet/samples/ExGrid.DemoPages/bin/Debug/net10.0/ExGrid.DemoPages.dll
+  ExGrid.DemoHost.Server -> /home/claude/ex-grid/dotnet/samples/ExGrid.DemoHost.Server/bin/Debug/net10.0/ExGrid.DemoHost.Server.dll
+  ExGrid.DemoHost -> /home/claude/ex-grid/dotnet/samples/ExGrid.DemoHost/bin/Debug/net10.0/ExGrid.DemoHost.dll
+  ExGrid.DemoHost (Blazor output) -> /home/claude/ex-grid/dotnet/samples/ExGrid.DemoHost/bin/Debug/net10.0/wwwroot
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:01:34.16
