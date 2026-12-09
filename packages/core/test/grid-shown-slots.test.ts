@@ -4,7 +4,7 @@
 // core's (ADR-0034, ADR-0004, ADR-0130); the contents draw it in the core's box, and are mounted again when what
 // they show changes. The contents here are a plain Chrome written against the context alone.
 import { afterEach, describe, expect, it } from 'vitest';
-import { defined } from '../src/must';
+import { defined, itemAt } from '../src/must';
 import {
     ShownSlot, type GridCellMessageSlotContext, type GridChromeSlot, type GridLoadingIndicatorSlotContext, type GridSelectionSummarySlotContext,
 } from '../src/dom/grid-chrome';
@@ -86,6 +86,49 @@ describe('a cell\'s message slot', () => {
         click(root, 10, 101);
         await painted();
         expect([root.querySelector('.ex-message'), drawn.cleanups]).toEqual([null, 2]);
+    });
+
+    it('ED-17e: a row read again under a message the Chrome draws leaves its contents mounted while they say the same, and a message closed is asked about no more (issue #587)', async () => {
+        const { drawn, slot } = plain<GridCellMessageSlotContext>(context => context.message);
+        const rows = [...trades(20)];
+        const source = GridSource.from(rows, { rowKey: trade => trade.book });
+        const reread = (notional: number): void => {
+            const before = itemAt(rows, 2);
+            rows[2] = { ...before, notional };
+            source.replaceRow(before, itemAt(rows, 2));
+        };
+        const asked: number[] = [];
+        const cellMessage = (row: Trade): string => { asked.push(row.notional); return row.notional < 0 ? 'negative' : 'out of range'; };
+        const { root, told } = mount({ columns, source, rowHeight: 24, viewportHeight: 480, cellMessage, chrome: { cellMessage: slot } });
+        await painted();
+        click(root, 130, 53);
+        await painted();
+        told.clock.advance(300);
+        await painted();
+        const message = q(root, '.ex-message');
+        const contents = message.firstChild;
+        expect([message.textContent, drawn.contexts.length, drawn.cleanups]).toEqual(['out of range', 1, 0]);
+
+        // The same sentence about the row read again: nothing is taken down and put back.
+        const taken: MutationRecord[] = [];
+        const watch = new MutationObserver(records => { taken.push(...records); });
+        watch.observe(root, { childList: true });
+        reread(2500);
+        await painted();
+        watch.disconnect();
+        expect([asked, q(root, '.ex-message') === message, message.firstChild === contents, drawn.contexts.length, drawn.cleanups, taken.length])
+            .toEqual([[2000, 2500], true, true, 1, 0, 0]);
+        // Another sentence is another message: mounted again, as a Cell State that changed is.
+        reread(-1);
+        await painted();
+        expect([q(root, '.ex-message').textContent, drawn.contexts.length, drawn.cleanups]).toEqual(['negative', 2, 1]);
+
+        // Closed by its contents, the cell is settled on no more: a read asks nothing.
+        last(drawn).close();
+        await painted();
+        reread(-2);
+        await painted();
+        expect([root.querySelector('.ex-message'), asked]).toEqual([null, [2000, 2500, -1]]);
     });
 
     it('ADR-0034: the contents are handed the cell\'s state, so they tell an error\'s message from a description, and another state mounts them again (issue #579)', async () => {

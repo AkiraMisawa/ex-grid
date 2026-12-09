@@ -107,6 +107,12 @@ const columns: readonly GridColumn<LiveTrade>[] = Object.freeze([
 
 const rowKey = (t: LiveTrade): string => t.id;
 
+// ?messages=1: a P&L below zero says so, with the figure of the trade as it now stands (ADR-0034). The amendments hand
+// the trade back as a new object several times a second, so the message under a Focus that stays is asked again with
+// each, and its figure follows the cell's (ED-17e).
+const lossOf = (trade: LiveTrade, column: GridColumn<LiveTrade>): string | undefined =>
+    (column.name === 'Pnl' && trade.pnlCents < 0 ? `A loss of ${money(-trade.pnlCents / 100)} on trade ${trade.id}.` : undefined);
+
 /** What the page holds once its trades are made: the trades, newest version of each, and the source over them. */
 interface Made {
     readonly trades: LiveTrade[];
@@ -122,6 +128,7 @@ export function GridLiveLocal(): ReactElement {
     const rowsAsked = Number(useQuery('rows') ?? defaultRows);
     const batchAsked = Number(useQuery('batch') ?? defaultTradesPerBatch);
     const intervalAsked = useQuery('interval');
+    const messages = useQuery('messages') === '1';
     const rowCount = Number.isInteger(rowsAsked) && rowsAsked > 0 ? rowsAsked : defaultRows;
     const [made, setMade] = useState<Made | undefined>(undefined);
     const [madeLine, setMadeLine] = useState('Making trades…');
@@ -214,6 +221,10 @@ export function GridLiveLocal(): ReactElement {
                 changes at once. The page&apos;s changes stop when you leave it.
             </p>
             <p><code>?rows=2000&amp;batch=1000</code> holds 2,000 trades and amends a thousand a batch, instead of a million and twenty.</p>
+            <p>
+                <code>?messages=1</code> has a P&amp;L below zero say so, with its figure. Put the Focus on one, or rest the
+                pointer there: the message stays while the trade is amended under it, and its figure follows the cell&apos;s.
+            </p>
             <div className="demo-toolbar">
                 <button id="grid-live-local-toggle" type="button" disabled={made === undefined} onClick={() => {
                     onRef.current = !onRef.current;
@@ -237,6 +248,7 @@ export function GridLiveLocal(): ReactElement {
                         pinnedColumnCount={1}
                         {...(made.cellChangedAt === undefined ? {} : { cellChangedAt: made.cellChangedAt })}
                         changeHighlightDuration={highlightMs}
+                        {...(messages ? { cellMessage: lossOf } : {})}
                         viewportHeight={480}
                         viewportWidth={1270} />
                 )}

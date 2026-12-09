@@ -6,6 +6,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { EditVerdict } from '../src/cells/edit-intent';
 import { GridRuleset } from '../src/cells/grid-ruleset';
 import type { GridColumn } from '../src/dom/grid-column';
+import { itemAt } from '../src/must';
+import { cell } from '../src/selection/cell';
+import { selectionRange } from '../src/selection/range';
+import { GridSource } from '../src/source/grid-source';
+import type { InMemoryGridSource } from '../src/source/in-memory-source';
 import { columns, mount, painted, q, scrollTo, trades, unmountAll, type Trade } from './grid-harness';
 
 afterEach(unmountAll);
@@ -34,10 +39,45 @@ const shown = (root: HTMLElement): string | undefined => {
 };
 const settled = (root: HTMLElement): boolean => root.hasAttribute('data-ex-settled');
 
+// A source that knows its rows by key, so a row read again is the same row to the Selection (ADR-0140), and a way to
+// have it hand one back as a new object, changed or not.
+function keyed(): { readonly source: InMemoryGridSource<Trade>; readonly reread: (index: number, change?: (trade: Trade) => Trade) => void } {
+    const rows = [...trades(20)];
+    const source = GridSource.from(rows, { rowKey: trade => trade.book });
+    return {
+        source,
+        reread: (index, change = trade => ({ ...trade })) => {
+            const before = itemAt(rows, index);
+            const after = change(before);
+            rows[index] = after;
+            source.replaceRow(before, after);
+        },
+    };
+}
+
 function asking(): { readonly asked: string[]; readonly cellMessage: (row: Trade, column: GridColumn<Trade>) => string } {
     const asked: string[] = [];
     return { asked, cellMessage: (row, column) => { asked.push(`${row.book}/${column.name}`); return 'out of range'; } };
 }
+
+// What the Focus cell says once everything has settled, where its row was read again `readAfterMs` after the Focus
+// arrived: before the delay has run, as it runs, or long after.
+async function readAfterARead(readAfterMs: number): Promise<string | undefined> {
+    const { source, reread } = keyed();
+    const { root, told } = mount({ columns, source, rowHeight: 24, viewportHeight: 480, cellMessage: (row: Trade): string => `notional ${row.notional}` });
+    await painted();
+    click(root, 130, 5);
+    await painted();
+    told.clock.advance(readAfterMs);
+    await painted();
+    reread(0, trade => ({ ...trade, notional: 77 }));
+    await painted();
+    told.clock.advance(300);
+    await painted();
+    return shown(root);
+}
+
+const negativeOnly = (row: Trade): string | undefined => (row.notional < 0 ? 'negative' : undefined);
 
 describe('a flagged cell\'s message', () => {
     it('ED-17: the Consumer is asked once the Focus has stood still for 300 ms, never while painting, and a Focus move closes it', async () => {
@@ -211,18 +251,226 @@ describe('a flagged cell\'s message', () => {
         expect(shown(root)).toBeUndefined();
     });
 
-    it('ADR-0034: rows replaced under an open message take it away, rather than leave it under another row', async () => {
-        const { cellMessage } = asking();
-        const options = { columns, rows: trades(20), rowHeight: 24, viewportHeight: 480, cellMessage };
+    it('ED-17e: rows read again under the Focus leave the message of the row now at its cell (issue #587)', async () => {
+        const { asked, cellMessage } = asking();
+        const { source, reread } = keyed();
+        const { root, told } = mount({ columns, source, rowHeight: 24, viewportHeight: 480, cellMessage });
+        await painted();
+        click(root, 130, 5);
+        await painted();
+        told.clock.advance(300);
+        await painted();
+        expect([asked, shown(root)]).toEqual([['Book-0/Notional'], 'out of range']);
+
+        // The same row as a new object, as a source hands it after a change: the Focus has not moved.
+        reread(0);
+        await painted();
+        expect([asked, shown(root), settled(root)]).toEqual([['Book-0/Notional', 'Book-0/Notional'], 'out of range', true]);
+        // Asked once for the read: nothing more for another row's, or for a pass that reads no row again.
+        reread(5);
+        await painted();
+        source.setSorts([]);
+        await painted();
+        expect([asked, shown(root)]).toEqual([['Book-0/Notional', 'Book-0/Notional'], 'out of range']);
+
+        // And a Focus move still takes it away.
+        key(root, 'ArrowDown');
+        await painted();
+        expect(shown(root)).toBeUndefined();
+    });
+
+    it('ED-17e: the message is the same whichever side of the delay the read lands on', async () => {
+        expect([await readAfterARead(100), await readAfterARead(300), await readAfterARead(900)]).toEqual(['notional 77', 'notional 77', 'notional 77']);
+    });
+
+    it('ED-17e: a cell with nothing to say when the Focus settled is asked again with its row, and a message that went comes back', async () => {
+        const { source, reread } = keyed();
+        const { root, told } = mount({ columns, source, rowHeight: 24, viewportHeight: 480, cellMessage: negativeOnly });
+        await painted();
+        click(root, 130, 5);
+        await painted();
+        told.clock.advance(300);
+        await painted();
+        expect(shown(root)).toBeUndefined();
+
+        const said = async (notional: number): Promise<string | undefined> => {
+            reread(0, trade => ({ ...trade, notional }));
+            await painted();
+            return shown(root);
+        };
+        expect([await said(-1), await said(1), await said(-2)]).toEqual(['negative', undefined, 'negative']);
+        expect(settled(root)).toBe(true);
+    });
+
+    it('ED-17e: rows replaced under a message the pointer opened leave the message of the row now there, never the old sentence', async () => {
+        const options = { columns, rows: trades(20), rowHeight: 24, viewportHeight: 480, cellMessage: (row: Trade): string => `book ${row.book}` };
         const { root, view, told } = mount(options);
         await painted();
         mouse(root, 'mousemove', 150, 50);
         told.clock.advance(300);
         await painted();
-        expect(shown(root)).toBe('out of range');
+        expect(shown(root)).toBe('book Book-2');
+        view.update({ ...options, rows: trades(20).toReversed() });
+        await painted();
+        expect(shown(root)).toBe('book Book-17');
+        // Left, it is asked about no more.
+        root.dispatchEvent(new MouseEvent('mouseleave'));
         view.update({ ...options, rows: trades(20) });
         await painted();
         expect(shown(root)).toBeUndefined();
+    });
+
+    it('ED-17e: a read while the answer is out asks about the row now there, and the answer for the row that went is never shown', async () => {
+        const answers: { readonly row: Trade; readonly answer: (message: string | undefined) => void }[] = [];
+        const { source, reread } = keyed();
+        const { root, told } = mount({
+            columns, source, rowHeight: 24, viewportHeight: 480,
+            cellMessage: (row: Trade) => new Promise<string | undefined>(answer => { answers.push({ row, answer }); }),
+        });
+        await painted();
+        click(root, 130, 5);
+        await painted();
+        told.clock.advance(300);
+        await painted();
+        reread(0, trade => ({ ...trade, notional: 1 }));
+        await painted();
+        expect([answers.map(({ row }) => row.notional), shown(root), settled(root)]).toEqual([[0, 1], undefined, false]);
+
+        answers[0]?.answer('of the row that went');
+        await painted();
+        expect([shown(root), settled(root)]).toEqual([undefined, false]);
+        answers[1]?.answer('of the row now there');
+        await painted();
+        expect([shown(root), settled(root)]).toEqual(['of the row now there', true]);
+
+        // And a message that stands goes while its cell is asked again, rather than stand under a row it does not describe.
+        reread(0, trade => ({ ...trade, notional: 2 }));
+        await painted();
+        expect([shown(root), settled(root)]).toEqual([undefined, false]);
+        answers[2]?.answer('of the last row');
+        await painted();
+        expect([answers[2]?.row.notional, shown(root), settled(root)]).toEqual([2, 'of the last row', true]);
+    });
+
+    it('ED-17e: a column put where the message\'s stood is asked about in its place', async () => {
+        const options = { columns, rows: trades(20), rowHeight: 24, viewportHeight: 480, cellMessage: (_: Trade, column: GridColumn<Trade>): string => `column ${column.name}` };
+        const { root, view, told } = mount(options);
+        await painted();
+        mouse(root, 'mousemove', 150, 50);
+        told.clock.advance(300);
+        await painted();
+        expect(shown(root)).toBe('column Notional');
+        view.update({ ...options, columns: columns.toReversed() });
+        await painted();
+        expect(shown(root)).toBe('column Book');
+    });
+
+    it('ED-17e: a Focus that settled before its row was in hand is asked about it once the row is', async () => {
+        const all = trades(1000);
+        const held: (() => void)[] = [];
+        let hold = false;
+        const source = GridSource.fetch<Trade>(({ range }) => new Promise(resolve => {
+            const answer = (): void => { resolve({ rows: all.slice(range.start, range.start + range.count), start: range.start, totalCount: 1000 }); };
+            if (hold) held.push(answer); else answer();
+        }), { readAheadRows: 0 });
+        const { asked, cellMessage } = asking();
+        const { root, view, told } = mount({ columns, source, rowHeight: 24, viewportHeight: 480, cellMessage });
+        await painted();
+        await new Promise(resolve => { setTimeout(resolve, 0); });
+        await painted();
+
+        // Placed far from the rows in hand, as a script places it: the rows it lands on are still on their way.
+        hold = true;
+        expect(view.placeSelection(selectionRange(600, 1, 1, 1), cell(600, 1), view.readView().rowSequenceVersion)).toBe(true);
+        await painted();
+        told.clock.advance(300);
+        await painted();
+        expect([asked, shown(root)]).toEqual([[], undefined]);
+
+        hold = false;
+        held.splice(0).forEach(answer => { answer(); });
+        await new Promise(resolve => { setTimeout(resolve, 0); });
+        await painted();
+        expect([asked, shown(root)]).toEqual([['Book-600/Notional'], 'out of range']);
+    });
+
+    it('ED-17e: an answer that throws as a row is read again leaves the rows painted, and is asked for that row once', async () => {
+        const { source, reread } = keyed();
+        let calls = 0;
+        const cellMessage = (row: Trade): string => {
+            calls += 1;
+            if (row.notional < 0) throw new Error('the Consumer\'s own failure');
+            return 'out of range';
+        };
+        const { root, told } = mount({ columns, source, rowHeight: 24, viewportHeight: 480, cellMessage });
+        await painted();
+        click(root, 130, 5);
+        await painted();
+        told.clock.advance(300);
+        await painted();
+        const failures: unknown[] = [];
+        const hear = (error: unknown): void => { failures.push(error); };
+        process.on('uncaughtException', hear);
+        reread(0, trade => ({ ...trade, notional: -5 }));
+        await painted();
+        reread(3);
+        await painted();
+        process.off('uncaughtException', hear);
+        expect([q(root, '.ex-viewport > .ex-row').textContent, shown(root), calls, failures.map(String)])
+            .toEqual(['Book-0-5', undefined, 2, ['Error: the Consumer\'s own failure']]);
+    });
+
+    it('ED-17e: a row read again mid-drag is asked about once the drag has ended, and no message opens under the drag', async () => {
+        const { source, reread } = keyed();
+        const { root, told } = mount({ columns, source, rowHeight: 24, viewportHeight: 480, cellMessage: (row: Trade): string => `notional ${row.notional}` });
+        await painted();
+        click(root, 130, 5);
+        await painted();
+        told.clock.advance(300);
+        await painted();
+        expect(shown(root)).toBe('notional 0');
+
+        // Pressed on the Focus cell itself, which moves no Focus, and held.
+        mouse(root, 'mousedown', 130, 5);
+        await painted();
+        reread(0, trade => ({ ...trade, notional: 77 }));
+        await painted();
+        expect(shown(root)).toBeUndefined();
+        mouse(root, 'mouseup', 130, 5);
+        await painted();
+        expect([shown(root), settled(root)]).toEqual(['notional 77', true]);
+    });
+
+    it('ED-17e: an answer that comes mid-drag opens nothing, and the cell is asked again once the drag has ended', async () => {
+        const answers: ((message: string | undefined) => void)[] = [];
+        const { source, reread } = keyed();
+        const { root, told } = mount({
+            columns, source, rowHeight: 24, viewportHeight: 480,
+            cellMessage: () => new Promise<string | undefined>(answer => { answers.push(answer); }),
+        });
+        await painted();
+        click(root, 130, 5);
+        await painted();
+        told.clock.advance(300);
+        await painted();
+        answers[0]?.('first');
+        await painted();
+        mouse(root, 'mousedown', 130, 5);
+        reread(0);
+        await painted();
+        // Not asked mid-drag: one answer was asked for, and it has come.
+        expect([answers.length, shown(root)]).toEqual([1, undefined]);
+        mouse(root, 'mouseup', 130, 5);
+        await painted();
+        mouse(root, 'mousedown', 130, 5);
+        answers[1]?.('answered under the drag');
+        await painted();
+        expect([answers.length, shown(root)]).toEqual([2, undefined]);
+        mouse(root, 'mouseup', 130, 5);
+        await painted();
+        answers[2]?.('answered after it');
+        await painted();
+        expect([answers.length, shown(root), settled(root)]).toEqual([3, 'answered after it', true]);
     });
 
     it('ED-17: a question given while the Focus stands on a cell asks about it once the delay has run', async () => {

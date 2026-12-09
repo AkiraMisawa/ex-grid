@@ -301,6 +301,59 @@ scheme: Mantine's default border is `#424242` on a body of `#242424`, and MUI's 
 too faint to edge a box that stands over other cells. The default line is the text's colour at 45%, and the text is
 the header's, which every Wrapper already maps. So no Wrapper maps either token.
 
+## A message follows the row at its cell *(2026-12-09)*
+
+*(Issue #587, found in a Consumer whose browser test read a cell's message and failed about one run in three. The
+user asked for the fix; the rule below is how it was made, and goes beyond what the issue proposed in the three
+places marked.)*
+
+**What was wrong.** A message named the row it was asked about. When the rows were read again and the row at its
+cell was another object, the paint took the message away, and rightly: the sentence was about a row that had gone.
+But nothing asked about the cell again, so the message stayed gone until the Focus moved, although the Focus still
+stood on the cell and the row now there had the same thing to say. Whether a user or a script saw the message then
+depended on when a read landed. Before the delay had run, the message opened on the new row and stayed. After it,
+the message opened and went a moment later. A live source reads its rows several times a second, so on such a grid
+no message could be read at all. That breaks the spine's sixth rule.
+
+- **A cell is settled on** once the Focus has stood on it for the delay or the pointer has come to rest on it. It
+  stays settled on until what ended a message before ends it: the Focus moves, the pointer rests on another cell or
+  leaves the grid, an edit opens, the Chrome's contents close the message, or the Consumer stops asking. One cell is
+  settled on at a time, as one message was shown at a time.
+- **While a cell is settled on, its message is the one of the row and the column now at it.** When either is another
+  than the one last asked about, the cell is asked again, and what it answers replaces what stood: the same
+  sentence, another, or none. The sentence about the row that went is never painted under the row that came.
+- **It is asked again at once, not after the delay.** *(The issue proposed scheduling the ask as a Focus move does.)*
+  The delay estimates the intent to read, and the Focus or the pointer has already shown it. Waiting again would
+  take the message away for 300 ms at every read, which on a live grid is a message that blinks.
+- **A cell that had nothing to say is asked again too.** *(Beyond the issue.)* A cell flagged by a read that lands
+  after the delay would otherwise say nothing until the Focus moved away and back, which is the same dependence on
+  timing from the other side. So is a message that went because one read's row had nothing to say and never came
+  back with the next.
+- **A message the pointer opened follows its cell as the Focus's does.** *(The issue left it dropped.)* A pointer at
+  rest on a live grid meets the same reads, and a script that hovers a cell and reads its message met the same race.
+- **A cell settled on before its row was in hand is asked once the row is.** A Focus placed by a Consumer far from
+  the rows in hand used to be asked nothing, when the delay ran before the rows came.
+- **The Consumer is asked once for each row or column that comes to stand at the cell**, in the pass that paints it
+  and before its paint, so a message that says the same is not taken down and put back: the Chrome's contents stay
+  mounted while the sentence and the Cell State are the same. It is still never asked per cell or per render
+  (ED-17). An answer that comes later (ADR-0380 section 5) leaves no message until it comes, and the grid is not
+  settled until then: on Blazor, where every answer crosses to .NET, the message of a row that changed is away for
+  that crossing.
+- **A Consumer sees two changes.** A message stays under a Focus or a pointer that did not move, and one can open
+  under them when a read flags their cell. And `cellMessage` is called once more for each read that hands the row
+  at that one cell back as another object.
+
+Rejected: **keeping the sentence that stood until the new answer comes**, so that a message answered later never
+blinks. For the length of the answer it would stand under a row it was not asked about, and where the rows were
+replaced whole that is another trade's sentence. It is the defect the paint's check exists to prevent.
+
+Rejected: **asking only where the row's Row Key is the same.** The grid does not always know a Row Key, and the
+question "what does the cell under the Focus say" does not depend on one: a Focus that stands is on a cell, and a
+cell says what its row says.
+
+Rejected: **following only a message that stands**, as the issue proposed. It leaves the two cases above that
+depend on timing as much as the one reported.
+
 ## Consequences
 
 - `CONTEXT.md` gains **Edit Verdict**.

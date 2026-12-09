@@ -159,6 +159,14 @@
             sentence such as "Overridden by the desk" on a <code>Modified</code> cell is not read as an error. A
             message you mean as an error therefore needs its cell to answer <code>Error</code>.
         </p>
+        <p>
+            The message is asked for one cell at a time, never while painting. While the Focus or the pointer stays
+            on a cell, its message is the one of the row now there: when your source hands that row back changed,
+            as a live source does several times a second, the grid asks about the cell again at once. The message
+            stays if the row still has something to say, changes with the sentence, goes if there is nothing more
+            to say, and opens if the row has only now been flagged. So write the function to answer from the row it
+            is handed, and expect one more call for each such read of that one row.
+        </p>
         <DocsExample Title="A theme, tones and a stale price" Builtin="typeof(ThemedGrid)" Mud="typeof(ThemedGridMud)"
                      Files="@(["Examples/Grid/Position.cs"])" />
     </DocsSection>
