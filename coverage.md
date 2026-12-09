@@ -10,14 +10,14 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 | ExPivot | 93% | 82.1% | 86.1% | 82.1% |
 | ExChart | 92.3% | 83.2% | 91.1% | 84.9% |
 | ExBoard | 93.2% | 75.8% | 67.3% | 59.7% |
-| Data | 94.5% | 83.8% | 94.9% | 90.2% |
+| Data | 94.5% | 83.8% | 94.8% | 90.2% |
 | **Total** | **93.5%** | **84.1%** | **87.2%** | **82.9%** |
 
 <details><summary>TypeScript coverage per package</summary>
 
 | Package | Product | Line | Branch | Lines |
 |---|---|---|---|---|
-| `packages/core` | ExGrid | 95% | 86.8% | 14933 |
+| `packages/core` | ExGrid | 95% | 86.7% | 14933 |
 | `packages/react` | ExGrid | 88% | 81.6% | 184 |
 | `packages/mantine` | ExGrid | 83.1% | 71.1% | 95 |
 | `packages/mui` | ExGrid | 85.5% | 73.4% | 104 |
@@ -53,19 +53,19 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 |||
 |:---|:---|
-| Generated on: | 12/08/2026 - 14:55:54 |
+| Generated on: | 12/09/2026 - 17:18:31 |
 | Parser: | MultiReport (19x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1141 |
 | Files: | 508 |
-| **Line coverage:** | 87.2% (62084 of 71183) |
-| Covered lines: | 62084 |
-| Uncovered lines: | 9099 |
-| Coverable lines: | 71183 |
-| Total lines: | 107854 |
-| **Branch coverage:** | 82.9% (36872 of 44445) |
-| Covered branches: | 36872 |
-| Total branches: | 44445 |
+| **Line coverage:** | 87.2% (62094 of 71194) |
+| Covered lines: | 62094 |
+| Uncovered lines: | 9100 |
+| Coverable lines: | 71194 |
+| Total lines: | 107878 |
+| **Branch coverage:** | 82.9% (36876 of 44451) |
+| Covered branches: | 36876 |
+| Total branches: | 44451 |
 | **Method coverage:** | [Feature is only available for sponsors](https://reportgenerator.io/pro) |
 
 </details>
@@ -651,7 +651,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExGrid.Data.Storage.DoubleColumnWriter|100%||
 |ExGrid.Data.Storage.DoubleData|100%||
 |ExGrid.Data.Storage.DoubleObjectColumn<T>|100%|100%|
-|ExGrid.Data.Storage.FixedCodes|93.5%|75%|
+|ExGrid.Data.Storage.FixedCodes|96.7%|87.5%|
 |ExGrid.Data.Storage.Gather|98.8%|96.1%|
 |ExGrid.Data.Storage.Int32ObjectColumn<T>|82.3%|100%|
 |ExGrid.Data.Storage.IntegerColumnWriter|100%||
@@ -730,19 +730,19 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExGrid.Data.Arrow.Utf8ViewReader|94.1%|87.5%|
 
 </details>
-<details><summary>ExGrid.Data.Xlsx - 91.9%</summary>
+<details><summary>ExGrid.Data.Xlsx - 91.8%</summary>
 
 |**Name**|**Line**|**Branch**|
 |:---|---:|---:|
-|**ExGrid.Data.Xlsx**|**91.9%**|**84.7%**|
+|**ExGrid.Data.Xlsx**|**91.8%**|**84.6%**|
 |ExGrid.Data.Xlsx.CountedPart|65%|100%|
 |ExGrid.Data.Xlsx.ForwardBuffer|72%|50%|
 |ExGrid.Data.Xlsx.OleFile|84.2%|71.4%|
 |ExGrid.Data.Xlsx.OleFile.ForwardFile|82.7%|75%|
 |ExGrid.Data.Xlsx.OleFile.SeekingFile|85.7%|50%|
 |ExGrid.Data.Xlsx.Pacer|100%|100%|
-|ExGrid.Data.Xlsx.Package|80.7%|89.2%|
-|ExGrid.Data.Xlsx.Package.PartStream|60.8%|100%|
+|ExGrid.Data.Xlsx.Package|81.7%|85.2%|
+|ExGrid.Data.Xlsx.Package.PartStream|56.8%|75%|
 |ExGrid.Data.Xlsx.Sniff|77.3%|62%|
 |ExGrid.Data.Xlsx.StylesReader|92.4%|81.8%|
 |ExGrid.Data.Xlsx.StylesWriter|93.8%|93.6%|
