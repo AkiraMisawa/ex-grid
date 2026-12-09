@@ -115,8 +115,35 @@ internal sealed class Package : IDisposable
         {
             throw new XlsxException(XlsxRefusal.NotAZip, "The part cannot be inflated: " + e.Message, part, sheet, innerException: e);
         }
-        return new PartStream(inner, entry.Length, part, sheet);
+        var declared = entry.Length;
+        // ZipArchive exposes the stored entry as a length-bearing stream, even though it cannot seek.
+        // Newer .NET patches cap that stream at Length; the extra stored bytes are no longer observable
+        // by PartStream. Deflate and Deflate64 streams do not expose Length, and their compressed size
+        // can legitimately exceed their uncompressed size.
+        if (entry.CompressedLength > declared && ReportsLength(inner, declared, entry.CompressedLength))
+        {
+            inner.Dispose();
+            throw PartTooLarge(declared, part, sheet);
+        }
+        return new PartStream(inner, declared, part, sheet);
     }
+
+    private static bool ReportsLength(Stream stream, long declared, long stored)
+    {
+        try
+        {
+            var length = stream.Length;
+            return length == declared || length == stored;
+        }
+        catch (NotSupportedException)
+        {
+            return false;
+        }
+    }
+
+    private static XlsxException PartTooLarge(long declared, string part, string? sheet)
+        => new(XlsxRefusal.TooLarge, string.Create(CultureInfo.InvariantCulture,
+            $"The part inflates to more than the {declared:N0} bytes the zip declares for it."), part, sheet);
 
     /// <summary>A reader over the part's XML, DTDs prohibited, or null when the package has no such part.</summary>
     public XmlReader? OpenXml(string part)
@@ -178,7 +205,7 @@ internal sealed class Package : IDisposable
     /// <summary>
     /// A part's inflated bytes, counted, and refused past what the zip declared: a zip bomb's headers may lie, and the
     /// sizes <see cref="Open"/> checked against <see cref="XlsxReadOptions.MaxUncompressedBytes"/> are the declared ones.
-    /// .NET cuts a deflated part at its declared size, but reads a stored one to its compressed size, which may be larger.
+    /// Keep the read bound as a backstop, independently of any limit the platform's stream already applies.
     /// Bytes that cannot be inflated — a damaged deflate stream — are refused as malformed, naming the part, not left to
     /// escape as an <see cref="InvalidDataException"/>.
     /// </summary>
@@ -232,10 +259,7 @@ internal sealed class Package : IDisposable
         {
             read += n;
             if (read > declared)
-            {
-                throw new XlsxException(XlsxRefusal.TooLarge, string.Create(CultureInfo.InvariantCulture,
-                    $"The part inflates to more than the {declared:N0} bytes the zip declares for it."), part, sheet);
-            }
+                throw PartTooLarge(declared, part, sheet);
             return n;
         }
 

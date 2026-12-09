@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.IO.Compression;
 using System.Text;
 using Xunit;
 using static ExGrid.Data.Xlsx.Tests.Fixtures;
@@ -42,6 +43,23 @@ public class RefusalTests
         var sheet = await RefusalAsync(Damage(Book(OneCell), "xl/worksheets/sheet1.xml"));
 
         Assert.IsType<InvalidDataException>(sheet.InnerException);
+    }
+
+    [Fact] // ADR-0330 §9: a deflated part can take more bytes in the zip than it does when inflated
+    public void A_small_deflated_part_with_compression_overhead_is_read()
+    {
+        var bytes = Zip(("part.xml", "x"));
+        using (var zip = new ZipArchive(new MemoryStream(bytes), ZipArchiveMode.Read))
+        {
+            var entry = Assert.Single(zip.Entries);
+            Assert.True(entry.CompressedLength > entry.Length);
+        }
+
+        using var package = Package.Open(new MemoryStream(bytes), maxUncompressedBytes: 1);
+        using var part = package.OpenPart("part.xml");
+        Assert.NotNull(part);
+        Assert.Equal('x', part.ReadByte());
+        Assert.Equal(-1, part.ReadByte());
     }
 
     [Fact] // ADR-0330 §4: an encrypted workbook is told from a legacy one by its header and directory alone, never by reading the file whole, whether its stream seeks or not
