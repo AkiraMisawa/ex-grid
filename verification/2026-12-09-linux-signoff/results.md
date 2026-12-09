@@ -543,8 +543,20 @@ limitation of 0.4.0's Release Notes (above).
 
 ## Found during the sign-off
 
-Nothing in the product at X, and no reading of a test corrected. One thing about the first cut, and four
-about the record and the criteria:
+Nothing in the product was found by a step here, and no reading of a test corrected. One issue was opened
+against behaviour X holds while the sign-off was made; then one thing about the first cut, and four about the
+record and the criteria:
+
+- **Issue #587, opened by a Consumer's session at 18:39 UTC on 2026-12-09, is not judged here.** It says a
+  cell's message that opened under the Focus (ADR-0034, `cellMessage`) goes when the grid reads its rows
+  again while the Focus stays on the cell, and is not asked again until the Focus moves, so whether the
+  message is seen turns on when the read lands: the spine's sixth rule. The line it names is X's
+  (`packages/core/src/dom/grid-view.ts:12738`) and 0.3.0's alike, so it is no change of 0.4.0's. No row of
+  the Definition of Done reads that sequence (ED-17 to ED-17d ask when a message opens and how it is
+  painted), no test of the suite runs it, and no step of this sign-off reproduced or refuted it. The verdict
+  above is over the criteria as their tests judge them and says nothing of this. Whether 0.4.0 ships with
+  the issue open is the user's decision, asked on 2026-12-09 with this record; a row for it is owed with
+  its fix either way.
 
 - **The first cut would not have passed its own release run.** `main`'s CI run at `0022f48b` failed in
   layer 1: a shared case of ADR-0330 section 9, a stored part of an `.xlsx` that holds more bytes than its zip
