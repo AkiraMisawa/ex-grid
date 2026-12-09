@@ -874,6 +874,19 @@ const longestHighlightWaitMs = 24 * 60 * 60 * 1000;
 /** What each instance's ids begin with, so two grids on a page never share one (ADR-0018). */
 let instances = 0;
 
+/** The cell a message is settled on, and what was last asked of it (ADR-0034). */
+interface SettledMessage<Row> {
+    readonly cell: CellPosition;
+    /** The row the question was about, or none while the Window holds no row at the cell: nothing was asked. */
+    readonly row: Row | undefined;
+    /** The name of the column the question was about, or none while no column is at the cell. */
+    readonly column: string | undefined;
+    /** The sentence answered, or none: nothing to say, nothing asked, or the answer still out. */
+    readonly text: string | undefined;
+    /** Whether the answer is still out. Until it comes the grid is not settled (ADR-0220). */
+    readonly awaited: boolean;
+}
+
 /** A row as it was last painted: what decides whether it is painted again (ADR-0003). */
 interface PaintedRow<Row> {
     readonly element: HTMLElement;
@@ -1773,16 +1786,18 @@ export class GridView<Row> {
     // The row under the pointer, while the hover band is on and the pointer is over a row (ADR-0029).
     #hoverRow: number | undefined;
     // A flagged cell's message (ADR-0034): the Consumer's question, the cell the Focus waits on and the timer that
-    // opens it, the pointer's rest timer, and the message shown, which is for one cell at a time.
+    // opens it, the pointer's rest timer, and the cell settled on, which is one at a time.
     #cellMessage: ((row: Row, column: GridColumn<Row>) => string | undefined | PromiseLike<string | undefined>) | undefined;
-    // The cell a message is asked about while its answer is out, until it comes or the question goes with the Focus.
-    #messageAsked: { readonly cell: CellPosition } | undefined;
+    // The cell settled on, by the Focus standing or the pointer coming to rest, until the Focus moves, the pointer
+    // rests elsewhere or leaves, an edit opens or the Chrome closes it; and what was last asked of it (ADR-0034's note
+    // of 2026-12-09). While it stands its message is the one of the row and the column now at it: either being
+    // another than the one asked about, the cell is asked again.
+    #settledMessage: SettledMessage<Row> | undefined;
     #declaredKeys: ReadonlySet<string> = declareKeys();
     #onDeclaredKey: ((press: GridDeclaredKeyPress) => void | PromiseLike<void>) | undefined;
     #cancelMessage: (() => void) | undefined;
     #cancelRest: (() => void) | undefined;
     #restAt: { readonly x: number; readonly y: number; readonly movedAt: number } | undefined;
-    #shownMessage: { readonly cell: CellPosition; readonly text: string; readonly row: Row; readonly column: string } | undefined;
     #pasteByteCap = defaultPasteByteCap;
     #editHeard: ((intent: GridEditIntent<Row>) => void | PromiseLike<void>) | undefined;
     #onEditingChanged: ((open: boolean) => void) | undefined;
@@ -3212,12 +3227,12 @@ export class GridView<Row> {
                 // The Focus may already stand on a cell with something to say: it is asked as a Focus arriving is.
                 this.#scheduleMessage(this.#held.selection.focus);
             } else {
-                // Another function is another judgement (a ruleset evaluated again): what stands is asked again, and
-                // goes if the cell has nothing more to say (ADR-0034).
-                const shown = this.#shownMessage;
-                if (shown !== undefined) {
+                // Another function is another judgement (a ruleset evaluated again): the cell settled on is asked
+                // again, and its message goes if it has nothing more to say (ADR-0034).
+                const settled = this.#settledMessage;
+                if (settled !== undefined) {
                     this.#closeMessage();
-                    this.#showMessageAt(shown.cell);
+                    this.#askMessage(settled.cell);
                     this.#invalidate();
                 }
             }
@@ -3390,6 +3405,17 @@ export class GridView<Row> {
         this.#resolve();
         const revealed = this.#stageReveal();
         this.#stageFollow();
+        // The cell a message is settled on is asked about the row this pass paints at it, before the paint, so the
+        // message that stands is never taken down and put back for a read. The Consumer's answer may throw: the rows
+        // are painted all the same, and the failure is the Consumer's to hear.
+        try {
+            this.#followMessage();
+        } finally {
+            this.#paintPass(revealed);
+        }
+    }
+
+    #paintPass(revealed: boolean): void {
         this.#paint();
         this.#lookForNewLayout();
         const stepped = this.#scrollOwed;
@@ -3428,7 +3454,7 @@ export class GridView<Row> {
             && this.#clipboardWrites === 0 && this.#viewportReport !== undefined && this.#ceilingPx !== undefined
             && !(this.#popover?.kind === 'column' && this.#popover.panel?.fetching === true)
             && this.#findStepping === undefined && this.#errorStepping === undefined && !this.#errorCount.asking && this.#replacing === 0 && this.#pending === undefined
-            && this.#messageAsked === undefined && this.#settledHolds === 0);
+            && this.#settledMessage?.awaited !== true && this.#settledHolds === 0);
     }
 
     #showSettled(settled: boolean): void {
@@ -4730,7 +4756,7 @@ export class GridView<Row> {
     #onMessageSettled(target: CellPosition): void {
         this.#cancelMessage = undefined;
         if (this.#destroyed) return;
-        this.#showMessageAt(target);
+        if (this.#askMessage(target)) this.#invalidate();
         this.#lookSettled();
     }
 
@@ -4771,12 +4797,12 @@ export class GridView<Row> {
         // Over a Row Heading there is no cell (ADR-0050, item 1).
         if (this.#rowHeadingStyle !== undefined && this.#styles.geometry.isInLead(x, this.#scrollLeftPx)) return;
         const cell = this.#cellAt(x, y);
-        const shown = this.#shownMessage ?? this.#messageAsked;
-        // Shown, or asked about and not yet answered: a rest on the same cell asks nothing more.
-        if (cell === undefined || (shown !== undefined && sameCell(shown.cell, cell))) return;
+        const settled = this.#settledMessage;
+        // Settled on already, whatever it said or has yet to say: a rest on the same cell asks nothing more.
+        if (cell === undefined || (settled !== undefined && sameCell(settled.cell, cell))) return;
         // What was open belonged to the cell the pointer left, whether or not this one has anything to say.
         if (this.#closeMessage()) this.#invalidate();
-        this.#showMessageAt(cell);
+        if (this.#askMessage(cell)) this.#invalidate();
     }
 
     // Leaving the grid takes the message with it, whichever way it opened.
@@ -4785,58 +4811,75 @@ export class GridView<Row> {
         if (this.#closeMessage()) this.#invalidate();
     };
 
-    // The one place the Consumer is asked why (ADR-0034), never on the painting path, and only for the cell settled
-    // on. While an edit is open its own message outranks it, and mid-drag a message would sit under the release.
-    #showMessageAt(target: CellPosition): void {
+    // The one place the Consumer is asked why (ADR-0034), never while painting, and only for the cell settled on.
+    // While an edit is open its own message outranks it, and mid-drag a message would sit under the release.
+    // Answers whether a sentence came at once, which the caller has painted.
+    #askMessage(target: CellPosition): boolean {
         const ask = this.#cellMessage;
-        if (ask === undefined || this.#edit !== undefined || this.#dragging || target.column >= this.#columns.length) return;
-        const held = this.#rowAt(target.row);
-        if (held === undefined) return;
-        const { column } = itemAt(this.#columns, target.column);
-        const said: unknown = ask(held.row, column);
-        if (!isThenable(said)) {
-            this.#openMessage(target, held.row, column, said);
-            return;
-        }
+        if (ask === undefined || this.#edit !== undefined || this.#dragging) return false;
+        const row = this.#rowAt(target.row)?.row;
+        const column = this.#columns[target.column]?.column;
+        // Settled on whatever it says, and before it is asked: a throw below must not have the next pass ask again.
+        // Its row not in hand, or no column there, nothing can be asked: it is asked once both are (#followMessage).
+        const settled = { cell: target, row, column: column?.name, text: undefined, awaited: false };
+        this.#settledMessage = settled;
+        if (row === undefined || column === undefined) return false;
+        const said: unknown = ask(row, column);
+        if (!isThenable(said)) return this.#answerMessage(settled, column, said);
         // Answered later: opened once answered, where nothing has taken the question away meanwhile (the Focus moved,
-        // the pointer left, an edit opened) and the cell still holds the row it was asked about. Until then whether a
-        // message opens is not known, and the grid is not settled.
-        const asked = { cell: target };
-        this.#messageAsked = asked;
+        // the pointer left, an edit opened, the cell was asked again about another row). Until then whether a message
+        // opens is not known, and the grid is not settled.
+        const awaited = { ...settled, awaited: true };
+        this.#settledMessage = awaited;
         // oxlint-disable-next-line ex-grid/no-catch -- a failed answer leaves no question out, and the failure is rethrown
         void Promise.resolve(said).then(answer => {
-            if (this.#messageAsked !== asked || this.#destroyed) return;
-            this.#messageAsked = undefined;
+            if (this.#settledMessage !== awaited || this.#destroyed) return;
+            // Answered mid-drag, it is as if not asked: the pass the release brings asks again.
+            this.#settledMessage = this.#dragging ? { ...settled, row: undefined } : settled;
             this.#invalidate();
-            if (this.#edit === undefined && !this.#dragging && this.#rowAt(target.row)?.row === held.row && this.#columns[target.column]?.column === column) {
-                this.#openMessage(target, held.row, column, answer);
-            }
+            if (!this.#dragging) this.#answerMessage(settled, column, answer);
         }, (error: unknown) => {
-            if (this.#messageAsked === asked && !this.#destroyed) {
-                this.#messageAsked = undefined;
+            if (this.#settledMessage === awaited && !this.#destroyed) {
+                this.#settledMessage = settled;
                 this.#invalidate();
             }
             throw error;
         });
+        return false;
     }
 
-    #openMessage(target: CellPosition, row: Row, column: GridColumn<Row>, said: unknown): void {
+    // The answer about the cell settled on, and whether it is a sentence. A pass paints it only while the cell still
+    // holds the row and the column it is about, and asks again where it does not.
+    #answerMessage(settled: SettledMessage<Row>, column: GridColumn<Row>, said: unknown): boolean {
+        if (said === undefined || said === '') return false;
         // From an untyped caller anything; a message that is not text would be painted as something it is not.
-        if (said === undefined || said === '') return;
         if (typeof said !== 'string') {
             throw new TypeError(`Column '${column.name}': cellMessage answers a sentence or undefined, not ${typeof said} (ADR-0034).`);
         }
-        this.#shownMessage = { cell: target, text: said, row, column: column.name };
-        this.#invalidate();
+        this.#settledMessage = { ...settled, text: said };
+        return true;
+    }
+
+    // Whether the cell settled on still holds the row and the column it was last asked about.
+    #messageCurrent(settled: SettledMessage<Row>): boolean {
+        return this.#rowAt(settled.cell.row)?.row === settled.row && this.#columns[settled.cell.column]?.column.name === settled.column;
+    }
+
+    // Rows or columns read again under the cell settled on (ADR-0034's note of 2026-12-09): it is asked about what it
+    // holds now, at once, since the Focus or the pointer has already stood there for the delay. So what a user or a
+    // script reads under a Focus that did not move never depends on when a read landed (issue #587). Asked once for
+    // each row or column that comes to stand there, in the pass that paints it and before its paint.
+    #followMessage(): void {
+        const settled = this.#settledMessage;
+        if (settled === undefined || this.#messageCurrent(settled)) return;
+        this.#askMessage(settled.cell);
     }
 
     // Whether a message was open, or asked about, which it no longer is.
     #closeMessage(): boolean {
-        const asked = this.#messageAsked !== undefined;
-        this.#messageAsked = undefined;
-        if (this.#shownMessage === undefined) return asked;
-        this.#shownMessage = undefined;
-        return true;
+        const settled = this.#settledMessage;
+        this.#settledMessage = undefined;
+        return settled !== undefined && (settled.text !== undefined || settled.awaited);
     }
 
     // ---- The Cell Editor (ADR-0010, ADR-0034, ADR-0142) ------------------------------------------------------
@@ -10343,6 +10386,8 @@ export class GridView<Row> {
         }
         if (dragging === this.#dragging) return;
         this.#dragging = dragging;
+        // A cell settled on is not asked mid-drag: read again meanwhile, it is asked in the pass the release brings.
+        if (!dragging && this.#settledMessage !== undefined) this.#invalidate();
         if (dragging) {
             this.#viewport.addEventListener('mousemove', this.#onDrag);
             this.#header.addEventListener('mousemove', this.#onDrag);
@@ -12732,15 +12777,15 @@ export class GridView<Row> {
         const edit = this.#edit;
         const geometry = this.#geometry;
         const visible = this.#visible;
-        // A message names the row and the column it was asked about: rows or columns moved under it take it away, as
-        // the Focus moving does, rather than leave it under a cell it does not describe.
-        const shown = this.#shownMessage;
-        if (shown !== undefined && (this.#rowAt(shown.cell.row)?.row !== shown.row || this.#columns[shown.cell.column]?.column.name !== shown.column)) {
-            this.#shownMessage = undefined;
-        }
+        // A message names the row and the column it was asked about: rows or columns moved under it take it out of
+        // this paint, rather than leave it under a cell it does not describe. The pass has asked the cell again
+        // already where it could (#followMessage); mid-drag, or with the row not in hand, it could not.
+        const settled = this.#settledMessage;
+        const shown = settled?.text === undefined || settled.row === undefined || !this.#messageCurrent(settled) ? undefined
+            : { cell: settled.cell, text: settled.text, row: settled.row };
         // An editor's message names the row the Window holds at its cell, or the row it opened on once the Window
         // holds none there, as its verdict is judged against (ADR-0034).
-        const said = edit === undefined ? this.#shownMessage
+        const said = edit === undefined ? shown
             : edit.error === undefined ? undefined : { cell: edit.cell, text: edit.error, row: this.#rowAt(edit.cell.row)?.row ?? edit.openedOn };
         if (said === undefined || geometry === undefined || visible === undefined || this.#editorAway(said.cell, visible)) {
             this.#messageSlot.hide();
