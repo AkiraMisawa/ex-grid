@@ -1,0 +1,1064 @@
+﻿2026-12-09T19:51:32.9962890Z Current runner version: '2.338.2'
+2026-12-09T19:51:32.9979966Z ##[group]Runner Image Provisioner
+2026-12-09T19:51:32.9980568Z Hosted Compute Agent
+2026-12-09T19:51:32.9980910Z Version: 20261111.635
+2026-12-09T19:51:32.9981334Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-09T19:51:32.9981763Z Build Date: 2026-11-11T01:49:01Z
+2026-12-09T19:51:32.9982211Z Worker ID: {3d62e6bc-8d6a-499e-a89d-35818b346148}
+2026-12-09T19:51:32.9982753Z Region: centralus
+2026-12-09T19:51:32.9983087Z Cloud: Azure
+2026-12-09T19:51:32.9983447Z ##[endgroup]
+2026-12-09T19:51:32.9984664Z ##[group]Operating System
+2026-12-09T19:51:32.9985102Z Ubuntu
+2026-12-09T19:51:32.9985464Z 24.04.5
+2026-12-09T19:51:32.9985773Z LTS
+2026-12-09T19:51:32.9986124Z ##[endgroup]
+2026-12-09T19:51:32.9986455Z ##[group]Runner Image
+2026-12-09T19:51:32.9986806Z Image: ubuntu-24.04
+2026-12-09T19:51:32.9987214Z Version: 20261129.29.1
+2026-12-09T19:51:32.9988000Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-09T19:51:32.9988904Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-09T19:51:32.9989665Z ##[endgroup]
+2026-12-09T19:51:32.9990397Z ##[group]GITHUB_TOKEN Permissions
+2026-12-09T19:51:32.9991694Z Contents: read
+2026-12-09T19:51:32.9992099Z Metadata: read
+2026-12-09T19:51:32.9992432Z ##[endgroup]
+2026-12-09T19:51:32.9993793Z Secret source: Actions
+2026-12-09T19:51:32.9994581Z Cache mode: write
+2026-12-09T19:51:32.9995164Z Prepare workflow directory
+2026-12-09T19:51:33.0322726Z Prepare all required actions
+2026-12-09T19:51:33.0367139Z Getting action download info
+2026-12-09T19:51:33.3428005Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-09T19:51:33.4747255Z Uses: AkiraMisawa/ex-grid/.github/workflows/ci.yml@refs/tags/v0.4.0-rc.1 (f8fa21a95a9bc13b8c0e6278a2a2d431133249f6)
+2026-12-09T19:51:33.4750135Z ##[group] Inputs
+2026-12-09T19:51:33.4750636Z   version: 0.4.0-rc.1
+2026-12-09T19:51:33.4751193Z   long: true
+2026-12-09T19:51:33.4751503Z ##[endgroup]
+2026-12-09T19:51:33.4752080Z Complete job name: Every layer, and the packages / WR-10, the Wrappers' layer 2 at every MudBlazor of their range
+2026-12-09T19:51:33.5282958Z ##[group]Run actions/checkout@v7
+2026-12-09T19:51:33.5283352Z with:
+2026-12-09T19:51:33.5283595Z   repository: AkiraMisawa/ex-grid
+2026-12-09T19:51:33.5285654Z   token: ***
+2026-12-09T19:51:33.5285889Z   ssh-strict: true
+2026-12-09T19:51:33.5286125Z   ssh-user: git
+2026-12-09T19:51:33.5286367Z   persist-credentials: true
+2026-12-09T19:51:33.5286631Z   clean: true
+2026-12-09T19:51:33.5286870Z   sparse-checkout-cone-mode: true
+2026-12-09T19:51:33.5287151Z   fetch-depth: 1
+2026-12-09T19:51:33.5287380Z   fetch-tags: false
+2026-12-09T19:51:33.5287620Z   show-progress: true
+2026-12-09T19:51:33.5287860Z   lfs: false
+2026-12-09T19:51:33.5288082Z   submodules: false
+2026-12-09T19:51:33.5288323Z   set-safe-directory: true
+2026-12-09T19:51:33.5288597Z   allow-unsafe-pr-checkout: false
+2026-12-09T19:51:33.5288964Z env:
+2026-12-09T19:51:33.5289191Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:51:33.5289460Z   DOTNET_NOLOGO: 1
+2026-12-09T19:51:33.5289693Z   LONG_RUN: true
+2026-12-09T19:51:33.5289942Z ##[endgroup]
+2026-12-09T19:51:33.7660886Z Syncing repository: AkiraMisawa/ex-grid
+2026-12-09T19:51:33.7662058Z ##[group]Getting Git version info
+2026-12-09T19:51:33.7662458Z Working directory is '/home/runner/work/ex-grid/ex-grid'
+2026-12-09T19:51:33.7663077Z [command]/usr/bin/git version
+2026-12-09T19:51:33.7727644Z git version 2.56.1
+2026-12-09T19:51:33.7739375Z ##[endgroup]
+2026-12-09T19:51:33.7746131Z Temporarily overriding HOME='/home/runner/work/_temp/38b44d8e-9514-4e17-af0d-654d9c375870' before making global git config changes
+2026-12-09T19:51:33.7747306Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T19:51:33.7749772Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ex-grid/ex-grid
+2026-12-09T19:51:33.7789635Z Deleting the contents of '/home/runner/work/ex-grid/ex-grid'
+2026-12-09T19:51:33.7791919Z ##[group]Determining repository object format
+2026-12-09T19:51:33.7792837Z ##[endgroup]
+2026-12-09T19:51:33.7793569Z ##[group]Initializing the repository
+2026-12-09T19:51:33.7796200Z [command]/usr/bin/git init /home/runner/work/ex-grid/ex-grid
+2026-12-09T19:51:33.7901028Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-09T19:51:33.7901731Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-09T19:51:33.7902276Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-09T19:51:33.7902719Z hint: call:
+2026-12-09T19:51:33.7903023Z hint:
+2026-12-09T19:51:33.7903387Z hint: 	git config --global init.defaultBranch <name>
+2026-12-09T19:51:33.7903766Z hint:
+2026-12-09T19:51:33.7904105Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-09T19:51:33.7904936Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-09T19:51:33.7905387Z hint:
+2026-12-09T19:51:33.7905634Z hint: 	git branch -m <name>
+2026-12-09T19:51:33.7905911Z hint:
+2026-12-09T19:51:33.7906369Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-09T19:51:33.7907878Z Initialized empty Git repository in /home/runner/work/ex-grid/ex-grid/.git/
+2026-12-09T19:51:33.7914645Z [command]/usr/bin/git remote add origin https://github.com/AkiraMisawa/ex-grid
+2026-12-09T19:51:33.7959576Z ##[endgroup]
+2026-12-09T19:51:33.7960070Z ##[group]Disabling automatic garbage collection
+2026-12-09T19:51:33.7961398Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-09T19:51:33.7987666Z ##[endgroup]
+2026-12-09T19:51:33.7988366Z ##[group]Setting up auth
+2026-12-09T19:51:33.7988690Z Removing SSH command configuration
+2026-12-09T19:51:33.7990748Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T19:51:33.8018761Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T19:51:33.8326454Z Removing HTTP extra header
+2026-12-09T19:51:33.8329966Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T19:51:33.8354762Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T19:51:33.8525074Z Removing includeIf entries pointing to credentials config files
+2026-12-09T19:51:33.8533804Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T19:51:33.8559060Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T19:51:33.8734402Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-7eac9538-9430-4922-8869-09fbd3fa2c43.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-09T19:51:33.8763387Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/ex-grid/ex-grid/.git.path /home/runner/work/_temp/git-credentials-7eac9538-9430-4922-8869-09fbd3fa2c43.config
+2026-12-09T19:51:33.8789584Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/ex-grid/ex-grid/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-7eac9538-9430-4922-8869-09fbd3fa2c43.config
+2026-12-09T19:51:33.8817126Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-7eac9538-9430-4922-8869-09fbd3fa2c43.config
+2026-12-09T19:51:33.8842413Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-7eac9538-9430-4922-8869-09fbd3fa2c43.config
+2026-12-09T19:51:33.8867013Z ##[endgroup]
+2026-12-09T19:51:33.8867652Z ##[group]Fetching the repository
+2026-12-09T19:51:33.8871058Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +refs/tags/v0.4.0-rc.1:refs/tags/v0.4.0-rc.1
+2026-12-09T19:51:40.9767248Z From https://github.com/AkiraMisawa/ex-grid
+2026-12-09T19:51:40.9768172Z  * [new tag]         v0.4.0-rc.1 -> v0.4.0-rc.1
+2026-12-09T19:51:40.9775316Z [command]/usr/bin/git tag --list v0.4.0-rc.1
+2026-12-09T19:51:40.9810710Z v0.4.0-rc.1
+2026-12-09T19:51:40.9817329Z [command]/usr/bin/git rev-parse refs/tags/v0.4.0-rc.1^{commit}
+2026-12-09T19:51:40.9839402Z f8fa21a95a9bc13b8c0e6278a2a2d431133249f6
+2026-12-09T19:51:40.9842890Z ##[endgroup]
+2026-12-09T19:51:40.9843328Z ##[group]Determining the checkout info
+2026-12-09T19:51:40.9846684Z ##[endgroup]
+2026-12-09T19:51:40.9847075Z [command]/usr/bin/git sparse-checkout disable
+2026-12-09T19:51:40.9894975Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-09T19:51:40.9921011Z ##[group]Checking out the ref
+2026-12-09T19:51:40.9923452Z [command]/usr/bin/git checkout --progress --force refs/tags/v0.4.0-rc.1
+2026-12-09T19:51:42.0184027Z Updating files:  68% (11161/16343)
+2026-12-09T19:51:42.0419310Z Updating files:  69% (11277/16343)
+2026-12-09T19:51:42.0510992Z Updating files:  70% (11441/16343)
+2026-12-09T19:51:42.0636586Z Updating files:  71% (11604/16343)
+2026-12-09T19:51:42.0724813Z Updating files:  72% (11767/16343)
+2026-12-09T19:51:42.0816676Z Updating files:  73% (11931/16343)
+2026-12-09T19:51:42.0918302Z Updating files:  74% (12094/16343)
+2026-12-09T19:51:42.1204901Z Updating files:  75% (12258/16343)
+2026-12-09T19:51:42.1433370Z Updating files:  76% (12421/16343)
+2026-12-09T19:51:42.1587210Z Updating files:  77% (12585/16343)
+2026-12-09T19:51:42.1765793Z Updating files:  78% (12748/16343)
+2026-12-09T19:51:42.1847379Z Updating files:  79% (12911/16343)
+2026-12-09T19:51:42.2085049Z Updating files:  80% (13075/16343)
+2026-12-09T19:51:42.2161562Z Updating files:  81% (13238/16343)
+2026-12-09T19:51:42.2253480Z Updating files:  82% (13402/16343)
+2026-12-09T19:51:42.2366286Z Updating files:  83% (13565/16343)
+2026-12-09T19:51:42.2435010Z Updating files:  84% (13729/16343)
+2026-12-09T19:51:42.2624944Z Updating files:  85% (13892/16343)
+2026-12-09T19:51:42.3514998Z Updating files:  86% (14055/16343)
+2026-12-09T19:51:42.3809027Z Updating files:  87% (14219/16343)
+2026-12-09T19:51:42.4066472Z Updating files:  88% (14382/16343)
+2026-12-09T19:51:42.4248793Z Updating files:  89% (14546/16343)
+2026-12-09T19:51:42.4624714Z Updating files:  90% (14709/16343)
+2026-12-09T19:51:42.4818826Z Updating files:  91% (14873/16343)
+2026-12-09T19:51:42.5041585Z Updating files:  92% (15036/16343)
+2026-12-09T19:51:42.5187991Z Updating files:  93% (15199/16343)
+2026-12-09T19:51:42.5574766Z Updating files:  94% (15363/16343)
+2026-12-09T19:51:42.5803265Z Updating files:  95% (15526/16343)
+2026-12-09T19:51:42.5976459Z Updating files:  96% (15690/16343)
+2026-12-09T19:51:42.6214382Z Updating files:  97% (15853/16343)
+2026-12-09T19:51:42.7019771Z Updating files:  98% (16017/16343)
+2026-12-09T19:51:42.7620314Z Updating files:  99% (16180/16343)
+2026-12-09T19:51:42.7620640Z Updating files: 100% (16343/16343)
+2026-12-09T19:51:42.7620924Z Updating files: 100% (16343/16343), done.
+2026-12-09T19:51:42.7709629Z Note: switching to 'refs/tags/v0.4.0-rc.1'.
+2026-12-09T19:51:42.7709877Z 
+2026-12-09T19:51:42.7710107Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-09T19:51:42.7710427Z changes and commit them, and you can discard any commits you make in this
+2026-12-09T19:51:42.7710686Z state without impacting any branches by switching back to a branch.
+2026-12-09T19:51:42.7710838Z 
+2026-12-09T19:51:42.7710942Z If you want to create a new branch to retain commits you create, you may
+2026-12-09T19:51:42.7711201Z do so (now or later) by using -c with the switch command. Example:
+2026-12-09T19:51:42.7711343Z 
+2026-12-09T19:51:42.7711408Z   git switch -c <new-branch-name>
+2026-12-09T19:51:42.7711506Z 
+2026-12-09T19:51:42.7711982Z Or undo this operation with:
+2026-12-09T19:51:42.7712123Z 
+2026-12-09T19:51:42.7712201Z   git switch -
+2026-12-09T19:51:42.7712302Z 
+2026-12-09T19:51:42.7712540Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-09T19:51:42.7712851Z 
+2026-12-09T19:51:42.7713049Z HEAD is now at f8fa21a Release notes for 0.4.0-rc.1, with the .xlsx refusal fix (#586)
+2026-12-09T19:51:42.7828090Z ##[endgroup]
+2026-12-09T19:51:42.7871778Z [command]/usr/bin/git log -1 --format=%H
+2026-12-09T19:51:42.7896116Z f8fa21a95a9bc13b8c0e6278a2a2d431133249f6
+2026-12-09T19:51:42.8160931Z Prepare all required actions
+2026-12-09T19:51:42.8161306Z Getting action download info
+2026-12-09T19:51:42.8842807Z Download action repository 'actions/setup-node@v7' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+2026-12-09T19:51:43.3446315Z ##[group]Run ./.github/actions/dotnet
+2026-12-09T19:51:43.3446542Z with:
+2026-12-09T19:51:43.3446704Z   fallback: true
+2026-12-09T19:51:43.3446860Z env:
+2026-12-09T19:51:43.3447039Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:51:43.3447240Z   DOTNET_NOLOGO: 1
+2026-12-09T19:51:43.3447397Z   LONG_RUN: true
+2026-12-09T19:51:43.3447558Z ##[endgroup]
+2026-12-09T19:51:43.3487141Z ##[start-action display=global.json rolls forward across feature bands;id=__self.__run]
+2026-12-09T19:51:43.3512734Z ##[group]Run set -euo pipefail
+2026-12-09T19:51:43.3512956Z [36;1mset -euo pipefail[0m
+2026-12-09T19:51:43.3513121Z [36;1mroll=$(jq -r '.sdk.rollForward' global.json)[0m
+2026-12-09T19:51:43.3513594Z [36;1m[[ "$roll" == latestFeature ]] || { echo "::error::global.json rolls forward by '$roll': .github/actions/dotnet installs the newest SDK of its major.minor, which only latestFeature accepts."; exit 1; }[0m
+2026-12-09T19:51:43.3550161Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-09T19:51:43.3550345Z env:
+2026-12-09T19:51:43.3550460Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:51:43.3550595Z   DOTNET_NOLOGO: 1
+2026-12-09T19:51:43.3550704Z   LONG_RUN: true
+2026-12-09T19:51:43.3550821Z ##[endgroup]
+2026-12-09T19:51:43.3640508Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=15]
+2026-12-09T19:51:43.3642033Z ##[start-action display=Run set -euo pipefail;id=__self.install]
+2026-12-09T19:51:43.3654452Z ##[group]Run set -euo pipefail
+2026-12-09T19:51:43.3654622Z [36;1mset -euo pipefail[0m
+2026-12-09T19:51:43.3654813Z [36;1mfeed=https://builds.dotnet.microsoft.com/dotnet[0m
+2026-12-09T19:51:43.3655053Z [36;1mchannel=$(jq -r '.sdk.version | split(".")[0:2] | join(".")' global.json)[0m
+2026-12-09T19:51:43.3655365Z [36;1mversion=$(curl -fsSL --retry 3 "$feed/Sdk/$channel/latest.version" | tail -n 1 | tr -d '\r')[0m
+2026-12-09T19:51:43.3655749Z [36;1m[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::warning::$feed/Sdk/$channel/latest.version names no version: '$version'"; exit 1; }[0m
+2026-12-09T19:51:43.3656052Z [36;1mscript="$RUNNER_TEMP/dotnet-install.sh"[0m
+2026-12-09T19:51:43.3656281Z [36;1mcurl -fsSL --retry 3 -o "$script" "$feed/scripts/v1/dotnet-install.sh"[0m
+2026-12-09T19:51:43.3656542Z [36;1mbash "$script" --version "$version" --install-dir "$HOME/.dotnet"[0m
+2026-12-09T19:51:43.3656765Z [36;1mecho "DOTNET_ROOT=$HOME/.dotnet" >> "$GITHUB_ENV"[0m
+2026-12-09T19:51:43.3656950Z [36;1mecho "$HOME/.dotnet" >> "$GITHUB_PATH"[0m
+2026-12-09T19:51:43.3657125Z [36;1mecho "version=$version" >> "$GITHUB_OUTPUT"[0m
+2026-12-09T19:51:43.3685930Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-09T19:51:43.3686103Z env:
+2026-12-09T19:51:43.3686224Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:51:43.3686358Z   DOTNET_NOLOGO: 1
+2026-12-09T19:51:43.3686470Z   LONG_RUN: true
+2026-12-09T19:51:43.3686579Z ##[endgroup]
+2026-12-09T19:51:44.4434131Z dotnet-install: Attempting to download using primary link https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-linux-x64.tar.gz
+2026-12-09T19:51:46.9240330Z dotnet-install: Remote file https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-linux-x64.tar.gz size is 243163691 bytes.
+2026-12-09T19:51:46.9243200Z dotnet-install: Extracting archive from https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-linux-x64.tar.gz
+2026-12-09T19:51:50.4692793Z dotnet-install: Downloaded file size is 243163691 bytes.
+2026-12-09T19:51:50.4693233Z dotnet-install: The remote and local file sizes are equal.
+2026-12-09T19:51:50.7850708Z dotnet-install: Installed version is 10.0.405
+2026-12-09T19:51:50.7902371Z dotnet-install: Adding to current process PATH: `/home/runner/.dotnet`. Note: This change will be visible only when sourcing script.
+2026-12-09T19:51:50.7902799Z dotnet-install: Note that the script does not resolve dependencies during installation.
+2026-12-09T19:51:50.7904761Z dotnet-install: To check the list of dependencies, go to https://learn.microsoft.com/dotnet/core/install, select your operating system and check the "Dependencies" section.
+2026-12-09T19:51:50.7905417Z dotnet-install: Installation finished successfully.
+2026-12-09T19:51:50.7931773Z ##[end-action id=__self.install;outcome=success;conclusion=success;duration_ms=7428]
+2026-12-09T19:51:50.7938099Z ##[start-action display=The SDK global.json resolves;id=__self.__run_2]
+2026-12-09T19:51:50.8127949Z ##[group]Run set -euo pipefail
+2026-12-09T19:51:50.8128139Z [36;1mset -euo pipefail[0m
+2026-12-09T19:51:50.8128280Z [36;1mif [[ -z "$INSTALLED" ]]; then[0m
+2026-12-09T19:51:50.8128441Z [36;1m  if [[ "$FALLBACK" != true ]]; then[0m
+2026-12-09T19:51:50.8128797Z [36;1m    echo "::error::The newest .NET SDK could not be installed from builds.dotnet.microsoft.com, and this job does not run on the runner's own."[0m
+2026-12-09T19:51:50.8129125Z [36;1m    exit 1[0m
+2026-12-09T19:51:50.8129242Z [36;1m  fi[0m
+2026-12-09T19:51:50.8129621Z [36;1m  resolved=$(dotnet --version) || { echo "::error::The newest .NET SDK could not be installed from builds.dotnet.microsoft.com, and the runner holds none that global.json accepts."; exit 1; }[0m
+2026-12-09T19:51:50.8130224Z [36;1m  echo "::warning::The newest .NET SDK could not be installed from builds.dotnet.microsoft.com; this job runs on the runner's own $resolved."[0m
+2026-12-09T19:51:50.8130547Z [36;1melse[0m
+2026-12-09T19:51:50.8130670Z [36;1m  resolved=$(dotnet --version)[0m
+2026-12-09T19:51:50.8130842Z [36;1m  if [[ "$resolved" != "$INSTALLED" ]]; then[0m
+2026-12-09T19:51:50.8131090Z [36;1m    echo "::error::.NET $INSTALLED was installed, and global.json resolves $resolved."[0m
+2026-12-09T19:51:50.8131320Z [36;1m    exit 1[0m
+2026-12-09T19:51:50.8131434Z [36;1m  fi[0m
+2026-12-09T19:51:50.8131541Z [36;1mfi[0m
+2026-12-09T19:51:50.8131659Z [36;1mecho ".NET SDK $resolved"[0m
+2026-12-09T19:51:50.8131886Z [36;1m# The compiler's errors and warnings as annotations on the lines they name, as[0m
+2026-12-09T19:51:50.8132169Z [36;1m# actions/setup-dotnet registered them (its csc.json).[0m
+2026-12-09T19:51:50.8132390Z [36;1mecho "::add-matcher::$GITHUB_ACTION_PATH/csc.json"[0m
+2026-12-09T19:51:50.8169597Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-09T19:51:50.8169785Z env:
+2026-12-09T19:51:50.8169907Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:51:50.8170046Z   DOTNET_NOLOGO: 1
+2026-12-09T19:51:50.8170156Z   LONG_RUN: true
+2026-12-09T19:51:50.8170277Z   DOTNET_ROOT: /home/runner/.dotnet
+2026-12-09T19:51:50.8170420Z   INSTALLED: 10.0.405
+2026-12-09T19:51:50.8170539Z   FALLBACK: true
+2026-12-09T19:51:50.8170652Z ##[endgroup]
+2026-12-09T19:51:50.8891563Z .NET SDK 10.0.405
+2026-12-09T19:51:50.8916263Z ##[end-action id=__self.__run_2;outcome=success;conclusion=success;duration_ms=97]
+2026-12-09T19:51:50.8918274Z ##[start-action display=Run actions/setup-node@v7;id=__self.__actions_setup-node]
+2026-12-09T19:51:50.8967529Z ##[group]Run actions/setup-node@v7
+2026-12-09T19:51:50.8967675Z with:
+2026-12-09T19:51:50.8967795Z   node-version-file: .node-version
+2026-12-09T19:51:50.8967931Z   cache: npm
+2026-12-09T19:51:50.8968058Z   cache-dependency-path: package-lock.json
+2026-12-09T19:51:50.8968355Z   check-latest: false
+2026-12-09T19:51:50.8968473Z   allow-alpha: false
+2026-12-09T19:51:50.8969644Z   token: ***
+2026-12-09T19:51:50.8969760Z   package-manager-cache: true
+2026-12-09T19:51:50.8969897Z env:
+2026-12-09T19:51:50.8970012Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:51:50.8970145Z   DOTNET_NOLOGO: 1
+2026-12-09T19:51:50.8970260Z   LONG_RUN: true
+2026-12-09T19:51:50.8970378Z   DOTNET_ROOT: /home/runner/.dotnet
+2026-12-09T19:51:50.8970518Z ##[endgroup]
+2026-12-09T19:51:50.9796197Z Node version file is not JSON file
+2026-12-09T19:51:50.9799683Z Node version file is not TOML file
+2026-12-09T19:51:50.9800010Z Resolved .node-version as 26.12.1
+2026-12-09T19:51:50.9811818Z Attempting to download 26.12.1...
+2026-12-09T19:51:51.8334367Z Acquiring 26.12.1 - x64 from https://github.com/actions/node-versions/releases/download/26.12.1-39618969937/node-26.12.1-linux-x64.tar.gz
+2026-12-09T19:51:52.3390981Z Extracting ...
+2026-12-09T19:51:52.3486035Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/5318ebe3-24be-45ec-875f-bea9400139ec -f /home/runner/work/_temp/d8164c7b-3db8-43b5-bafa-b46670e150cb
+2026-12-09T19:51:53.4198077Z Adding to the cache ...
+2026-12-09T19:51:58.4521100Z ##[group]Environment details
+2026-12-09T19:51:58.6287562Z node: v26.12.1
+2026-12-09T19:51:58.6287817Z npm: 11.20.0
+2026-12-09T19:51:58.6287977Z yarn: 1.22.22
+2026-12-09T19:51:58.6288397Z ##[endgroup]
+2026-12-09T19:51:58.6298109Z [command]/opt/hostedtoolcache/node/26.12.1/x64/bin/npm config get cache
+2026-12-09T19:51:58.6944137Z /home/runner/.npm
+2026-12-09T19:51:58.8243081Z Cache hit for: node-cache-Linux-x64-npm-9d381736ba0c72b87fcd4185e6afeda3105717cdd8021c7d5d726e2a6dce7b54
+2026-12-09T19:51:59.8338727Z Received 90168603 of 90168603 (100.0%), 104.9 MBs/sec
+2026-12-09T19:51:59.8339033Z Cache Size: ~86 MB (90168603 B)
+2026-12-09T19:51:59.8357076Z [command]/usr/bin/tar -xf /home/runner/work/_temp/a7de6c22-84f8-4cbe-a432-33e2040bc8a3/cache.tzst -P -C /home/runner/work/ex-grid/ex-grid --use-compress-program unzstd
+2026-12-09T19:51:59.9590565Z Cache restored successfully
+2026-12-09T19:51:59.9638611Z Cache restored from key: node-cache-Linux-x64-npm-9d381736ba0c72b87fcd4185e6afeda3105717cdd8021c7d5d726e2a6dce7b54
+2026-12-09T19:51:59.9828800Z ##[end-action id=__self.__actions_setup-node;outcome=success;conclusion=success;duration_ms=9091]
+2026-12-09T19:51:59.9830748Z ##[start-action display=The npm workspace's dependencies;id=__self.__run_3]
+2026-12-09T19:51:59.9845416Z ##[group]Run npm ci --no-audit --no-fund
+2026-12-09T19:51:59.9845634Z [36;1mnpm ci --no-audit --no-fund[0m
+2026-12-09T19:51:59.9881030Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-09T19:51:59.9881221Z env:
+2026-12-09T19:51:59.9881344Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:51:59.9881487Z   DOTNET_NOLOGO: 1
+2026-12-09T19:51:59.9881602Z   LONG_RUN: true
+2026-12-09T19:51:59.9881730Z   DOTNET_ROOT: /home/runner/.dotnet
+2026-12-09T19:51:59.9881875Z ##[endgroup]
+2026-12-09T19:52:03.2345520Z 
+2026-12-09T19:52:03.2351280Z added 270 packages in 3s
+2026-12-09T19:52:03.2993549Z ##[end-action id=__self.__run_3;outcome=success;conclusion=success;duration_ms=3316]
+2026-12-09T19:52:03.3026801Z ##[group]Run versions=$(node tools/scripts/mudblazor-range.mjs "${RANGE}")
+2026-12-09T19:52:03.3027110Z [36;1mversions=$(node tools/scripts/mudblazor-range.mjs "${RANGE}")[0m
+2026-12-09T19:52:03.3027350Z [36;1mecho "${versions}" | tee -a "$GITHUB_STEP_SUMMARY"[0m
+2026-12-09T19:52:03.3027565Z [36;1mecho "versions=$(echo ${versions})" >> "$GITHUB_OUTPUT"[0m
+2026-12-09T19:52:03.3065630Z shell: /usr/bin/bash -e {0}
+2026-12-09T19:52:03.3065775Z env:
+2026-12-09T19:52:03.3065891Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:52:03.3066030Z   DOTNET_NOLOGO: 1
+2026-12-09T19:52:03.3066143Z   LONG_RUN: true
+2026-12-09T19:52:03.3066269Z   DOTNET_ROOT: /home/runner/.dotnet
+2026-12-09T19:52:03.3066412Z   RANGE: [9.6.0,10.0.0)
+2026-12-09T19:52:03.3066534Z ##[endgroup]
+2026-12-09T19:52:03.5786937Z 9.6.0
+2026-12-09T19:52:03.5787339Z 9.7.0
+2026-12-09T19:52:03.5787448Z 9.8.0
+2026-12-09T19:52:03.5787567Z 9.9.0
+2026-12-09T19:52:03.5787675Z 9.10.0
+2026-12-09T19:52:03.5787790Z 9.11.0
+2026-12-09T19:52:03.5787949Z 9.12.0
+2026-12-09T19:52:03.5788094Z 9.13.0
+2026-12-09T19:52:03.5788197Z 9.14.0
+2026-12-09T19:52:03.5788301Z 9.15.0
+2026-12-09T19:52:03.5841289Z ##[group]Run for v in ${VERSIONS}; do
+2026-12-09T19:52:03.5841483Z [36;1mfor v in ${VERSIONS}; do[0m
+2026-12-09T19:52:03.5841772Z [36;1m  for t in ExGrid.MudBlazor.Tests ExSheet.MudBlazor.Tests ExPivot.MudBlazor.Tests ExChart.Components; do[0m
+2026-12-09T19:52:03.5842085Z [36;1m    echo "::group::${t}, MudBlazor ${v}"[0m
+2026-12-09T19:52:03.5842448Z [36;1m    sed -i "s|</Project>|  <ItemGroup><PackageReference Include=\"MudBlazor\" Version=\"${v}\" /></ItemGroup>\n</Project>|" tests/${t}/${t}.csproj[0m
+2026-12-09T19:52:03.5842787Z [36;1m    dotnet test tests/${t}[0m
+2026-12-09T19:52:03.5843063Z [36;1m    loaded=$(strings -el tests/${t}/bin/Debug/net10.0/MudBlazor.dll | grep -A1 '^FileVersion$' | tail -1)[0m
+2026-12-09T19:52:03.5843373Z [36;1m    git checkout -- tests/${t}/${t}.csproj[0m
+2026-12-09T19:52:03.5843639Z [36;1m    test "${loaded}" = "${v}.0" || { echo "::error::${t} loaded MudBlazor ${loaded}, not ${v}"; exit 1; }[0m
+2026-12-09T19:52:03.5843980Z [36;1m    echo "${t} at MudBlazor ${v}: passed, ${loaded} loaded" >> "$GITHUB_STEP_SUMMARY"[0m
+2026-12-09T19:52:03.5844473Z [36;1m    echo "::endgroup::"[0m
+2026-12-09T19:52:03.5844653Z [36;1m  done[0m
+2026-12-09T19:52:03.5844768Z [36;1mdone[0m
+2026-12-09T19:52:03.5879664Z shell: /usr/bin/bash -e {0}
+2026-12-09T19:52:03.5879807Z env:
+2026-12-09T19:52:03.5879930Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:52:03.5880075Z   DOTNET_NOLOGO: 1
+2026-12-09T19:52:03.5880193Z   LONG_RUN: true
+2026-12-09T19:52:03.5880317Z   DOTNET_ROOT: /home/runner/.dotnet
+2026-12-09T19:52:03.5880515Z   VERSIONS: 9.6.0 9.7.0 9.8.0 9.9.0 9.10.0 9.11.0 9.12.0 9.13.0 9.14.0 9.15.0
+2026-12-09T19:52:03.5880717Z ##[endgroup]
+2026-12-09T19:52:03.5927985Z ##[group]ExGrid.MudBlazor.Tests, MudBlazor 9.6.0
+2026-12-09T19:52:04.1161011Z   Determining projects to restore...
+2026-12-09T19:52:05.6605867Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/ExGrid.Data.csproj (in 1.22 sec).
+2026-12-09T19:52:06.2223977Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/ExGrid.csproj (in 1.44 sec).
+2026-12-09T19:52:06.4110289Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/ExGrid.MudBlazor.csproj (in 1.81 sec).
+2026-12-09T19:52:06.8820172Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/ExGrid.MudBlazor.Tests.csproj (in 2.45 sec).
+2026-12-09T19:52:07.7796623Z   ../../dotnet/src/ExGrid/wwwroot/ex-grid-core.min.js: 53054 bytes from 10 sources, version ffc1ac2a78ab
+2026-12-09T19:52:07.7797427Z   ../../dotnet/src/ExGrid/wwwroot/ex-grid-script.min.js: 768997 bytes from 177 sources, version 041441092c6d
+2026-12-09T19:52:10.8239195Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:52:14.5223648Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:52:16.2120102Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:52:17.7834857Z   ExGrid.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll
+2026-12-09T19:52:17.7962571Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:52:18.8269978Z   Passed! - Failed: 0, Passed: 197, Skipped: 0, Total: 197, Duration: 862ms - ExGrid.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:52:18.8826259Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:52:19.7235492Z ##[endgroup]
+2026-12-09T19:52:19.7236527Z ##[group]ExSheet.MudBlazor.Tests, MudBlazor 9.6.0
+2026-12-09T19:52:20.2288238Z   Determining projects to restore...
+2026-12-09T19:52:21.5716457Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet/ExSheet.csproj (in 181 ms).
+2026-12-09T19:52:21.5723434Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.MudBlazor/ExSheet.MudBlazor.csproj (in 180 ms).
+2026-12-09T19:52:21.5805186Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/ExChart.csproj (in 4 ms).
+2026-12-09T19:52:21.5820568Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/ExChart.MudBlazor.csproj (in 4 ms).
+2026-12-09T19:52:21.5823449Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/ExChart.Engine.csproj (in 1 ms).
+2026-12-09T19:52:21.5928712Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/ExPivot.Engine.csproj (in 9 ms).
+2026-12-09T19:52:21.5972205Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.Engine/ExSheet.Engine.csproj (in 0.9 ms).
+2026-12-09T19:52:21.6026116Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/ExPivot.csproj (in 2 ms).
+2026-12-09T19:52:21.6079224Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/ExPivot.MudBlazor.csproj (in 2 ms).
+2026-12-09T19:52:21.8274803Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data.Arrow/ExGrid.Data.Arrow.csproj (in 414 ms).
+2026-12-09T19:52:21.8306043Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/src/ExBoard/ExBoard.csproj (in 246 ms).
+2026-12-09T19:52:21.8542870Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/ExSheet.MudBlazor.Tests.csproj (in 472 ms).
+2026-12-09T19:52:21.8570727Z   3 of 15 projects are up-to-date for restore.
+2026-12-09T19:52:22.6456424Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:52:26.6822759Z   ExSheet.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.Engine/bin/Debug/net10.0/ExSheet.Engine.dll
+2026-12-09T19:52:27.3466171Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:52:28.1736656Z   ExGrid.Data.Arrow -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data.Arrow/bin/Debug/net10.0/ExGrid.Data.Arrow.dll
+2026-12-09T19:52:29.7466124Z   ../../dotnet/src/ExSheet/wwwroot/ex-sheet.min.js: 550420 bytes from 112 sources, version c2dac0cfb7a2
+2026-12-09T19:52:32.0886736Z   ExPivot.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+2026-12-09T19:52:32.7047846Z   ../../dotnet/src/ExPivot/wwwroot/ex-pivot.min.js: 398850 bytes from 82 sources, version 553ab6756379
+2026-12-09T19:52:32.7407925Z   ExChart.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+2026-12-09T19:52:33.1926179Z   ../../dotnet/src/ExChart/wwwroot/ex-chart-core.min.js: 186271 bytes from 48 sources, version 4a88f66f828c
+2026-12-09T19:52:33.9020331Z   ExPivot -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+2026-12-09T19:52:33.9771550Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:52:34.2780432Z   ExChart -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+2026-12-09T19:52:34.2910491Z   ExSheet -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet/bin/Debug/net10.0/ExSheet.dll
+2026-12-09T19:52:35.4946477Z   ExChart.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+2026-12-09T19:52:35.6093782Z   ExSheet.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.MudBlazor/bin/Debug/net10.0/ExSheet.MudBlazor.dll
+2026-12-09T19:52:35.8747152Z   ../../dotnet/src/ExBoard/wwwroot/ex-board.min.js: 642125 bytes from 145 sources, version 9c80a633ac11
+2026-12-09T19:52:37.3103594Z   ExPivot.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+2026-12-09T19:52:37.4072111Z   ExBoard -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExBoard/bin/Debug/net10.0/ExBoard.dll
+2026-12-09T19:52:38.1933309Z   ExSheet.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll
+2026-12-09T19:52:38.2029089Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:52:38.9643086Z   Passed! - Failed: 0, Passed: 21, Skipped: 0, Total: 21, Duration: 597ms - ExSheet.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:52:39.0150973Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:52:39.1244112Z ##[endgroup]
+2026-12-09T19:52:39.1244765Z ##[group]ExPivot.MudBlazor.Tests, MudBlazor 9.6.0
+2026-12-09T19:52:39.4937894Z   Determining projects to restore...
+2026-12-09T19:52:40.5526233Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/ExPivot.MudBlazor.Tests.csproj (in 219 ms).
+2026-12-09T19:52:40.5548816Z   6 of 7 projects are up-to-date for restore.
+2026-12-09T19:52:41.4110408Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:52:41.5808984Z   ExPivot.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+2026-12-09T19:52:41.7546162Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:52:41.9435820Z   ExPivot -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+2026-12-09T19:52:42.3306236Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:52:42.6379688Z   ExPivot.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+2026-12-09T19:52:43.4000754Z   ExPivot.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll
+2026-12-09T19:52:43.4386890Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:52:44.3345473Z   Passed! - Failed: 0, Passed: 11, Skipped: 0, Total: 11, Duration: 540ms - ExPivot.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:52:44.3836352Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:52:44.4616634Z ##[endgroup]
+2026-12-09T19:52:44.4617064Z ##[group]ExChart.Components, MudBlazor 9.6.0
+2026-12-09T19:52:44.8247946Z   Determining projects to restore...
+2026-12-09T19:52:45.8265182Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/ExChart.Components.csproj (in 182 ms).
+2026-12-09T19:52:45.8284708Z   6 of 7 projects are up-to-date for restore.
+2026-12-09T19:52:46.6916169Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:52:46.8749826Z   ExChart.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+2026-12-09T19:52:47.0816037Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:52:47.4531440Z   ExChart -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+2026-12-09T19:52:47.6431399Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:52:47.8046907Z   ExChart.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+2026-12-09T19:52:48.6766368Z   ExChart.Components -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll
+2026-12-09T19:52:48.6967844Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll' [net10.0|x64]
+2026-12-09T19:52:50.1335705Z   Passed! - Failed: 0, Passed: 53, Skipped: 0, Total: 53, Duration: 1s 208ms - ExChart.Components.Tests.dll (net10.0|x64)
+2026-12-09T19:52:50.1850165Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll' [net10.0|x64]
+2026-12-09T19:52:50.2710146Z ##[endgroup]
+2026-12-09T19:52:50.2710705Z ##[group]ExGrid.MudBlazor.Tests, MudBlazor 9.7.0
+2026-12-09T19:52:50.6286949Z   Determining projects to restore...
+2026-12-09T19:52:51.8224518Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/ExGrid.MudBlazor.Tests.csproj (in 872 ms).
+2026-12-09T19:52:51.8254995Z   3 of 4 projects are up-to-date for restore.
+2026-12-09T19:52:52.5412962Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:52:52.8973786Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:52:53.1471915Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:52:53.4292958Z   ExGrid.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll
+2026-12-09T19:52:53.4397994Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:52:54.3464682Z   Passed! - Failed: 0, Passed: 197, Skipped: 0, Total: 197, Duration: 723ms - ExGrid.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:52:54.3985435Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:52:54.4763383Z ##[endgroup]
+2026-12-09T19:52:54.4763931Z ##[group]ExSheet.MudBlazor.Tests, MudBlazor 9.7.0
+2026-12-09T19:52:54.8159129Z   Determining projects to restore...
+2026-12-09T19:52:56.0197737Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/ExSheet.MudBlazor.Tests.csproj (in 181 ms).
+2026-12-09T19:52:56.0208303Z   14 of 15 projects are up-to-date for restore.
+2026-12-09T19:52:56.6734339Z   ExSheet.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.Engine/bin/Debug/net10.0/ExSheet.Engine.dll
+2026-12-09T19:52:56.6846984Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:52:56.8826895Z   ExGrid.Data.Arrow -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data.Arrow/bin/Debug/net10.0/ExGrid.Data.Arrow.dll
+2026-12-09T19:52:56.9157049Z   ExPivot.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+2026-12-09T19:52:56.9245140Z   ExChart.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+2026-12-09T19:52:57.1246477Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:52:57.5306571Z   ExSheet -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet/bin/Debug/net10.0/ExSheet.dll
+2026-12-09T19:52:57.5335416Z   ExPivot -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+2026-12-09T19:52:57.5543236Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:52:57.5702369Z   ExChart -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+2026-12-09T19:52:57.6866427Z   ExBoard -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExBoard/bin/Debug/net10.0/ExBoard.dll
+2026-12-09T19:52:57.9497306Z   ExChart.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+2026-12-09T19:52:57.9516923Z   ExPivot.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+2026-12-09T19:52:57.9966721Z   ExSheet.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.MudBlazor/bin/Debug/net10.0/ExSheet.MudBlazor.dll
+2026-12-09T19:52:58.3296498Z   ExSheet.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll
+2026-12-09T19:52:58.3566153Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:52:59.5886004Z   Passed! - Failed: 0, Passed: 21, Skipped: 0, Total: 21, Duration: 805ms - ExSheet.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:52:59.6343854Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:52:59.7122600Z ##[endgroup]
+2026-12-09T19:52:59.7123002Z ##[group]ExPivot.MudBlazor.Tests, MudBlazor 9.7.0
+2026-12-09T19:53:00.0284964Z   Determining projects to restore...
+2026-12-09T19:53:00.8658182Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/ExPivot.MudBlazor.Tests.csproj (in 160 ms).
+2026-12-09T19:53:00.8674361Z   6 of 7 projects are up-to-date for restore.
+2026-12-09T19:53:01.5308125Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:53:01.7691125Z   ExPivot.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+2026-12-09T19:53:01.8750379Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:53:02.2386233Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:53:02.2410599Z   ExPivot -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+2026-12-09T19:53:02.3891571Z   ExPivot.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+2026-12-09T19:53:02.6310441Z   ExPivot.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll
+2026-12-09T19:53:02.6816313Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:03.7029360Z   Passed! - Failed: 0, Passed: 11, Skipped: 0, Total: 11, Duration: 748ms - ExPivot.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:53:03.7485136Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:03.8208817Z ##[endgroup]
+2026-12-09T19:53:03.8209198Z ##[group]ExChart.Components, MudBlazor 9.7.0
+2026-12-09T19:53:04.1572768Z   Determining projects to restore...
+2026-12-09T19:53:04.9992502Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/ExChart.Components.csproj (in 171 ms).
+2026-12-09T19:53:05.0007083Z   6 of 7 projects are up-to-date for restore.
+2026-12-09T19:53:05.6603029Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:53:05.8011913Z   ExChart.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+2026-12-09T19:53:06.0086015Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:53:06.4690562Z   ExChart -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+2026-12-09T19:53:06.4857172Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:53:06.7827288Z   ExChart.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+2026-12-09T19:53:07.3350388Z   ExChart.Components -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll
+2026-12-09T19:53:07.3640484Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:08.5978256Z   Passed! - Failed: 0, Passed: 53, Skipped: 0, Total: 53, Duration: 1s 019ms - ExChart.Components.Tests.dll (net10.0|x64)
+2026-12-09T19:53:08.6467765Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:08.7221538Z ##[endgroup]
+2026-12-09T19:53:08.7221940Z ##[group]ExGrid.MudBlazor.Tests, MudBlazor 9.8.0
+2026-12-09T19:53:09.0874551Z   Determining projects to restore...
+2026-12-09T19:53:10.0995796Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/ExGrid.MudBlazor.Tests.csproj (in 699 ms).
+2026-12-09T19:53:10.1018694Z   3 of 4 projects are up-to-date for restore.
+2026-12-09T19:53:10.6837160Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:53:10.9800083Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:53:11.2311818Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:53:11.4824492Z   ExGrid.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll
+2026-12-09T19:53:11.4935240Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:12.3593376Z   Passed! - Failed: 0, Passed: 197, Skipped: 0, Total: 197, Duration: 672ms - ExGrid.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:53:12.4072765Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:12.4888505Z ##[endgroup]
+2026-12-09T19:53:12.4888937Z ##[group]ExSheet.MudBlazor.Tests, MudBlazor 9.8.0
+2026-12-09T19:53:12.8296412Z   Determining projects to restore...
+2026-12-09T19:53:13.8288580Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/ExSheet.MudBlazor.Tests.csproj (in 166 ms).
+2026-12-09T19:53:13.8302870Z   14 of 15 projects are up-to-date for restore.
+2026-12-09T19:53:14.3966351Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:53:14.4007990Z   ExSheet.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.Engine/bin/Debug/net10.0/ExSheet.Engine.dll
+2026-12-09T19:53:14.5490650Z   ExPivot.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+2026-12-09T19:53:14.5588082Z   ExGrid.Data.Arrow -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data.Arrow/bin/Debug/net10.0/ExGrid.Data.Arrow.dll
+2026-12-09T19:53:14.6324739Z   ExChart.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+2026-12-09T19:53:14.7442052Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:53:15.0351805Z   ExSheet -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet/bin/Debug/net10.0/ExSheet.dll
+2026-12-09T19:53:15.1474550Z   ExPivot -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+2026-12-09T19:53:15.1606571Z   ExChart -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+2026-12-09T19:53:15.2957437Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:53:15.3027887Z   ExBoard -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExBoard/bin/Debug/net10.0/ExBoard.dll
+2026-12-09T19:53:15.4859221Z   ExChart.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+2026-12-09T19:53:15.4949744Z   ExPivot.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+2026-12-09T19:53:15.5706292Z   ExSheet.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.MudBlazor/bin/Debug/net10.0/ExSheet.MudBlazor.dll
+2026-12-09T19:53:15.8778991Z   ExSheet.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll
+2026-12-09T19:53:15.9018759Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:17.0410318Z   Passed! - Failed: 0, Passed: 21, Skipped: 0, Total: 21, Duration: 872ms - ExSheet.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:53:17.0934645Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:17.1695247Z ##[endgroup]
+2026-12-09T19:53:17.1695656Z ##[group]ExPivot.MudBlazor.Tests, MudBlazor 9.8.0
+2026-12-09T19:53:17.4880505Z   Determining projects to restore...
+2026-12-09T19:53:18.3428287Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/ExPivot.MudBlazor.Tests.csproj (in 171 ms).
+2026-12-09T19:53:18.3442594Z   6 of 7 projects are up-to-date for restore.
+2026-12-09T19:53:18.9993348Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:53:19.2405962Z   ExPivot.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+2026-12-09T19:53:19.3515672Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:53:19.7186148Z   ExPivot -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+2026-12-09T19:53:19.7224534Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:53:19.8675734Z   ExPivot.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+2026-12-09T19:53:20.1136886Z   ExPivot.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll
+2026-12-09T19:53:20.1357997Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:21.0240753Z   Passed! - Failed: 0, Passed: 11, Skipped: 0, Total: 11, Duration: 595ms - ExPivot.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:53:21.0786314Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:21.1565775Z ##[endgroup]
+2026-12-09T19:53:21.1566255Z ##[group]ExChart.Components, MudBlazor 9.8.0
+2026-12-09T19:53:21.4998672Z   Determining projects to restore...
+2026-12-09T19:53:22.3467494Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/ExChart.Components.csproj (in 172 ms).
+2026-12-09T19:53:22.3483016Z   6 of 7 projects are up-to-date for restore.
+2026-12-09T19:53:23.0452154Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:53:23.2046250Z   ExChart.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+2026-12-09T19:53:23.3836463Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:53:23.8267183Z   ExChart -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+2026-12-09T19:53:23.8536955Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:53:24.1989942Z   ExChart.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+2026-12-09T19:53:24.8141824Z   ExChart.Components -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll
+2026-12-09T19:53:24.8356030Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:25.9957798Z   Passed! - Failed: 0, Passed: 53, Skipped: 0, Total: 53, Duration: 936ms - ExChart.Components.Tests.dll (net10.0|x64)
+2026-12-09T19:53:26.0471010Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:26.1216824Z ##[endgroup]
+2026-12-09T19:53:26.1217243Z ##[group]ExGrid.MudBlazor.Tests, MudBlazor 9.9.0
+2026-12-09T19:53:26.4521869Z   Determining projects to restore...
+2026-12-09T19:53:27.4039822Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/ExGrid.MudBlazor.Tests.csproj (in 636 ms).
+2026-12-09T19:53:27.4062222Z   3 of 4 projects are up-to-date for restore.
+2026-12-09T19:53:28.0691273Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:53:28.3779400Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:53:28.6155301Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:53:28.8486317Z   ExGrid.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll
+2026-12-09T19:53:28.8592942Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:29.6780656Z   Passed! - Failed: 0, Passed: 197, Skipped: 0, Total: 197, Duration: 646ms - ExGrid.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:53:29.7256255Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:29.8010884Z ##[endgroup]
+2026-12-09T19:53:29.8011285Z ##[group]ExSheet.MudBlazor.Tests, MudBlazor 9.9.0
+2026-12-09T19:53:30.1264820Z   Determining projects to restore...
+2026-12-09T19:53:31.1192238Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/ExSheet.MudBlazor.Tests.csproj (in 147 ms).
+2026-12-09T19:53:31.1206873Z   14 of 15 projects are up-to-date for restore.
+2026-12-09T19:53:31.6538557Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:53:31.6980594Z   ExSheet.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.Engine/bin/Debug/net10.0/ExSheet.Engine.dll
+2026-12-09T19:53:31.7869359Z   ExGrid.Data.Arrow -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data.Arrow/bin/Debug/net10.0/ExGrid.Data.Arrow.dll
+2026-12-09T19:53:31.8543329Z   ExPivot.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+2026-12-09T19:53:31.9261638Z   ExChart.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+2026-12-09T19:53:32.0616269Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:53:32.3585860Z   ExChart -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+2026-12-09T19:53:32.3751640Z   ExPivot -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+2026-12-09T19:53:32.4276066Z   ExSheet -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet/bin/Debug/net10.0/ExSheet.dll
+2026-12-09T19:53:32.8910362Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:53:32.9168225Z   ExBoard -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExBoard/bin/Debug/net10.0/ExBoard.dll
+2026-12-09T19:53:33.1672365Z   ExPivot.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+2026-12-09T19:53:33.2337198Z   ExChart.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+2026-12-09T19:53:33.2418962Z   ExSheet.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.MudBlazor/bin/Debug/net10.0/ExSheet.MudBlazor.dll
+2026-12-09T19:53:33.5278222Z   ExSheet.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll
+2026-12-09T19:53:33.5531681Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:34.6114659Z   Passed! - Failed: 0, Passed: 21, Skipped: 0, Total: 21, Duration: 828ms - ExSheet.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:53:34.6601457Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:34.7425343Z ##[endgroup]
+2026-12-09T19:53:34.7425677Z ##[group]ExPivot.MudBlazor.Tests, MudBlazor 9.9.0
+2026-12-09T19:53:35.0692827Z   Determining projects to restore...
+2026-12-09T19:53:35.9767243Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/ExPivot.MudBlazor.Tests.csproj (in 147 ms).
+2026-12-09T19:53:35.9780916Z   6 of 7 projects are up-to-date for restore.
+2026-12-09T19:53:36.6168633Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:53:36.8585891Z   ExPivot.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+2026-12-09T19:53:36.9611212Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:53:37.3553015Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:53:37.3573421Z   ExPivot -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+2026-12-09T19:53:37.5071878Z   ExPivot.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+2026-12-09T19:53:37.7846583Z   ExPivot.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll
+2026-12-09T19:53:37.8135912Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:38.9059436Z   Passed! - Failed: 0, Passed: 11, Skipped: 0, Total: 11, Duration: 803ms - ExPivot.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:53:38.9549095Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:39.0310158Z ##[endgroup]
+2026-12-09T19:53:39.0310446Z ##[group]ExChart.Components, MudBlazor 9.9.0
+2026-12-09T19:53:39.3858346Z   Determining projects to restore...
+2026-12-09T19:53:40.2215435Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/ExChart.Components.csproj (in 171 ms).
+2026-12-09T19:53:40.2230932Z   6 of 7 projects are up-to-date for restore.
+2026-12-09T19:53:40.9045384Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:53:41.0596082Z   ExChart.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+2026-12-09T19:53:41.2549794Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:53:41.6736192Z   ExChart -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+2026-12-09T19:53:41.6876319Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:53:41.9985410Z   ExChart.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+2026-12-09T19:53:42.5545312Z   ExChart.Components -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll
+2026-12-09T19:53:42.5747120Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:43.9038623Z   Passed! - Failed: 0, Passed: 53, Skipped: 0, Total: 53, Duration: 1s 120ms - ExChart.Components.Tests.dll (net10.0|x64)
+2026-12-09T19:53:43.9497052Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:44.0239986Z ##[endgroup]
+2026-12-09T19:53:44.0240275Z ##[group]ExGrid.MudBlazor.Tests, MudBlazor 9.10.0
+2026-12-09T19:53:44.3523798Z   Determining projects to restore...
+2026-12-09T19:53:45.2362997Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/ExGrid.MudBlazor.Tests.csproj (in 576 ms).
+2026-12-09T19:53:45.2383978Z   3 of 4 projects are up-to-date for restore.
+2026-12-09T19:53:45.8053486Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:53:46.1072729Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:53:46.3508768Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:53:46.5938687Z   ExGrid.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll
+2026-12-09T19:53:46.6041197Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:47.4338763Z   Passed! - Failed: 0, Passed: 197, Skipped: 0, Total: 197, Duration: 673ms - ExGrid.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:53:47.4798583Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:47.5522413Z ##[endgroup]
+2026-12-09T19:53:47.5522714Z ##[group]ExSheet.MudBlazor.Tests, MudBlazor 9.10.0
+2026-12-09T19:53:47.8853742Z   Determining projects to restore...
+2026-12-09T19:53:48.8980154Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/ExSheet.MudBlazor.Tests.csproj (in 149 ms).
+2026-12-09T19:53:48.8995168Z   14 of 15 projects are up-to-date for restore.
+2026-12-09T19:53:49.4616469Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:53:49.5412441Z   ExSheet.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.Engine/bin/Debug/net10.0/ExSheet.Engine.dll
+2026-12-09T19:53:49.6333286Z   ExGrid.Data.Arrow -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data.Arrow/bin/Debug/net10.0/ExGrid.Data.Arrow.dll
+2026-12-09T19:53:49.6584980Z   ExChart.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+2026-12-09T19:53:49.7074982Z   ExPivot.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+2026-12-09T19:53:49.8157785Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:53:50.0473417Z   ExChart -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+2026-12-09T19:53:50.1076635Z   ExSheet -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet/bin/Debug/net10.0/ExSheet.dll
+2026-12-09T19:53:50.1094859Z   ExPivot -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+2026-12-09T19:53:50.2332572Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:53:50.3931655Z   ExBoard -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExBoard/bin/Debug/net10.0/ExBoard.dll
+2026-12-09T19:53:50.4026331Z   ExPivot.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+2026-12-09T19:53:50.4496410Z   ExChart.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+2026-12-09T19:53:50.4860640Z   ExSheet.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.MudBlazor/bin/Debug/net10.0/ExSheet.MudBlazor.dll
+2026-12-09T19:53:50.7300883Z   ExSheet.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll
+2026-12-09T19:53:50.7606245Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:51.7045314Z   Passed! - Failed: 0, Passed: 21, Skipped: 0, Total: 21, Duration: 703ms - ExSheet.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:53:51.7533836Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:51.8283845Z ##[endgroup]
+2026-12-09T19:53:51.8284609Z ##[group]ExPivot.MudBlazor.Tests, MudBlazor 9.10.0
+2026-12-09T19:53:52.1547418Z   Determining projects to restore...
+2026-12-09T19:53:52.9810194Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/ExPivot.MudBlazor.Tests.csproj (in 168 ms).
+2026-12-09T19:53:52.9827287Z   6 of 7 projects are up-to-date for restore.
+2026-12-09T19:53:53.6233530Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:53:53.7546234Z   ExPivot.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+2026-12-09T19:53:53.9225782Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:53:54.0419084Z   ExPivot -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+2026-12-09T19:53:54.3819132Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:53:54.6493667Z   ExPivot.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+2026-12-09T19:53:54.9544371Z   ExPivot.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll
+2026-12-09T19:53:54.9910704Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:55.9592323Z   Passed! - Failed: 0, Passed: 11, Skipped: 0, Total: 11, Duration: 657ms - ExPivot.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:53:56.0183501Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:53:56.1074867Z ##[endgroup]
+2026-12-09T19:53:56.1075278Z ##[group]ExChart.Components, MudBlazor 9.10.0
+2026-12-09T19:53:56.4553502Z   Determining projects to restore...
+2026-12-09T19:53:57.3174363Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/ExChart.Components.csproj (in 176 ms).
+2026-12-09T19:53:57.3190711Z   6 of 7 projects are up-to-date for restore.
+2026-12-09T19:53:58.0378278Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:53:58.1853742Z   ExChart.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+2026-12-09T19:53:58.3716853Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:53:58.8447183Z   ExChart -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+2026-12-09T19:53:58.8606390Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:53:59.1985925Z   ExChart.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+2026-12-09T19:53:59.7926455Z   ExChart.Components -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll
+2026-12-09T19:53:59.8173471Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:01.1945811Z   Passed! - Failed: 0, Passed: 53, Skipped: 0, Total: 53, Duration: 1s 125ms - ExChart.Components.Tests.dll (net10.0|x64)
+2026-12-09T19:54:01.2471372Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:01.3313665Z ##[endgroup]
+2026-12-09T19:54:01.3314145Z ##[group]ExGrid.MudBlazor.Tests, MudBlazor 9.11.0
+2026-12-09T19:54:01.6757365Z   Determining projects to restore...
+2026-12-09T19:54:02.6731146Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/ExGrid.MudBlazor.Tests.csproj (in 677 ms).
+2026-12-09T19:54:02.6752541Z   3 of 4 projects are up-to-date for restore.
+2026-12-09T19:54:03.3030301Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:54:03.6115978Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:54:03.8497369Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:54:04.0726250Z   ExGrid.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll
+2026-12-09T19:54:04.0833491Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:04.9013304Z   Passed! - Failed: 0, Passed: 197, Skipped: 0, Total: 197, Duration: 633ms - ExGrid.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:54:04.9500519Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:05.0262153Z ##[endgroup]
+2026-12-09T19:54:05.0262695Z ##[group]ExSheet.MudBlazor.Tests, MudBlazor 9.11.0
+2026-12-09T19:54:05.3640595Z   Determining projects to restore...
+2026-12-09T19:54:06.4096094Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/ExSheet.MudBlazor.Tests.csproj (in 177 ms).
+2026-12-09T19:54:06.4111688Z   14 of 15 projects are up-to-date for restore.
+2026-12-09T19:54:06.9740202Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:54:07.0019320Z   ExSheet.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.Engine/bin/Debug/net10.0/ExSheet.Engine.dll
+2026-12-09T19:54:07.0967186Z   ExGrid.Data.Arrow -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data.Arrow/bin/Debug/net10.0/ExGrid.Data.Arrow.dll
+2026-12-09T19:54:07.2044034Z   ExChart.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+2026-12-09T19:54:07.2197296Z   ExPivot.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+2026-12-09T19:54:07.4455794Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:54:07.6882155Z   ExSheet -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet/bin/Debug/net10.0/ExSheet.dll
+2026-12-09T19:54:07.8231875Z   ExChart -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+2026-12-09T19:54:07.8255527Z   ExPivot -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+2026-12-09T19:54:07.9257931Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:54:08.0319708Z   ExBoard -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExBoard/bin/Debug/net10.0/ExBoard.dll
+2026-12-09T19:54:08.0901942Z   ExPivot.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+2026-12-09T19:54:08.1017240Z   ExChart.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+2026-12-09T19:54:08.1033907Z   ExSheet.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.MudBlazor/bin/Debug/net10.0/ExSheet.MudBlazor.dll
+2026-12-09T19:54:08.5096782Z   ExSheet.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll
+2026-12-09T19:54:08.5359095Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:09.4872002Z   Passed! - Failed: 0, Passed: 21, Skipped: 0, Total: 21, Duration: 731ms - ExSheet.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:54:09.5437465Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:09.6274901Z ##[endgroup]
+2026-12-09T19:54:09.6275353Z ##[group]ExPivot.MudBlazor.Tests, MudBlazor 9.11.0
+2026-12-09T19:54:09.9646553Z   Determining projects to restore...
+2026-12-09T19:54:10.8721724Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/ExPivot.MudBlazor.Tests.csproj (in 180 ms).
+2026-12-09T19:54:10.8736788Z   6 of 7 projects are up-to-date for restore.
+2026-12-09T19:54:11.5486019Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:54:11.7895979Z   ExPivot.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+2026-12-09T19:54:11.9128851Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:54:12.2945558Z   ExPivot -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+2026-12-09T19:54:12.3133461Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:54:12.4612265Z   ExPivot.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+2026-12-09T19:54:12.7162038Z   ExPivot.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll
+2026-12-09T19:54:12.7389360Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:13.6595793Z   Passed! - Failed: 0, Passed: 11, Skipped: 0, Total: 11, Duration: 657ms - ExPivot.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:54:13.7046017Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:13.7805432Z ##[endgroup]
+2026-12-09T19:54:13.7805752Z ##[group]ExChart.Components, MudBlazor 9.11.0
+2026-12-09T19:54:14.1275904Z   Determining projects to restore...
+2026-12-09T19:54:14.9513621Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/ExChart.Components.csproj (in 167 ms).
+2026-12-09T19:54:14.9528372Z   6 of 7 projects are up-to-date for restore.
+2026-12-09T19:54:15.6404503Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:54:15.7732215Z   ExChart.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+2026-12-09T19:54:15.9526895Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:54:16.3698633Z   ExChart -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+2026-12-09T19:54:16.3832569Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:54:16.6637207Z   ExChart.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+2026-12-09T19:54:17.2106756Z   ExChart.Components -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll
+2026-12-09T19:54:17.2301148Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:18.3637681Z   Passed! - Failed: 0, Passed: 53, Skipped: 0, Total: 53, Duration: 923ms - ExChart.Components.Tests.dll (net10.0|x64)
+2026-12-09T19:54:18.4197236Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:18.4920049Z ##[endgroup]
+2026-12-09T19:54:18.4920450Z ##[group]ExGrid.MudBlazor.Tests, MudBlazor 9.12.0
+2026-12-09T19:54:18.8206710Z   Determining projects to restore...
+2026-12-09T19:54:19.7435017Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/ExGrid.MudBlazor.Tests.csproj (in 614 ms).
+2026-12-09T19:54:19.7456282Z   3 of 4 projects are up-to-date for restore.
+2026-12-09T19:54:20.3334989Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:54:20.6286687Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:54:20.8546542Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:54:21.1189890Z   ExGrid.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll
+2026-12-09T19:54:21.1286032Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:21.9582334Z   Passed! - Failed: 0, Passed: 197, Skipped: 0, Total: 197, Duration: 646ms - ExGrid.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:54:22.0062273Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:22.0817528Z ##[endgroup]
+2026-12-09T19:54:22.0818039Z ##[group]ExSheet.MudBlazor.Tests, MudBlazor 9.12.0
+2026-12-09T19:54:22.4028999Z   Determining projects to restore...
+2026-12-09T19:54:23.4056474Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/ExSheet.MudBlazor.Tests.csproj (in 150 ms).
+2026-12-09T19:54:23.4071142Z   14 of 15 projects are up-to-date for restore.
+2026-12-09T19:54:23.9542714Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:54:24.0049478Z   ExSheet.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.Engine/bin/Debug/net10.0/ExSheet.Engine.dll
+2026-12-09T19:54:24.1390965Z   ExGrid.Data.Arrow -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data.Arrow/bin/Debug/net10.0/ExGrid.Data.Arrow.dll
+2026-12-09T19:54:24.1778337Z   ExPivot.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+2026-12-09T19:54:24.1802747Z   ExChart.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+2026-12-09T19:54:24.4209433Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:54:24.6061850Z   ExChart -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+2026-12-09T19:54:24.7775915Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:54:24.8654840Z   ExSheet -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet/bin/Debug/net10.0/ExSheet.dll
+2026-12-09T19:54:24.9236567Z   ExPivot -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+2026-12-09T19:54:25.1483631Z   ExBoard -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExBoard/bin/Debug/net10.0/ExBoard.dll
+2026-12-09T19:54:25.1591387Z   ExPivot.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+2026-12-09T19:54:25.1715902Z   ExChart.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+2026-12-09T19:54:25.2199595Z   ExSheet.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.MudBlazor/bin/Debug/net10.0/ExSheet.MudBlazor.dll
+2026-12-09T19:54:25.5379514Z   ExSheet.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll
+2026-12-09T19:54:25.5596059Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:26.6324990Z   Passed! - Failed: 0, Passed: 21, Skipped: 0, Total: 21, Duration: 865ms - ExSheet.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:54:26.6843679Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:26.7667597Z ##[endgroup]
+2026-12-09T19:54:26.7668137Z ##[group]ExPivot.MudBlazor.Tests, MudBlazor 9.12.0
+2026-12-09T19:54:27.0926476Z   Determining projects to restore...
+2026-12-09T19:54:27.9492910Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/ExPivot.MudBlazor.Tests.csproj (in 172 ms).
+2026-12-09T19:54:27.9508998Z   6 of 7 projects are up-to-date for restore.
+2026-12-09T19:54:28.5977629Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:54:28.7437213Z   ExPivot.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+2026-12-09T19:54:28.8808169Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:54:29.0116844Z   ExPivot -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+2026-12-09T19:54:29.3670481Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:54:29.6439134Z   ExPivot.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+2026-12-09T19:54:29.9186602Z   ExPivot.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll
+2026-12-09T19:54:29.9596307Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:30.9215910Z   Passed! - Failed: 0, Passed: 11, Skipped: 0, Total: 11, Duration: 735ms - ExPivot.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:54:30.9801993Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:31.0575441Z ##[endgroup]
+2026-12-09T19:54:31.0575733Z ##[group]ExChart.Components, MudBlazor 9.12.0
+2026-12-09T19:54:31.4110795Z   Determining projects to restore...
+2026-12-09T19:54:32.2741999Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/ExChart.Components.csproj (in 174 ms).
+2026-12-09T19:54:32.2755650Z   6 of 7 projects are up-to-date for restore.
+2026-12-09T19:54:32.9456279Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:54:33.1046974Z   ExChart.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+2026-12-09T19:54:33.2866368Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:54:33.7017173Z   ExChart -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+2026-12-09T19:54:33.7171140Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:54:34.0133353Z   ExChart.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+2026-12-09T19:54:34.5116298Z   ExChart.Components -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll
+2026-12-09T19:54:34.5334986Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:35.8756303Z   Passed! - Failed: 0, Passed: 53, Skipped: 0, Total: 53, Duration: 1s 124ms - ExChart.Components.Tests.dll (net10.0|x64)
+2026-12-09T19:54:35.9238527Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:36.0015299Z ##[endgroup]
+2026-12-09T19:54:36.0015699Z ##[group]ExGrid.MudBlazor.Tests, MudBlazor 9.13.0
+2026-12-09T19:54:36.3294508Z   Determining projects to restore...
+2026-12-09T19:54:37.2594956Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/ExGrid.MudBlazor.Tests.csproj (in 621 ms).
+2026-12-09T19:54:37.2615789Z   3 of 4 projects are up-to-date for restore.
+2026-12-09T19:54:37.8648952Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:54:38.1810894Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:54:38.4096019Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:54:38.6629991Z   ExGrid.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll
+2026-12-09T19:54:38.6775484Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:39.4702983Z   Passed! - Failed: 0, Passed: 197, Skipped: 0, Total: 197, Duration: 635ms - ExGrid.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:54:39.5205040Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:39.5962693Z ##[endgroup]
+2026-12-09T19:54:39.5963060Z ##[group]ExSheet.MudBlazor.Tests, MudBlazor 9.13.0
+2026-12-09T19:54:39.9265782Z   Determining projects to restore...
+2026-12-09T19:54:40.9628695Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/ExSheet.MudBlazor.Tests.csproj (in 170 ms).
+2026-12-09T19:54:40.9643079Z   14 of 15 projects are up-to-date for restore.
+2026-12-09T19:54:41.5320592Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:54:41.5568786Z   ExSheet.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.Engine/bin/Debug/net10.0/ExSheet.Engine.dll
+2026-12-09T19:54:41.6126114Z   ExChart.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+2026-12-09T19:54:41.7248262Z   ExGrid.Data.Arrow -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data.Arrow/bin/Debug/net10.0/ExGrid.Data.Arrow.dll
+2026-12-09T19:54:41.7336360Z   ExPivot.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+2026-12-09T19:54:41.9148307Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:54:42.2232591Z   ExPivot -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+2026-12-09T19:54:42.2272635Z   ExChart -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+2026-12-09T19:54:42.2782971Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:54:42.3859471Z   ExSheet -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet/bin/Debug/net10.0/ExSheet.dll
+2026-12-09T19:54:42.5255905Z   ExBoard -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExBoard/bin/Debug/net10.0/ExBoard.dll
+2026-12-09T19:54:42.5800305Z   ExPivot.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+2026-12-09T19:54:42.5819502Z   ExSheet.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.MudBlazor/bin/Debug/net10.0/ExSheet.MudBlazor.dll
+2026-12-09T19:54:42.5821040Z   ExChart.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+2026-12-09T19:54:42.8926934Z   ExSheet.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll
+2026-12-09T19:54:42.9098035Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:44.0225915Z   Passed! - Failed: 0, Passed: 21, Skipped: 0, Total: 21, Duration: 878ms - ExSheet.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:54:44.0773645Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:44.1529306Z ##[endgroup]
+2026-12-09T19:54:44.1529592Z ##[group]ExPivot.MudBlazor.Tests, MudBlazor 9.13.0
+2026-12-09T19:54:44.4816170Z   Determining projects to restore...
+2026-12-09T19:54:45.3652603Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/ExPivot.MudBlazor.Tests.csproj (in 151 ms).
+2026-12-09T19:54:45.3667834Z   6 of 7 projects are up-to-date for restore.
+2026-12-09T19:54:46.0026112Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:54:46.1506267Z   ExPivot.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+2026-12-09T19:54:46.3016167Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:54:46.4362900Z   ExPivot -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+2026-12-09T19:54:46.8438550Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:54:47.1242580Z   ExPivot.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+2026-12-09T19:54:47.4355894Z   ExPivot.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll
+2026-12-09T19:54:47.4836025Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:48.4116872Z   Passed! - Failed: 0, Passed: 11, Skipped: 0, Total: 11, Duration: 692ms - ExPivot.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:54:48.4622820Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:48.5434871Z ##[endgroup]
+2026-12-09T19:54:48.5435598Z ##[group]ExChart.Components, MudBlazor 9.13.0
+2026-12-09T19:54:48.8878644Z   Determining projects to restore...
+2026-12-09T19:54:49.7530486Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/ExChart.Components.csproj (in 151 ms).
+2026-12-09T19:54:49.7546072Z   6 of 7 projects are up-to-date for restore.
+2026-12-09T19:54:50.4745353Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:54:50.6317284Z   ExChart.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+2026-12-09T19:54:50.8428154Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:54:51.2955852Z   ExChart -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+2026-12-09T19:54:51.3152238Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:54:51.6124928Z   ExChart.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+2026-12-09T19:54:52.0260243Z   ExChart.Components -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll
+2026-12-09T19:54:52.0445818Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:53.2896995Z   Passed! - Failed: 0, Passed: 53, Skipped: 0, Total: 53, Duration: 1s 088ms - ExChart.Components.Tests.dll (net10.0|x64)
+2026-12-09T19:54:53.3372480Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:53.4141814Z ##[endgroup]
+2026-12-09T19:54:53.4142140Z ##[group]ExGrid.MudBlazor.Tests, MudBlazor 9.14.0
+2026-12-09T19:54:53.7437471Z   Determining projects to restore...
+2026-12-09T19:54:54.9155206Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/ExGrid.MudBlazor.Tests.csproj (in 872 ms).
+2026-12-09T19:54:54.9175983Z   3 of 4 projects are up-to-date for restore.
+2026-12-09T19:54:55.5184738Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:54:55.8169386Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:54:56.0531096Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:54:56.2882774Z   ExGrid.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll
+2026-12-09T19:54:56.2980267Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:57.0577082Z   Passed! - Failed: 0, Passed: 197, Skipped: 0, Total: 197, Duration: 610ms - ExGrid.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:54:57.1048777Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:54:57.1765475Z ##[endgroup]
+2026-12-09T19:54:57.1765881Z ##[group]ExSheet.MudBlazor.Tests, MudBlazor 9.14.0
+2026-12-09T19:54:57.4936364Z   Determining projects to restore...
+2026-12-09T19:54:58.4725847Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/ExSheet.MudBlazor.Tests.csproj (in 146 ms).
+2026-12-09T19:54:58.4741678Z   14 of 15 projects are up-to-date for restore.
+2026-12-09T19:54:59.1047411Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:54:59.1812684Z   ExChart.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+2026-12-09T19:54:59.2747823Z   ExSheet.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.Engine/bin/Debug/net10.0/ExSheet.Engine.dll
+2026-12-09T19:54:59.3619584Z   ExPivot.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+2026-12-09T19:54:59.3755636Z   ExGrid.Data.Arrow -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data.Arrow/bin/Debug/net10.0/ExGrid.Data.Arrow.dll
+2026-12-09T19:54:59.4699113Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:54:59.7985231Z   ExChart -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+2026-12-09T19:54:59.8119290Z   ExPivot -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+2026-12-09T19:54:59.9430037Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:55:00.0603120Z   ExSheet -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet/bin/Debug/net10.0/ExSheet.dll
+2026-12-09T19:55:00.1334143Z   ExChart.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+2026-12-09T19:55:00.2470376Z   ExSheet.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.MudBlazor/bin/Debug/net10.0/ExSheet.MudBlazor.dll
+2026-12-09T19:55:00.3059161Z   ExBoard -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExBoard/bin/Debug/net10.0/ExBoard.dll
+2026-12-09T19:55:00.3230809Z   ExPivot.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+2026-12-09T19:55:00.6317090Z   ExSheet.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll
+2026-12-09T19:55:00.6566624Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:55:01.6582892Z   Passed! - Failed: 0, Passed: 21, Skipped: 0, Total: 21, Duration: 769ms - ExSheet.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:55:01.7049471Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:55:01.7964524Z ##[endgroup]
+2026-12-09T19:55:01.7964840Z ##[group]ExPivot.MudBlazor.Tests, MudBlazor 9.14.0
+2026-12-09T19:55:02.1388432Z   Determining projects to restore...
+2026-12-09T19:55:03.0065576Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/ExPivot.MudBlazor.Tests.csproj (in 166 ms).
+2026-12-09T19:55:03.0080119Z   6 of 7 projects are up-to-date for restore.
+2026-12-09T19:55:03.6295831Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:55:03.7620671Z   ExPivot.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+2026-12-09T19:55:03.9269597Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:55:04.0719052Z   ExPivot -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+2026-12-09T19:55:04.3870474Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:55:04.6437163Z   ExPivot.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+2026-12-09T19:55:04.9165815Z   ExPivot.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll
+2026-12-09T19:55:04.9596278Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:55:05.8871122Z   Passed! - Failed: 0, Passed: 11, Skipped: 0, Total: 11, Duration: 629ms - ExPivot.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:55:05.9397116Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:55:06.0203730Z ##[endgroup]
+2026-12-09T19:55:06.0203998Z ##[group]ExChart.Components, MudBlazor 9.14.0
+2026-12-09T19:55:06.3680870Z   Determining projects to restore...
+2026-12-09T19:55:07.2267388Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/ExChart.Components.csproj (in 175 ms).
+2026-12-09T19:55:07.2282049Z   6 of 7 projects are up-to-date for restore.
+2026-12-09T19:55:07.9027617Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:55:08.0487056Z   ExChart.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+2026-12-09T19:55:08.2771502Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:55:08.7020522Z   ExChart -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+2026-12-09T19:55:08.7218163Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:55:09.0216096Z   ExChart.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+2026-12-09T19:55:09.6027388Z   ExChart.Components -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll
+2026-12-09T19:55:09.6252861Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll' [net10.0|x64]
+2026-12-09T19:55:10.8127008Z   Passed! - Failed: 0, Passed: 53, Skipped: 0, Total: 53, Duration: 989ms - ExChart.Components.Tests.dll (net10.0|x64)
+2026-12-09T19:55:10.8570017Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll' [net10.0|x64]
+2026-12-09T19:55:10.9304756Z ##[endgroup]
+2026-12-09T19:55:10.9305094Z ##[group]ExGrid.MudBlazor.Tests, MudBlazor 9.15.0
+2026-12-09T19:55:11.2473130Z   Determining projects to restore...
+2026-12-09T19:55:12.3473576Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/ExGrid.MudBlazor.Tests.csproj (in 804 ms).
+2026-12-09T19:55:12.3494427Z   3 of 4 projects are up-to-date for restore.
+2026-12-09T19:55:12.9386380Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:55:13.2122827Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:55:13.4285934Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:55:13.6458547Z   ExGrid.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll
+2026-12-09T19:55:13.6556632Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:55:14.4117850Z   Passed! - Failed: 0, Passed: 197, Skipped: 0, Total: 197, Duration: 605ms - ExGrid.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:55:14.4589936Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExGrid.MudBlazor.Tests/bin/Debug/net10.0/ExGrid.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:55:14.5310028Z ##[endgroup]
+2026-12-09T19:55:14.5310307Z ##[group]ExSheet.MudBlazor.Tests, MudBlazor 9.15.0
+2026-12-09T19:55:14.8454331Z   Determining projects to restore...
+2026-12-09T19:55:15.8313869Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/ExSheet.MudBlazor.Tests.csproj (in 166 ms).
+2026-12-09T19:55:15.8330579Z   14 of 15 projects are up-to-date for restore.
+2026-12-09T19:55:16.4321166Z   ExSheet.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.Engine/bin/Debug/net10.0/ExSheet.Engine.dll
+2026-12-09T19:55:16.4383173Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:55:16.5299040Z   ExPivot.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+2026-12-09T19:55:16.6426672Z   ExChart.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+2026-12-09T19:55:16.7670560Z   ExGrid.Data.Arrow -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data.Arrow/bin/Debug/net10.0/ExGrid.Data.Arrow.dll
+2026-12-09T19:55:16.8738873Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:55:17.0178794Z   ExPivot -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+2026-12-09T19:55:17.2275442Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:55:17.2636260Z   ExChart -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+2026-12-09T19:55:17.4153216Z   ExBoard -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExBoard/bin/Debug/net10.0/ExBoard.dll
+2026-12-09T19:55:17.4825725Z   ExPivot.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+2026-12-09T19:55:17.5511274Z   ExSheet -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet/bin/Debug/net10.0/ExSheet.dll
+2026-12-09T19:55:17.5611783Z   ExChart.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+2026-12-09T19:55:17.8226456Z   ExSheet.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExSheet.MudBlazor/bin/Debug/net10.0/ExSheet.MudBlazor.dll
+2026-12-09T19:55:18.1523357Z   ExSheet.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll
+2026-12-09T19:55:18.1796707Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:55:19.2835983Z   Passed! - Failed: 0, Passed: 21, Skipped: 0, Total: 21, Duration: 872ms - ExSheet.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:55:19.3347163Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExSheet.MudBlazor.Tests/bin/Debug/net10.0/ExSheet.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:55:19.4147354Z ##[endgroup]
+2026-12-09T19:55:19.4147859Z ##[group]ExPivot.MudBlazor.Tests, MudBlazor 9.15.0
+2026-12-09T19:55:19.7419059Z   Determining projects to restore...
+2026-12-09T19:55:20.6652847Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/ExPivot.MudBlazor.Tests.csproj (in 173 ms).
+2026-12-09T19:55:20.6668023Z   6 of 7 projects are up-to-date for restore.
+2026-12-09T19:55:21.3375631Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:55:21.4796240Z   ExPivot.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.Engine/bin/Debug/net10.0/ExPivot.Engine.dll
+2026-12-09T19:55:21.6379633Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:55:21.7775960Z   ExPivot -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot/bin/Debug/net10.0/ExPivot.dll
+2026-12-09T19:55:22.1411017Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:55:22.4007278Z   ExPivot.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExPivot.MudBlazor/bin/Debug/net10.0/ExPivot.MudBlazor.dll
+2026-12-09T19:55:22.6865712Z   ExPivot.MudBlazor.Tests -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll
+2026-12-09T19:55:22.7276588Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:55:23.6292822Z   Passed! - Failed: 0, Passed: 11, Skipped: 0, Total: 11, Duration: 643ms - ExPivot.MudBlazor.Tests.dll (net10.0|x64)
+2026-12-09T19:55:23.6740756Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExPivot.MudBlazor.Tests/bin/Debug/net10.0/ExPivot.MudBlazor.Tests.dll' [net10.0|x64]
+2026-12-09T19:55:23.7469184Z ##[endgroup]
+2026-12-09T19:55:23.7469569Z ##[group]ExChart.Components, MudBlazor 9.15.0
+2026-12-09T19:55:24.0848096Z   Determining projects to restore...
+2026-12-09T19:55:24.9227726Z   Restored /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/ExChart.Components.csproj (in 149 ms).
+2026-12-09T19:55:24.9243061Z   6 of 7 projects are up-to-date for restore.
+2026-12-09T19:55:25.5866107Z   ExGrid.Data -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.Data/bin/Debug/net10.0/ExGrid.Data.dll
+2026-12-09T19:55:25.7274450Z   ExChart.Engine -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.Engine/bin/Debug/net10.0/ExChart.Engine.dll
+2026-12-09T19:55:25.9359446Z   ExGrid -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid/bin/Debug/net10.0/ExGrid.dll
+2026-12-09T19:55:26.3771618Z   ExChart -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart/bin/Debug/net10.0/ExChart.dll
+2026-12-09T19:55:26.3891497Z   ExGrid.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExGrid.MudBlazor/bin/Debug/net10.0/ExGrid.MudBlazor.dll
+2026-12-09T19:55:26.6753173Z   ExChart.MudBlazor -> /home/runner/work/ex-grid/ex-grid/dotnet/src/ExChart.MudBlazor/bin/Debug/net10.0/ExChart.MudBlazor.dll
+2026-12-09T19:55:27.3028325Z   ExChart.Components -> /home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll
+2026-12-09T19:55:27.3216138Z   Run tests: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll' [net10.0|x64]
+2026-12-09T19:55:28.4701339Z   Passed! - Failed: 0, Passed: 53, Skipped: 0, Total: 53, Duration: 938ms - ExChart.Components.Tests.dll (net10.0|x64)
+2026-12-09T19:55:28.5173622Z   Tests succeeded: '/home/runner/work/ex-grid/ex-grid/dotnet/tests/ExChart.Components/bin/Debug/net10.0/ExChart.Components.Tests.dll' [net10.0|x64]
+2026-12-09T19:55:28.5997427Z ##[endgroup]
+2026-12-09T19:55:28.6075682Z Post job cleanup.
+2026-12-09T19:55:28.6078736Z ##[start-action display=Run actions/setup-node@v7;id=__29a618b0-aebc-4041-9563-31b3c370ab38.__actions_setup-node]
+2026-12-09T19:55:28.6118862Z Post job cleanup.
+2026-12-09T19:55:28.6904765Z Cache hit occurred on the primary key node-cache-Linux-x64-npm-9d381736ba0c72b87fcd4185e6afeda3105717cdd8021c7d5d726e2a6dce7b54, not saving cache.
+2026-12-09T19:55:28.6970176Z ##[end-action id=__29a618b0-aebc-4041-9563-31b3c370ab38.__actions_setup-node;outcome=success;conclusion=success;duration_ms=89]
+2026-12-09T19:55:28.7052601Z Post job cleanup.
+2026-12-09T19:55:28.7637504Z [command]/usr/bin/git version
+2026-12-09T19:55:28.7668827Z git version 2.56.1
+2026-12-09T19:55:28.7688941Z Temporarily overriding HOME='/home/runner/work/_temp/3bf60b32-0b12-458d-bdd2-fbc05949eee0' before making global git config changes
+2026-12-09T19:55:28.7689758Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T19:55:28.7691593Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ex-grid/ex-grid
+2026-12-09T19:55:28.7719459Z Removing SSH command configuration
+2026-12-09T19:55:28.7723134Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T19:55:28.7751257Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T19:55:28.7948862Z Removing HTTP extra header
+2026-12-09T19:55:28.7951763Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T19:55:28.7980542Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T19:55:28.8181677Z Removing includeIf entries pointing to credentials config files
+2026-12-09T19:55:28.8188039Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T19:55:28.8216706Z includeif.gitdir:/home/runner/work/ex-grid/ex-grid/.git.path
+2026-12-09T19:55:28.8217327Z includeif.gitdir:/home/runner/work/ex-grid/ex-grid/.git/worktrees/*.path
+2026-12-09T19:55:28.8217785Z includeif.gitdir:/github/workspace/.git.path
+2026-12-09T19:55:28.8218252Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-09T19:55:28.8224756Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/ex-grid/ex-grid/.git.path
+2026-12-09T19:55:28.8244749Z /home/runner/work/_temp/git-credentials-7eac9538-9430-4922-8869-09fbd3fa2c43.config
+2026-12-09T19:55:28.8252053Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/ex-grid/ex-grid/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-7eac9538\-9430\-4922\-8869\-09fbd3fa2c43\.config
+2026-12-09T19:55:28.8286707Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/ex-grid/ex-grid/.git/worktrees/*.path
+2026-12-09T19:55:28.8310166Z /home/runner/work/_temp/git-credentials-7eac9538-9430-4922-8869-09fbd3fa2c43.config
+2026-12-09T19:55:28.8315037Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/ex-grid/ex-grid/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-7eac9538\-9430\-4922\-8869\-09fbd3fa2c43\.config
+2026-12-09T19:55:28.8344666Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-09T19:55:28.8368737Z /github/runner_temp/git-credentials-7eac9538-9430-4922-8869-09fbd3fa2c43.config
+2026-12-09T19:55:28.8375231Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-7eac9538\-9430\-4922\-8869\-09fbd3fa2c43\.config
+2026-12-09T19:55:28.8406541Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-09T19:55:28.8427406Z /github/runner_temp/git-credentials-7eac9538-9430-4922-8869-09fbd3fa2c43.config
+2026-12-09T19:55:28.8433550Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-7eac9538\-9430\-4922\-8869\-09fbd3fa2c43\.config
+2026-12-09T19:55:28.8464453Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T19:55:28.8666174Z Removing credentials config '/home/runner/work/_temp/git-credentials-7eac9538-9430-4922-8869-09fbd3fa2c43.config'
+2026-12-09T19:55:28.8793150Z Cleaning up orphan processes
+2026-12-09T19:55:28.8987019Z Terminate orphan process: pid (2699) (VBCSCompiler)

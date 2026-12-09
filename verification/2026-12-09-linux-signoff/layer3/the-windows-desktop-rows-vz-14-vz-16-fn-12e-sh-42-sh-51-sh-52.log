@@ -1,0 +1,684 @@
+﻿2026-12-09T19:52:00.2400345Z Current runner version: '2.338.2'
+2026-12-09T19:52:00.2425780Z ##[group]Runner Image Provisioner
+2026-12-09T19:52:00.2426592Z Hosted Compute Agent
+2026-12-09T19:52:00.2427181Z Version: 20261111.635
+2026-12-09T19:52:00.2427783Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-09T19:52:00.2428496Z Build Date: 2026-11-11T01:49:01Z
+2026-12-09T19:52:00.2429132Z Worker ID: {6b9dccba-61b3-4d2b-8fd8-9e0848a9d307}
+2026-12-09T19:52:00.2429850Z Region: southcentralus
+2026-12-09T19:52:00.2430389Z Cloud: Azure
+2026-12-09T19:52:00.2430864Z ##[endgroup]
+2026-12-09T19:52:00.2432194Z ##[group]Operating System
+2026-12-09T19:52:00.2432837Z Microsoft Windows Server 2025
+2026-12-09T19:52:00.2433405Z 10.0.26100
+2026-12-09T19:52:00.2433899Z Datacenter
+2026-12-09T19:52:00.2434369Z ##[endgroup]
+2026-12-09T19:52:00.2434860Z ##[group]Runner Image
+2026-12-09T19:52:00.2435414Z Image: windows-2025-vs2026
+2026-12-09T19:52:00.2435998Z Version: 20261129.326.1
+2026-12-09T19:52:00.2437423Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261129.326/images/windows/Windows2025-VS2026-Readme.md
+2026-12-09T19:52:00.2439450Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261129.326
+2026-12-09T19:52:00.2440493Z ##[endgroup]
+2026-12-09T19:52:00.2441517Z ##[group]GITHUB_TOKEN Permissions
+2026-12-09T19:52:00.2443325Z Contents: read
+2026-12-09T19:52:00.2443874Z Metadata: read
+2026-12-09T19:52:00.2444424Z ##[endgroup]
+2026-12-09T19:52:00.2446377Z Secret source: Actions
+2026-12-09T19:52:00.2447288Z Cache mode: write
+2026-12-09T19:52:00.2448006Z Prepare workflow directory
+2026-12-09T19:52:00.3148298Z Prepare all required actions
+2026-12-09T19:52:00.3247182Z Getting action download info
+2026-12-09T19:52:00.6884787Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-09T19:52:00.8266739Z Download action repository 'actions/download-artifact@v8' (SHA:9000827ccba6bdab643e8b6fd33ac0654aef8333)
+2026-12-09T19:52:01.3647544Z Download action repository 'actions/upload-artifact@v7' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-09T19:52:01.5921701Z Uses: AkiraMisawa/ex-grid/.github/workflows/ci.yml@refs/tags/v0.4.0-rc.1 (f8fa21a95a9bc13b8c0e6278a2a2d431133249f6)
+2026-12-09T19:52:01.5927475Z ##[group] Inputs
+2026-12-09T19:52:01.5928428Z   version: 0.4.0-rc.1
+2026-12-09T19:52:01.5929810Z   long: true
+2026-12-09T19:52:01.5930671Z ##[endgroup]
+2026-12-09T19:52:01.5932950Z Complete job name: Every layer, and the packages / The Windows desktop rows (VZ-14, VZ-16, FN-12e, SH-42, SH-51, SH-52)
+2026-12-09T19:52:01.7719822Z ##[group]Run actions/checkout@v7
+2026-12-09T19:52:01.7721258Z with:
+2026-12-09T19:52:01.7722034Z   repository: AkiraMisawa/ex-grid
+2026-12-09T19:52:01.7729567Z   token: ***
+2026-12-09T19:52:01.7730328Z   ssh-strict: true
+2026-12-09T19:52:01.7731116Z   ssh-user: git
+2026-12-09T19:52:01.7731948Z   persist-credentials: true
+2026-12-09T19:52:01.7732820Z   clean: true
+2026-12-09T19:52:01.7733637Z   sparse-checkout-cone-mode: true
+2026-12-09T19:52:01.7734587Z   fetch-depth: 1
+2026-12-09T19:52:01.7735364Z   fetch-tags: false
+2026-12-09T19:52:01.7736175Z   show-progress: true
+2026-12-09T19:52:01.7736982Z   lfs: false
+2026-12-09T19:52:01.7737719Z   submodules: false
+2026-12-09T19:52:01.7738524Z   set-safe-directory: true
+2026-12-09T19:52:01.7739444Z   allow-unsafe-pr-checkout: false
+2026-12-09T19:52:01.7740566Z env:
+2026-12-09T19:52:01.7741315Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:52:01.7742232Z   DOTNET_NOLOGO: 1
+2026-12-09T19:52:01.7742999Z   LONG_RUN: true
+2026-12-09T19:52:01.7743872Z   EXGRID_HOSTS: D:\a\ex-grid\ex-grid/hosts
+2026-12-09T19:52:01.7745414Z ##[endgroup]
+2026-12-09T19:52:01.9269865Z Syncing repository: AkiraMisawa/ex-grid
+2026-12-09T19:52:01.9272351Z ##[group]Getting Git version info
+2026-12-09T19:52:01.9273440Z Working directory is 'D:\a\ex-grid\ex-grid'
+2026-12-09T19:52:02.0156150Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-09T19:52:02.3578912Z git version 2.56.1.windows.1
+2026-12-09T19:52:02.3633915Z ##[endgroup]
+2026-12-09T19:52:02.3651205Z Temporarily overriding HOME='D:\a\_temp\bc1988af-d3e2-4c58-8030-5a9b2dfc0958' before making global git config changes
+2026-12-09T19:52:02.3653508Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T19:52:02.3661118Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\ex-grid\ex-grid
+2026-12-09T19:52:02.4358147Z Deleting the contents of 'D:\a\ex-grid\ex-grid'
+2026-12-09T19:52:02.4363766Z ##[group]Determining repository object format
+2026-12-09T19:52:02.4366186Z ##[endgroup]
+2026-12-09T19:52:02.4368124Z ##[group]Initializing the repository
+2026-12-09T19:52:02.4375185Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\ex-grid\ex-grid
+2026-12-09T19:52:02.5261259Z Initialized empty Git repository in D:/a/ex-grid/ex-grid/.git/
+2026-12-09T19:52:02.5310150Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/AkiraMisawa/ex-grid
+2026-12-09T19:52:02.5984561Z ##[endgroup]
+2026-12-09T19:52:02.5985970Z ##[group]Disabling automatic garbage collection
+2026-12-09T19:52:02.5993201Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-09T19:52:02.6376595Z ##[endgroup]
+2026-12-09T19:52:02.6378588Z ##[group]Setting up auth
+2026-12-09T19:52:02.6380038Z Removing SSH command configuration
+2026-12-09T19:52:02.6387824Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T19:52:02.6804969Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-09T19:52:04.1772795Z Removing HTTP extra header
+2026-12-09T19:52:04.1782938Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T19:52:04.2161232Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-09T19:52:04.7504643Z Removing includeIf entries pointing to credentials config files
+2026-12-09T19:52:04.7515496Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T19:52:04.7902328Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-09T19:52:05.3382070Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-499959bc-4de4-4417-9b98-3b82d4f8d7ae.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-09T19:52:05.3755378Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/ex-grid/ex-grid/.git.path D:\a\_temp\git-credentials-499959bc-4de4-4417-9b98-3b82d4f8d7ae.config
+2026-12-09T19:52:05.4131638Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/ex-grid/ex-grid/.git/worktrees/*.path D:\a\_temp\git-credentials-499959bc-4de4-4417-9b98-3b82d4f8d7ae.config
+2026-12-09T19:52:05.4590123Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-499959bc-4de4-4417-9b98-3b82d4f8d7ae.config
+2026-12-09T19:52:05.4985227Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-499959bc-4de4-4417-9b98-3b82d4f8d7ae.config
+2026-12-09T19:52:05.5417983Z ##[endgroup]
+2026-12-09T19:52:05.5418649Z ##[group]Fetching the repository
+2026-12-09T19:52:05.5431023Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +refs/tags/v0.4.0-rc.1:refs/tags/v0.4.0-rc.1
+2026-12-09T19:52:10.7395166Z From https://github.com/AkiraMisawa/ex-grid
+2026-12-09T19:52:10.7401622Z  * [new tag]         v0.4.0-rc.1 -> v0.4.0-rc.1
+2026-12-09T19:52:10.7458570Z [command]"C:\Program Files\Git\bin\git.exe" tag --list v0.4.0-rc.1
+2026-12-09T19:52:10.7878411Z v0.4.0-rc.1
+2026-12-09T19:52:10.7933759Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/tags/v0.4.0-rc.1^{commit}
+2026-12-09T19:52:10.8854229Z f8fa21a95a9bc13b8c0e6278a2a2d431133249f6
+2026-12-09T19:52:10.8893760Z ##[endgroup]
+2026-12-09T19:52:10.8894782Z ##[group]Determining the checkout info
+2026-12-09T19:52:10.8895989Z ##[endgroup]
+2026-12-09T19:52:10.8904649Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-09T19:52:11.0706301Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-09T19:52:11.1143803Z ##[group]Checking out the ref
+2026-12-09T19:52:11.1163665Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force refs/tags/v0.4.0-rc.1
+2026-12-09T19:52:12.3250165Z Updating files:  16% (2668/16343)
+2026-12-09T19:52:12.3814452Z Updating files:  17% (2779/16343)
+2026-12-09T19:52:12.4352810Z Updating files:  18% (2942/16343)
+2026-12-09T19:52:12.4842367Z Updating files:  19% (3106/16343)
+2026-12-09T19:52:12.5290423Z Updating files:  20% (3269/16343)
+2026-12-09T19:52:12.5795993Z Updating files:  21% (3433/16343)
+2026-12-09T19:52:12.6294288Z Updating files:  22% (3596/16343)
+2026-12-09T19:52:12.6751963Z Updating files:  23% (3759/16343)
+2026-12-09T19:52:12.7453627Z Updating files:  24% (3923/16343)
+2026-12-09T19:52:12.7982725Z Updating files:  25% (4086/16343)
+2026-12-09T19:52:12.8532897Z Updating files:  26% (4250/16343)
+2026-12-09T19:52:12.8893998Z Updating files:  27% (4413/16343)
+2026-12-09T19:52:12.9450271Z Updating files:  28% (4577/16343)
+2026-12-09T19:52:13.0116743Z Updating files:  29% (4740/16343)
+2026-12-09T19:52:13.0632847Z Updating files:  30% (4903/16343)
+2026-12-09T19:52:13.1644577Z Updating files:  31% (5067/16343)
+2026-12-09T19:52:13.2160300Z Updating files:  32% (5230/16343)
+2026-12-09T19:52:13.2358955Z Updating files:  32% (5346/16343)
+2026-12-09T19:52:13.3168125Z Updating files:  33% (5394/16343)
+2026-12-09T19:52:13.5939054Z Updating files:  34% (5557/16343)
+2026-12-09T19:52:13.6810687Z Updating files:  35% (5721/16343)
+2026-12-09T19:52:13.7517580Z Updating files:  36% (5884/16343)
+2026-12-09T19:52:13.8399719Z Updating files:  37% (6047/16343)
+2026-12-09T19:52:13.8945603Z Updating files:  38% (6211/16343)
+2026-12-09T19:52:13.9496108Z Updating files:  39% (6374/16343)
+2026-12-09T19:52:13.9984171Z Updating files:  40% (6538/16343)
+2026-12-09T19:52:14.0546324Z Updating files:  41% (6701/16343)
+2026-12-09T19:52:14.1064536Z Updating files:  42% (6865/16343)
+2026-12-09T19:52:14.1952478Z Updating files:  43% (7028/16343)
+2026-12-09T19:52:14.2310647Z Updating files:  44% (7191/16343)
+2026-12-09T19:52:14.2825967Z Updating files:  44% (7257/16343)
+2026-12-09T19:52:14.3743637Z Updating files:  45% (7355/16343)
+2026-12-09T19:52:14.4537165Z Updating files:  46% (7518/16343)
+2026-12-09T19:52:14.5340579Z Updating files:  47% (7682/16343)
+2026-12-09T19:52:14.5839481Z Updating files:  48% (7845/16343)
+2026-12-09T19:52:14.6343360Z Updating files:  49% (8009/16343)
+2026-12-09T19:52:14.6820806Z Updating files:  50% (8172/16343)
+2026-12-09T19:52:14.7602457Z Updating files:  51% (8335/16343)
+2026-12-09T19:52:14.9695766Z Updating files:  52% (8499/16343)
+2026-12-09T19:52:15.0298712Z Updating files:  53% (8662/16343)
+2026-12-09T19:52:15.1117823Z Updating files:  54% (8826/16343)
+2026-12-09T19:52:15.2316966Z Updating files:  55% (8989/16343)
+2026-12-09T19:52:15.2428370Z Updating files:  55% (9111/16343)
+2026-12-09T19:52:15.2874681Z Updating files:  56% (9153/16343)
+2026-12-09T19:52:15.3315276Z Updating files:  57% (9316/16343)
+2026-12-09T19:52:15.3812711Z Updating files:  58% (9479/16343)
+2026-12-09T19:52:15.4364708Z Updating files:  59% (9643/16343)
+2026-12-09T19:52:15.4893022Z Updating files:  60% (9806/16343)
+2026-12-09T19:52:15.5291194Z Updating files:  61% (9970/16343)
+2026-12-09T19:52:15.5886588Z Updating files:  62% (10133/16343)
+2026-12-09T19:52:15.6310550Z Updating files:  63% (10297/16343)
+2026-12-09T19:52:15.6716528Z Updating files:  64% (10460/16343)
+2026-12-09T19:52:15.8297407Z Updating files:  65% (10623/16343)
+2026-12-09T19:52:15.9055522Z Updating files:  66% (10787/16343)
+2026-12-09T19:52:15.9534507Z Updating files:  67% (10950/16343)
+2026-12-09T19:52:16.0295069Z Updating files:  68% (11114/16343)
+2026-12-09T19:52:16.1091588Z Updating files:  69% (11277/16343)
+2026-12-09T19:52:16.1622352Z Updating files:  70% (11441/16343)
+2026-12-09T19:52:16.3184050Z Updating files:  71% (11604/16343)
+2026-12-09T19:52:16.3751853Z Updating files:  71% (11614/16343)
+2026-12-09T19:52:16.4255048Z Updating files:  72% (11767/16343)
+2026-12-09T19:52:16.4744676Z Updating files:  73% (11931/16343)
+2026-12-09T19:52:16.5232955Z Updating files:  74% (12094/16343)
+2026-12-09T19:52:16.6332291Z Updating files:  75% (12258/16343)
+2026-12-09T19:52:16.7091428Z Updating files:  76% (12421/16343)
+2026-12-09T19:52:16.7690876Z Updating files:  77% (12585/16343)
+2026-12-09T19:52:16.8337047Z Updating files:  78% (12748/16343)
+2026-12-09T19:52:16.8766764Z Updating files:  79% (12911/16343)
+2026-12-09T19:52:16.9528172Z Updating files:  80% (13075/16343)
+2026-12-09T19:52:16.9980829Z Updating files:  81% (13238/16343)
+2026-12-09T19:52:17.0610876Z Updating files:  82% (13402/16343)
+2026-12-09T19:52:17.1059946Z Updating files:  83% (13565/16343)
+2026-12-09T19:52:17.1434065Z Updating files:  84% (13729/16343)
+2026-12-09T19:52:17.2073285Z Updating files:  85% (13892/16343)
+2026-12-09T19:52:17.2418505Z Updating files:  86% (14055/16343)
+2026-12-09T19:52:17.4092249Z Updating files:  86% (14105/16343)
+2026-12-09T19:52:17.5120593Z Updating files:  87% (14219/16343)
+2026-12-09T19:52:17.7647535Z Updating files:  88% (14382/16343)
+2026-12-09T19:52:17.8318186Z Updating files:  89% (14546/16343)
+2026-12-09T19:52:17.9482001Z Updating files:  90% (14709/16343)
+2026-12-09T19:52:18.0433999Z Updating files:  91% (14873/16343)
+2026-12-09T19:52:18.1219099Z Updating files:  92% (15036/16343)
+2026-12-09T19:52:18.1846194Z Updating files:  93% (15199/16343)
+2026-12-09T19:52:18.2502780Z Updating files:  94% (15363/16343)
+2026-12-09T19:52:18.3020318Z Updating files:  94% (15412/16343)
+2026-12-09T19:52:18.4022785Z Updating files:  95% (15526/16343)
+2026-12-09T19:52:18.4695042Z Updating files:  96% (15690/16343)
+2026-12-09T19:52:18.5602008Z Updating files:  97% (15853/16343)
+2026-12-09T19:52:18.7537875Z Updating files:  98% (16017/16343)
+2026-12-09T19:52:18.9445166Z Updating files:  99% (16180/16343)
+2026-12-09T19:52:18.9445797Z Updating files: 100% (16343/16343)
+2026-12-09T19:52:18.9446237Z Updating files: 100% (16343/16343), done.
+2026-12-09T19:52:18.9736943Z Note: switching to 'refs/tags/v0.4.0-rc.1'.
+2026-12-09T19:52:18.9737349Z 
+2026-12-09T19:52:18.9737689Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-09T19:52:18.9738508Z changes and commit them, and you can discard any commits you make in this
+2026-12-09T19:52:18.9739137Z state without impacting any branches by switching back to a branch.
+2026-12-09T19:52:18.9739423Z 
+2026-12-09T19:52:18.9739608Z If you want to create a new branch to retain commits you create, you may
+2026-12-09T19:52:18.9740042Z do so (now or later) by using -c with the switch command. Example:
+2026-12-09T19:52:18.9740296Z 
+2026-12-09T19:52:18.9740401Z   git switch -c <new-branch-name>
+2026-12-09T19:52:18.9740578Z 
+2026-12-09T19:52:18.9740676Z Or undo this operation with:
+2026-12-09T19:52:18.9740837Z 
+2026-12-09T19:52:18.9740919Z   git switch -
+2026-12-09T19:52:18.9741033Z 
+2026-12-09T19:52:18.9741245Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-09T19:52:18.9741555Z 
+2026-12-09T19:52:18.9741773Z HEAD is now at f8fa21a Release notes for 0.4.0-rc.1, with the .xlsx refusal fix (#586)
+2026-12-09T19:52:19.0035648Z ##[endgroup]
+2026-12-09T19:52:19.0476745Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-09T19:52:19.0826990Z f8fa21a95a9bc13b8c0e6278a2a2d431133249f6
+2026-12-09T19:52:19.1351112Z Prepare all required actions
+2026-12-09T19:52:19.1351832Z Getting action download info
+2026-12-09T19:52:19.3293201Z Download action repository 'actions/setup-node@v7' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+2026-12-09T19:52:19.9364978Z ##[group]Run ./.github/actions/dotnet
+2026-12-09T19:52:19.9365242Z with:
+2026-12-09T19:52:19.9365416Z   fallback: true
+2026-12-09T19:52:19.9365596Z env:
+2026-12-09T19:52:19.9365771Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:52:19.9366000Z   DOTNET_NOLOGO: 1
+2026-12-09T19:52:19.9366181Z   LONG_RUN: true
+2026-12-09T19:52:19.9366389Z   EXGRID_HOSTS: D:\a\ex-grid\ex-grid/hosts
+2026-12-09T19:52:19.9366646Z ##[endgroup]
+2026-12-09T19:52:19.9425168Z ##[start-action display=global.json rolls forward across feature bands;id=__self.__run]
+2026-12-09T19:52:19.9585660Z ##[group]Run set -euo pipefail
+2026-12-09T19:52:19.9585989Z [36;1mset -euo pipefail[0m
+2026-12-09T19:52:19.9586332Z [36;1mroll=$(jq -r '.sdk.rollForward' global.json)[0m
+2026-12-09T19:52:19.9587160Z [36;1m[[ "$roll" == latestFeature ]] || { echo "::error::global.json rolls forward by '$roll': .github/actions/dotnet installs the newest SDK of its major.minor, which only latestFeature accepts."; exit 1; }[0m
+2026-12-09T19:52:19.9608429Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-09T19:52:19.9608834Z env:
+2026-12-09T19:52:19.9609025Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:52:19.9609264Z   DOTNET_NOLOGO: 1
+2026-12-09T19:52:19.9609717Z   LONG_RUN: true
+2026-12-09T19:52:19.9609926Z   EXGRID_HOSTS: D:\a\ex-grid\ex-grid/hosts
+2026-12-09T19:52:19.9610178Z ##[endgroup]
+2026-12-09T19:52:20.3801423Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=437]
+2026-12-09T19:52:20.3804626Z ##[start-action display=Run set -euo pipefail;id=__self.install]
+2026-12-09T19:52:20.3940131Z ##[group]Run set -euo pipefail
+2026-12-09T19:52:20.3940427Z [36;1mset -euo pipefail[0m
+2026-12-09T19:52:20.3940751Z [36;1mfeed=https://builds.dotnet.microsoft.com/dotnet[0m
+2026-12-09T19:52:20.3941194Z [36;1mchannel=$(jq -r '.sdk.version | split(".")[0:2] | join(".")' global.json)[0m
+2026-12-09T19:52:20.3941762Z [36;1mversion=$(curl -fsSL --retry 3 "$feed/Sdk/$channel/latest.version" | tail -n 1 | tr -d '\r')[0m
+2026-12-09T19:52:20.3942477Z [36;1m[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::warning::$feed/Sdk/$channel/latest.version names no version: '$version'"; exit 1; }[0m
+2026-12-09T19:52:20.3943043Z [36;1mscript="$RUNNER_TEMP/dotnet-install.sh"[0m
+2026-12-09T19:52:20.3943907Z [36;1mcurl -fsSL --retry 3 -o "$script" "$feed/scripts/v1/dotnet-install.sh"[0m
+2026-12-09T19:52:20.3944378Z [36;1mbash "$script" --version "$version" --install-dir "$HOME/.dotnet"[0m
+2026-12-09T19:52:20.3944790Z [36;1mecho "DOTNET_ROOT=$HOME/.dotnet" >> "$GITHUB_ENV"[0m
+2026-12-09T19:52:20.3945130Z [36;1mecho "$HOME/.dotnet" >> "$GITHUB_PATH"[0m
+2026-12-09T19:52:20.3945455Z [36;1mecho "version=$version" >> "$GITHUB_OUTPUT"[0m
+2026-12-09T19:52:20.3960252Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-09T19:52:20.3960634Z env:
+2026-12-09T19:52:20.3960825Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:52:20.3961062Z   DOTNET_NOLOGO: 1
+2026-12-09T19:52:20.3961262Z   LONG_RUN: true
+2026-12-09T19:52:20.3961471Z   EXGRID_HOSTS: D:\a\ex-grid\ex-grid/hosts
+2026-12-09T19:52:20.3961722Z ##[endgroup]
+2026-12-09T19:52:21.0984087Z dotnet_install: Error: OS name could not be detected: UName = MINGW64_NT-10.0-26100
+2026-12-09T19:52:21.1066314Z ##[error]Process completed with exit code 1.
+2026-12-09T19:52:21.1078778Z ##[end-action id=__self.install;outcome=failure;conclusion=success;duration_ms=727]
+2026-12-09T19:52:21.1082592Z ##[start-action display=The SDK global.json resolves;id=__self.__run_2]
+2026-12-09T19:52:21.1213139Z ##[group]Run set -euo pipefail
+2026-12-09T19:52:21.1213434Z [36;1mset -euo pipefail[0m
+2026-12-09T19:52:21.1215539Z [36;1mif [[ -z "$INSTALLED" ]]; then[0m
+2026-12-09T19:52:21.1215891Z [36;1m  if [[ "$FALLBACK" != true ]]; then[0m
+2026-12-09T19:52:21.1216526Z [36;1m    echo "::error::The newest .NET SDK could not be installed from builds.dotnet.microsoft.com, and this job does not run on the runner's own."[0m
+2026-12-09T19:52:21.1217141Z [36;1m    exit 1[0m
+2026-12-09T19:52:21.1217343Z [36;1m  fi[0m
+2026-12-09T19:52:21.1218046Z [36;1m  resolved=$(dotnet --version) || { echo "::error::The newest .NET SDK could not be installed from builds.dotnet.microsoft.com, and the runner holds none that global.json accepts."; exit 1; }[0m
+2026-12-09T19:52:21.1219149Z [36;1m  echo "::warning::The newest .NET SDK could not be installed from builds.dotnet.microsoft.com; this job runs on the runner's own $resolved."[0m
+2026-12-09T19:52:21.1219751Z [36;1melse[0m
+2026-12-09T19:52:21.1219949Z [36;1m  resolved=$(dotnet --version)[0m
+2026-12-09T19:52:21.1220235Z [36;1m  if [[ "$resolved" != "$INSTALLED" ]]; then[0m
+2026-12-09T19:52:21.1220667Z [36;1m    echo "::error::.NET $INSTALLED was installed, and global.json resolves $resolved."[0m
+2026-12-09T19:52:21.1221076Z [36;1m    exit 1[0m
+2026-12-09T19:52:21.1221255Z [36;1m  fi[0m
+2026-12-09T19:52:21.1221429Z [36;1mfi[0m
+2026-12-09T19:52:21.1221610Z [36;1mecho ".NET SDK $resolved"[0m
+2026-12-09T19:52:21.1222009Z [36;1m# The compiler's errors and warnings as annotations on the lines they name, as[0m
+2026-12-09T19:52:21.1222486Z [36;1m# actions/setup-dotnet registered them (its csc.json).[0m
+2026-12-09T19:52:21.1222864Z [36;1mecho "::add-matcher::$GITHUB_ACTION_PATH/csc.json"[0m
+2026-12-09T19:52:21.1238133Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-09T19:52:21.1238521Z env:
+2026-12-09T19:52:21.1238709Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:52:21.1238956Z   DOTNET_NOLOGO: 1
+2026-12-09T19:52:21.1239144Z   LONG_RUN: true
+2026-12-09T19:52:21.1239349Z   EXGRID_HOSTS: D:\a\ex-grid\ex-grid/hosts
+2026-12-09T19:52:21.1239603Z   INSTALLED: 
+2026-12-09T19:52:21.1239793Z   FALLBACK: true
+2026-12-09T19:52:21.1239970Z ##[endgroup]
+2026-12-09T19:52:23.8935008Z ##[warning]The newest .NET SDK could not be installed from builds.dotnet.microsoft.com; this job runs on the runner's own 10.0.404.
+2026-12-09T19:52:23.8936486Z .NET SDK 10.0.404
+2026-12-09T19:52:23.8967339Z ##[end-action id=__self.__run_2;outcome=success;conclusion=success;duration_ms=2788]
+2026-12-09T19:52:23.8969609Z ##[start-action display=Run actions/setup-node@v7;id=__self.__actions_setup-node]
+2026-12-09T19:52:23.9134641Z ##[group]Run actions/setup-node@v7
+2026-12-09T19:52:23.9134881Z with:
+2026-12-09T19:52:23.9135071Z   node-version-file: .node-version
+2026-12-09T19:52:23.9135301Z   cache: npm
+2026-12-09T19:52:23.9135517Z   cache-dependency-path: package-lock.json
+2026-12-09T19:52:23.9135802Z   check-latest: false
+2026-12-09T19:52:23.9136567Z   allow-alpha: false
+2026-12-09T19:52:23.9139006Z   token: ***
+2026-12-09T19:52:23.9139223Z   package-manager-cache: true
+2026-12-09T19:52:23.9139448Z env:
+2026-12-09T19:52:23.9139630Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:52:23.9139867Z   DOTNET_NOLOGO: 1
+2026-12-09T19:52:23.9140052Z   LONG_RUN: true
+2026-12-09T19:52:23.9140255Z   EXGRID_HOSTS: D:\a\ex-grid\ex-grid/hosts
+2026-12-09T19:52:23.9140505Z ##[endgroup]
+2026-12-09T19:52:24.0675633Z Node version file is not JSON file
+2026-12-09T19:52:24.0681847Z Node version file is not TOML file
+2026-12-09T19:52:24.0683056Z Resolved .node-version as 26.12.1
+2026-12-09T19:52:24.0698771Z Attempting to download 26.12.1...
+2026-12-09T19:52:25.0285539Z Acquiring 26.12.1 - x64 from https://github.com/actions/node-versions/releases/download/26.12.1-39618969937/node-26.12.1-win32-x64.7z
+2026-12-09T19:52:25.6467829Z Extracting ...
+2026-12-09T19:52:27.9731508Z Adding to the cache ...
+2026-12-09T19:52:32.1169016Z ##[group]Environment details
+2026-12-09T19:52:32.9381988Z node: v26.12.1
+2026-12-09T19:52:32.9382265Z npm: 11.20.0
+2026-12-09T19:52:32.9383704Z yarn: 1.22.22
+2026-12-09T19:52:32.9384415Z ##[endgroup]
+2026-12-09T19:52:33.0120838Z [command]C:\Windows\system32\cmd.exe /D /S /C "C:\hostedtoolcache\windows\node\26.12.1\x64\npm.cmd config get cache"
+2026-12-09T19:52:33.2839746Z C:\npm\cache
+2026-12-09T19:52:33.6457862Z Cache hit for: node-cache-Windows-x64-npm-fd3096c3cc5b499cfdb155bdd877b085b4d0f25c2c4849c78cb60ab9420b4e61
+2026-12-09T19:52:34.6481389Z Received 71626297 of 71626297 (100.0%), 84.7 MBs/sec
+2026-12-09T19:52:34.6483999Z Cache Size: ~68 MB (71626297 B)
+2026-12-09T19:52:34.6589853Z [command]"C:\Program Files\Git\usr\bin\tar.exe" -xf D:/a/_temp/503dba05-3eb6-4955-8f94-ef48783b0635/cache.tzst -P -C D:/a/ex-grid/ex-grid --force-local --use-compress-program "zstd -d"
+2026-12-09T19:52:38.2882540Z Cache restored successfully
+2026-12-09T19:52:38.2936079Z Cache restored from key: node-cache-Windows-x64-npm-fd3096c3cc5b499cfdb155bdd877b085b4d0f25c2c4849c78cb60ab9420b4e61
+2026-12-09T19:52:38.3099673Z ##[end-action id=__self.__actions_setup-node;outcome=success;conclusion=success;duration_ms=14412]
+2026-12-09T19:52:38.3102205Z ##[start-action display=The npm workspace's dependencies;id=__self.__run_3]
+2026-12-09T19:52:38.3236353Z ##[group]Run npm ci --no-audit --no-fund
+2026-12-09T19:52:38.3236662Z [36;1mnpm ci --no-audit --no-fund[0m
+2026-12-09T19:52:38.3254840Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-09T19:52:38.3255523Z env:
+2026-12-09T19:52:38.3255801Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:52:38.3256055Z   DOTNET_NOLOGO: 1
+2026-12-09T19:52:38.3256253Z   LONG_RUN: true
+2026-12-09T19:52:38.3256467Z   EXGRID_HOSTS: D:\a\ex-grid\ex-grid/hosts
+2026-12-09T19:52:38.3256730Z ##[endgroup]
+2026-12-09T19:52:51.6297868Z 
+2026-12-09T19:52:51.6305132Z added 267 packages in 13s
+2026-12-09T19:52:52.7402730Z ##[end-action id=__self.__run_3;outcome=success;conclusion=success;duration_ms=14429]
+2026-12-09T19:52:52.7583275Z ##[group]Run (Get-Item "${env:ProgramFiles}/Google/Chrome/Application/chrome.exe").VersionInfo.ProductVersion
+2026-12-09T19:52:52.7584140Z [36;1m(Get-Item "${env:ProgramFiles}/Google/Chrome/Application/chrome.exe").VersionInfo.ProductVersion[0m
+2026-12-09T19:52:52.7584897Z [36;1m(Get-Item "${env:ProgramFiles(x86)}/Microsoft/Edge/Application/msedge.exe").VersionInfo.ProductVersion[0m
+2026-12-09T19:52:52.8162093Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-09T19:52:52.8162512Z env:
+2026-12-09T19:52:52.8162747Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:52:52.8163037Z   DOTNET_NOLOGO: 1
+2026-12-09T19:52:52.8163272Z   LONG_RUN: true
+2026-12-09T19:52:52.8163527Z   EXGRID_HOSTS: D:\a\ex-grid\ex-grid/hosts
+2026-12-09T19:52:52.8163853Z ##[endgroup]
+2026-12-09T19:52:53.3017594Z 158.0.8127.89
+2026-12-09T19:52:53.3032637Z 158.0.4370.45
+2026-12-09T19:52:53.3847974Z ##[group]Run actions/download-artifact@v8
+2026-12-09T19:52:53.3848484Z with:
+2026-12-09T19:52:53.3848791Z   name: layer3-hosts
+2026-12-09T19:52:53.3849137Z   path: hosts
+2026-12-09T19:52:53.3849461Z   merge-multiple: false
+2026-12-09T19:52:53.3849845Z   repository: AkiraMisawa/ex-grid
+2026-12-09T19:52:53.3850264Z   run-id: 48390132916
+2026-12-09T19:52:53.3850620Z   skip-decompress: false
+2026-12-09T19:52:53.3850999Z   digest-mismatch: error
+2026-12-09T19:52:53.3851361Z env:
+2026-12-09T19:52:53.3851669Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:52:53.3852071Z   DOTNET_NOLOGO: 1
+2026-12-09T19:52:53.3852390Z   LONG_RUN: true
+2026-12-09T19:52:53.3852760Z   EXGRID_HOSTS: D:\a\ex-grid\ex-grid/hosts
+2026-12-09T19:52:53.3853192Z ##[endgroup]
+2026-12-09T19:52:53.5557934Z Downloading single artifact
+2026-12-09T19:52:53.7951245Z Preparing to download the following artifacts:
+2026-12-09T19:52:53.7952860Z - layer3-hosts (ID: 16327711885, Size: 80413702, Expected Digest: sha256:c431acf130489fe440b471ee00541633427eaf2d0763b69b58eb2cb640d04926)
+2026-12-09T19:52:54.2181494Z Redirecting to blob download url: https://productionresultssa14.blob.core.windows.net/actions-results/cc9ecf33-1ad7-8a12-bf8e-12f718b4bc12/workflow-job-run-b7f6883e-bfbe-548b-8a65-ddfe27890050/artifacts/e5d39098aaa4cdedd7a5cb3ae8e8192302bf1bdbb24aa0ad756940b26e2a3812.zip
+2026-12-09T19:52:54.2184692Z Starting download of artifact to: D:\a\ex-grid\ex-grid\hosts
+2026-12-09T19:52:54.4521847Z (node:1896) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-09T19:52:54.4523674Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-09T19:52:57.0098166Z SHA256 digest of downloaded artifact is c431acf130489fe440b471ee00541633427eaf2d0763b69b58eb2cb640d04926
+2026-12-09T19:52:57.0099043Z Artifact download completed successfully.
+2026-12-09T19:52:57.0099461Z Total of 1 artifact(s) downloaded
+2026-12-09T19:52:57.0109567Z Download artifact has finished successfully
+2026-12-09T19:52:57.0398366Z ##[group]Run Set-DisplayResolution -Width 1920 -Height 1080 -Force
+2026-12-09T19:52:57.0398939Z [36;1mSet-DisplayResolution -Width 1920 -Height 1080 -Force[0m
+2026-12-09T19:52:57.0469366Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-09T19:52:57.0469732Z env:
+2026-12-09T19:52:57.0469941Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:52:57.0470192Z   DOTNET_NOLOGO: 1
+2026-12-09T19:52:57.0470397Z   LONG_RUN: true
+2026-12-09T19:52:57.0470627Z   EXGRID_HOSTS: D:\a\ex-grid\ex-grid/hosts
+2026-12-09T19:52:57.0470909Z ##[endgroup]
+2026-12-09T19:53:01.2019787Z s e t r e s   w i l l   n o w   a t t e m p t   t o   a p p l y   t h e   f o l l o w i n g   d i s p l a y   s e t t i n g s :   
+2026-12-09T19:53:01.2022768Z  
+2026-12-09T19:53:01.2024646Z  
+2026-12-09T19:53:01.2027825Z      W i d t h :                     1 9 2 0 
+2026-12-09T19:53:01.2030015Z  
+2026-12-09T19:53:01.2032544Z  
+2026-12-09T19:53:01.2047438Z      H e i g h t :                   1 0 8 0 
+2026-12-09T19:53:01.2056155Z  
+2026-12-09T19:53:01.2057862Z  
+2026-12-09T19:53:01.2060181Z  T h e   n e w   d i s p l a y   s e t t i n g s   h a v e   b e e n   s a v e d . 
+2026-12-09T19:53:01.2061186Z  
+2026-12-09T19:53:01.2062624Z  
+2026-12-09T19:53:01.2064152Z  
+2026-12-09T19:53:01.3560642Z ##[group]Run ./windows/display-scale.ps1 -Set 100
+2026-12-09T19:53:01.3562536Z [36;1m./windows/display-scale.ps1 -Set 100[0m
+2026-12-09T19:53:01.3563150Z [36;1m$env:EXGRID_DISPLAY_SCALE = '100'[0m
+2026-12-09T19:53:01.3563785Z [36;1m$env:EXGRID_HOSTING = 'react'[0m
+2026-12-09T19:53:01.3578302Z [36;1mnpx playwright test windows-desktop.spec.mjs sizing.spec.mjs part-c.spec.mjs --grep "ADR-0450|FN-12e" --project=chrome --project=msedge[0m
+2026-12-09T19:53:01.3579556Z [36;1mif ($LASTEXITCODE) { exit $LASTEXITCODE }[0m
+2026-12-09T19:53:01.3580106Z [36;1m$env:EXGRID_HOSTING = 'wasm'[0m
+2026-12-09T19:53:01.3581071Z [36;1mnpx playwright test windows-desktop.spec.mjs --grep "SH-52" --project=chrome --project=msedge[0m
+2026-12-09T19:53:01.3582049Z [36;1mif ($LASTEXITCODE) { exit $LASTEXITCODE }[0m
+2026-12-09T19:53:01.3654170Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-09T19:53:01.3655083Z env:
+2026-12-09T19:53:01.3655330Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:53:01.3655590Z   DOTNET_NOLOGO: 1
+2026-12-09T19:53:01.3655792Z   LONG_RUN: true
+2026-12-09T19:53:01.3656023Z   EXGRID_HOSTS: D:\a\ex-grid\ex-grid/hosts
+2026-12-09T19:53:01.3656294Z ##[endgroup]
+2026-12-09T19:53:05.4290159Z paths=1 systemDpi=96
+2026-12-09T19:53:05.4292185Z  path 0: recommended=100% current=100% max=175% set=100%
+2026-12-09T19:53:07.5392157Z [WebServer] Serving D:\a\ex-grid\ex-grid\hosts\react at http://localhost:5297
+2026-12-09T19:53:10.1025485Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-09T19:53:10.1027206Z [DemoApi]       Generating 20000 trades into C:\Users\runneradmin\AppData\Local\Temp\exgrid-demo-api\trades-v1-20000.sqlite: the first start for this count.
+2026-12-09T19:53:10.4286245Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-09T19:53:10.4287341Z [DemoApi]       Generated 10000 of 20000 trades (50%).
+2026-12-09T19:53:10.5181251Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-09T19:53:10.5182208Z [DemoApi]       Generated 20000 trades in 0.4 s: 1.6 MB.
+2026-12-09T19:53:10.5850958Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-09T19:53:10.5852780Z [DemoApi]       Serving 20000 trades at version 03c04dba-0 from C:\Users\runneradmin\AppData\Local\Temp\exgrid-demo-api\runs\trades-v1-20000.4240.03c04dba.sqlite.
+2026-12-09T19:53:10.6183905Z [DemoApi] info: Microsoft.Hosting.Lifetime[14]
+2026-12-09T19:53:10.6185267Z [DemoApi]       Now listening on: http://localhost:8297
+2026-12-09T19:53:10.6195264Z [DemoApi] info: Microsoft.Hosting.Lifetime[0]
+2026-12-09T19:53:10.6196174Z [DemoApi]       Application started. Press Ctrl+C to shut down.
+2026-12-09T19:53:10.6197013Z [DemoApi] info: Microsoft.Hosting.Lifetime[0]
+2026-12-09T19:53:10.6198091Z [DemoApi]       Hosting environment: Development
+2026-12-09T19:53:10.6199211Z [DemoApi] info: Microsoft.Hosting.Lifetime[0]
+2026-12-09T19:53:10.6200041Z [DemoApi]       Content root path: D:\a\ex-grid\ex-grid\hosts\api
+2026-12-09T19:53:11.9387202Z 
+2026-12-09T19:53:11.9388274Z Running 16 tests using 1 worker
+2026-12-09T19:53:11.9388648Z 
+2026-12-09T19:53:21.0036680Z   ok  1 [chrome] › part-c.spec.mjs:487:1 › FN-12e (Part C, case 3c): #### fills its cell with whole # in the face it is painted in, and no more fit (ADR-0016) @behaviour (1.6s)
+2026-12-09T19:53:22.7109273Z   ok  2 [chrome] › sizing.spec.mjs:65:1 › a bold total the estimate fits paints whole, and a #### run fits its cell (FN-12e, ADR-0016) @behaviour (1.7s)
+2026-12-09T19:53:24.3677267Z   ok  3 [chrome] › windows-desktop.spec.mjs:45:1 › ADR-0450: keys through the OS meet the browser first: Ctrl+2 on a page that leaves it switches tabs, and Alt left to the browser takes the next key @behaviour (1.6s)
+2026-12-09T19:53:31.8078629Z   ok  4 [chrome] › windows-desktop.spec.mjs:72:1 › SH-42/ADR-0071/ADR-0450: Ctrl+1 to Ctrl+5 through the OS reach /sheet before the browser switches tabs @behaviour (7.4s)
+2026-12-09T19:53:35.0876090Z   ok  5 [chrome] › windows-desktop.spec.mjs:104:1 › SH-51/ADR-0100/ADR-0450: Ctrl+F1 through the OS hides the toolbar and shows it again @behaviour (3.2s)
+2026-12-09T19:53:38.5823981Z   ok  6 [chrome] › windows-desktop.spec.mjs:122:5 › SH-52/ADR-0100/ADR-0450: Alt released alone, and F10, through the OS show the KeyTips and leave the browser's menu shut (builtin) @behaviour (3.5s)
+2026-12-09T19:53:41.9509079Z   ok  7 [chrome] › windows-desktop.spec.mjs:141:5 › SH-52/ADR-0100/ADR-0450: while an edit is open, Alt and F10 through the OS start no KeyTips, and the edit keeps the keyboard (builtin) @behaviour (3.3s)
+2026-12-09T19:53:42.2363998Z   -   8 [chrome] › windows-desktop.spec.mjs:207:1 › VZ-16/ADR-0090/ADR-0450: a real browser zoom is told to the grid as it changes, and at a real 2.25 a thin line is one Device Pixel and a gridline two @behaviour
+2026-12-09T19:53:48.5785614Z   ok  9 [msedge] › part-c.spec.mjs:487:1 › FN-12e (Part C, case 3c): #### fills its cell with whole # in the face it is painted in, and no more fit (ADR-0016) @behaviour (1.5s)
+2026-12-09T19:53:50.1171205Z   ok 10 [msedge] › sizing.spec.mjs:65:1 › a bold total the estimate fits paints whole, and a #### run fits its cell (FN-12e, ADR-0016) @behaviour (1.5s)
+2026-12-09T19:53:51.0766584Z   ok 11 [msedge] › windows-desktop.spec.mjs:45:1 › ADR-0450: keys through the OS meet the browser first: Ctrl+2 on a page that leaves it switches tabs, and Alt left to the browser takes the next key @behaviour (932ms)
+2026-12-09T19:53:58.4378179Z   ok 12 [msedge] › windows-desktop.spec.mjs:72:1 › SH-42/ADR-0071/ADR-0450: Ctrl+1 to Ctrl+5 through the OS reach /sheet before the browser switches tabs @behaviour (7.3s)
+2026-12-09T19:54:01.7077882Z   ok 13 [msedge] › windows-desktop.spec.mjs:104:1 › SH-51/ADR-0100/ADR-0450: Ctrl+F1 through the OS hides the toolbar and shows it again @behaviour (3.2s)
+2026-12-09T19:54:05.1303982Z   ok 14 [msedge] › windows-desktop.spec.mjs:122:5 › SH-52/ADR-0100/ADR-0450: Alt released alone, and F10, through the OS show the KeyTips and leave the browser's menu shut (builtin) @behaviour (3.4s)
+2026-12-09T19:54:08.4413366Z   ok 15 [msedge] › windows-desktop.spec.mjs:141:5 › SH-52/ADR-0100/ADR-0450: while an edit is open, Alt and F10 through the OS start no KeyTips, and the edit keeps the keyboard (builtin) @behaviour (3.3s)
+2026-12-09T19:54:08.6678754Z   -  16 [msedge] › windows-desktop.spec.mjs:207:1 › VZ-16/ADR-0090/ADR-0450: a real browser zoom is told to the grid as it changes, and at a real 2.25 a thin line is one Device Pixel and a gridline two @behaviour
+2026-12-09T19:54:09.1851860Z 
+2026-12-09T19:54:09.1857647Z   2 skipped
+2026-12-09T19:54:09.1857985Z   14 passed (1.0m)
+2026-12-09T19:54:11.0864371Z [WebServer] Serving D:\a\ex-grid\ex-grid\hosts\wasm\wwwroot at http://localhost:5299
+2026-12-09T19:54:11.9719577Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-09T19:54:11.9721129Z [DemoApi]       Using the 20000 trades generated earlier at C:\Users\runneradmin\AppData\Local\Temp\exgrid-demo-api\trades-v1-20000.sqlite.
+2026-12-09T19:54:12.0220848Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-09T19:54:12.0224001Z [DemoApi]       Removing C:\Users\runneradmin\AppData\Local\Temp\exgrid-demo-api\runs\trades-v1-20000.4240.03c04dba.sqlite, which a server that has stopped left behind.
+2026-12-09T19:54:12.0231263Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-09T19:54:12.0233261Z [DemoApi]       Removing C:\Users\runneradmin\AppData\Local\Temp\exgrid-demo-api\runs\trades-v1-20000.4240.03c04dba.sqlite-shm, which a server that has stopped left behind.
+2026-12-09T19:54:12.0235002Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-09T19:54:12.0236965Z [DemoApi]       Removing C:\Users\runneradmin\AppData\Local\Temp\exgrid-demo-api\runs\trades-v1-20000.4240.03c04dba.sqlite-wal, which a server that has stopped left behind.
+2026-12-09T19:54:12.0530495Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-09T19:54:12.0532410Z [DemoApi]       Serving 20000 trades at version d20a4515-0 from C:\Users\runneradmin\AppData\Local\Temp\exgrid-demo-api\runs\trades-v1-20000.1476.d20a4515.sqlite.
+2026-12-09T19:54:12.1411277Z [DemoApi] info: Microsoft.Hosting.Lifetime[14]
+2026-12-09T19:54:12.1412303Z [DemoApi]       Now listening on: http://localhost:8299
+2026-12-09T19:54:12.1430081Z [DemoApi] info: Microsoft.Hosting.Lifetime[0]
+2026-12-09T19:54:12.1431763Z [DemoApi]       Application started. Press Ctrl+C to shut down.
+2026-12-09T19:54:12.1433016Z [DemoApi] info: Microsoft.Hosting.Lifetime[0]
+2026-12-09T19:54:12.1434028Z [DemoApi]       Hosting environment: Development
+2026-12-09T19:54:12.1435004Z [DemoApi] info: Microsoft.Hosting.Lifetime[0]
+2026-12-09T19:54:12.1436087Z [DemoApi]       Content root path: D:\a\ex-grid\ex-grid\hosts\api
+2026-12-09T19:54:12.3130886Z 
+2026-12-09T19:54:12.3131511Z Running 4 tests using 1 worker
+2026-12-09T19:54:12.3131906Z 
+2026-12-09T19:54:20.2531741Z   ok 1 [chrome] › windows-desktop.spec.mjs:122:5 › SH-52/ADR-0100/ADR-0450: Alt released alone, and F10, through the OS show the KeyTips and leave the browser's menu shut (mud) @blazor (5.6s)
+2026-12-09T19:54:25.3752252Z   ok 2 [chrome] › windows-desktop.spec.mjs:141:5 › SH-52/ADR-0100/ADR-0450: while an edit is open, Alt and F10 through the OS start no KeyTips, and the edit keeps the keyboard (mud) @blazor (5.1s)
+2026-12-09T19:54:33.9765686Z   ok 3 [msedge] › windows-desktop.spec.mjs:122:5 › SH-52/ADR-0100/ADR-0450: Alt released alone, and F10, through the OS show the KeyTips and leave the browser's menu shut (mud) @blazor (5.4s)
+2026-12-09T19:54:38.7886874Z   ok 4 [msedge] › windows-desktop.spec.mjs:141:5 › SH-52/ADR-0100/ADR-0450: while an edit is open, Alt and F10 through the OS start no KeyTips, and the edit keeps the keyboard (mud) @blazor (4.8s)
+2026-12-09T19:54:39.1952254Z 
+2026-12-09T19:54:39.1957199Z   4 passed (28.6s)
+2026-12-09T19:54:39.2707953Z ##[group]Run ./windows/display-scale.ps1 -Set 125
+2026-12-09T19:54:39.2708431Z [36;1m./windows/display-scale.ps1 -Set 125[0m
+2026-12-09T19:54:39.2709245Z [36;1m$env:EXGRID_DISPLAY_SCALE = '125'[0m
+2026-12-09T19:54:39.2709550Z [36;1m$env:EXGRID_HOSTING = 'react'[0m
+2026-12-09T19:54:39.2710096Z [36;1mnpx playwright test scrollbar.spec.mjs --grep "fractional display scaling" --project=chrome --project=msedge[0m
+2026-12-09T19:54:39.2710685Z [36;1mif ($LASTEXITCODE) { exit $LASTEXITCODE }[0m
+2026-12-09T19:54:39.2780874Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-09T19:54:39.2781236Z env:
+2026-12-09T19:54:39.2781452Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:54:39.2781700Z   DOTNET_NOLOGO: 1
+2026-12-09T19:54:39.2781902Z   LONG_RUN: true
+2026-12-09T19:54:39.2782133Z   EXGRID_HOSTS: D:\a\ex-grid\ex-grid/hosts
+2026-12-09T19:54:39.2782414Z ##[endgroup]
+2026-12-09T19:54:40.2181875Z paths=1 systemDpi=96
+2026-12-09T19:54:40.2183085Z  path 0: recommended=100% current=100% max=175% set=125%
+2026-12-09T19:54:42.4906725Z [WebServer] Serving D:\a\ex-grid\ex-grid\hosts\react at http://localhost:5297
+2026-12-09T19:54:43.3822947Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-09T19:54:43.3824563Z [DemoApi]       Using the 20000 trades generated earlier at C:\Users\runneradmin\AppData\Local\Temp\exgrid-demo-api\trades-v1-20000.sqlite.
+2026-12-09T19:54:43.4213012Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-09T19:54:43.4215019Z [DemoApi]       Removing C:\Users\runneradmin\AppData\Local\Temp\exgrid-demo-api\runs\trades-v1-20000.1476.d20a4515.sqlite, which a server that has stopped left behind.
+2026-12-09T19:54:43.4221896Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-09T19:54:43.4224167Z [DemoApi]       Removing C:\Users\runneradmin\AppData\Local\Temp\exgrid-demo-api\runs\trades-v1-20000.1476.d20a4515.sqlite-shm, which a server that has stopped left behind.
+2026-12-09T19:54:43.4225096Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-09T19:54:43.4226067Z [DemoApi]       Removing C:\Users\runneradmin\AppData\Local\Temp\exgrid-demo-api\runs\trades-v1-20000.1476.d20a4515.sqlite-wal, which a server that has stopped left behind.
+2026-12-09T19:54:43.4592088Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-09T19:54:43.4594039Z [DemoApi]       Serving 20000 trades at version 9368f6cb-0 from C:\Users\runneradmin\AppData\Local\Temp\exgrid-demo-api\runs\trades-v1-20000.1912.9368f6cb.sqlite.
+2026-12-09T19:54:43.5441523Z [DemoApi] info: Microsoft.Hosting.Lifetime[14]
+2026-12-09T19:54:43.5443124Z [DemoApi]       Now listening on: http://localhost:8297
+2026-12-09T19:54:43.5462978Z [DemoApi] info: Microsoft.Hosting.Lifetime[0]
+2026-12-09T19:54:43.5464122Z [DemoApi]       Application started. Press Ctrl+C to shut down.
+2026-12-09T19:54:43.5465224Z [DemoApi] info: Microsoft.Hosting.Lifetime[0]
+2026-12-09T19:54:43.5466243Z [DemoApi]       Hosting environment: Development
+2026-12-09T19:54:43.5467342Z [DemoApi] info: Microsoft.Hosting.Lifetime[0]
+2026-12-09T19:54:43.5468218Z [DemoApi]       Content root path: D:\a\ex-grid\ex-grid\hosts\api
+2026-12-09T19:54:43.8032405Z 
+2026-12-09T19:54:43.8033103Z Running 2 tests using 1 worker
+2026-12-09T19:54:43.8033449Z 
+2026-12-09T19:54:47.4029521Z   ok 1 [chrome] › scrollbar.spec.mjs:345:5 › on a Windows desktop at fractional display scaling (VZ-14) › the Focus stays readable with the OS doing the scaling @behaviour (1.8s)
+2026-12-09T19:54:51.6125878Z   ok 2 [msedge] › scrollbar.spec.mjs:345:5 › on a Windows desktop at fractional display scaling (VZ-14) › the Focus stays readable with the OS doing the scaling @behaviour (1.8s)
+2026-12-09T19:54:52.0552622Z 
+2026-12-09T19:54:52.0557257Z   2 passed (10.1s)
+2026-12-09T19:54:52.1363594Z ##[group]Run ./windows/display-scale.ps1 -Set 150
+2026-12-09T19:54:52.1364083Z [36;1m./windows/display-scale.ps1 -Set 150[0m
+2026-12-09T19:54:52.1364655Z [36;1m$env:EXGRID_DISPLAY_SCALE = '150'[0m
+2026-12-09T19:54:52.1364965Z [36;1m$env:EXGRID_HOSTING = 'react'[0m
+2026-12-09T19:54:52.1365643Z [36;1mnpx playwright test scrollbar.spec.mjs windows-desktop.spec.mjs --grep "fractional display scaling|VZ-16" --project=chrome --project=msedge[0m
+2026-12-09T19:54:52.1366344Z [36;1mif ($LASTEXITCODE) { exit $LASTEXITCODE }[0m
+2026-12-09T19:54:52.1441102Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-09T19:54:52.1441469Z env:
+2026-12-09T19:54:52.1441687Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:54:52.1441952Z   DOTNET_NOLOGO: 1
+2026-12-09T19:54:52.1442169Z   LONG_RUN: true
+2026-12-09T19:54:52.1442393Z   EXGRID_HOSTS: D:\a\ex-grid\ex-grid/hosts
+2026-12-09T19:54:52.1442669Z ##[endgroup]
+2026-12-09T19:54:52.9606485Z paths=1 systemDpi=120
+2026-12-09T19:54:52.9610228Z  path 0: recommended=100% current=125% max=175% set=150%
+2026-12-09T19:54:55.1842629Z [WebServer] Serving D:\a\ex-grid\ex-grid\hosts\react at http://localhost:5297
+2026-12-09T19:54:56.0886238Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-09T19:54:56.0888049Z [DemoApi]       Using the 20000 trades generated earlier at C:\Users\runneradmin\AppData\Local\Temp\exgrid-demo-api\trades-v1-20000.sqlite.
+2026-12-09T19:54:56.1299120Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-09T19:54:56.1300832Z [DemoApi]       Removing C:\Users\runneradmin\AppData\Local\Temp\exgrid-demo-api\runs\trades-v1-20000.1912.9368f6cb.sqlite, which a server that has stopped left behind.
+2026-12-09T19:54:56.1308266Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-09T19:54:56.1311469Z [DemoApi]       Removing C:\Users\runneradmin\AppData\Local\Temp\exgrid-demo-api\runs\trades-v1-20000.1912.9368f6cb.sqlite-shm, which a server that has stopped left behind.
+2026-12-09T19:54:56.1313072Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-09T19:54:56.1314949Z [DemoApi]       Removing C:\Users\runneradmin\AppData\Local\Temp\exgrid-demo-api\runs\trades-v1-20000.1912.9368f6cb.sqlite-wal, which a server that has stopped left behind.
+2026-12-09T19:54:56.1620393Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-09T19:54:56.1622505Z [DemoApi]       Serving 20000 trades at version 6e486432-0 from C:\Users\runneradmin\AppData\Local\Temp\exgrid-demo-api\runs\trades-v1-20000.6760.6e486432.sqlite.
+2026-12-09T19:54:56.2518912Z [DemoApi] info: Microsoft.Hosting.Lifetime[14]
+2026-12-09T19:54:56.2519815Z [DemoApi]       Now listening on: http://localhost:8297
+2026-12-09T19:54:56.2532566Z [DemoApi] info: Microsoft.Hosting.Lifetime[0]
+2026-12-09T19:54:56.2533817Z [DemoApi]       Application started. Press Ctrl+C to shut down.
+2026-12-09T19:54:56.2539888Z [DemoApi] info: Microsoft.Hosting.Lifetime[0]
+2026-12-09T19:54:56.2541642Z [DemoApi]       Hosting environment: Development
+2026-12-09T19:54:56.2542597Z [DemoApi] info: Microsoft.Hosting.Lifetime[0]
+2026-12-09T19:54:56.2543590Z [DemoApi]       Content root path: D:\a\ex-grid\ex-grid\hosts\api
+2026-12-09T19:54:56.4428617Z 
+2026-12-09T19:54:56.4429231Z Running 4 tests using 1 worker
+2026-12-09T19:54:56.4429553Z 
+2026-12-09T19:55:00.2391497Z   ok 1 [chrome] › scrollbar.spec.mjs:345:5 › on a Windows desktop at fractional display scaling (VZ-14) › the Focus stays readable with the OS doing the scaling @behaviour (1.8s)
+2026-12-09T19:55:03.7655799Z   ok 2 [chrome] › windows-desktop.spec.mjs:207:1 › VZ-16/ADR-0090/ADR-0450: a real browser zoom is told to the grid as it changes, and at a real 2.25 a thin line is one Device Pixel and a gridline two @behaviour (3.4s)
+2026-12-09T19:55:07.7641068Z   ok 3 [msedge] › scrollbar.spec.mjs:345:5 › on a Windows desktop at fractional display scaling (VZ-14) › the Focus stays readable with the OS doing the scaling @behaviour (1.9s)
+2026-12-09T19:55:11.2686652Z   ok 4 [msedge] › windows-desktop.spec.mjs:207:1 › VZ-16/ADR-0090/ADR-0450: a real browser zoom is told to the grid as it changes, and at a real 2.25 a thin line is one Device Pixel and a gridline two @behaviour (3.4s)
+2026-12-09T19:55:11.6873079Z 
+2026-12-09T19:55:11.6877425Z   4 passed (17.0s)
+2026-12-09T19:55:11.7714313Z ##[group]Run actions/upload-artifact@v7
+2026-12-09T19:55:11.7714673Z with:
+2026-12-09T19:55:11.7714896Z   name: layer3-records-windows-desktop
+2026-12-09T19:55:11.7715229Z   path: verification/
+tests/browser/test-results/
+
+2026-12-09T19:55:11.7715553Z   if-no-files-found: ignore
+2026-12-09T19:55:11.7715785Z   retention-days: 30
+2026-12-09T19:55:11.7716002Z   compression-level: 6
+2026-12-09T19:55:11.7716231Z   overwrite: false
+2026-12-09T19:55:11.7716448Z   include-hidden-files: false
+2026-12-09T19:55:11.7716697Z   archive: true
+2026-12-09T19:55:11.7716883Z env:
+2026-12-09T19:55:11.7717075Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-09T19:55:11.7717334Z   DOTNET_NOLOGO: 1
+2026-12-09T19:55:11.7717533Z   LONG_RUN: true
+2026-12-09T19:55:11.7717760Z   EXGRID_HOSTS: D:\a\ex-grid\ex-grid/hosts
+2026-12-09T19:55:11.7718038Z ##[endgroup]
+2026-12-09T19:55:14.7863623Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-09T19:55:14.7867091Z The least common ancestor is D:\a\ex-grid\ex-grid. This will be the root directory of the artifact
+2026-12-09T19:55:14.7868231Z With the provided path, there will be 11499 files uploaded
+2026-12-09T19:55:14.7873594Z Artifact name is valid!
+2026-12-09T19:55:14.7874808Z Root directory input is valid!
+2026-12-09T19:55:15.2399702Z Uploading artifact: layer3-records-windows-desktop.zip
+2026-12-09T19:55:15.2426146Z Beginning upload of artifact content to blob storage
+2026-12-09T19:55:16.8717608Z Uploaded bytes 8388608
+2026-12-09T19:55:17.3917569Z Uploaded bytes 16777216
+2026-12-09T19:55:17.5152376Z Uploaded bytes 25165824
+2026-12-09T19:55:17.9619191Z Uploaded bytes 33554432
+2026-12-09T19:55:18.4374789Z Uploaded bytes 41943040
+2026-12-09T19:55:19.3834286Z Uploaded bytes 50331648
+2026-12-09T19:55:19.9258661Z Uploaded bytes 58720256
+2026-12-09T19:55:20.4743616Z Uploaded bytes 67108864
+2026-12-09T19:55:21.2810891Z Uploaded bytes 75497472
+2026-12-09T19:55:21.6797945Z Uploaded bytes 83886080
+2026-12-09T19:55:22.3374838Z Uploaded bytes 92274688
+2026-12-09T19:55:22.7580071Z Uploaded bytes 100663296
+2026-12-09T19:55:24.0205193Z Uploaded bytes 109051904
+2026-12-09T19:55:24.6794255Z Uploaded bytes 117440512
+2026-12-09T19:55:25.3641038Z Uploaded bytes 125829120
+2026-12-09T19:55:26.4373834Z Uploaded bytes 134217728
+2026-12-09T19:55:26.9270181Z Uploaded bytes 142606336
+2026-12-09T19:55:27.5995480Z Uploaded bytes 150994944
+2026-12-09T19:55:28.4242588Z Uploaded bytes 159383552
+2026-12-09T19:55:29.7332821Z Uploaded bytes 167772160
+2026-12-09T19:55:30.1093519Z Uploaded bytes 176160768
+2026-12-09T19:55:30.5020763Z Uploaded bytes 184549376
+2026-12-09T19:55:31.0737845Z Uploaded bytes 192937984
+2026-12-09T19:55:31.4790030Z Uploaded bytes 201326592
+2026-12-09T19:55:31.8194478Z Uploaded bytes 209715200
+2026-12-09T19:55:32.5687814Z Uploaded bytes 218103808
+2026-12-09T19:55:32.9052692Z Uploaded bytes 226492416
+2026-12-09T19:55:33.3305444Z Uploaded bytes 234881024
+2026-12-09T19:55:34.0359279Z Uploaded bytes 243269632
+2026-12-09T19:55:35.1889444Z Uploaded bytes 250812218
+2026-12-09T19:55:35.2431519Z Finished uploading artifact content to blob storage!
+2026-12-09T19:55:35.2435778Z SHA256 digest of uploaded artifact is 9a630a5caadb05974e971a1ab0edcdd5e934222033e39ced554ea2ee78c51d62
+2026-12-09T19:55:35.2438683Z Finalizing artifact upload
+2026-12-09T19:55:35.7216305Z Artifact layer3-records-windows-desktop successfully finalized. Artifact ID 16329786239
+2026-12-09T19:55:35.7217528Z Artifact layer3-records-windows-desktop has been successfully uploaded! Final size is 250812218 bytes. Artifact ID is 16329786239
+2026-12-09T19:55:35.7227730Z Artifact download URL: https://github.com/AkiraMisawa/ex-grid/actions/runs/48390132916/artifacts/16329786239
+2026-12-09T19:55:35.7769937Z Post job cleanup.
+2026-12-09T19:55:35.7773858Z ##[start-action display=Run actions/setup-node@v7;id=__25832578-b2d1-4f14-a777-c3ea315e6129.__actions_setup-node]
+2026-12-09T19:55:35.7925479Z Post job cleanup.
+2026-12-09T19:55:35.9390128Z Cache hit occurred on the primary key node-cache-Windows-x64-npm-fd3096c3cc5b499cfdb155bdd877b085b4d0f25c2c4849c78cb60ab9420b4e61, not saving cache.
+2026-12-09T19:55:35.9487242Z ##[end-action id=__25832578-b2d1-4f14-a777-c3ea315e6129.__actions_setup-node;outcome=success;conclusion=success;duration_ms=171]
+2026-12-09T19:55:35.9680645Z Post job cleanup.
+2026-12-09T19:55:36.1809320Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-09T19:55:36.2165128Z git version 2.56.1.windows.1
+2026-12-09T19:55:36.2233787Z Temporarily overriding HOME='D:\a\_temp\60f23699-12da-4b1f-849e-26c6ba74de12' before making global git config changes
+2026-12-09T19:55:36.2235252Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T19:55:36.2244768Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\ex-grid\ex-grid
+2026-12-09T19:55:36.2620519Z Removing SSH command configuration
+2026-12-09T19:55:36.2630786Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T19:55:36.3007766Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-09T19:55:36.8802450Z Removing HTTP extra header
+2026-12-09T19:55:36.8812398Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T19:55:36.9196708Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-09T19:55:37.4470440Z Removing includeIf entries pointing to credentials config files
+2026-12-09T19:55:37.4481034Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T19:55:37.4816146Z includeif.gitdir:D:/a/ex-grid/ex-grid/.git.path
+2026-12-09T19:55:37.4816918Z includeif.gitdir:D:/a/ex-grid/ex-grid/.git/worktrees/*.path
+2026-12-09T19:55:37.4817959Z includeif.gitdir:/github/workspace/.git.path
+2026-12-09T19:55:37.4818620Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-09T19:55:37.4860235Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/ex-grid/ex-grid/.git.path
+2026-12-09T19:55:37.5200255Z D:\a\_temp\git-credentials-499959bc-4de4-4417-9b98-3b82d4f8d7ae.config
+2026-12-09T19:55:37.5251480Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/ex-grid/ex-grid/.git.path D\:\\a\\_temp\\git\-credentials\-499959bc\-4de4\-4417\-9b98\-3b82d4f8d7ae\.config
+2026-12-09T19:55:37.5681128Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/ex-grid/ex-grid/.git/worktrees/*.path
+2026-12-09T19:55:37.6018102Z D:\a\_temp\git-credentials-499959bc-4de4-4417-9b98-3b82d4f8d7ae.config
+2026-12-09T19:55:37.6060532Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/ex-grid/ex-grid/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-499959bc\-4de4\-4417\-9b98\-3b82d4f8d7ae\.config
+2026-12-09T19:55:37.6438989Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-09T19:55:37.6823218Z /github/runner_temp/git-credentials-499959bc-4de4-4417-9b98-3b82d4f8d7ae.config
+2026-12-09T19:55:37.6873204Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-499959bc\-4de4\-4417\-9b98\-3b82d4f8d7ae\.config
+2026-12-09T19:55:37.7335248Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-09T19:55:37.7688885Z /github/runner_temp/git-credentials-499959bc-4de4-4417-9b98-3b82d4f8d7ae.config
+2026-12-09T19:55:37.7735409Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-499959bc\-4de4\-4417\-9b98\-3b82d4f8d7ae\.config
+2026-12-09T19:55:37.8123575Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-09T19:55:38.3653211Z Removing credentials config 'D:\a\_temp\git-credentials-499959bc-4de4-4417-9b98-3b82d4f8d7ae.config'
+2026-12-09T19:55:38.3853555Z Cleaning up orphan processes
