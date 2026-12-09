@@ -10,7 +10,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 | ExPivot | 93% | 82.1% | 86.1% | 82.1% |
 | ExChart | 92.3% | 83.2% | 91.1% | 84.9% |
 | ExBoard | 93.2% | 75.8% | 67.3% | 59.7% |
-| Data | 94.5% | 83.8% | 94.8% | 90.2% |
+| Data | 94.5% | 83.8% | 94.8% | 90.1% |
 | **Total** | **93.5%** | **84.1%** | **87.2%** | **82.9%** |
 
 <details><summary>TypeScript coverage per package</summary>
@@ -53,18 +53,18 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 |||
 |:---|:---|
-| Generated on: | 12/09/2026 - 17:18:31 |
+| Generated on: | 12/09/2026 - 19:52:01 |
 | Parser: | MultiReport (19x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1141 |
 | Files: | 508 |
-| **Line coverage:** | 87.2% (62094 of 71194) |
-| Covered lines: | 62094 |
-| Uncovered lines: | 9100 |
+| **Line coverage:** | 87.2% (62093 of 71194) |
+| Covered lines: | 62093 |
+| Uncovered lines: | 9101 |
 | Coverable lines: | 71194 |
 | Total lines: | 107878 |
-| **Branch coverage:** | 82.9% (36876 of 44451) |
-| Covered branches: | 36876 |
+| **Branch coverage:** | 82.9% (36875 of 44451) |
+| Covered branches: | 36875 |
 | Total branches: | 44451 |
 | **Method coverage:** | [Feature is only available for sponsors](https://reportgenerator.io/pro) |
 
@@ -651,7 +651,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExGrid.Data.Storage.DoubleColumnWriter|100%||
 |ExGrid.Data.Storage.DoubleData|100%||
 |ExGrid.Data.Storage.DoubleObjectColumn<T>|100%|100%|
-|ExGrid.Data.Storage.FixedCodes|96.7%|87.5%|
+|ExGrid.Data.Storage.FixedCodes|93.5%|75%|
 |ExGrid.Data.Storage.Gather|98.8%|96.1%|
 |ExGrid.Data.Storage.Int32ObjectColumn<T>|82.3%|100%|
 |ExGrid.Data.Storage.IntegerColumnWriter|100%||
@@ -1003,8 +1003,8 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExPivot.Engine.RecordColumns.FieldColumns<TRecord>|89.7%|93.8%|
 |ExPivot.Engine.RecordColumns<TRecord>|91.5%|94.1%|
 |ExPivot.Engine.RecordColumns<TRecord>|90%|90%|
-|ExPivot.Engine.RecordPivotSource<TRecord>|100%|100%|
 |ExPivot.Engine.RecordPivotSource<TRecord>|94.1%|56.2%|
+|ExPivot.Engine.RecordPivotSource<TRecord>|100%|100%|
 |ExPivot.Engine.ReportBuilder|99.8%|99.3%|
 |ExPivot.Engine.ReportBuilder.ChildOrder|100%|100%|
 |ExPivot.Engine.ReportBuilder.CollapseState|100%|100%|
