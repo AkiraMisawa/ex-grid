@@ -11530,7 +11530,8 @@ export class GridView<Row> {
     // scrollbar, which takes its strip out of the Viewport (ADR-0013). Until the browser has laid it out and told
     // any such change the grid is not settled: a reading taken before would see a band built again (ADR-0220).
     #lookForNewLayout(): void {
-        const layout = `${this.#root.getAttribute('style')}|${this.#scroller.getAttribute('style')}|${this.#spacer.getAttribute('style')}|`
+        // The scroller's box alone: what it declares to a scroll of the browser's own (#scrollClearance) changes none.
+        const layout = `${this.#root.getAttribute('style')}|${this.#scrollerStyle()}|${this.#spacer.getAttribute('style')}|`
             + [...this.#root.children].map(child => child.className).join(' ');
         if (layout === this.#laidOut) return;
         this.#laidOut = layout;
@@ -11612,7 +11613,7 @@ export class GridView<Row> {
         this.#write(this.#stamp, 'stamp', 'data-ex-escape-leaves',
             choice === undefined && this.#copied === undefined && this.#edit === undefined && this.#popover === undefined && placedWork === undefined ? '' : undefined);
         const scrollHeightPx = this.#geometry?.scrollHeightPx ?? 0; // oxlint-disable-line ex-grid/no-stand-in-default -- ADR-0013: a Viewport with no room for a row scrolls nothing
-        this.#write(this.#scroller, 'scroller', 'style', this.#scrollerStyle());
+        this.#write(this.#scroller, 'scroller', 'style', this.#scrollerStyle() + this.#scrollPadding());
         this.#write(this.#spacer, 'spacer', 'style', `width: ${geometry.totalWidthPx}px; height: ${this.#bandHeightPx + scrollHeightPx}px`);
         // A current match the user has moved off is no longer marked as one (ADR-0332 §4).
         this.#forgetCurrentMatchOffFocus();
@@ -12065,6 +12066,26 @@ export class GridView<Row> {
         if (width === 'stretch') return `height: ${height}px`;
         if (height === 'stretch') return `width: ${width}px; flex: 1 1 auto; min-height: 0`;
         return `width: ${width}px; height: ${height}px`;
+    }
+
+    // What covers the scroller's box, for a scroll the browser makes by itself (ADR-0204's note of 2026-12-10): the
+    // header band over its top, and the Pinned Columns with the Row Headings over its left, from the resolved
+    // geometry (ADR-0027, ADR-0028). Scrolling what holds the keyboard into view (a focus without preventScroll, a
+    // key typed in a field out of view, the root moved in the document), the browser knows nothing of either and
+    // would bring the cell in under them (ADR-0021). Nothing sideways for a Pinned Column, which is held in place
+    // and never needs revealing: told the Pinned Columns cover it, the browser scrolls the rest under it for
+    // nothing, at every key typed (measured, Chrome 158).
+    #scrollClearance(pinned: boolean): string {
+        return `${this.#bandHeightPx}px 0px 0px ${pinned ? 0 : this.#styles.geometry.pinnedWidthPx}px`;
+    }
+
+    // The scroller declares it as its scroll padding only while the Cell Editor stands, which is when a caret is
+    // revealed in it. At any other time it would have the browser scroll the rows for a control of the header's, or
+    // of a Pinned Column's, that took the keyboard: both are held in place, inside what the padding calls covered.
+    // With no edit open the Keyboard Field carries its own, as a scroll margin (#paintKeyField).
+    #scrollPadding(): string {
+        const edit = this.#edit;
+        return edit === undefined ? '' : `; scroll-padding: ${this.#scrollClearance(edit.cell.column < this.#styles.geometry.pinnedCount)}`;
     }
 
     #paintHeader(): void {
@@ -12721,7 +12742,10 @@ export class GridView<Row> {
         const focus = this.#held.selection.focus;
         const box = keyFieldBox(focus ?? this.#firstVisibleCell(), this.#styles.geometry, this.#metrics.rowHeightPx, this.#visible);
         this.#write(this.#keyFieldLayer, 'keyFieldLayer', 'class', box.pinned ? 'ex-key-field-layer ex-key-field-held' : 'ex-key-field-layer');
-        this.#write(this.#keyField, 'keyField', 'style', box.style);
+        // Its scroll margin is what covers the scroller's box (#scrollClearance): the browser, scrolling the field
+        // into view as it takes the keyboard, brings the Focus in clear of the band and the Pinned Columns. Not
+        // while an edit is open, when the scroller's padding says it: the two together would clear them twice.
+        this.#write(this.#keyField, 'keyField', 'style', this.#edit === undefined ? `${box.style}; scroll-margin: ${this.#scrollClearance(box.pinned)}` : box.style);
         this.#write(this.#keyField, 'keyField', 'readonly', focus !== undefined && !this.#isEditableCell(focus) ? '' : undefined);
         return this.#keyFieldLayer;
     }
