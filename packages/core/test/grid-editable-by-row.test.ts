@@ -469,7 +469,7 @@ describe('a write that reaches rows the Window does not hold (ADR-0520 section 4
         const { root, answers, view, source } = await remote(listener, all);
         await selectColumn(root, amount);
         paste(root, [['5']]);
-        view.update({ columns: [...columns].reverse(), source, rowHeight: 24, viewportHeight: 480, ...listener.options });
+        view.update({ columns: columns.toReversed(), source, rowHeight: 24, viewportHeight: 480, ...listener.options });
         await painted();
         defined(answers.shift(), 'the gate\'s question')({ rows: all, start: 0, totalCount: 500 });
         await settle();
