@@ -321,15 +321,21 @@ describe('a write over a cell whose row answers no (ADR-0520 section 3)', () => 
 /** Five hundred lines behind a source that answers when the test says, the first forty in the Window. */
 async function remote(listener: ReturnType<typeof heard>, all: readonly Line[], options: Partial<GridOptions<Line>> = {}): Promise<{
     readonly root: HTMLElement; readonly answers: ((page: GridPage<Line>) => void)[]; readonly view: ReturnType<typeof mount<Line>>['view'];
+    readonly failures: ((error: Error) => void)[]; readonly source: ReturnType<typeof GridSource.fetch<Line>>;
 }> {
     const answers: ((page: GridPage<Line>) => void)[] = [];
-    const source = GridSource.fetch<Line>(() => new Promise(resolve => { answers.push(resolve); }), { readAheadRows: 0 });
+    const failures: ((error: Error) => void)[] = [];
+    const source = GridSource.fetch<Line>(() => new Promise((resolve, reject) => {
+        answers.push(resolve);
+        failures.push(reject);
+    }), { readAheadRows: 0 });
     const { root, view } = mount<Line>({ columns, source, rowHeight: 24, viewportHeight: 480, ...listener.options, ...options });
     await painted();
     defined(answers.shift(), 'the first question')({ rows: all.slice(0, 40), start: 0, totalCount: all.length });
     await settle();
     answers.length = 0;
-    return { root, answers, view };
+    failures.length = 0;
+    return { root, answers, view, failures, source };
 }
 
 /** Selects the whole of the column at `x`, from its first row down. */
@@ -419,6 +425,56 @@ describe('a write that reaches rows the Window does not hold (ADR-0520 section 4
         await settle();
         expect([listener.pastes, listener.refusals]).toEqual([[], [{ kind: 'paste', reason: 'targetRowsUnavailable' }]]);
         expect(announced(root)).toBe('Nothing was changed: the rows of the selection could not all be read, to see whether their cells can be edited.');
+    });
+
+    it('CP-35: a read that fails refuses the write as rows that could not be had, and the failure itself still surfaces', async () => {
+        const listener = heard();
+        const { root, failures } = await remote(listener, lines(500, 500));
+        await selectColumn(root, amount);
+        paste(root, [['5']]);
+        const surfaced: unknown[] = [];
+        const hear = (reason: unknown): void => { surfaced.push(reason); };
+        process.on('unhandledRejection', hear);
+        try {
+            defined(failures.shift(), 'the gate\'s question')(new Error('the server is away'));
+            await settle();
+        } finally {
+            process.off('unhandledRejection', hear);
+        }
+        expect([listener.pastes, listener.refusals, root.hasAttribute('data-ex-pending-commit')])
+            .toEqual([[], [{ kind: 'paste', reason: 'targetRowsUnavailable' }], false]);
+        expect(announced(root)).toBe('Nothing was changed: the rows of the selection could not all be read, to see whether their cells can be edited.');
+        // The refusal is the user's; the error is the Consumer's, and is not swallowed for having been said.
+        expect(surfaced.map(reason => (reason instanceof Error ? reason.message : reason))).toEqual(['the server is away']);
+    });
+
+    it('CP-35 / ADR-0011: an order that moved while the rows were out refuses the write as aimed under another order', async () => {
+        const listener = heard();
+        const all = lines(500, 500);
+        const { root, answers, source } = await remote(listener, all);
+        await selectColumn(root, amount);
+        paste(root, [['5']]);
+        // A Sort lands while the gate's question is out: the positions it asked at now name other rows.
+        source.setSorts([{ column: 'Amount', direction: 'descending' }]);
+        await settle();
+        defined(answers.shift(), 'the gate\'s question')({ rows: all, start: 0, totalCount: 500 });
+        await settle();
+        expect([listener.pastes, listener.refusals, root.hasAttribute('data-ex-pending-commit')])
+            .toEqual([[], [{ kind: 'paste', reason: 'orderMoved' }], false]);
+    });
+
+    it('CP-35: columns that moved while the rows were out refuse the write, for the cells it was planned over are no longer those', async () => {
+        const listener = heard();
+        const all = lines(500, 500);
+        const { root, answers, view, source } = await remote(listener, all);
+        await selectColumn(root, amount);
+        paste(root, [['5']]);
+        view.update({ columns: [...columns].reverse(), source, rowHeight: 24, viewportHeight: 480, ...listener.options });
+        await painted();
+        defined(answers.shift(), 'the gate\'s question')({ rows: all, start: 0, totalCount: 500 });
+        await settle();
+        expect([listener.pastes, listener.refusals, root.hasAttribute('data-ex-pending-commit')])
+            .toEqual([[], [{ kind: 'paste', reason: 'targetRowsUnavailable' }], false]);
     });
 
     it('CP-35 / spine 5: more cells to ask than one copy carries refuse the write as too large, and nothing is read', async () => {
