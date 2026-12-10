@@ -8,4 +8,11 @@
     <!-- LangVersion is deliberately not set: net10.0 defaults to C# 14 and the
          compiler ties the language to the target regardless of SDK version (ADR-0022). -->
   </PropertyGroup>
+  <ItemGroup>
+    <!-- GHSA-rqwp-67g9-2w53 (2026-12-10) names Microsoft.Extensions.Validation below 10.0.16, which the floor of
+         ADR-0022, Microsoft.AspNetCore.Components.Web 10.0.0, brings to this repository's own restore. The floor is a
+         minimum an application resolves upward and nothing here ships that package, so this one advisory is
+         suppressed by its id; any other still fails the restore (ADR-0022's note of 2026-12-10). -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-rqwp-67g9-2w53" />
+  </ItemGroup>
 </Project>
