@@ -48,11 +48,18 @@ function typeText(field: HTMLInputElement | HTMLTextAreaElement, text: string): 
     field.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
-/** An ExGrid under `chrome` with the Focus on Notional's first cell and the keyboard on the grid. */
-async function opened(chrome: ExGridChrome<unknown>, host: ContractHost): Promise<{ readonly root: HTMLElement; readonly edits: GridEditIntent<Trade>[] }> {
+/** An ExGrid under `chrome` with the Focus on Notional's first cell and the keyboard on the grid. `answer` is what
+ * `onEdit` answers each Edit Intent with, a promise where the commit is to be pending. */
+async function opened(chrome: ExGridChrome<unknown>, host: ContractHost, answer: (intent: GridEditIntent<Trade>) => void | Promise<void> = () => undefined): Promise<{
+    readonly root: HTMLElement; readonly edits: GridEditIntent<Trade>[];
+}> {
     const edits: GridEditIntent<Trade>[] = [];
     const { container } = render(createElement(ExGrid<Trade>, {
-        columns, rows, rowHeight: 24, viewportHeight: 320, viewportWidth: 720, chrome, onEdit: intent => { edits.push(intent); },
+        columns, rows, rowHeight: 24, viewportHeight: 320, viewportWidth: 720, chrome,
+        onEdit: intent => {
+            edits.push(intent);
+            return answer(intent);
+        },
     }), host);
     const root = container.querySelector('[role=grid]'); // a provider may draw beside it
     if (!(root instanceof HTMLElement)) throw new Error('The grid drew no root.');
@@ -94,6 +101,31 @@ export function cellEditorSlotContract(name: string, chrome: ExGridChrome<unknow
             await settled();
             // The keyboard is back on the grid, which holds it in its own field (ADR-0080).
             expect([edits.map(intent => intent.value), root.querySelector('.ex-editor'), root.contains(active()), active() === field]).toEqual([['125'], null, true, false]);
+        });
+
+        it('ADR-0380 / ADR-0410 section 5: keys held behind a Pending Commit open the Wrapper\'s editor and commit what they typed in it, as they do typed after the answer (issue #574)', async () => {
+            let land: (() => void) | undefined;
+            const failures: unknown[] = [];
+            const failed = (event: PromiseRejectionEvent): void => { failures.push(event.reason); };
+            window.addEventListener('unhandledrejection', failed);
+            try {
+                const { root, edits } = await opened(chrome, host, () => (land === undefined ? new Promise<void>(resolve => { land = resolve; }) : undefined));
+                key('1');
+                await settled();
+                key('Enter');
+                expect(root.getAttribute('data-ex-pending-commit')).not.toBeNull();
+                // Typed while the answer is out, with no wait: the editor the 2 opens is the Wrapper's, rendered after the
+                // key that opened it, and the 5 and the Enter are taken only once it stands.
+                for (const held of ['2', '5', 'Enter']) key(held);
+                expect(edits.length).toBe(1);
+                if (land === undefined) throw new Error('The first commit was not heard.');
+                land();
+                await settled();
+                expect([failures, edits.map(intent => [intent.row.book, intent.value]), root.querySelector('.ex-editor'), root.getAttribute('data-ex-pending-commit')])
+                    .toEqual([[], [['Book-0', '1'], ['Book-1', '25']], null, null]);
+            } finally {
+                window.removeEventListener('unhandledrejection', failed);
+            }
         });
 
         it('ADR-0034: a Reject marks the Wrapper\'s field, which the core\'s message describes, and keeps the keyboard in it', async () => {
