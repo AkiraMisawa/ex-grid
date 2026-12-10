@@ -27,18 +27,32 @@ export interface GridReplaceRequest extends GridFindPattern {
     /** The names among `columns` the grid declares Editable (ADR-0035): a write may land only there. A
      * match in any other column refuses the whole Replace All, naming the cell. */
     readonly editableColumns: readonly string[];
+    /** The names among `editableColumns` whose `editable` asks the row (ADR-0520 section 5): a write may land
+     * in a cell of one only where its row answers yes, which whoever performs the Replace All asks. A match
+     * whose row answers no refuses the whole Replace All, naming the cell. Absent: no column asks the row. */
+    readonly rowEditableColumns?: readonly string[] | undefined;
     /** The order the scope's positions were read in (ADR-0011). */
     readonly rowSequenceVersion: number;
 }
 
+/** A column as a Replace All reads it for whether a cell takes a write (ADR-0520 section 5): its name and its
+ * `editable`, as a grid's column declares them. The columns handed to the grid are these. */
+export interface EditableDeclaration<Row> {
+    /** The column's name. */
+    readonly name: string;
+    /** The column's `editable`: true, false or absent, or a function of the row. */
+    readonly editable?: boolean | ((row: Row) => boolean);
+}
+
 /** One match a Replace could not write, by its place: a row in the order the request was read in and a
- * column name, and why in the Consumer's words, or `undefined` where the column is not Editable. */
+ * column name, and why in the Consumer's words, or `undefined` where the cell is not Editable. */
 export interface GridReplaceRefusedCell {
     /** The row's position in the order the request was read in. */
     readonly row: number;
     /** The column's name. */
     readonly column: string;
-    /** Why, in the Consumer's words, or `undefined` where the column is not Editable. */
+    /** Why, in the Consumer's words, or `undefined` where the cell is not Editable: its column is not, or its
+     * column asks the row and the row answers no (ADR-0520). */
     readonly message: string | undefined;
 }
 
@@ -132,6 +146,12 @@ function replacerOf(pattern: GridFindPattern, replacement: string): (entry: stri
  * column even once one has refused, so the refusal names them all, and nothing it returns is applied
  * then. A write that returns the row it was handed is refused by name: a change made in place does not
  * reach the screen (ADR-0003).
+ *
+ * `editable` answers whether a cell takes a write, for the columns the request names in `rowEditableColumns`
+ * (ADR-0520 section 5): the row as read and the column's name. It is asked of every match in such a column, and
+ * one whose row answers no refuses the Replace All with the others. A match in such a column with no `editable`
+ * given throws: writing it would ignore the column's declaration, and refusing it would say a cell cannot be
+ * edited that perhaps can.
  */
 export function planReplace<Row>(
     rows: readonly Row[],
@@ -139,6 +159,7 @@ export function planReplace<Row>(
     request: GridReplaceRequest,
     entryOf: (column: string) => ((row: Row) => string) | undefined,
     write: (row: Row, column: string, text: string) => GridReplaceWrite<Row>,
+    editable?: (row: Row, column: string) => boolean,
 ): GridReplaceAnswer<Row> {
     const nothing = (): GridReplaceAnswer<Row> => Object.freeze({ result: replacedCells(0, rowSequenceVersion), changes: Object.freeze([]) });
     if (request.rowSequenceVersion !== rowSequenceVersion || request.text === '' || rows.length === 0 || request.columns.length === 0) {
@@ -146,7 +167,8 @@ export function planReplace<Row>(
     }
     const replaced = replacerOf(patternOf(request), request.replacement);
     const entries = request.columns.map(entryOf);
-    const editable = request.columns.map(name => request.editableColumns.includes(name));
+    const takesWrites = request.columns.map(name => request.editableColumns.includes(name));
+    const asksRow = request.columns.map(name => request.rowEditableColumns?.includes(name) === true);
     const refused: GridReplaceRefusedCell[] = [];
     const changes: GridReplacedRow<Row>[] = [];
     let count = 0;
@@ -159,9 +181,24 @@ export function planReplace<Row>(
             const text = replaced(entry(before));
             if (text === undefined) return;
             const name = itemAt(request.columns, column);
-            if (!itemAt(editable, column)) {
+            if (!itemAt(takesWrites, column)) {
                 refused.push({ row, column: name, message: undefined });
                 return;
+            }
+            if (itemAt(asksRow, column)) {
+                if (editable === undefined) {
+                    throw new TypeError(`Column '${name}' asks the row whether a cell takes a write, and this Replace All was planned without `
+                        + 'that answer: hand GridSource.from\'s replace the grid\'s columns (ADR-0520).');
+                }
+                // Asked of the row as read, as the match is.
+                const answer: unknown = editable(before, name);
+                if (typeof answer !== 'boolean') {
+                    throw new TypeError(`Column '${name}': editable answers true or false for a row, not ${typeof answer} (ADR-0520).`);
+                }
+                if (!answer) {
+                    refused.push({ row, column: name, message: undefined });
+                    return;
+                }
             }
             const written = write(current, name, text);
             if ('refusal' in written) {

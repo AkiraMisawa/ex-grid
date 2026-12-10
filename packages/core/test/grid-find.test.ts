@@ -541,7 +541,7 @@ describe('Replace (ADR-0332 §2 and §3)', () => {
         press(root, 'button.ex-find-replace-all');
         expect(requests).toEqual([{
             text: 'novak', matchCase: false, wholeCell: false, replacement: 'Rossi', scope: undefined,
-            columns: ['Book', 'Trader', 'Notional'], editableColumns: ['Trader', 'Notional'], rowSequenceVersion: 0,
+            columns: ['Book', 'Trader', 'Notional'], editableColumns: ['Trader', 'Notional'], rowEditableColumns: [], rowSequenceVersion: 0,
         }]);
         await settle();
         expect(root.getAttribute('data-ex-settled')).toBeNull();

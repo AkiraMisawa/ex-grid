@@ -49,6 +49,8 @@ public static class RefusalLabelIds
         PasteRefusalReason.SourceChanged => PasteSourceChanged,
         PasteRefusalReason.Unreadable => PasteUnreadable,
         PasteRefusalReason.Cancelled => PasteCancelled,
+        PasteRefusalReason.TargetCellNotEditable => PasteTargetCellNotEditable,
+        PasteRefusalReason.TargetRowsUnavailable => PasteTargetRowsUnavailable,
         _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "A paste refusal with no words: every reason has an id (ADR-0203)."),
     };
 
@@ -101,6 +103,18 @@ public static class RefusalLabelIds
     /// and say to select cells only in columns that can be edited — a target of another shape over the
     /// same columns would be refused the same way (ADR-0035).</summary>
     public const string PasteTargetNotEditable = "refused-paste-target-not-editable";
+
+    /// <summary><see cref="PasteRefusalReason.TargetCellNotEditable"/>: the words name the cell that refused,
+    /// by its column (<see cref="ColumnPlaceholder"/>) and its row's number in the order shown
+    /// (<see cref="RowPlaceholder"/>), and say to select only cells that can be edited (ADR-0520).</summary>
+    public const string PasteTargetCellNotEditable = "refused-paste-target-cell-not-editable";
+
+    /// <summary><see cref="PasteRefusalReason.TargetRowsUnavailable"/>.</summary>
+    public const string PasteTargetRowsUnavailable = "refused-paste-target-rows-unavailable";
+
+    /// <summary>Where the words for <see cref="PasteTargetCellNotEditable"/> name the row of the cell that
+    /// refused: its number in the order shown, counted from 1, is written in its place (ADR-0520).</summary>
+    public const string RowPlaceholder = "{row}";
 
     /// <summary><see cref="PasteRefusalReason.TooLarge"/>.</summary>
     public const string PasteTooLarge = "refused-paste-too-large";

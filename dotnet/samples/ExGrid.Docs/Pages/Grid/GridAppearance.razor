@@ -327,6 +327,15 @@
             the field to fill it with none of its own.
         </p>
         <p>
+            A menu, a panel and the Cell Editor take the keyboard as they open, and React renders them a moment after
+            the key that opened them. The grid holds every input made after that key until they are rendered, so the
+            next key lands in the part and never on what stood there before it. That matters most for keys typed while a
+            commit's answer is still out (<a href="exgrid/editing#validation">a verdict may come later</a>): they are
+            taken one after another once the answer comes, and a key that opens your editor is followed by the next
+            only once your field stands, as it is when typed by hand. There is nothing to write for this. An event your
+            own script dispatches in the same task as the key that opened the part waits for that render too.
+        </p>
+        <p>
             The Formula Bar's two fields are slots too. <code>formulaBarText</code> draws one text field in the bar's
             box, from <code>useFormulaBarText(context)</code>: hand it the hook's <code>field</code> ref, and no
             <code>value</code>. The grid writes the Focus cell's text into it, names it and makes it read only where the

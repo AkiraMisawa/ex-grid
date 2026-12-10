@@ -127,12 +127,22 @@ public class RefusalWordsTests
         Assert.DoesNotContain("shape", words);
     }
 
-    [Fact] // ADR-0203: only the words for a target that is not editable name a column
-    public void Only_the_editability_refusal_holds_the_column_placeholder()
+    [Fact] // ADR-0203, ADR-0520: only the words for a target that is not editable name a column, and only a cell's name its row
+    public void Only_the_editability_refusals_hold_the_column_placeholder_and_only_a_cells_holds_the_rows()
     {
-        var naming = EveryId().Where(id => BuiltInCommandLabels.For(id).Contains(RefusalLabelIds.ColumnPlaceholder)).ToList();
+        var namingColumn = EveryId().Where(id => BuiltInCommandLabels.For(id).Contains(RefusalLabelIds.ColumnPlaceholder)).ToList();
+        var namingRow = EveryId().Where(id => BuiltInCommandLabels.For(id).Contains(RefusalLabelIds.RowPlaceholder)).ToList();
 
-        Assert.Equal([RefusalLabelIds.PasteTargetNotEditable], naming);
+        Assert.Equal([RefusalLabelIds.PasteTargetNotEditable, RefusalLabelIds.PasteTargetCellNotEditable], namingColumn);
+        Assert.Equal([RefusalLabelIds.PasteTargetCellNotEditable], namingRow);
+    }
+
+    [Fact] // ADR-0520 section 3: a cell that is not Editable is named by its column and its row, and the words say what to select
+    public void A_target_cell_that_is_not_editable_names_the_cell_and_says_what_to_select()
+    {
+        var words = BuiltInCommandLabels.For(RefusalLabelIds.For(PasteRefusalReason.TargetCellNotEditable));
+
+        Assert.Equal("Nothing was changed: {column} cannot be edited in row {row}. Select only cells that can be edited.", words);
     }
 
     [Theory] // ADR-0203: the words a refusal is said in are keyed by its reason, the same id from either way of asking

@@ -78,6 +78,7 @@ public static class BuiltInCommandLabels
             + FindPanelLabelIds.ReasonPlaceholder + ".",
         FindPanelLabelIds.ReplaceRefusedMore => "And " + FindPanelLabelIds.CountPlaceholder + " more.",
         FindPanelLabelIds.NotEditable => "this column cannot be edited",
+        FindPanelLabelIds.CellNotEditable => "this cell cannot be edited",
         FindPanelLabelIds.FindAll => "Find All",
         FindPanelLabelIds.FindAllList => "Matches",
         FindPanelLabelIds.FindAllFound => FindPanelLabelIds.CountPlaceholder + " cells found",
@@ -101,6 +102,11 @@ public static class BuiltInCommandLabels
         RefusalLabelIds.PasteTargetNotEditable =>
             "Nothing was changed: the selection covers " + RefusalLabelIds.ColumnPlaceholder
             + ", which cannot be edited. Select cells only in columns that can be edited.",
+        RefusalLabelIds.PasteTargetCellNotEditable =>
+            "Nothing was changed: " + RefusalLabelIds.ColumnPlaceholder + " cannot be edited in row " + RefusalLabelIds.RowPlaceholder
+            + ". Select only cells that can be edited.",
+        RefusalLabelIds.PasteTargetRowsUnavailable =>
+            "Nothing was changed: the rows of the selection could not all be read, to see whether their cells can be edited.",
         RefusalLabelIds.PasteTooLarge => "Nothing was changed: that is more than the grid reads at once. Use a smaller block.",
         RefusalLabelIds.PasteUnreadable => "Nothing was pasted: the clipboard could not be read. Paste again.",
         RefusalLabelIds.PasteCancelled => "Nothing was pasted: the paste was cancelled.",

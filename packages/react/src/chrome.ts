@@ -48,6 +48,11 @@ export interface ExGridChrome<Row> {
     readonly editorCompletion?: (context: GridEditorCompletionSlotContext) => ReactNode;
 }
 
+// The slots whose contents take the keyboard as they are mounted: the inputs made after such a mount wait for the
+// contents' render (ADR-0410 section 5), as they wait for a Razor Chrome's. The Formula Bar's fields stand without
+// taking it, and the rest show only.
+const keyboardSlots: ReadonlySet<string> = new Set(['columnMenu', 'contextMenu', 'filterPanel', 'findPanel', 'cellEditor']);
+
 /** The mount functions made for an ExGrid's render functions, by slot: one handed again is mounted by the same. */
 export type ChromeMountsMade = Map<string, {
     readonly render: unknown; readonly portals: GridPortals; readonly mount: (slot: HTMLElement, context: unknown) => () => void;
@@ -57,9 +62,12 @@ export type ChromeMountsMade = Map<string, {
  * through the ExGrid's portals (ADR-0350 section 9). A render function handed again in another `chrome` keeps the
  * mount function `made` holds for it, so a part the core keeps standing, the Formula Bar's fields, is not drawn again.
  * Which slots there are is the core's to check, as it checks a mount function handed it directly; a render function
- * that is not a function is named here, in React's terms. Exported for the family's Framework Adapters, whose products
- * hand ExGrid's Chrome on to the grids they draw, not for a Consumer. */
-export function chromeMounts<Row>(given: ExGridChrome<Row> | undefined, portals: GridPortals, made: ChromeMountsMade): GridChrome<Row> | undefined {
+ * that is not a function is named here, in React's terms. The contents of a menu, a panel and the Cell Editor take
+ * the keyboard as they are mounted, and hold the inputs made after it until they are rendered
+ * ({@link GridPortals.mount}); `alsoTakeKeyboard` names the slots of a product's own that do, a Sheet's Format Cells.
+ * Exported for the family's Framework Adapters, whose products hand ExGrid's Chrome on to the grids they draw, not for
+ * a Consumer. */
+export function chromeMounts<Row>(given: ExGridChrome<Row> | undefined, portals: GridPortals, made: ChromeMountsMade, alsoTakeKeyboard: readonly string[] = []): GridChrome<Row> | undefined {
     // Checked as a script may hand it, whatever its type says.
     const chrome: unknown = given;
     if (chrome === undefined) return undefined;
@@ -75,7 +83,7 @@ export function chromeMounts<Row>(given: ExGridChrome<Row> | undefined, portals:
             // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the core hands each slot's mount that slot's context, the one its render function takes
             const node = Reflect.apply(render, undefined, [context]) as ReactNode;
             return node;
-        });
+        }, keyboardSlots.has(name) || alsoTakeKeyboard.includes(name));
         made.set(name, { render, portals, mount });
         return [name, mount];
     }));

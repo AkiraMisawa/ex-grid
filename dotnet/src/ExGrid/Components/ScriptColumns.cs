@@ -44,6 +44,9 @@ internal static class ScriptColumns
             json.WritePropertyName("width");
             WriteWidth(json, column.Width);
             json.WriteBoolean("editable", column.Editable);
+            // Each row carries the columns that answer no for it, as it carries its Cell States (ADR-0520 section 6).
+            if (column.EditableWhen is not null)
+                json.WriteBoolean("editableByRow", true);
             json.WriteString("align", ScriptJson.Camel(column.Align));
             json.WriteString("headerAlign", ScriptJson.Camel(column.HeaderAlign));
             json.WriteString("filterUi", ScriptJson.Camel(column.FilterUi));

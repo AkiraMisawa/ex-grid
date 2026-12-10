@@ -494,7 +494,7 @@ public sealed class InMemoryGridSource<TRow> : IGridSource<TRow>, IBindsToOneCir
 
     /// <summary>
     /// The reference Replace All (ADR-0332 §3), for the grid's <c>OnReplace</c>:
-    /// <see cref="Finding.GridReplace.Plan{TRow}"/> over the current result, and, when every match can
+    /// <see cref="Finding.GridReplace.Plan{TRow}(System.Collections.Generic.IReadOnlyList{TRow}, int, Finding.GridReplaceRequest, System.Func{string, System.Func{TRow, string}}, System.Func{TRow, string, string, Finding.GridReplaceWrite{TRow}}, System.Func{TRow, string, bool})"/> over the current result, and, when every match can
     /// be written, the rewritten rows applied as one change — one requery, one move of the Row
     /// Sequence Version at most, the user's own write under a Row Key as <see cref="ReplaceRow"/> is.
     /// When any match cannot be written, nothing is applied and the answer names every such cell. A
@@ -514,7 +514,43 @@ public sealed class InMemoryGridSource<TRow> : IGridSource<TRow>, IBindsToOneCir
     public Finding.GridReplaceAnswer<TRow> Replace(
         Finding.GridReplaceRequest request,
         Func<TRow, string, string, Finding.GridReplaceWrite<TRow>> write,
-        Func<TRow, string, string?>? entryOf = null)
+        Func<TRow, string, string?>? entryOf = null) =>
+        Replace(request, write, entryOf, editable: null);
+
+    /// <summary>
+    /// <see cref="Replace(Finding.GridReplaceRequest, Func{TRow, string, string, Finding.GridReplaceWrite{TRow}}, Func{TRow, string, string}?)"/>
+    /// for a grid some column of which asks the row whether a cell takes a write (ADR-0520 section 5): the
+    /// grid's columns are read for each one's <see cref="GridColumn{TRow}.EditableWhen"/>, by its name. A
+    /// match whose row answers no refuses the whole Replace All, naming the cell.
+    /// </summary>
+    /// <param name="request">The grid's Replace Request.</param>
+    /// <param name="write">Your write of one cell, as the other overload's.</param>
+    /// <param name="entryOf">The entry a cell's editor opens with, or null for the default.</param>
+    /// <param name="editableColumns">The columns you gave the grid.</param>
+    public Finding.GridReplaceAnswer<TRow> Replace(
+        Finding.GridReplaceRequest request,
+        Func<TRow, string, string, Finding.GridReplaceWrite<TRow>> write,
+        Func<TRow, string, string?>? entryOf,
+        IReadOnlyList<GridColumn<TRow>> editableColumns)
+    {
+        ArgumentNullException.ThrowIfNull(editableColumns);
+        return Replace(request, write, entryOf, (row, name) =>
+        {
+            foreach (var column in editableColumns)
+            {
+                if (column.Name == name)
+                    return column.Editable && (column.EditableWhen is not { } editableWhen || editableWhen(row));
+            }
+            throw new ArgumentException(
+                $"Column '{name}' is not among the columns Replace was given: they are the columns the grid holds (ADR-0520).", nameof(editableColumns));
+        });
+    }
+
+    private Finding.GridReplaceAnswer<TRow> Replace(
+        Finding.GridReplaceRequest request,
+        Func<TRow, string, string, Finding.GridReplaceWrite<TRow>> write,
+        Func<TRow, string, string?>? entryOf,
+        Func<TRow, string, bool>? editable)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(write);
@@ -538,7 +574,7 @@ public sealed class InMemoryGridSource<TRow> : IGridSource<TRow>, IBindsToOneCir
                 return entryOf is null ? column.EntryOf : row => entryOf(row, name) ?? column.EntryOf(row);
             }
             return null;
-        }, write);
+        }, write, editable);
         // A row changed under the plan, by a change taken in while the Consumer's write planned:
         // nothing is applied, and the answer is under no version the request was read in, which the
         // grid refuses as the order having moved rather than write over the newer row.

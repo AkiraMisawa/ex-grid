@@ -49,6 +49,9 @@ internal sealed class ScriptRows<TRow>
         public bool? Formatted { get; set; }
         /// <summary>Whether the message's columns tone any value, read once for all its rows.</summary>
         public bool? Toned { get; set; }
+        /// <summary>Whether any of the message's columns asks the row if a cell takes a write, read once for all its
+        /// rows (ADR-0520).</summary>
+        public bool? AsksRow { get; set; }
     }
 
     /// <summary>How many rows are kept, for the tests.</summary>
@@ -131,6 +134,10 @@ internal sealed class ScriptRows<TRow>
             ScriptValues.Write(json, values[c], columns[c].Name);
         }
         json.WriteEndArray();
+        // Read of the row alone, so it crosses with the row's values, and a row named by its id keeps it (ADR-0520).
+        message.AsksRow ??= columns.Any(column => column.EditableWhen is not null);
+        if (message.AsksRow.Value)
+            WriteNotEditable(json, row, columns);
         message.Formatted ??= ScriptColumns.AnyFormatted(columns);
         if (message.Formatted.Value)
         {
@@ -170,6 +177,24 @@ internal sealed class ScriptRows<TRow>
             json.WritePropertyName("p");
             json.WriteRawValue(tableRow(row));
         }
+    }
+
+    // The columns, by their place, whose EditableWhen answers no for the row (ADR-0520 section 6): left out where
+    // every one that asks answers yes.
+    private static void WriteNotEditable(Utf8JsonWriter json, TRow row, IReadOnlyList<GridColumn<TRow>> columns)
+    {
+        var any = false;
+        for (var c = 0; c < columns.Count; c++)
+        {
+            if (columns[c].EditableWhen is not { } editableWhen || editableWhen(row))
+                continue;
+            if (!any)
+                json.WriteStartArray("n");
+            any = true;
+            json.WriteNumberValue(c);
+        }
+        if (any)
+            json.WriteEndArray();
     }
 
     // Left out where every cell is Normal, as the grid paints a row the Consumer answers nothing for.

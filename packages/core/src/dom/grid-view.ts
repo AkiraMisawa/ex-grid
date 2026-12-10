@@ -12,10 +12,12 @@ import { isA } from './any-window';
 import { showCaret } from './caret-shown';
 import { AutoWidth } from '../columns/auto-width';
 import { assembleCopy, checkedCopyAnswer, fieldCopyFlavours, type CopyFlavours, type GridCopyAnswer, type GridCopyRequest } from '../clipboard/clipboard-data';
-import { defaultCellCap, pasteShape, planCopy, planFill, planPaste, type CopyPlan, type FillPlan } from '../clipboard/clipboard-rules';
+import { firstCellNotEditable, targetRowsToAsk } from '../clipboard/cell-editable';
+import { defaultCellCap, pasteShape, planCopy, planFill, planPaste, type CopyPlan, type FillPlan, type PastePlan } from '../clipboard/clipboard-rules';
 import { GridClearIntent } from '../clipboard/clear-intent';
 import {
     actionWithheldRefusalId, columnPlaceholder, commitCancelledId, copyRefusalLabelIds, errorStepMovedId, errorStepNoneId, heldInputLostId, pasteRefusalLabelIds, pasteUnderWayId, replaceCellChangedId, rowCommandRefusalId,
+    rowPlaceholder,
     shapeMismatchMaySpillLabelId,
 } from '../chrome/refusal-words';
 import { builtInCommandLabel } from '../chrome/command-labels';
@@ -72,7 +74,7 @@ import { edgeBandRowsPerTick } from '../selection/edge-band';
 import { HeldSelection } from '../selection/held';
 import { bottomRow, boundingRange, fromCorners, rangeCellCount, rangeContains, rightColumn, sameRange as sameSelectionRange, selectionRange, spansEveryColumn, spansEveryRow, type SelectionRange } from '../selection/range';
 import { GridFillIntent } from '../selection/fill-intent';
-import { fillExtensionFor, fillHandleCorner, fillHandleRange, planHandleFill, type FillHandleCorner } from '../selection/fill-rules';
+import { fillExtensionFor, fillHandleCorner, fillHandleRange, planHandleFill, type FillExtension, type FillHandleCorner } from '../selection/fill-rules';
 import { gripCursor, gripResizes, type ReferenceGripKind } from '../paint/selection-styles';
 import { Selection, type EdgeAnswer, type GridSelection } from '../selection/selection';
 import { nextSort } from '../query/sort';
@@ -1434,8 +1436,9 @@ interface PendingCommit<Row> {
     readonly edit: OpenEdit<Row> | undefined;
     /** The verdict's answer, before any intent was raised, or the Consumer's to one. The rows or columns handed over
      * under the latter are the commit's own doing, as they are while a handler runs (ADR-0142), so they do not take
-     * its editor away. */
-    readonly phase: 'verdict' | 'intent' | 'work' | 'step';
+     * its editor away. `rows` is a write waiting for the rows of its target that the Window does not hold, to ask
+     * them whether their cells are Editable (ADR-0520 section 4): no intent is raised yet. */
+    readonly phase: 'verdict' | 'intent' | 'work' | 'step' | 'rows';
     /** The input whose handler made the commit, taken again once it lands: its gesture keeps its meaning. */
     readonly trigger: HeldInput | undefined;
     /** The inputs made meanwhile, in the order they were made. */
@@ -4913,13 +4916,15 @@ export class GridView<Row> {
         return this.#editHeard !== undefined && this.#columns.some(({ editable }) => editable);
     }
 
-    // A cell an edit may open on: its column Editable and its row in hand, never mid-fling (ADR-0035).
+    // A cell an edit may open on: its column Editable and its row in hand, never mid-fling (ADR-0035), and, where
+    // the column asks the row, the row answering yes (ADR-0520).
     #isEditableCell(at: CellPosition): boolean {
-        if (this.#editHeard === undefined || at.column < 0 || at.column >= this.#columns.length || !itemAt(this.#columns, at.column).editable) {
-            return false;
-        }
+        if (this.#editHeard === undefined || at.column < 0 || at.column >= this.#columns.length) return false;
+        const column = itemAt(this.#columns, at.column);
+        if (!column.editable) return false;
         const slice = at.row - this.#state.windowStart;
-        return slice >= 0 && slice < this.#state.window.length && !this.#placeholderMode;
+        if (slice < 0 || slice >= this.#state.window.length || this.#placeholderMode) return false;
+        return column.editableOf === undefined || column.editableOf(itemAt(this.#state.window, slice));
     }
 
     // The row the Window holds at a position, or none.
@@ -5253,8 +5258,14 @@ export class GridView<Row> {
             this.#endEdit('columnNoLongerEditable');
             return true;
         }
-        const text = this.#committedText(edit);
         const { row } = landing;
+        // The row is asked again too, as it stands where the commit lands: another version of it may have come
+        // in under the editor, and one that answers no takes no write (ADR-0520 section 2).
+        if (column.editableOf !== undefined && !column.editableOf(row)) {
+            this.#endEdit('cellNoLongerEditable');
+            return true;
+        }
+        const text = this.#committedText(edit);
         const controller = judged?.controller ?? new AbortController();
         // The Consumer's judgement, at the one moment a veto is still possible (ADR-0034), now or later (ADR-0380).
         const verdict = judged?.verdict ?? this.#verdictOf(column, row, text, controller,
@@ -6320,7 +6331,8 @@ export class GridView<Row> {
     // every cell, judged by the paste's gate over the whole Selection, not the one cell the editor opened on.
     // A refusal judges the operation and never the text, so the editor stays with the typing in it. `judged` is a
     // verdict answered later (ADR-0380): the gate is passed again, and the verdict not asked again.
-    #commitFill(edit: OpenEdit<Row>, judged?: { readonly verdict: EditVerdict; readonly controller: AbortController }): void {
+    // `asked` says the target's rows have answered for their cells (ADR-0520): they are not asked again.
+    #commitFill(edit: OpenEdit<Row>, judged?: { readonly verdict: EditVerdict; readonly controller: AbortController }, asked = false): void {
         if (this.#pending !== undefined) return;
         this.#source.publishGathered?.();
         this.#reconcileSelection();
@@ -6341,18 +6353,27 @@ export class GridView<Row> {
             this.#refuse({ kind: 'paste', reason: decision.reason }, decision.reason === 'targetNotEditable' ? decision.column : undefined);
             return;
         }
+        const column = itemAt(columns, edit.cell.column);
+        const name = column.column.name;
+        // The cells the fill would write are asked by their rows before the value is judged: a Refusal judges the
+        // operation, and leaves the editor with its typing as the column's does (ADR-0035, ADR-0520). Rows beyond
+        // the Window are read first, and the gate is passed again once they are in.
+        if (!asked) {
+            this.#askTarget(decision.plan.targets, edit, () => {
+                if (this.#edit === edit) this.#commitFill(edit, judged, true);
+            }, () => { this.#commitCancelled(edit, name); });
+            return;
+        }
         const text = this.#committedText(edit);
         // The verdict judges the value, once, against the row the editor opened on, as the Window holds it now
         // or, gone from it, as it opened: a fill's targets may lie outside the Window, with no row to pass for
         // most of them (ADR-0034's fill carve-out), and a fill is never left unjudged. The other rows are the
         // Consumer's to judge in onPaste (ADR-0380 section 4).
-        const column = itemAt(columns, edit.cell.column);
-        const name = column.column.name;
         const controller = judged?.controller ?? new AbortController();
         const held = this.#rowAt(edit.cell.row);
         const verdict = judged?.verdict ?? this.#verdictOf(column, held === undefined ? edit.openedOn : held.row, text, controller,
             { edit, cancelled: () => { this.#commitCancelled(edit, name); } }, false, answered => {
-                if (this.#edit === edit) this.#commitFill(edit, { verdict: answered, controller });
+                if (this.#edit === edit) this.#commitFill(edit, { verdict: answered, controller }, true);
                 return false;
             });
         if (verdict === undefined) return;
@@ -8048,6 +8069,85 @@ export class GridView<Row> {
         return undefined;
     }
 
+    // The last test of a write's gate (ADR-0520 sections 3 and 4): the cells of its planned target in the columns
+    // whose `editable` asks the row. `then` raises the write, and runs at once where no column of the target asks, or
+    // where the Window holds every row to ask and each answers yes. Rows beyond the Window are read from the source
+    // first, as a copy reads them (ADR-0005), and the write is pending meanwhile (ADR-0380 section 3): the inputs made
+    // behind it wait, and an Escape cancels it, said by `cancelled`. A cell whose row answers no refuses the write
+    // whole and is named; so do more cells to ask than a copy carries, and rows that could not all be had. `then`
+    // does not run for a write refused here.
+    #askTarget(targets: readonly SelectionRange[], edit: OpenEdit<Row> | undefined, then: () => void, cancelled?: () => void): void {
+        const columns = this.#columns;
+        const ask = targetRowsToAsk(targets, column => itemAt(columns, column).editableOf !== undefined);
+        if (ask.runs.length === 0) {
+            then();
+            return;
+        }
+        if (ask.cellCount > this.#copyCellCap) {
+            this.#refuse({ kind: 'paste', reason: 'tooLarge' });
+            return;
+        }
+        const judged = (rowAt: (row: number) => Row): boolean => {
+            const cell = firstCellNotEditable(targets, column => itemAt(columns, column).editableOf, rowAt);
+            if (cell === undefined) return true;
+            this.#refuse({ kind: 'paste', reason: 'targetCellNotEditable' }, cell.column, cell.row);
+            return false;
+        };
+        const { window, windowStart } = this.#state;
+        const holds = ({ start, count }: RowRange): boolean => start >= windowStart && start + count <= windowStart + window.length;
+        if (ask.runs.every(holds)) {
+            if (judged(row => itemAt(window, row - windowStart))) then();
+            return;
+        }
+        const source = this.#source;
+        const version = this.#sequence();
+        const controller = new AbortController();
+        const reading = Promise.all(ask.runs.map(async run => (holds(run)
+            ? window.slice(run.start - windowStart, run.start - windowStart + run.count)
+            : source.rows(run, controller.signal))));
+        this.#pend(reading, {
+            controller, edit, phase: 'rows',
+            cancelled: cancelled ?? ((): void => { this.#refuse({ kind: 'paste', reason: 'cancelled' }); }),
+        }, false, answers => {
+            // Judged on the newest rows the source holds, as the gesture was (ADR-0142 D5): what moved while the rows
+            // were out makes them, and the positions they were asked at, someone else's (ADR-0011).
+            this.#source.publishGathered?.();
+            if (source !== this.#source) {
+                this.#refuse({ kind: 'paste', reason: 'sourceChanged' });
+                return false;
+            }
+            if (version !== this.#sequence()) {
+                this.#refuse({ kind: 'paste', reason: 'orderMoved' });
+                return false;
+            }
+            const rows = new Map<number, Row>();
+            let short = columns !== this.#columns;
+            ask.runs.forEach((run, index) => {
+                const answered = itemAt(answers, index);
+                if (answered.length < run.count) short = true;
+                else for (let offset = 0; offset < run.count; offset++) rows.set(run.start + offset, itemAt(answered, offset));
+            });
+            // A run that came back short is not the whole target, and a row not asked is never read as a yes.
+            if (short) {
+                this.#refuse({ kind: 'paste', reason: 'targetRowsUnavailable' });
+                return false;
+            }
+            if (!judged(row => this.#askedRow(rows, row))) return false;
+            then();
+            return true;
+        }, () => {
+            // Said, and the failure itself left to surface: the refusal is the user's, the error the Consumer's.
+            this.#refuse({ kind: 'paste', reason: 'targetRowsUnavailable' });
+        });
+    }
+
+    // A row read for a write's gate, by its position. A Consumer's row may be any value, `undefined` among them, so
+    // the position is what is checked.
+    #askedRow(rows: ReadonlyMap<number, Row>, row: number): Row {
+        if (!rows.has(row)) throw new Error(`Internal: row ${row} was not read for the write's gate.`);
+        return rows.get(row) as Row; // oxlint-disable-line typescript/no-unsafe-type-assertion -- the position was checked above
+    }
+
     // Delete (ADR-0054): one Clear Intent over the whole Selection, judged by the paste's gate as a 1×1 block,
     // so only the empty Selection and the Editable declaration can refuse it, in ADR-0035's order. No verdict
     // runs: there is no value to judge.
@@ -8060,17 +8160,26 @@ export class GridView<Row> {
             this.#refuse({ kind: 'paste', reason: decision.reason }, decision.reason === 'targetNotEditable' ? decision.column : undefined);
             return;
         }
-        this.#supersedeFill();
-        const written = this.#noteUserWrite(decision.plan.targets);
-        let returned = false;
-        try {
-            heard(new GridClearIntent(decision.plan.targets, this.#handedVersion()));
-            returned = true;
-        } finally {
-            // What the source gathered while the Consumer wrote is put out as its handler returns (D5).
-            this.#source.publishGathered?.();
-            this.#userWriteAnswered(written, !returned);
-        }
+        const { targets } = decision.plan;
+        this.#askTarget(targets, undefined, () => {
+            // Asked again once the rows are in: a Consumer that stopped hearing a clear meanwhile takes none.
+            const hears = this.#clearHeard;
+            if (hears === undefined) {
+                this.#refuse({ kind: 'paste', reason: 'cancelled' });
+                return;
+            }
+            this.#supersedeFill();
+            const written = this.#noteUserWrite(targets);
+            let returned = false;
+            try {
+                hears(new GridClearIntent(targets, this.#handedVersion()));
+                returned = true;
+            } finally {
+                // What the source gathered while the Consumer wrote is put out as its handler returns (D5).
+                this.#source.publishGathered?.();
+                this.#userWriteAnswered(written, !returned);
+            }
+        });
     }
 
     // Ctrl+D and Ctrl+R (ADR-0035): the source row or column read in its raw, locale-free form, never the
@@ -8087,6 +8196,18 @@ export class GridView<Row> {
             return;
         }
         const { plan } = decision;
+        // The cells written are asked, never the cells read: the source may hold ones that take no write (ADR-0520).
+        this.#askTarget(plan.paste.targets, undefined, () => { this.#fillPlanned(plan); });
+    }
+
+    // A fill key's plan, its target judged: the source read, from the Window or the source, and the intent raised.
+    #fillPlanned(plan: FillPlan): void {
+        const heard = this.#pasteHeard;
+        // Nobody hears a paste any more: the fill has nowhere to go, and says so.
+        if (heard === undefined) {
+            this.#refuse({ kind: 'paste', reason: 'cancelled' });
+            return;
+        }
         const { topRow, rowCount } = plan.source;
         const { window, windowStart } = this.#state;
         this.#supersedeFill();
@@ -9204,13 +9325,18 @@ export class GridView<Row> {
         }
         const resolved = itemAt(this.#columns, cell.column);
         const name = resolved.column.name;
-        const refused = (reason: string | undefined): void => {
-            this.#refuseReplace([{ rowNumber: cell.row + 1, column: headerOf(resolved), reason }]);
+        const refused = (reason: string | undefined, byRow = false): void => {
+            this.#refuseReplace([{ rowNumber: cell.row + 1, column: headerOf(resolved), reason, byRow }]);
         };
         // With nobody hearing the write, it is refused and said, never a step that looks like it wrote.
         const heard = this.#editHeard;
         if (!resolved.editable || heard === undefined) {
             refused(undefined);
+            return;
+        }
+        // A cell whose row answers no takes no write, and is said as the cell (ADR-0520 section 5).
+        if (resolved.editableOf !== undefined && !resolved.editableOf(holding.row)) {
+            refused(undefined, true);
             return;
         }
         const controller = new AbortController();
@@ -9291,6 +9417,7 @@ export class GridView<Row> {
             scope: !selection.isEmpty && selection.cellCount > 1 ? selection.ranges : undefined,
             columns: Object.freeze(this.#columns.map(({ column }) => column.name)),
             editableColumns: Object.freeze(this.#columns.filter(({ editable }) => editable).map(({ column }) => column.name)),
+            rowEditableColumns: Object.freeze(this.#columns.filter(({ editableOf }) => editableOf !== undefined).map(({ column }) => column.name)),
             rowSequenceVersion: this.#state.rowSequenceVersion,
         });
         const source = this.#source;
@@ -9369,7 +9496,11 @@ export class GridView<Row> {
                         + `about the columns [${request.columns.join(', ')}] of a result of ${this.#totalRows} rows (ADR-0332).`);
                 }
                 const now = index < this.#columns.length ? itemAt(this.#columns, index) : undefined;
-                return { rowNumber: cell.row + 1, column: now?.column.name === cell.column ? headerOf(now) : cell.column, reason: cell.message };
+                return {
+                    rowNumber: cell.row + 1, column: now?.column.name === cell.column ? headerOf(now) : cell.column, reason: cell.message,
+                    // Refused with no words in a column that asks the row: it is the cell that takes no write (ADR-0520).
+                    byRow: cell.message === undefined && request.rowEditableColumns?.includes(cell.column) === true,
+                };
             }));
             return;
         }
@@ -10053,9 +10184,10 @@ export class GridView<Row> {
     // a description of the Selection still owed, which would otherwise say over it, and a refusal said
     // again is emptied first and said in the next frame: the same text written again is no change, and the
     // second refusal is the one the user needs (A11Y-16).
-    // `column`, for a paste refused over a column that is not Editable, is the column its words name.
-    #refuse(refusal: WordedRefusal, column?: number): void {
-        this.#sayRefusal(this.#wordsFor(refusal, column));
+    // `column`, for a paste refused over a column that is not Editable, is the column its words name; with `row`, the
+    // cell of one refused because its row answers no (ADR-0520).
+    #refuse(refusal: WordedRefusal, column?: number, row?: number): void {
+        this.#sayRefusal(this.#wordsFor(refusal, column, row));
         this.#onRefused?.(refusal);
     }
 
@@ -10066,8 +10198,7 @@ export class GridView<Row> {
         this.#announcedRanges = this.#held.selection.ranges;
         this.#cancelAnnounce?.();
         this.#cancelAnnounce = undefined;
-        if (words === '') return;
-        if (this.#announce.textContent === words) {
+        if (words !== '' && this.#announce.textContent === words) {
             this.#say('');
             this.#showSettled(false);
             this.#cancelAnnounce = this.#reports.nextFrame(this.#root, () => {
@@ -10076,22 +10207,27 @@ export class GridView<Row> {
                 this.#say(words);
                 this.#lookSettled();
             });
-        } else {
-            this.#say(words);
+            return;
         }
+        if (words !== '') this.#say(words);
+        // A Selection's sentence that was owed is owed no longer, and no pass follows a refusal to look again: left
+        // unread, the Settled Mark stayed off until something else repainted (ADR-0220).
+        this.#lookSettled();
     }
 
     // The words a refusal is said in (ADR-0203): the Consumer's through `commandLabel` by the reason's id, else the
     // built-in English. A shape mismatch where a paste may spill offers a single cell too, and a column that is not
-    // Editable is named by its header, or by its name where the header is blank.
-    #wordsFor(refusal: WordedRefusal, column: number | undefined): string {
+    // Editable is named by its header, or by its name where the header is blank. A cell that is not Editable is named by
+    // that and its row's number, counted from 1 in the order shown, as a refused Replace names a cell (ADR-0520).
+    #wordsFor(refusal: WordedRefusal, column: number | undefined, row?: number): string {
         const spills = refusal.kind === 'paste' && refusal.reason === 'shapeMismatch' && this.#pasteMaySpill;
         const id = refusal.kind === 'copy' ? copyRefusalLabelIds[refusal.reason] : spills ? shapeMismatchMaySpillLabelId : pasteRefusalLabelIds[refusal.reason];
         const words = this.#labelOf(id);
-        if (column === undefined || !words.includes(columnPlaceholder)) return words;
+        const numbered = row === undefined ? words : words.replaceAll(rowPlaceholder, String(row + 1));
+        if (column === undefined || !numbered.includes(columnPlaceholder)) return numbered;
         const refused = headerOf(itemAt(this.#columns, column));
         // As text, never as a replacement pattern: a header may hold `$&`.
-        return words.replaceAll(columnPlaceholder, () => refused);
+        return numbered.replaceAll(columnPlaceholder, () => refused);
     }
 
     // A paste the browser's command fired on the root (ADR-0014). The flavours are readable only inside the
@@ -10147,6 +10283,17 @@ export class GridView<Row> {
             return;
         }
         const { plan } = decision;
+        this.#askTarget(plan.targets, undefined, () => { this.#pastePlanned(plan, block, target); });
+    }
+
+    // A paste's plan, its target judged (ADR-0520): its one intent raised.
+    #pastePlanned(plan: PastePlan, block: ClipboardBlock, target: Selection): void {
+        const hear = this.#pasteHeard;
+        // Nobody hears a paste any more: it has nowhere to go, and says so.
+        if (hear === undefined) {
+            this.#refuse({ kind: 'paste', reason: 'cancelled' });
+            return;
+        }
         const version = this.#sequence();
         this.#supersedeFill();
         const controller = new AbortController();
@@ -10154,7 +10301,6 @@ export class GridView<Row> {
         const noted = this.#noteUserWrite(plan.targets);
         // Answered once it returns, or once its promise settles: a refusal after that would be one the grid can no
         // longer honour. What the source gathered while the Consumer wrote is put out then (ADR-0142 D5).
-        const hear = defined(this.#pasteHeard, 'the paste\'s listener');
         const answer = this.#heardNow(() => hear(intent), failed => { this.#intentAnswered(intent, noted, failed); });
         if (answer === undefined) this.#pasted(intent, target, version);
         else this.#intentPending(answer, intent, controller, noted, () => { this.#pasted(intent, target, version); });
@@ -10562,11 +10708,19 @@ export class GridView<Row> {
             return;
         }
         // Nobody taking the intent is nobody accepting it: the Selection stays on the source.
+        if (this.#fillHeard === undefined) return;
+        const { extension } = decision;
+        // The cells the fill would write are asked by their rows (ADR-0520), the source's own never.
+        this.#askTarget([extension.target], undefined, () => { this.#handleFilled(drag, extension); });
+    }
+
+    // A Fill Handle drag's extension, its target judged: its one Fill Intent raised.
+    #handleFilled(drag: { readonly source: SelectionRange; readonly sequence: number; readonly binding: GridSource<Row> }, extension: FillExtension): void {
         const listener = this.#fillHeard;
         if (listener === undefined) return;
         this.#supersedeFill();
         const controller = new AbortController();
-        const intent = new GridFillIntent(drag.source, decision.extension.target, decision.extension.direction, this.#handedVersion(), controller.signal);
+        const intent = new GridFillIntent(drag.source, extension.target, extension.direction, this.#handedVersion(), controller.signal);
         // The user's own write (ADR-0142 D1), taken back if refused; what the source gathered while the Consumer
         // filled is put out as it answers (D5).
         const written = this.#noteUserWrite([intent.target]);

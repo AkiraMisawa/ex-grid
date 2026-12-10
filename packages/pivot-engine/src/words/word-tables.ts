@@ -340,6 +340,8 @@ export const japaneseWords: Readonly<Record<string, string>> = {
     'refused-paste-shape-mismatch-may-spill': "貼り付けられませんでした: 選択範囲がコピーした範囲の整数倍になっていません。コピーした範囲と同じ形の範囲、その形がちょうど繰り返される範囲、または 1 つのセルを選択してください。",
     'refused-paste-disjoint-target': "貼り付けられませんでした: 複数のセルからなる範囲は、複数の選択範囲には貼り付けられません。範囲を 1 つだけ選択してください。",
     'refused-paste-target-not-editable': "何も変更されませんでした: 選択範囲に、編集できない {column} が含まれています。編集できる列のセルだけを選択してください。",
+    'refused-paste-target-cell-not-editable': "何も変更されませんでした: {row} 行目の {column} は編集できません。編集できるセルだけを選択してください。",
+    'refused-paste-target-rows-unavailable': "何も変更されませんでした: セルを編集できるかどうかを確かめるための、選択範囲の行をすべて読み取ることができませんでした。",
     'refused-paste-too-large': "何も変更されませんでした: 一度に読み込める量を超えています。より小さな範囲を使ってください。",
     'refused-paste-unreadable': "何も貼り付けられませんでした: クリップボードを読み取れませんでした。もう一度貼り付けてください。",
     'refused-paste-cancelled': "何も貼り付けられませんでした: 貼り付けは取り消されました。",

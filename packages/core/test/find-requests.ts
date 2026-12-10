@@ -32,6 +32,8 @@ export interface WrittenReplace {
     readonly scope?: readonly RangeText[];
     readonly columns?: readonly string[];
     readonly editable?: readonly string[];
+    /** The columns that ask the row whether a cell takes a write (ADR-0520 section 5). */
+    readonly rowEditable?: readonly string[];
     readonly version?: number;
 }
 
@@ -75,6 +77,8 @@ export function replaceRequestOf(written: WrittenReplace, columns: readonly stri
         scope: written.scope === undefined ? undefined : readRanges(written.scope),
         columns: written.columns === undefined ? columns : written.columns,
         editableColumns: written.editable === undefined ? columns : written.editable,
+        // Left out where the case names none, as a request made before ADR-0520 has none.
+        ...(written.rowEditable === undefined ? {} : { rowEditableColumns: written.rowEditable }),
         rowSequenceVersion: written.version === undefined ? version : written.version,
     };
 }

@@ -48,6 +48,8 @@ public static class DemoPageList
             "A per-cell Font, Fill and Borders as Excel paints them; bold judged by bold widths, italic never cut (ADR-0050, ADR-0071)."),
         new("features", "Features", "Interaction",
             "Editing, the clipboard, sorting, filtering and Header Groups on one page, with every notification written out."),
+        new("editable-rows", "Cells a row decides", "Interaction",
+            "Columns whose Editable asks the row: a blank line takes typing in one column, a record in the others, and a write that covers a cell whose row answers no is refused whole (ADR-0520)."),
         new("group-toggle", "Header Groups that open and close", "Interaction",
             "A Header Group's toggle and Alt+Shift+Up/Down ask the page to show or hide its columns, and a closed group's Hidden Mark says what they hold (ADR-0400)."),
         new("filter-panel", "Filter panel", "Interaction",

@@ -102,7 +102,8 @@ export function ExSheet(props: ExSheetProps): ReactElement {
         browserLocale.current ??= navigator.language;
         const options = sheetOptions.locale === undefined ? { ...sheetOptions, locale: browserLocale.current } : sheetOptions;
         if (sheet.current === undefined) {
-            portals.begin();
+            // A part mounted as the Sheet is made has no input behind it to hold: there is no Sheet to have taken one.
+            portals.begin(handling => { void sheet.current?.inOrder(() => handling()); });
             sheet.current = createSheet(root, options);
         } else {
             sheet.current.update(options);
@@ -169,6 +170,11 @@ interface MadeMounts {
     chrome?: SheetChrome;
 }
 
+// The Sheet's own slots whose contents take the keyboard as they are mounted, beside the grid's: the inputs made after
+// such a mount wait for the contents' render (ADR-0410 section 5). A Toolbar Item stands with the Sheet and takes it
+// only by a press or the band's keys; a Sheet Tab's face shows only.
+const sheetKeyboardSlots: readonly string[] = ['formatCells'];
+
 // The Sheet's Chrome as the Sheet takes it: each render function as a mount function rendering through the portals.
 // Which slots there are is the Sheet's to check; a render function that is not a function is named here.
 function sheetChromeOf(given: ExSheetChrome | undefined, portals: GridPortals, made: MadeMounts): SheetChrome | undefined {
@@ -178,7 +184,7 @@ function sheetChromeOf(given: ExSheetChrome | undefined, portals: GridPortals, m
     if (typeof chrome !== 'object' || chrome === null) throw new TypeError('chrome is an object of Chrome slots, each a render function of its context (ADR-0390).');
     if (made.chrome !== undefined && made.given === given && made.portals === portals) return made.chrome;
     const { toolbarItem, ...slots }: Record<string, unknown> = { ...chrome };
-    const sheetChrome: Record<string, unknown> = { ...chromeMounts<unknown>(slots, portals, made.slots) };
+    const sheetChrome: Record<string, unknown> = { ...chromeMounts<unknown>(slots, portals, made.slots, sheetKeyboardSlots) };
     if (toolbarItem !== undefined) {
         if (typeof toolbarItem !== 'function') throw new TypeError('chrome.toolbarItem is a render function of the slot\'s context (ADR-0390).');
         sheetChrome['toolbarItem'] = toolbarItemMount(toolbarItem, portals, made);

@@ -107,6 +107,7 @@ export const englishSheetWordTable: Readonly<Record<SheetWordId, string>> = Obje
         "What was typed was not entered: the row being edited was scrolled too far away to be written. Go back to it and type it again.",
     'editDiscarded.columnsChanged': "What was typed was not entered: the columns changed while the cell was being edited.",
     'editDiscarded.columnNoLongerEditable': "What was typed was not entered: the cell stopped taking entries while it was being edited.",
+    'editDiscarded.cellNoLongerEditable': "What was typed was not entered: the cell stopped taking entries while it was being edited.",
     'editDiscarded.orderMoved':
         "What was typed was not entered: another Sheet was shown, or another Sheet Document opened, before the typing reached the Sheet, so nothing was written.",
     'editDiscarded.sourceChanged':
@@ -126,6 +127,8 @@ export const englishSheetWordTable: Readonly<Record<SheetWordId, string>> = Obje
     'pasteRefused.disjointTarget':
         "Nothing was pasted: a block of several cells cannot be pasted into a selection of several ranges. Select one range.",
     'pasteRefused.targetNotEditable': "Nothing was pasted: the selection covers cells that cannot be written.",
+    'pasteRefused.targetCellNotEditable': "Nothing was pasted: the selection covers cells that cannot be written.",
+    'pasteRefused.targetRowsUnavailable': "Nothing was pasted: the cells of the selection could not be read.",
     'pasteRefused.tooLarge': "Nothing was pasted: the clipboard holds more than a paste reads at once.",
     'pasteRefused.unreadable': "Nothing was pasted: the clipboard could not be read. Paste again.",
     'pasteRefused.cancelled': "Nothing was pasted: the paste was cancelled.",
@@ -399,6 +402,7 @@ export const japaneseSheetWordTable: Readonly<Record<SheetWordId, string>> = Obj
         "入力した内容は確定されませんでした: 編集中の行が、書き込めないほど遠くまでスクロールされました。その行に戻って、もう一度入力してください。",
     'editDiscarded.columnsChanged': "入力した内容は確定されませんでした: セルの編集中に列が変わりました。",
     'editDiscarded.columnNoLongerEditable': "入力した内容は確定されませんでした: 編集中にセルが入力を受け付けなくなりました。",
+    'editDiscarded.cellNoLongerEditable': "入力した内容は確定されませんでした: 編集中にセルが入力を受け付けなくなりました。",
     'editDiscarded.orderMoved':
         "入力した内容は確定されませんでした: 入力がシートに届く前に別のシートが表示されたか、別のシート ドキュメントが開かれたため、何も書き込まれませんでした。",
     'editDiscarded.sourceChanged':
@@ -418,6 +422,8 @@ export const japaneseSheetWordTable: Readonly<Record<SheetWordId, string>> = Obj
     'pasteRefused.disjointTarget':
         "何も貼り付けられませんでした: 複数のセルのブロックは、複数の範囲の選択には貼り付けられません。1 つの範囲を選択してください。",
     'pasteRefused.targetNotEditable': "何も貼り付けられませんでした: 選択範囲に書き込めないセルが含まれています。",
+    'pasteRefused.targetCellNotEditable': "何も貼り付けられませんでした: 選択範囲に書き込めないセルが含まれています。",
+    'pasteRefused.targetRowsUnavailable': "何も貼り付けられませんでした: 選択範囲のセルを読み取れませんでした。",
     'pasteRefused.tooLarge': "何も貼り付けられませんでした: クリップボードの内容が、1 回の貼り付けで読み取れる量を超えています。",
     'pasteRefused.unreadable': "何も貼り付けられませんでした: クリップボードを読み取れませんでした。もう一度貼り付けてください。",
     'pasteRefused.cancelled': "何も貼り付けられませんでした: 貼り付けは取り消されました。",

@@ -1,0 +1,154 @@
+@page "/editable-rows"
+@using System.Globalization
+@using ExGrid.Clipboard
+@using ExGrid.Finding
+
+<DemoNav />
+
+<h1>Cells a row decides</h1>
+
+<p>
+    Six records with four blank lines below them. Each editable column asks the row whether a cell
+    takes a write (ADR-0520): a blank line takes typing in <i>Kind</i> alone, and a record takes it
+    everywhere but <i>Kind</i>. A kind typed into a blank line makes it a record. A paste, a fill or a
+    Delete that covers a cell whose line answers no is refused whole, and the grid names the cell.
+    Ctrl+H replaces under the same rule.
+</p>
+
+<p class="demo-status">
+    <span id="edit-status">Edited: @_editStatus</span>
+    <span id="paste-status">Pasted: @_pasteStatus</span>
+    @* The grid's live region has said the refusal (ADR-0203): this shows the reason by name, and is
+       not a live region, which would say it a second time. *@
+    <span id="paste-refused-status">Paste refused: @_pasteRefusedStatus</span>
+    <span id="edit-discarded-status" role="status">Edit discarded: @_editDiscardedStatus</span>
+    <span id="replace-status">Replaced: @_replaceStatus</span>
+</p>
+
+<ExGrid TRow="TicketLine"
+        Source="_source"
+        Columns="Columns"
+        OnEdit="OnEdit"
+        OnPaste="OnPaste"
+        OnRefused="OnRefused"
+        OnEditDiscarded="OnEditDiscarded"
+        OnReplace="OnReplace"
+        RowHeight="28"
+        ViewportHeight="340"
+        ViewportWidth="720" />
+
+@code {
+    /// <summary>A line of this page's ticket: a record once it has a kind, and until then a
+    /// blank line to type one into.</summary>
+    public sealed record TicketLine(int Line, string Kind, string Instrument, int? Quantity)
+    {
+        public bool IsBlank => Kind.Length == 0;
+    }
+
+    private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
+
+    // Held once, never rebuilt per render (ADR-0003). Each editable column asks the row (ADR-0520).
+    private static readonly GridColumn<TicketLine>[] Columns =
+    [
+        new("Line", ColumnType.Number, l => l.Line, width: Fixed(70), align: CellAlign.Left),
+        new("Kind", ColumnType.Text, l => l.Kind, width: Fixed(110), editable: true) { EditableWhen = l => l.IsBlank },
+        new("Instrument", ColumnType.Text, l => l.Instrument, width: Fixed(140), editable: true) { EditableWhen = l => !l.IsBlank },
+        new("Quantity", ColumnType.Number, l => l.Quantity, width: Fixed(110), editable: true) { EditableWhen = l => !l.IsBlank },
+    ];
+
+    // Six records with four blank lines below them, as editable-rows.tsx makes them.
+    private readonly InMemoryGridSource<TicketLine> _source = GridSource.From<TicketLine>(
+    [
+        new(1, "Buy", "UST 10Y", 5000),
+        new(2, "Sell", "Bund 5Y", 2500),
+        new(3, "Buy", "Gilt 30Y", 1200),
+        new(4, "Buy", "JGB 10Y", 8000),
+        new(5, "Sell", "CDX IG", 3000),
+        new(6, "Buy", "SPX Dec", 400),
+        new(7, "", "", null),
+        new(8, "", "", null),
+        new(9, "", "", null),
+        new(10, "", "", null),
+    ]);
+
+    private string _editStatus = "—";
+    private string _pasteStatus = "—";
+    private string _pasteRefusedStatus = "—";
+    private string _editDiscardedStatus = "—";
+    private string _replaceStatus = "—";
+
+    private void OnEdit(GridEditIntent<TicketLine> edit)
+    {
+        if (Edited(edit.Row, edit.Column, edit.Value) is not { } written)
+        {
+            edit.Refuse($"'{edit.Value}' is not a quantity.");
+            return;
+        }
+        _source.ReplaceRow(edit.Row, written);
+        _editStatus = $"line {written.Line} {edit.Column}={edit.Value}";
+    }
+
+    // The grid has asked every row of the target before this is raised (ADR-0520 section 3). Each
+    // cell is resolved to its row before any row is replaced.
+    private void OnPaste(GridPasteIntent paste)
+    {
+        var latest = new Dictionary<int, (TicketLine Before, TicketLine After)>();
+        var cells = new List<string>();
+        foreach (var range in paste.Plan.Targets)
+        {
+            for (var row = range.TopRow; row < range.TopRow + range.RowCount; row++)
+            {
+                var line = _source.Window[row];
+                for (var column = range.LeftColumn; column < range.LeftColumn + range.ColumnCount; column++)
+                {
+                    var name = Columns[column].Name;
+                    var current = latest.TryGetValue(line.Line, out var held) ? held.After : line;
+                    if (Edited(current, name, paste.ValueFor(new CellPosition(row, column))) is not { } written)
+                    {
+                        paste.Refuse();
+                        _pasteStatus = $"refused by the page at line {line.Line} {name}";
+                        return;
+                    }
+                    latest[line.Line] = (line, written);
+                    cells.Add($"{line.Line}:{name}");
+                }
+            }
+        }
+        foreach (var (before, after) in latest.Values)
+            _source.ReplaceRow(before, after);
+        _pasteStatus = string.Join(' ', cells);
+    }
+
+    /// <summary>Replace All (ADR-0332 §3): GridSource.From plans every match through this page's own
+    /// write of one cell. Handed the columns, it asks each match's row as the grid would (ADR-0520
+    /// section 5), and writes every match or none.</summary>
+    private Task<GridReplaceResult> OnReplace(GridReplaceRequest request)
+    {
+        var answer = _source.Replace(request, (line, column, text) => Edited(line, column, text) is { } written
+            ? GridReplaceWrite<TicketLine>.To(written)
+            : GridReplaceWrite<TicketLine>.Refuse($"'{text}' is not a quantity"), null, Columns);
+        _replaceStatus = answer.Result.IsReplaced ? $"{answer.Result.Count} cells" : $"refused, {answer.Result.RefusedCells.Count} cells";
+        StateHasChanged();
+        return Task.FromResult(answer.Result);
+    }
+
+    private void OnRefused(GridRefusal<TicketLine> refusal)
+    {
+        if (refusal is GridRefusal<TicketLine>.Paste paste)
+            _pasteRefusedStatus = paste.Reason.ToString();
+    }
+
+    private void OnEditDiscarded(EditDiscardReason reason) => _editDiscardedStatus = reason.ToString();
+
+    /// <summary>A new instance with one value changed, identity being the change signal (ADR-0003);
+    /// none where the column is not one this page writes or the text is not a quantity.</summary>
+    private static TicketLine? Edited(TicketLine line, string column, string text) => column switch
+    {
+        "Kind" => line with { Kind = text },
+        "Instrument" => line with { Instrument = text },
+        "Quantity" when int.TryParse(text, NumberStyles.None, Invariant, out var quantity) => line with { Quantity = quantity },
+        _ => null,
+    };
+
+    private static ColumnWidthSpec Fixed(double px) => new(ColumnWidth.Fixed(px));
+}

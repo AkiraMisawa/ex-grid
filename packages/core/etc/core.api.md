@@ -335,6 +335,12 @@ export type DistinctValues = {
 export type EdgeBorderOf = (upperOrLeft: CellBorder, lowerOrRight: CellBorder) => CellBorder;
 
 // @public
+export interface EditableDeclaration<Row> {
+    readonly editable?: boolean | ((row: Row) => boolean);
+    readonly name: string;
+}
+
+// @public
 export type EditDiscardReason =
 /** The columns changed under the open editor, so its position stopped naming the column it was opened on
 * (ADR-0011). */
@@ -346,6 +352,9 @@ export type EditDiscardReason =
 /** The column stopped being Editable while its editor was open: `editable` is asked again at the commit,
 * not only when the editor opened (ADR-0035). A grid no longer given `onEdit` edits no column. */
 | 'columnNoLongerEditable'
+/** The cell stopped being Editable while its editor was open (ADR-0520): its column asks the row, and the
+* row the commit would land on, another version of the one the editor was opened on, answers no. */
+| 'cellNoLongerEditable'
 /** Typing reached the grid aimed at a Selection the rows' order took away since it was painted: it opens
 * nothing, since the cell it would open on is one the user has not seen focused (ADR-0142, 2026-10-08). Said
 * once for the keys typed at it. */
@@ -659,6 +668,7 @@ export const findPanelLabelIds: Readonly<{
     readonly replaceRefusedCell: 'find-replace-refused-cell';
     readonly replaceRefusedMore: 'find-replace-refused-more';
     readonly notEditable: 'find-not-editable';
+    readonly cellNotEditable: 'find-cell-not-editable';
     readonly findAll: 'find-all';
     readonly findAllList: 'find-all-list';
     readonly findAllFound: 'find-all-found';
@@ -671,6 +681,7 @@ export const findPanelLabelIds: Readonly<{
 
 // @public
 export interface FindPanelRefusedCell {
+    readonly byRow?: boolean;
     readonly column: string;
     readonly reason: string | undefined;
     readonly rowNumber: number;
@@ -846,7 +857,7 @@ export interface GridColumn<Row> extends QueryColumn<Row> {
     readonly actionAvailable?: (row: Row, action: GridAction) => boolean;
     readonly actions?: readonly GridAction[];
     readonly align?: CellAlign;
-    readonly editable?: boolean;
+    readonly editable?: boolean | ((row: Row) => boolean);
     readonly filterUi?: FilterUi;
     readonly header?: string;
     readonly headerAlign?: CellAlign;
@@ -1602,6 +1613,7 @@ export interface GridReplaceRequest extends GridFindPattern {
     readonly columns: readonly string[];
     readonly editableColumns: readonly string[];
     readonly replacement: string;
+    readonly rowEditableColumns?: readonly string[] | undefined;
     readonly rowSequenceVersion: number;
     readonly scope?: readonly SelectionRange[] | undefined;
 }
@@ -1844,7 +1856,7 @@ export class InMemoryGridSource<Row> implements GridSource<Row> {
     get marks(): InMemoryRowMarks<Row>;
     needRange(range: RowRange): Promise<void>;
     publishGathered(): void;
-    replace(request: GridReplaceRequest, write: (row: Row, column: string, text: string) => GridReplaceWrite<Row>, entryOf?: (row: Row, column: string) => string | undefined): GridReplaceAnswer<Row>;
+    replace(request: GridReplaceRequest, write: (row: Row, column: string, text: string) => GridReplaceWrite<Row>, entryOf?: (row: Row, column: string) => string | undefined, editableColumns?: readonly EditableDeclaration<Row>[]): GridReplaceAnswer<Row>;
     replaceAll(rows: readonly Row[]): void;
     replaceRow(row: Row, replacement: Row): void;
     get rowKey(): RowKeyOf<Row> | undefined;
@@ -1970,7 +1982,7 @@ export class PastePlan {
 export const pasteRefusalLabelIds: Readonly<Record<PasteRefusalReason, string>>;
 
 // @public
-export type PasteRefusalReason = 'emptySelection' | 'singleCellTarget' | 'shapeMismatch' | 'disjointTarget' | 'targetNotEditable' | 'tooLarge' | 'spillPastExtent' | 'nothingToFillFrom' | 'multipleRanges' | 'sourceUnavailable' | 'orderMoved' | 'sourceChanged' | 'unreadable' | 'cancelled';
+export type PasteRefusalReason = 'emptySelection' | 'singleCellTarget' | 'shapeMismatch' | 'disjointTarget' | 'targetNotEditable' | 'targetCellNotEditable' | 'targetRowsUnavailable' | 'tooLarge' | 'spillPastExtent' | 'nothingToFillFrom' | 'multipleRanges' | 'sourceUnavailable' | 'orderMoved' | 'sourceChanged' | 'unreadable' | 'cancelled';
 
 // @public
 export interface PasteShape {
@@ -2031,6 +2043,9 @@ export const referencePaletteLength = 7;
 
 // @public
 export const refusalColumnPlaceholder = "{column}";
+
+// @public
+export const refusalRowPlaceholder = "{row}";
 
 // @public
 export function refusedCells(cells: readonly GridReplaceRefusedCell[], rowSequenceVersion: number): GridReplaceResult;

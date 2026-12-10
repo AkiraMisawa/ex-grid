@@ -27,6 +27,10 @@ interface ReplaceCase {
     readonly replaceAll: WrittenReplace;
     readonly readIn?: number;
     readonly writeInPlace?: true;
+    /** The rows, by their place, that answer no to a column that asks the row (ADR-0520 section 5). */
+    readonly rowsNotEditable?: readonly number[];
+    /** Plans with no answer for the row at all. */
+    readonly withoutRowAnswer?: true;
     readonly is?: {
         readonly count?: number;
         readonly version?: number;
@@ -104,7 +108,10 @@ for (const file of caseFiles<ReplaceCase>('finding', 'replace')) {
                     if (at < 0) return { refusal: 'no such column' };
                     return { row: row.with(at, text) };
                 };
-                const plan = () => planReplace(rows, readIn, request, textsOf(columns), write);
+                const notEditable = c.rowsNotEditable === undefined ? [] : c.rowsNotEditable;
+                const editable = c.replaceAll.rowEditable === undefined || c.withoutRowAnswer === true
+                    ? undefined : (row: Row): boolean => !notEditable.includes(rows.indexOf(row));
+                const plan = () => planReplace(rows, readIn, request, textsOf(columns), write, editable);
                 if (c.throws !== undefined) {
                     expectRefusal(plan, c.throws, c.saying);
                     return;

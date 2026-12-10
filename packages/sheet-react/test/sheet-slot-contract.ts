@@ -167,6 +167,30 @@ export function formatCellsSlotContract(name: string, chrome: ExSheetChrome, hos
             expect([active(), active().getAttribute('aria-selected')]).toEqual([tabs[0], 'true']);
         });
 
+        it('ADR-0240 / ADR-0410 section 5: keys held behind work in the Sheet\'s order open Format Cells, and the key after Ctrl+1 is taken on the tab its contents drew (issue #574)', async () => {
+            const { element, sheet } = await mounted(chrome, host);
+            await pressA1(element);
+            let end: (() => void) | undefined;
+            const work = sheet.inOrder(() => new Promise<void>(resolve => { end = resolve; }));
+            // Where each ArrowRight is heard: as it is typed, on the grid, and as it is taken again.
+            const heard: (string | null)[] = [];
+            element.addEventListener('keydown', event => {
+                if (event.key === 'ArrowRight' && event.target instanceof Element) heard.push(event.target.getAttribute('role'));
+            }, true);
+            // Typed while the work is out, with no wait: the contents Ctrl+1 opens are the Wrapper's, rendered after the
+            // key that opened them, and the key after it is taken only once they stand.
+            key('1', { ctrlKey: true });
+            key('ArrowRight');
+            expect(element.querySelector('.ex-popover-consumer')).toBeNull();
+            if (end === undefined) throw new Error('The work did not start.');
+            end();
+            await act(async () => { await work; });
+            await settled();
+            const frame = element.querySelector<HTMLElement>('.ex-popover-consumer');
+            if (frame === null) throw new Error('Ctrl+1 opened no Format Cells.');
+            expect([heard.at(-1), frame.contains(active()), sheet.isEditing]).toEqual(['tab', true, false]);
+        });
+
         it('ADR-0071: a choice is set through the draft and OK sets it as one step; Format Cells goes and the keyboard is back on the grid', async () => {
             const { element, grid, sheet } = await mounted(chrome, host);
             await pressA1(element);

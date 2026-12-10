@@ -14,3 +14,4 @@ export type {
     MenuItemProps, NameBoxHandles,
 } from './chrome';
 export { GridPortals, useGridPortals } from './portals';
+export type { PortalsOrder } from './portals';

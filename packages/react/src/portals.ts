@@ -12,11 +12,19 @@ function SlotContent({ show }: { readonly show: () => ReactNode }): ReactNode {
     return show();
 }
 
+/** Places `handling` in the Input Order of the product the portals render for (ADR-0240), as the product's `inOrder`
+ * does: every input made in the product after it waits until the promise `handling` answers settles. */
+export type PortalsOrder = (handling: () => PromiseLike<void>) => void;
+
 /**
  * The portals of one ExGrid. The core mounts and takes away content in its own pass, outside React; each change
  * asks for one render of the ExGrid, made at once in the next microtask, so a slot's content stands, and its
  * control has taken a keyboard it was asked to, before the browser hands over the next input (the spine's sixth
- * rule).
+ * rule). An input the product hands over itself comes sooner than that: the inputs held behind a Pending Commit or
+ * placed work are taken one after another in one task (ADR-0380 section 3). So content that takes the keyboard holds
+ * the inputs made after its mount in the product's Input Order until its render is made, as a Framework Adapter whose
+ * contents arrive later than their slot does (ADR-0410 section 5): a held key that opens an editor, a menu or a panel
+ * is followed by the next one only once the part it opened stands.
  *
  * Exported for the family's Framework Adapters (`@ex-grid/sheet-react`, `@ex-grid/pivot-react`,
  * `@ex-grid/chart-react`), whose components render a product's Chrome slots the same way, not for a Consumer: the
@@ -28,6 +36,10 @@ export class GridPortals {
     readonly #render: () => void;
     #owed = false;
     #live = true;
+    #order: PortalsOrder | undefined;
+    // The render owed, as the inputs held behind it wait for it, and what settles it once the render is made.
+    #rendered: Promise<void> | undefined;
+    #letGo: (() => void) | undefined;
 
     /** `render` asks the component holding the portals to render again, once per change. */
     constructor(render: () => void) {
@@ -48,22 +60,38 @@ export class GridPortals {
     }
 
     /** Mounts `show` into `slot`, keyed by the slot, and answers the cleanup the core calls: the core's mount
-     * function's shape, `(slot, context) => cleanup` (ADR-0350 section 9). */
-    mount(slot: HTMLElement, show: () => ReactNode): () => void {
+     * function's shape, `(slot, context) => cleanup` (ADR-0350 section 9). `takesKeyboard` says the content takes the
+     * keyboard as it is mounted, as an editor, a menu or a panel does: every input made in the product after the
+     * mount then waits in its Input Order until the content is rendered (ADR-0410 section 5), where
+     * {@link GridPortals.begin} was handed the order. */
+    mount(slot: HTMLElement, show: () => ReactNode, takesKeyboard = false): () => void {
         const id = slotIdOf(slot);
         this.set(id, slot, show);
+        if (takesKeyboard && this.#owed && this.#order !== undefined) {
+            // Made here and not in the work's turn: a turn that comes after the render would wait for one that is not
+            // coming.
+            const rendered = this.#rendered ?? new Promise<void>(resolve => { this.#letGo = resolve; });
+            this.#rendered = rendered;
+            this.#order(() => rendered);
+        }
         return () => { this.delete(id); };
     }
 
-    /** A grid is made, after one this component held went, as StrictMode makes it again: it renders again. */
-    begin(): void {
+    /** A grid is made, after one this component held went, as StrictMode makes it again: it renders again. `order`
+     * places work in the Input Order of the product the portals render for, the product's `inOrder`: with it, content that
+     * takes the keyboard holds the inputs made after its mount until it is rendered ({@link GridPortals.mount}). A
+     * product that keeps no Input Order hands none. */
+    begin(order?: PortalsOrder): void {
         this.#live = true;
+        this.#order = order;
     }
 
     /** The grid is going, and its content with it: nothing renders for it again. */
     end(): void {
         this.#live = false;
+        this.#order = undefined;
         this.#portals.clear();
+        this.#letInputsGo();
     }
 
     /** The portals, as the ExGrid renders them beside its root. */
@@ -76,8 +104,21 @@ export class GridPortals {
         this.#owed = true;
         queueMicrotask(() => {
             this.#owed = false;
-            if (this.#live) flushSync(this.#render);
+            try {
+                if (this.#live) flushSync(this.#render);
+            } finally {
+                // Rendered, or failed in a way the Consumer's error boundary or the page hears: either way no input waits
+                // on a render that is not coming.
+                this.#letInputsGo();
+            }
         });
+    }
+
+    #letInputsGo(): void {
+        const letGo = this.#letGo;
+        this.#rendered = undefined;
+        this.#letGo = undefined;
+        letGo?.();
     }
 }
 
