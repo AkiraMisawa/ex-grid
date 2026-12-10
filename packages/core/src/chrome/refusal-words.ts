@@ -108,9 +108,15 @@ function byId(ids: Readonly<Record<string, string>>, words: Readonly<Record<stri
  * KeyRefusalLabelIds names it: resolved through the grid's `commandLabel`, as the menus' words are. */
 export const rowCommandRefusalId = 'key-refusal-row-command-target-left';
 
-/** The built-in English for {@link rowCommandRefusalId}, as the C# core's built-in labels say it. */
+/** The id of what an action says when the row it was pressed on, as it is now, withholds it (ADR-0020's note of
+ * 2026-12-10): its button stood when it was pressed. Resolved through the grid's `commandLabel`. */
+export const actionWithheldRefusalId = 'key-refusal-action-withheld';
+
+/** The built-in English for {@link rowCommandRefusalId}, as the C# core's built-in labels say it, and for
+ * {@link actionWithheldRefusalId}. */
 export const rowCommandRefusalWords: readonly (readonly [string, string])[] = Object.freeze([
     [rowCommandRefusalId, 'The row is no longer available. Repeat the command on the current data.'],
+    [actionWithheldRefusalId, 'Nothing was done: the row no longer offers that action.'],
 ]);
 
 /** The id of what a commit says when the user cancelled it while its verdict or its `onEdit` was still answering

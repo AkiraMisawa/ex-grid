@@ -7,13 +7,17 @@
 import type { SnapshotDecimal } from '@ex-grid/data';
 
 // @public
-export function actionColumn<Row>(name: string, actions: readonly GridAction[], options?: {
-    readonly header?: string;
-    readonly width?: GridColumnWidth;
-}): GridColumn<Row>;
+export function actionColumn<Row>(name: string, actions: readonly GridAction[], options?: ActionColumnOptions<Row>): GridColumn<Row>;
 
 // @public
-export type ActionRefusalReason = 'rowLeftTheWindow' | 'orderMoved' | 'sourceChanged';
+export interface ActionColumnOptions<Row> {
+    readonly actionAvailable?: (row: Row, action: GridAction) => boolean;
+    readonly header?: string;
+    readonly width?: GridColumnWidth;
+}
+
+// @public
+export type ActionRefusalReason = 'rowLeftTheWindow' | 'orderMoved' | 'sourceChanged' | 'actionWithheld';
 
 // @public
 export type AggregateErrorKind = 'divideByZero' | 'notANumber' | 'errorAmongValues';
@@ -839,6 +843,7 @@ export interface GridClock {
 
 // @public
 export interface GridColumn<Row> extends QueryColumn<Row> {
+    readonly actionAvailable?: (row: Row, action: GridAction) => boolean;
     readonly actions?: readonly GridAction[];
     readonly align?: CellAlign;
     readonly editable?: boolean;
@@ -1549,7 +1554,8 @@ export type GridRefusal<Row = unknown> =
     readonly reason: FindRefusalReason;
 }
 /** An action press that raised nothing (ADR-0020, ADR-0142): the action named, in the column named, on
-* `row` while the Window still holds it and `undefined` where it does not (ADR-0160). */
+* `row` while the Window still holds it and `undefined` where it does not (ADR-0160). An action its row
+* withholds now is refused on that row, as it is now. */
 | {
     readonly kind: 'action';
     readonly reason: ActionRefusalReason;

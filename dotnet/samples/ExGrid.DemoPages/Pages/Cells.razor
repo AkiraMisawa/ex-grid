@@ -121,6 +121,11 @@
     [SupplyParameterFromQuery(Name = "leave")]
     public string? Leave { get; set; }
 
+    /// <summary>?withhold=1 has the Action Columns say which actions a row carries (ADR-0020's note of
+    /// 2026-12-10): a region's row and the total carry none, and three books withhold some of Review's.</summary>
+    [SupplyParameterFromQuery(Name = "withhold")]
+    public string? Withhold { get; set; }
+
     private static readonly GridColumn<DemoPosition>[] SecondColumns =
     [
         new("Book", ColumnType.Text, r => r.Book, width: new ColumnWidthSpec(ColumnWidth.Fixed(180))),
@@ -152,6 +157,8 @@
             (false, true) => MarkedColumns,
             _ => Columns,
         };
+        if (Withhold == "1")
+            _columns = WithholdingColumns;
         _onDoubleClick = listen ? EventCallback.Factory.Create(this, _hearDoubleClick ??= HearDoubleClick) : default;
         _marks = listen ? _marksHeard ??= new MarksHeard(this) : null;
         _onLeave = Leave == "1" ? EventCallback.Factory.Create(this, _hearLeave ??= HearLeave) : default;
@@ -221,6 +228,25 @@
     [
         new("Book", ColumnType.Text, r => r.Book, width: new ColumnWidthSpec(ColumnWidth.Fixed(180)), editable: true),
         .. Columns[1..],
+    ];
+
+    // ?withhold=1: the Action Columns say which actions a row carries, held once as Columns is. A region's row and
+    // the total have nothing to open or review; one book withholds the first Review action, one the middle one, and
+    // one all but the last. The other books carry every action, so a button's place can be read against theirs (KB-46).
+    private static readonly Dictionary<string, string[]> WithheldReviews = new()
+    {
+        ["EMEA · Credit"] = ["approve"], ["EMEA · FX"] = ["query"], ["EMEA · Equity"] = ["approve", "query"],
+    };
+
+    private static readonly GridColumn<DemoPosition>[] WithholdingColumns =
+    [
+        .. Columns[..^2],
+        Columns[^2] with { ActionAvailable = (row, _) => row.Kind == RowKind.Detail },
+        Columns[^1] with
+        {
+            ActionAvailable = (row, action) => row.Kind == RowKind.Detail
+                && !(WithheldReviews.TryGetValue(row.Book, out var withheld) && withheld.Contains(action.Name)),
+        },
     ];
 
     private static readonly GridColumn<DemoPosition> Mark = GridColumn<DemoPosition>.MarkColumn(width: new ColumnWidthSpec(ColumnWidth.Fixed(60)));

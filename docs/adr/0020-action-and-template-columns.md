@@ -177,6 +177,67 @@ the result — refusing is the same rule as refusing to copy rather than truncat
 left open only halfway: the width is answered (Auto measures the declared labels —
 ADR-0016), the column menu is not, because there is no column menu yet.
 
+### A row may withhold an action *(note of 2026-12-10, issue #572)*
+
+This ADR had an Action Column declare the same actions for every row, and
+[ADR-0059](./0059-expivot-is-a-pivot-table-drawn-by-exgrid-as-its-consumer.md) made the pivot's expand
+button a Template Column for that reason. A Consumer then met the other side of it: a grid that keeps
+blank rows below its records, to type a new record into, painted its one action, "open the record", on
+every blank row. The button was pressed, and announced, and fired on Space, and all the Consumer could do
+was refuse afterwards. **A control whose one outcome is a refusal is the grid being quietly wrong**, and a
+Template Column is the wrong price for it: the cell becomes the Consumer's content, and Space stops firing.
+
+**Decision: an Action Column may declare which of its actions a row carries.** The column still declares
+its actions once; beside them it may declare a rule, `actionAvailable(row, action)`, answering true or
+false. *(Put to the user on 2026-12-10 as a choice: the rule is the column's, declared where its actions
+are, as `tone` and `validate` are, or a grid option beside `cellState` that would name the column back.
+The pull request that carries this note builds the first, the one recommended; this sentence becomes
+"decided with the user" when they have chosen, and the note is rewritten if they choose the other.)*
+
+| | |
+|---|---|
+| Script Core | `actionColumn(name, actions, { actionAvailable })`, read as `GridColumn.actionAvailable` |
+| Blazor | `GridColumn<TRow>.ActionColumn(…) with { ActionAvailable = (row, action) => … }` |
+
+- **A withheld action has no button.** Nothing is painted, nothing takes a press, nothing is in the
+  accessibility tree. A cell whose row carries none of the column's actions is an empty cell.
+- **In a cell that carries some, a withheld action keeps its place.** The place is the button's own box,
+  laid out by the browser from the same label and class, hidden (`ex-action-withheld`: `visibility:
+  hidden`, disabled, `aria-hidden`), and it stands for no action. Left out instead, the buttons after it
+  would move up, and a press aimed where *Open* stood on the row above would land on *Delete*: the same
+  accident as this ADR's chaining Enter, arrived at by the pointer. The grid still never measures: the
+  place is laid out, not computed.
+- **Space follows the count declared, not the count a row carries.** One declared action that the row
+  withholds: Space does nothing, and says nothing, since no control stands there to refuse. Several
+  declared: Space enters the cell on the **first action the row carries**, the arrows, Home and End step
+  over what it withholds, and a cell that carries none is not entered. A row that carries one of several
+  is still entered, never fired by the first Space, so Space means one thing on every row of a column
+  ("How many actions" is declared, never inferred).
+- **A press is judged against the row as it is now** ([ADR-0142](./0142-a-write-lands-as-the-user-entered-it-and-a-change-under-the-editor-is-told.md)).
+  A button that stood when it was pressed, on a row whose new version withholds the action, fires nothing:
+  the press is refused, kind `action`, reason `actionWithheld`, naming the row as it is now, and said in
+  the live region in its own words (`key-refusal-action-withheld`), since the row is still there. An
+  Interactive cell whose chosen action a new version of its row withholds is no longer Interactive. Blazor
+  asks the rule again as the press arrives over the circuit, of the column as declared then.
+- **The rule answers from the row alone, of any Row Kind.** It is asked once per declared action as a row
+  is painted, a group or a total row among them, and a row is painted again only when a new version of it
+  arrives ([ADR-0003](./0003-cells-are-plain-markup-by-default-not-components.md)). A rule that reads
+  anything else is handed over as a new column, which paints every row again. In Blazor it is asked as the
+  row crosses, and what a row withholds crosses with it, as its Cell States do: nothing per cell is asked
+  across the wire. An answer that is not true or false is refused by name.
+- **The Auto width is unchanged**: measured from every declared label, whatever a row withholds
+  ([ADR-0016](./0016-column-width-and-overflow.md)), so the column does not change width as rows scroll.
+
+Rejected:
+- **A grid option beside `cellState`**, `actionAvailable(row, column, action)`, as the issue first
+  proposed. It reads as Cell Metadata does, but availability is not metadata held beside the rows: it is
+  part of what the column declares, and a grid with two Action Columns would switch on the column's name.
+- **A function on each action.** In C# a `GridAction` is not generic in the row, and the Blazor wire
+  writes it as data.
+- **A disabled button.** It is still painted, still named and still announced, as a control that does
+  nothing: the complaint, in grey.
+- **Letting the buttons after a withheld one move up**, for the reason above.
+
 ### Still open
 
 - ~~The keyboard half of this ADR is not implemented~~ — **it is.** The capture-phase handler

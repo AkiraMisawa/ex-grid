@@ -15,7 +15,7 @@ import { assembleCopy, checkedCopyAnswer, fieldCopyFlavours, type CopyFlavours, 
 import { defaultCellCap, pasteShape, planCopy, planFill, planPaste, type CopyPlan, type FillPlan } from '../clipboard/clipboard-rules';
 import { GridClearIntent } from '../clipboard/clear-intent';
 import {
-    columnPlaceholder, commitCancelledId, copyRefusalLabelIds, errorStepMovedId, errorStepNoneId, heldInputLostId, pasteRefusalLabelIds, pasteUnderWayId, replaceCellChangedId, rowCommandRefusalId,
+    actionWithheldRefusalId, columnPlaceholder, commitCancelledId, copyRefusalLabelIds, errorStepMovedId, errorStepNoneId, heldInputLostId, pasteRefusalLabelIds, pasteUnderWayId, replaceCellChangedId, rowCommandRefusalId,
     shapeMismatchMaySpillLabelId,
 } from '../chrome/refusal-words';
 import { builtInCommandLabel } from '../chrome/command-labels';
@@ -108,7 +108,7 @@ import { FindAllList, findAllVisibleLines, type GridFindAllLine, type GridFindAl
 import { GridMarks, rowMarkBox, rowsSelectedIn } from './grid-marks';
 import { copyValues, gatherRows, windowCovers, windowRowAt } from './grid-copy';
 import { defaultPasteByteCap, exceedsUtf8 } from './grid-paste';
-import type { ActionRefusalReason, GridRefusal } from './grid-refusal';
+import type { GridRefusal } from './grid-refusal';
 import {
     resolveColumns, type GridAction, type GridActionEvent, type GridColumn, type GridTemplate, type GridTemplateCell, type ResolvedColumn,
 } from './grid-column';
@@ -4260,11 +4260,16 @@ export class GridView<Row> {
         if (choice !== undefined) {
             this.#pressAction(pressed, resolved, itemAt(actions, choice.action));
         } else if (actions.length === 1) {
-            this.#pressAction(pressed, resolved, itemAt(actions, 0));
+            // An action the row withholds has no button, and Space engages nothing (ADR-0020's note of 2026-12-10).
+            if (resolved.offers(held.row, itemAt(actions, 0))) this.#pressAction(pressed, resolved, itemAt(actions, 0));
         } else if (actions.length > 1) {
+            // Entered by the count declared, whatever the row withholds, so Space means one thing on every row of a
+            // column: the first action the row carries is chosen, and a cell that carries none is not entered.
+            const first = actions.findIndex(action => resolved.offers(held.row, action));
+            if (first === -1) return;
             // The keyboard stays on the root: what changes is which action the row paints as chosen, and what
             // aria-activedescendant names. A chosen button nobody can see is no choice, so the Focus is revealed.
-            this.#interactive = { cell: focus, action: 0 };
+            this.#interactive = { cell: focus, action: first };
             this.#revealOwed = { target: focus, extending: undefined, rowStart: false, stepRows: 0 };
         } else if (template !== undefined) {
             // Asked, never reached into: the pass that paints the cell hands the request to its content, which
@@ -4411,13 +4416,20 @@ export class GridView<Row> {
             });
             return;
         }
+        // The row as it is now withholds the action: its button stood when it was pressed, and a new version of the
+        // row has taken it away since (ADR-0020's note of 2026-12-10). Said in its own words, as the row is still here.
+        if (!resolved.offers(now.row, action)) {
+            this.#sayRefusal(this.#labelOf(actionWithheldRefusalId));
+            this.#onRefused?.({ kind: 'action', reason: 'actionWithheld', row: now.row, column, action: action.name });
+            return;
+        }
         this.#onAction?.({ row: now.row, column, action: action.name });
     }
 
     // The row a press acts on now (ADR-0142, LV-12): with a Row Key, the row under the pressed row's key,
     // wherever the Window holds it (ADR-0140); without one, the pressed instance while the Window holds it,
     // else the row at the position it was pressed at, while the order it was pressed under holds.
-    #pressedRowNow(pressed: PressedRow<Row>): { readonly row: Row } | { readonly refused: ActionRefusalReason } {
+    #pressedRowNow(pressed: PressedRow<Row>): { readonly row: Row } | { readonly refused: 'rowLeftTheWindow' | 'orderMoved' } {
         const rowKey = this.#source.rowKey;
         if (rowKey !== undefined) {
             // A key met twice in one Window names its row only where it was pressed (ADR-0140).
@@ -4449,20 +4461,31 @@ export class GridView<Row> {
             || interactive.cell.column >= this.#columns.length) {
             return undefined;
         }
-        const { actions } = itemAt(this.#columns, interactive.cell.column);
-        return actions.length > 1 && interactive.action < actions.length ? interactive : undefined;
+        const resolved = itemAt(this.#columns, interactive.cell.column);
+        const { actions } = resolved;
+        if (actions.length <= 1 || interactive.action >= actions.length) return undefined;
+        // A chosen action a new version of its row withholds is no choice: its button is gone, and Space would fire
+        // what nobody can see (ADR-0020's note of 2026-12-10). A row not in hand paints no button to judge.
+        const held = resolved.withholds ? this.#rowAt(interactive.cell.row) : undefined;
+        return held === undefined || resolved.offers(held.row, itemAt(actions, interactive.action)) ? interactive : undefined;
     }
 
     // The action a key chooses inside an Interactive cell, or none for a key that does not choose (ADR-0037):
     // ← and → step, and Home and End, with the Ctrl+arrows that resolve to the same edge move, go to either
     // end. Clamped at both, never wrapping.
+    // Among the actions the row carries: one it withholds has no button to choose, and is stepped over (ADR-0020's
+    // note of 2026-12-10).
     #choiceAfter(choice: { readonly cell: CellPosition; readonly action: number }, action: GridKeyAction): number | undefined {
-        const last = itemAt(this.#columns, choice.cell.column).actions.length - 1;
+        const resolved = itemAt(this.#columns, choice.cell.column);
         const left = action.direction === 'left';
         if (!left && action.direction !== 'right') return undefined;
-        if (action.kind === 'move') return left ? Math.max(0, choice.action - 1) : Math.min(last, choice.action + 1);
-        if (action.kind === 'moveToEdge') return left ? 0 : last;
-        return undefined;
+        if (action.kind !== 'move' && action.kind !== 'moveToEdge') return undefined;
+        const held = resolved.withholds ? this.#rowAt(choice.cell.row) : undefined;
+        const offered = resolved.actions.map((each, at) => (held === undefined || resolved.offers(held.row, each) ? at : -1)).filter(at => at !== -1);
+        if (action.kind === 'moveToEdge') return defined(left ? offered[0] : offered.at(-1), 'the chosen action\'s cell carries an action');
+        const next = left ? offered.findLast(at => at < choice.action) : offered.find(at => at > choice.action);
+        // Clamped at both ends (ADR-0037): the choice stays where the row carries no action past it.
+        return next ?? choice.action;
     }
 
     // A press on an action's button (ADR-0020). Its default is prevented, so the button never takes the
@@ -13127,9 +13150,17 @@ export class GridView<Row> {
         cell.setAttribute('role', 'gridcell');
         cell.setAttribute('id', `${this.#ids}r${index}c${c}`);
         cell.setAttribute('aria-colindex', String(c + 1));
-        actions.forEach((action, a) => {
-            cell.append(this.#actionButton(resolved, action, paint.chosen?.column === c && paint.chosen.action === a ? `${this.#ids}r${index}c${c}a${a}` : undefined));
-        });
+        // What the row withholds has no button (ADR-0020's note of 2026-12-10). A cell whose row carries none of the
+        // actions paints nothing; where it carries some, each withheld one keeps its place, so an action stands at
+        // one place down the column and a press aimed where it stood on the row above never lands on another.
+        const offered = resolved.withholds ? actions.map(action => resolved.offers(row, action)) : undefined;
+        if (offered === undefined || offered.includes(true)) {
+            actions.forEach((action, a) => {
+                cell.append(offered === undefined || itemAt(offered, a)
+                    ? this.#actionButton(resolved, action, paint.chosen?.column === c && paint.chosen.action === a ? `${this.#ids}r${index}c${c}a${a}` : undefined)
+                    : this.#withheldPlace(action));
+            });
+        }
         // A group or total row is no target of a mark, so it has no checkbox to press (ADR-0043, ADR-0024).
         if (resolved.mark && paint.kind === 'detail') {
             const box = rowMarkBox(this.#root.ownerDocument, paint.marked, this.#labelOf(markLabelIds.markRow));
@@ -13157,6 +13188,21 @@ export class GridView<Row> {
         else button.setAttribute('aria-label', action.label);
         this.#actionButtons.set(button, { column, action });
         return button;
+    }
+
+    // The place of an action its row withholds, in a cell that carries another (ADR-0020's note of 2026-12-10): as
+    // wide as its button, laid out by the browser from the same label and class, and nothing else of it. Hidden, so
+    // it is not painted, not pressed, a press there reaching the cell as on any empty part of it, and not in the
+    // accessibility tree; it stands for no action, so no press or click finds one by it.
+    #withheldPlace(action: GridAction): HTMLElement {
+        const place = this.#root.ownerDocument.createElement('button');
+        place.type = 'button';
+        place.className = `ex-action ex-action-withheld${action.className === undefined ? '' : ` ${action.className}`}`;
+        place.tabIndex = -1;
+        place.disabled = true;
+        place.setAttribute('aria-hidden', 'true');
+        if (action.className === undefined) place.textContent = action.label;
+        return place;
     }
 
     // The slot of a Template cell (ADR-0020): kept by its row's key and its column while it is painted, so a

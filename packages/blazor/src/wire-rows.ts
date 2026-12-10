@@ -22,6 +22,9 @@ export interface BlazorRow {
     /** The Cell State of each column, in the columns' order, where .NET answers one other than Normal for any of
      * them (ADR-0006): a row whose states change is another object, so the core paints it again (ADR-0003). */
     readonly states: readonly CellState[] | undefined;
+    /** For each column, the positions among its actions of those the row withholds, where .NET answers that it
+     * withholds any (ADR-0020's note of 2026-12-10): `null` is none of that column's. */
+    readonly withheld: readonly (readonly number[] | null)[] | undefined;
     /** The row read as the table's row, for a grid of a Pointing Scope (ADR-0430): its Values as .NET's `SheetWire`
      * writes a Linked Table's row, which the Scope reads. */
     readonly table: readonly unknown[] | undefined;
@@ -48,6 +51,9 @@ export interface WireRow {
     readonly c?: readonly unknown[];
     readonly t?: readonly (string | null)[];
     readonly s?: readonly CellState[];
+    /** For each column, the positions among its actions of those the row withholds, `null` where it withholds none of
+     * them, where the row withholds any (ADR-0020's note of 2026-12-10). */
+    readonly w?: readonly (readonly number[] | null)[];
     readonly p?: readonly unknown[];
     /** The Row Kind, where it is not a detail row (ADR-0024). */
     readonly r?: string;
@@ -81,6 +87,9 @@ export interface WireColumn {
      * has answered (ADR-0380 section 5). */
     readonly validates?: true;
     readonly actions?: readonly GridAction[];
+    /** Whether .NET answers which of the column's actions a row carries (ADR-0020's note of 2026-12-10): each row
+     * carries the positions of those it withholds, as it carries a cell's state. */
+    readonly withholds?: true;
     /** Whether each cell's content is the column's Razor fragment, which .NET draws from the row (ADR-0020, ADR-0410
      * section 6). */
     readonly template?: true;
@@ -322,7 +331,19 @@ function columnOf(
     wire: WireColumn, index: number, signature: string, verdict: VerdictOf | undefined, template: GridTemplate<BlazorRow> | undefined,
 ): HeldColumn {
     if (wire.actions !== undefined) {
-        return { signature, column: actionColumn(wire.name, wire.actions, { header: wire.header, width: wire.width }), texts: undefined, tones: undefined };
+        const options = { header: wire.header, width: wire.width };
+        if (wire.withholds !== true) return { signature, column: actionColumn(wire.name, wire.actions, options), texts: undefined, tones: undefined };
+        // What a row withholds came with it, as its states do: a row whose answers change is another object.
+        const positions = new Map(wire.actions.map((action, at) => [action.name, at]));
+        const actionAvailable = (row: BlazorRow, action: GridAction): boolean => {
+            if (row.withheld === undefined) return true;
+            const withheld = row.withheld[index];
+            if (withheld === undefined) throw new Error(`Internal: row ${row.id} came with no withheld actions for column '${wire.name}'.`);
+            const at = positions.get(action.name);
+            if (at === undefined) throw new Error(`Internal: the grid named action '${action.name}', which column '${wire.name}' does not declare.`);
+            return withheld === null || !withheld.includes(at);
+        };
+        return { signature, column: actionColumn(wire.name, wire.actions, { ...options, actionAvailable }), texts: undefined, tones: undefined };
     }
     if (wire.mark === true) return { signature, column: markColumn({ name: wire.name, header: wire.header, width: wire.width }), texts: undefined, tones: undefined };
     const texts = wire.format === null ? undefined : new FormatTexts(wire.name);
@@ -476,13 +497,13 @@ export class RowSet {
         if (!Number.isSafeInteger(wire.i)) throw new TypeError(`.NET sent a row whose id is ${String(wire.i)}.`);
         if (wire.c === undefined) throw new TypeError(`.NET named row ${String(wire.i)} by its id outside a state.`);
         if (wire.c.length !== columns.count) throw new TypeError(`.NET sent a row of ${wire.c.length} cells for ${columns.count} columns.`);
-        for (const [name, perCell] of [['Cell States', wire.s], ['appearances', wire.a], ['change times', wire.h]] as const) {
+        for (const [name, perCell] of [['Cell States', wire.s], ['withheld actions', wire.w], ['appearances', wire.a], ['change times', wire.h]] as const) {
             if (perCell !== undefined && perCell.length !== columns.count) throw new TypeError(`.NET sent ${perCell.length} ${name} for ${columns.count} columns.`);
         }
         const cells = Object.freeze(wire.c.map(valueOf));
         // The change times as .NET read them: a row sent again with the same times is the row it was, on the clock it was
         // first taken in by, so a message's own offset never makes a row new (ADR-0003).
-        const signature = JSON.stringify([wire.k, wire.c, wire.s, wire.p, wire.r, wire.m, wire.o, wire.a, wire.h]);
+        const signature = JSON.stringify([wire.k, wire.c, wire.s, wire.p, wire.r, wire.m, wire.o, wire.a, wire.h, wire.w]);
         const held = this.#held.get(wire.i);
         const kept = held?.signature === signature ? held.row.deref() : undefined;
         if (kept !== undefined) {
@@ -498,6 +519,7 @@ export class RowSet {
         if (kind !== undefined && kind !== 'group' && kind !== 'total') throw new TypeError(`.NET sent a row of the kind '${kind}'.`);
         const row: BlazorRow = Object.freeze({
             id: wire.i, key: wire.k === undefined ? undefined : rowKeyOf(wire.k), cells, states: wire.s === undefined ? undefined : Object.freeze([...wire.s]),
+            withheld: wire.w === undefined ? undefined : Object.freeze(wire.w.map(positions => (positions === null ? null : Object.freeze([...positions])))),
             table: wire.p === undefined ? undefined : Object.freeze(wire.p.slice()),
             kind,
             marked: wire.m,

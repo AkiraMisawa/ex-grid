@@ -1521,6 +1521,68 @@ test('a press dragged off an action leaves no button holding the keyboard, and E
     await expect(page.locator('#action-status')).toContainText('Presses so far: 1.');
 });
 
+// An action a row withholds (ADR-0020's note of 2026-12-10), on /cells?withhold=1. A region's row and the total
+// carry no action; EMEA · Rates (row 1) carries every one, and EMEA · Credit (row 2) withholds Review's first,
+// Approve. What a row withholds is judged in layer 2; here, what only the browser decides: where the browser
+// lays the next button out, what a real press on the place reaches, and what the accessibility tree holds.
+
+test('a withheld action keeps its place, takes no press and is not in the accessibility tree (KB-46, ADR-0020) @behaviour', async ({ page }) => {
+    await page.goto('/cells?withhold=1');
+    const cells = page.locator('.ex-grid').first();
+    const whole = cells.locator("[id$='r1c6']");
+    const some = cells.locator("[id$='r2c6']");
+    await expect(whole.getByRole('button', { name: 'Query' })).toBeVisible();
+
+    // The button after the withheld one stands where it stands on a row that withholds nothing.
+    const query = await whole.getByRole('button', { name: 'Query' }).boundingBox();
+    const queryAfterAPlace = await some.getByRole('button', { name: 'Query' }).boundingBox();
+    expect(queryAfterAPlace.x, 'Query after a withheld Approve, against Query after Approve').toBe(query.x);
+    expect(queryAfterAPlace.width).toBe(query.width);
+
+    // Nothing of the place is painted or named: the cell's buttons are the two the row carries, and a row
+    // that carries none has no button at all.
+    await expect(some.getByRole('button')).toHaveText(['Query', 'Escalate']);
+    await expect(some.locator('.ex-action-withheld')).toBeHidden();
+    await expect(cells.locator("[id$='r0c5'] button")).toHaveCount(0);
+    await expect(cells.locator("[id$='r0c6'] button")).toHaveCount(0);
+
+    // A real press where Approve stands on the row above lands on no button: it reaches the cell, as a press
+    // on any empty part of it does, and selects it.
+    const approve = await whole.getByRole('button', { name: 'Approve' }).boundingBox();
+    await page.mouse.click(approve.x + approve.width / 2, queryAfterAPlace.y + queryAfterAPlace.height / 2);
+    await expect(cells).toHaveAttribute('aria-activedescendant', /r2c6$/);
+    await settled(cells);
+    await expect(page.locator('#action-status')).toHaveText('No action pressed yet.');
+
+    // The same press one row up, on the button itself, fires it.
+    await page.mouse.click(approve.x + approve.width / 2, approve.y + approve.height / 2);
+    await expect(page.locator('#action-status')).toContainText("Pressed 'approve' in column 'Review' on EMEA · Rates. Presses so far: 1.");
+});
+
+test('what a row withholds crosses with it: a row with nothing to open paints no button, and Space fires nothing there (KB-49, ADR-0020) @blazor', async ({ page }) => {
+    await page.goto('/cells?withhold=1');
+    const cells = page.locator('.ex-grid').first();
+    await expect(cells.locator("[id$='r1c5']").getByRole('button', { name: 'Open' })).toBeVisible();
+    await expect(cells.locator("[id$='r0c5'] button")).toHaveCount(0);
+    await expect(cells.locator("[id$='r2c6']").getByRole('button')).toHaveText(['Query', 'Escalate']);
+
+    // Space on the region's row, whose one action is withheld: nothing reaches .NET.
+    await cells.locator("[id$='r0c0']").click({ force: true });
+    for (let i = 0; i < 5; i++) {
+        await page.keyboard.press('ArrowRight');
+    }
+    await expect(cells).toHaveAttribute('aria-activedescendant', /r0c5$/);
+    await page.keyboard.press(' ');
+    await settled(cells);
+    await circuitQuiet();
+    await expect(page.locator('#action-status')).toHaveText('No action pressed yet.');
+
+    // One row down the action stands, and Space fires it once.
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press(' ');
+    await expect(page.locator('#action-status')).toHaveText("Pressed 'open' in column 'Actions' on EMEA · Rates. Presses so far: 1.");
+});
+
 // The live region's writes, counted from now: each change of its text, in order, kept on the region
 // element itself (inside this test's own grid, gone with it) until writesTo reads and stops it.
 async function countWrites(region) {

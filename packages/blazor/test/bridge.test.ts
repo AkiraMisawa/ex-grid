@@ -200,6 +200,41 @@ describe('rows', () => {
         expect(() => rows.read([{ i: 3, c: ['FX', 1500], t: [null, '1,500.0'] }], 2, columns)).toThrow(/formats one value two ways/);
     });
 
+    it('ADR-0020 (note of 2026-12-10): an Action Column .NET says withholds reads which actions each row carries from the row', () => {
+        const open: WireColumn = {
+            ...book, name: 'Open', header: '', editable: false, queryable: false,
+            actions: [{ name: 'open', label: 'Open' }, { name: 'close', label: 'Close' }], withholds: true,
+        };
+        const columns = new ColumnSet();
+        columns.take([book, notional, open], 1);
+        const rows = new RowSet(new FakeCollector().make, () => { throw new Error('Nothing is collected here.'); });
+        const [all, some] = rows.readState([
+            { i: 1, c: ['Rates', 1500, null], t: [null, '1,500.00', null] }, { i: 2, c: ['', null, null], t: [null, null, null], w: [null, null, [1]] },
+        ], 1, columns);
+        const column = columns.columns[2];
+        const actions = column?.actions;
+        if (column === undefined || actions === undefined || all === undefined || some === undefined) throw new Error('The column and its rows were read.');
+        const carried = (row: BlazorRow | undefined): unknown[] => {
+            if (row === undefined) throw new Error('The row was read.');
+            return actions.map(action => column.actionAvailable?.(row, action));
+        };
+        // A row that came with nothing withheld carries every action.
+        expect(carried(all)).toEqual([true, true]);
+        expect(carried(some)).toEqual([true, false]);
+        // What a row withholds is part of what it paints: sent again with another answer, it is another object.
+        const [same] = rows.readState([{ i: 2, w: [null, null, [1]] }], 2, columns);
+        expect(same).toBe(some);
+        const [none] = rows.readState([{ i: 2, w: [null, null, [0, 1]] }], 3, columns);
+        expect(none).not.toBe(some);
+        expect(carried(none)).toEqual([false, false]);
+        expect(() => rows.readState([{ i: 3, c: ['FX', null, null], t: [null, null, null], w: [[0]] }], 4, columns)).toThrow(/sent 1 withheld actions for 3 columns/);
+        // A column that does not say so asks nothing of its rows.
+        const plain = new ColumnSet();
+        const { withholds: _, ...declared } = open;
+        plain.take([book, notional, declared], 1);
+        expect(plain.columns[2]?.actionAvailable).toBeUndefined();
+    });
+
     it('ADR-0016: a column declared again unchanged is the object it was, and one moved to another place is not', () => {
         const columns = new ColumnSet();
         columns.take([book, notional], 1);

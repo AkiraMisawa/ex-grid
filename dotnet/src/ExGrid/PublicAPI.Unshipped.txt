@@ -1,1 +1,5 @@
 #nullable enable
+const ExGrid.Chrome.KeyRefusalLabelIds.ActionWithheld = "key-refusal-action-withheld" -> string!
+ExGrid.Cells.ActionRefusalReason.ActionWithheld = 3 -> ExGrid.Cells.ActionRefusalReason
+ExGrid.GridColumn<TRow>.ActionAvailable.get -> System.Func<TRow, ExGrid.Columns.GridAction!, bool>?
+ExGrid.GridColumn<TRow>.ActionAvailable.init -> void

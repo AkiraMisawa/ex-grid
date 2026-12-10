@@ -87,6 +87,20 @@ const mark = markColumn<DemoPosition>({ width: 60 });
 const markedColumns: readonly GridColumn<DemoPosition>[] = Object.freeze([...columns, mark]);
 const editableMarkedColumns: readonly GridColumn<DemoPosition>[] = Object.freeze([...editableColumns, mark]);
 
+// ?withhold=1: the Action Columns say which actions a row carries (ADR-0020's note of 2026-12-10). A region's row and
+// the total have nothing to open or review; one book withholds the first Review action, one the middle one, and one
+// all but the last. The other books carry every action, so a button's place can be read against theirs (KB-46).
+const withheldReviews: Readonly<Record<string, readonly string[]>> = Object.freeze({
+    'EMEA · Credit': ['approve'], 'EMEA · FX': ['query'], 'EMEA · Equity': ['approve', 'query'],
+});
+const withholdingColumns: readonly GridColumn<DemoPosition>[] = Object.freeze([
+    ...columns.slice(0, -2),
+    actionColumn<DemoPosition>('Actions', [{ name: 'open', label: 'Open' }], { actionAvailable: row => row.kind === 'detail' }),
+    actionColumn<DemoPosition>('Review', [
+        { name: 'approve', label: 'Approve' }, { name: 'query', label: 'Query' }, { name: 'escalate', label: 'Escalate' },
+    ], { header: 'Review', actionAvailable: (row, action) => row.kind === 'detail' && withheldReviews[row.book]?.includes(action.name) !== true }),
+]);
+
 // ?second=1: a second grid below, which another grid's press can give the keyboard to while a request for it is
 // on its way (ADR-0204, SRV-5).
 const secondColumns: readonly GridColumn<DemoPosition>[] = Object.freeze([
@@ -132,6 +146,7 @@ export function Cells(): ReactElement {
     const listensToDoubleClick = useQuery('dblclick') === '1';
     const second = useQuery('second') === '1';
     const messages = useQuery('messages') === '1';
+    const withholds = useQuery('withhold') === '1';
     const [status, setStatus] = useState('No action pressed yet.');
     const source = useMemo(() => unsearched(GridSource.from(demoPositions)), []);
     const secondSource = useMemo(() => unsearched(GridSource.from(demoPositions)), []);
@@ -184,7 +199,7 @@ export function Cells(): ReactElement {
                 <span id="action-status">{status}</span>
             </p>
             <ExGrid
-                columns={listensToDoubleClick ? (editable ? editableMarkedColumns : markedColumns) : editable ? editableColumns : columns}
+                columns={withholds ? withholdingColumns : listensToDoubleClick ? (editable ? editableMarkedColumns : markedColumns) : editable ? editableColumns : columns}
                 source={source}
                 // The Blazor page pushes its Window and nobody answers a Selection Summary there: no strip here either
                 // (ADR-0130).
