@@ -88,6 +88,10 @@ source as ADR-0050 item 5 has it. On Blazor it crosses as a paste's answer does 
   what the answer left. Typed fast or slow, `150` Enter `200` Enter therefore ends with the same cells,
   whatever the answer and however late it comes (spine rule 6). Under a Reject, the Enter that followed
   is taken in the still-open editor and asks again, as it would have done after an immediate Reject.
+  *Note of 2026-12-10, issue #574:* a held input that opens a part a Framework Adapter draws, an editor, a menu or a
+  panel, is followed by the next one only once that part stands: the adapter holds the inputs behind the mount in the
+  Input Order until then, React's as Blazor's does ([ADR-0410](./0410-a-blazor-adapter-fills-a-slot-by-moving-its-razor-into-it-and-the-script-wires-the-controls.md) section 5's note of the same day). Taken at
+  once, the key after a held key that opened a Wrapper's editor committed an editor with no field, and threw.
   *Note of 2026-11-05:* what a held key's default would have done in a field (a character typed, a deletion, a paste,
   a composition's text) is done through the browser's own editing command where the field holds the keyboard, so it
   joins the field's undo history as the same input typed does, run for run, and the field sends its `change` when it

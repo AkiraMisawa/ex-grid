@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactElement } from 'react';
+import { useCallback, useMemo, useRef, useState, type ReactElement } from 'react';
 import { MantineProvider } from '@mantine/core';
 import { Temporal } from 'temporal-polyfill';
 import { actionColumn, EditorCompletion, GridSource, type GridColumn, type GridDensity, type GridEditIntent } from '@ex-grid/core';
@@ -9,6 +9,7 @@ import { MantineExGrid } from '@ex-grid/mantine';
 import mantineStyles from '@mantine/core/styles.css?inline';
 import wrapperStyles from '../../../../packages/mantine/styles.css?inline';
 import { DemoNav } from '../demo-nav';
+import { useQuery } from '../router';
 import { tradeWindow, type DemoTrade } from '../demo-data';
 
 const rows = tradeWindow(200, 11);
@@ -51,13 +52,37 @@ export function MantineDemo(): ReactElement {
     const [density, setDensity] = useState<GridDensity>('compact');
     const [square, setSquare] = useState(false);
     const [edited, setEdited] = useState('none');
+    // /mantine?late=1 answers each Edit Intent only when the Answer button is pressed, and writes the row then: a
+    // commit stays pending for as long as layer 3 needs to type behind it under the Wrapper's Chrome (ADR-0380 section
+    // 3, issue #574). Without it an edit is only named in the status line, as it always was.
+    const late = useQuery('late') === '1';
     const source = useMemo(() => GridSource.from(rows), []);
     const rootOf = useCallback((): HTMLElement => {
         if (scope === null) throw new Error('Internal: the provider is drawn only inside its element.');
         return scope;
     }, [scope]);
-    const onEdit = useCallback((intent: GridEditIntent<DemoTrade>) => {
-        setEdited(`${intent.column} = ${intent.value}`);
+    // The answers owed, oldest first, and how many: the button answers one.
+    const owed = useRef<(() => void)[]>([]);
+    const [waiting, setWaiting] = useState(0);
+    const onEdit = useCallback((intent: GridEditIntent<DemoTrade>): Promise<void> | undefined => {
+        if (!late) {
+            setEdited(`${intent.column} = ${intent.value}`);
+            return undefined;
+        }
+        return new Promise<void>(resolve => {
+            owed.current.push(() => {
+                source.replaceRow(intent.row, { ...intent.row, trader: intent.value });
+                setEdited(`${intent.column} = ${intent.value}`);
+                resolve();
+            });
+            setWaiting(owed.current.length);
+        });
+    }, [source, late]);
+    const answer = useCallback(() => {
+        const next = owed.current.shift();
+        if (next === undefined) throw new Error('No commit waits for an answer.');
+        setWaiting(owed.current.length);
+        next();
     }, []);
     return (
         <>
@@ -68,11 +93,14 @@ export function MantineDemo(): ReactElement {
                 <button id="toggle-dark" type="button" onClick={() => { setDark(on => !on); }}>Toggle dark mode</button>
                 <button id="toggle-dense" type="button" onClick={() => { setDensity(at => (at === 'compact' ? 'standard' : 'compact')); }}>Toggle density</button>
                 <button id="toggle-square" type="button" onClick={() => { setSquare(on => !on); }}>Toggle square</button>
+                {/* A press that leaves the keyboard where it is, in the grid, as a toolbar's button does. */}
+                {late ? <button id="answer-edit" type="button" disabled={waiting === 0} onMouseDown={event => { event.preventDefault(); }} onClick={answer}>Answer the commit</button> : null}
             </div>
             <p className="demo-status">
                 <span id="edit-status">Edited: {edited}</span>
                 <span id="dark-status">Dark: {dark ? 'True' : 'False'}</span>
                 <span id="density-status">Density: {density}</span>
+                {late ? <span id="answer-status">Commits waiting: {waiting}</span> : null}
             </p>
             <div ref={setScope} className="demo-mantine">
                 {scope === null ? null : (

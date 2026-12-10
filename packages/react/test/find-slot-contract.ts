@@ -5,7 +5,7 @@
 import { createElement } from 'react';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { replacedCells, type GridColumn, type GridSelection } from '@ex-grid/core';
+import { replacedCells, type GridColumn, type GridEditIntent, type GridSelection } from '@ex-grid/core';
 import { ExGrid } from '../src/ex-grid';
 import type { ExGridChrome } from '../src/chrome';
 import type { ContractHost } from './contract-host';
@@ -43,11 +43,13 @@ function typeText(field: HTMLInputElement, text: string): void {
     field.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
-function mounted(chrome: ExGridChrome<unknown>, host: ContractHost): { readonly root: HTMLElement; readonly selections: GridSelection[] } {
+function mounted(chrome: ExGridChrome<unknown>, host: ContractHost, onEdit: (intent: GridEditIntent<Deal>) => void | Promise<void> = () => undefined): {
+    readonly root: HTMLElement; readonly selections: GridSelection[];
+} {
     const selections: GridSelection[] = [];
     const { container } = render(createElement(ExGrid<Deal>, {
         columns, rows, rowHeight: 24, viewportHeight: 320, viewportWidth: 720, findsHeaders: false, chrome,
-        onSelectionChanged: selection => { selections.push(selection); }, onEdit: () => undefined, onReplace: () => replacedCells(12, 0),
+        onSelectionChanged: selection => { selections.push(selection); }, onEdit, onReplace: () => replacedCells(12, 0),
     }), host);
     const root = container.querySelector('[role=grid]'); // a provider may draw beside it
     if (!(root instanceof HTMLElement)) throw new Error('The grid drew no root.');
@@ -83,6 +85,41 @@ export function findPanelSlotContract(name: string, chrome: ExGridChrome<unknown
             field.form?.requestSubmit();
             await settled();
             expect([selections.at(-1)?.focus, active()]).toEqual([{ row: 3, column: 0 }, field]);
+        });
+
+        it('ADR-0380 / ADR-0410 section 5: keys held behind a Pending Commit that open the panel are typed in its find field, never in a cell (issue #574)', async () => {
+            let land: (() => void) | undefined;
+            const edits: string[] = [];
+            const { root } = mounted(chrome, host, intent => {
+                edits.push(intent.value);
+                return edits.length === 1 ? new Promise<void>(resolve => { land = resolve; }) : undefined;
+            });
+            await settled();
+            const viewport = root.querySelector('.ex-viewport');
+            for (const type of ['mousedown', 'mouseup']) {
+                const press = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, buttons: type === 'mousedown' ? 1 : 0 });
+                Object.defineProperty(press, 'offsetX', { value: 10 });
+                Object.defineProperty(press, 'offsetY', { value: 5 });
+                viewport?.dispatchEvent(press);
+            }
+            root.focus();
+            key(active(), 'z');
+            await settled();
+            key(active(), 'Enter');
+            expect(root.getAttribute('data-ex-pending-commit')).not.toBeNull();
+            // Typed while the answer is out, with no wait: the panel Ctrl+F opens is the Wrapper's, rendered after the key
+            // that opened it, and the text and the Enter are taken only once its field stands.
+            key(active(), 'f', { ctrlKey: true });
+            for (const held of ['n', 'o', 'v', 'Enter']) key(active(), held);
+            if (land === undefined) throw new Error('The commit was not heard.');
+            land();
+            await settled();
+            const field = active();
+            if (!(field instanceof HTMLInputElement) || !panelOf(root).contains(field)) throw new Error('The find field does not hold the keyboard.');
+            // The keys' text is in the find field and no cell took it. Whether the framework heard that text, and so what
+            // the Enter after it steps to, is the browser's to show (layer 3): this document's fields write typed text
+            // through the setter a framework watches, which a browser's editing does not.
+            expect([edits, field.value, root.querySelector('.ex-editor'), root.getAttribute('data-ex-pending-commit')]).toEqual([['z'], 'nov', null, null]);
         });
 
         it('ADR-0332 §2 / §3: Ctrl+H shows Replace in the same panel, and Replace All says what the Consumer answered', async () => {

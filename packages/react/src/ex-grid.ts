@@ -58,7 +58,8 @@ export function ExGrid<Row>(props: ExGridProps<Row>): ReactElement {
         browserLocale.current ??= navigator.language;
         const taken = withLocale(mounts === undefined ? options : { ...options, chrome: mounts }, browserLocale.current);
         if (grid.current === undefined) {
-            portals.begin();
+            // A part mounted as the grid is made has no input behind it to hold: there is no grid to have taken one.
+            portals.begin(handling => { void grid.current?.inOrder(handling); });
             grid.current = createGrid(root, taken);
         } else {
             grid.current.update(taken);

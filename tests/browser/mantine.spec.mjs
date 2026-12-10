@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.mjs';
+import { test, expect, settled } from './fixtures.mjs';
 import { REACT } from './hosting.mjs';
 import { expectKeyboardOn } from './keyboard.mjs';
 import { actionColours, contrast, hueApart, painted, resolvedColour, weakestHeadingMarks } from './pixels.mjs';
@@ -148,6 +148,61 @@ test('KB-30 / ADR-0390, #552: a column menu drawn in Mantine\'s buttons is cross
     await expect(grid(page).locator('.ex-popover')).toHaveCount(0);
     await expect(grid(page).locator('.ex-header-cell[aria-sort=descending]')).toHaveCount(1);
     await expectKeyboardOn(grid(page));
+});
+
+// /mantine?late=1 answers a commit only when its button is pressed, so the keys below are typed, at machine speed, while
+// the commit is pending, and are taken again once it is answered (ADR-0380 section 3). The editor and the find panel a
+// held key opens are React's to render, after the key: the key that follows is taken only once they stand (ADR-0410
+// section 5). Whether the framework's field takes the keyboard and hears a held key's text is the browser's alone to
+// show; layer 2 holds the order of the inputs.
+async function openLate(page) {
+    await page.goto('/mantine?late=1');
+    await expect(grid(page).locator('.ex-row').first()).toBeVisible();
+    await press(page, 0, 1);
+    await page.keyboard.type('Qux');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#answer-status')).toHaveText('Commits waiting: 1');
+    await expect(grid(page)).toHaveAttribute('data-ex-pending-commit');
+}
+
+test('ADR-0380 section 3 / ADR-0410 section 5, #574: keys typed behind a Pending Commit open Mantine\'s editor on the next row and commit what they typed in it @behaviour', async ({ page }) => {
+    await openLate(page);
+    await page.keyboard.type('Zed');
+    await page.keyboard.press('Enter');
+    await page.locator('#answer-edit').click();
+    // The first commit landed and moved the Focus down; the held keys opened the editor there, typed in it and
+    // committed, and that commit is the one pending now, its text in Mantine's field.
+    await expect(page.locator('#answer-status')).toHaveText('Commits waiting: 1');
+    await expect(cell(page, 0, 1)).toHaveText('Qux');
+    const field = grid(page).locator('.ex-editor input');
+    await expect(field).toHaveValue('Zed');
+    await expect(field).toBeFocused();
+    await expect(field).toHaveAttribute('readonly', '');
+    await page.locator('#answer-edit').click();
+    await settled(grid(page));
+    await expect(cell(page, 1, 1)).toHaveText('Zed');
+    await expect(grid(page).locator('.ex-editor')).toHaveCount(0);
+    await expectKeyboardOn(grid(page));
+});
+
+test('ADR-0380 section 3 / ADR-0410 section 5, #574: Ctrl+F and a word typed behind a Pending Commit search for the word in Mantine\'s find field, and no cell takes it @behaviour', async ({ page }) => {
+    await openLate(page);
+    await page.keyboard.press('Control+f');
+    await page.keyboard.type('Silva');
+    await page.keyboard.press('Enter');
+    await page.locator('#answer-edit').click();
+    await settled(grid(page));
+    const find = grid(page).locator('.ex-popover-find input').first();
+    await expect(find).toHaveValue('Silva');
+    await expect(find).toBeFocused();
+    // The Enter stepped from the Focus, which the commit left on the second row, itself a Silva: to the next one, the
+    // seventh row's.
+    await expect(cell(page, 6, 1)).toHaveText('Silva');
+    await expect.poll(() => grid(page).evaluate((g) => (g.querySelector('[aria-activedescendant]') ?? g).getAttribute('aria-activedescendant')))
+        .toMatch(/r6c1$/u);
+    await expect(grid(page).locator('.ex-editor')).toHaveCount(0);
+    await expect(page.locator('#answer-status')).toHaveText('Commits waiting: 0');
+    await expect(cell(page, 1, 1)).toHaveText('Silva');
 });
 
 // @ex-grid/chart-mantine on /mantine-chart: what only a browser shows of the Chart Dock under Mantine. The tabs, the
