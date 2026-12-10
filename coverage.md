@@ -5,23 +5,23 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 | Product | TS line | TS branch | .NET line | .NET branch |
 |---|---|---|---|---|
-| ExGrid | 93.9% | 85.1% | 88.2% | 78.4% |
+| ExGrid | 93.9% | 85.1% | 88.1% | 78.4% |
 | ExSheet | 93.8% | 85.7% | 86.5% | 85.8% |
 | ExPivot | 93% | 82.1% | 86.1% | 82.1% |
 | ExChart | 92.3% | 83.2% | 91.1% | 84.9% |
 | ExBoard | 93.2% | 75.8% | 67.3% | 59.7% |
 | Data | 94.5% | 83.8% | 94.8% | 90.1% |
-| **Total** | **93.5%** | **84.1%** | **87.2%** | **82.9%** |
+| **Total** | **93.6%** | **84.2%** | **87.2%** | **82.9%** |
 
 <details><summary>TypeScript coverage per package</summary>
 
 | Package | Product | Line | Branch | Lines |
 |---|---|---|---|---|
-| `packages/core` | ExGrid | 95.1% | 86.9% | 14941 |
+| `packages/core` | ExGrid | 95.1% | 86.9% | 15067 |
 | `packages/react` | ExGrid | 88.8% | 83.6% | 198 |
 | `packages/mantine` | ExGrid | 83.1% | 71.1% | 95 |
 | `packages/mui` | ExGrid | 85.5% | 73.4% | 104 |
-| `packages/blazor` | ExGrid | 83.9% | 66.6% | 1502 |
+| `packages/blazor` | ExGrid | 83.9% | 66.9% | 1505 |
 | `packages/sheet` | ExSheet | 88.9% | 78% | 4095 |
 | `packages/sheet-engine` | ExSheet | 96.6% | 89.7% | 9271 |
 | `packages/sheet-xlsx` | ExSheet | 95.4% | 86.8% | 1348 |
@@ -53,19 +53,19 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 |||
 |:---|:---|
-| Generated on: | 12/10/2026 - 23:40:39 |
+| Generated on: | 12/10/2026 - 23:48:31 |
 | Parser: | MultiReport (19x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1141 |
 | Files: | 508 |
-| **Line coverage:** | 87.2% (62093 of 71194) |
-| Covered lines: | 62093 |
-| Uncovered lines: | 9101 |
-| Coverable lines: | 71194 |
-| Total lines: | 107878 |
-| **Branch coverage:** | 82.9% (36875 of 44451) |
-| Covered branches: | 36875 |
-| Total branches: | 44451 |
+| **Line coverage:** | 87.2% (62153 of 71271) |
+| Covered lines: | 62153 |
+| Uncovered lines: | 9118 |
+| Coverable lines: | 71271 |
+| Total lines: | 108060 |
+| **Branch coverage:** | 82.9% (36913 of 44504) |
+| Covered branches: | 36913 |
+| Total branches: | 44504 |
 | **Method coverage:** | [Feature is only available for sponsors](https://reportgenerator.io/pro) |
 
 </details>
@@ -302,11 +302,11 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExChart.MudBlazor.MudExChartStylesheet|0%||
 
 </details>
-<details><summary>ExGrid - 88.1%</summary>
+<details><summary>ExGrid - 88%</summary>
 
 |**Name**|**Line**|**Branch**|
 |:---|---:|---:|
-|**ExGrid**|**88.1%**|**79.3%**|
+|**ExGrid**|**88%**|**79.2%**|
 |ExGrid.CellChangeTimes.KeyTimes<TRow>|76.6%|66.6%|
 |ExGrid.CellChangeTimes<TRow>|90.2%|78.5%|
 |ExGrid.Cells.Border|90%|75%|
@@ -326,7 +326,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExGrid.Cells.RgbColour|87.5%|100%|
 |ExGrid.Cells.TemplateCellContext<TRow>|100%||
 |ExGrid.ChangeGatherer|97.8%|90.9%|
-|ExGrid.Chrome.BuiltInCommandLabels|46%|27.3%|
+|ExGrid.Chrome.BuiltInCommandLabels|48.1%|28%|
 |ExGrid.Chrome.ChromeStylesheet|100%||
 |ExGrid.Chrome.ContextMenuContext<TRow>|100%||
 |ExGrid.Chrome.DistinctValues|100%||
@@ -349,7 +349,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExGrid.Chrome.GridNameBoxView|0%||
 |ExGrid.Chrome.GridPopoverContext|71.4%||
 |ExGrid.Chrome.IGridChrome|16.6%||
-|ExGrid.Chrome.RefusalLabelIds|93.1%|92.3%|
+|ExGrid.Chrome.RefusalLabelIds|93.5%|92.8%|
 |ExGrid.Chrome.SummaryLabelIds|0%||
 |ExGrid.CircuitBinding|75%|66.6%|
 |ExGrid.ClauseDocument|100%||
@@ -389,7 +389,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExGrid.Components.ExGrid.Work<TRow>|100%||
 |ExGrid.Components.ExGrid<TRow, T>|72.2%|69.9%|
 |ExGrid.Components.ExGrid<TRow>|72.2%|69.9%|
-|ExGrid.Components.ExGrid<TRow>|84.7%|76.9%|
+|ExGrid.Components.ExGrid<TRow>|84.6%|76.9%|
 |ExGrid.Components.ExGridStylesheet|100%||
 |ExGrid.Components.FormatNames|100%||
 |ExGrid.Components.GridRefusal.Action<TRow>|0%||
@@ -414,14 +414,14 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExGrid.Components.RowsRead|100%|100%|
 |ExGrid.Components.ScriptBridge<TRow>|62.2%|12.5%|
 |ExGrid.Components.ScriptBridge<TRow>|89.1%|50%|
-|ExGrid.Components.ScriptColumns|79.1%|75%|
+|ExGrid.Components.ScriptColumns|79.7%|76.6%|
 |ExGrid.Components.ScriptFunctionJson|100%||
 |ExGrid.Components.ScriptJson|100%|91.6%|
 |ExGrid.Components.ScriptMetricsJson|96.4%|86.6%|
 |ExGrid.Components.ScriptMetricsJson.Written|100%||
 |ExGrid.Components.ScriptRows.Held<TRow>|100%||
 |ExGrid.Components.ScriptRows.Message<TRow>|100%||
-|ExGrid.Components.ScriptRows<TRow>|87.4%|81.2%|
+|ExGrid.Components.ScriptRows<TRow>|88.6%|84.3%|
 |ExGrid.Components.ScriptRows<TRow>|100%||
 |ExGrid.Components.ScriptValues|89.7%|85.1%|
 |ExGrid.Components.TemplateCellSlot|100%||
@@ -449,12 +449,12 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExGrid.Finding.GridReplaceAnswer<TRow>|100%||
 |ExGrid.Finding.GridReplacedRow<TRow>|100%||
 |ExGrid.Finding.GridReplaceRefusedCell|50%||
-|ExGrid.Finding.GridReplaceRequest|90%||
+|ExGrid.Finding.GridReplaceRequest|90.9%||
 |ExGrid.Finding.GridReplaceResult|100%|100%|
 |ExGrid.Finding.GridReplaceWrite<TRow>|93.3%||
 |ExGrid.GridChangeBatch<TRow>|96.6%|68.7%|
 |ExGrid.GridColumn<TRow>|75%||
-|ExGrid.GridColumn<TRow>|96.9%|88.4%|
+|ExGrid.GridColumn<TRow>|97.1%|89%|
 |ExGrid.GridFilter|100%||
 |ExGrid.GridFilters|92.5%|86.5%|
 |ExGrid.GridMetrics|94.7%|90.9%|
@@ -474,8 +474,8 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExGrid.IGridSource<TRow>|100%||
 |ExGrid.InMemoryGridSource.ChangePlan<TRow>|100%|100%|
 |ExGrid.InMemoryGridSource.Pending<TRow>|100%||
-|ExGrid.InMemoryGridSource<TRow>|92%|81.2%|
-|ExGrid.InMemoryGridSource<TRow>|97.2%|91.3%|
+|ExGrid.InMemoryGridSource<TRow>|77.9%|65%|
+|ExGrid.InMemoryGridSource<TRow>|96.7%|91.3%|
 |ExGrid.InternedStrings|100%|100%|
 |ExGrid.KeyedRows.Held<TRow>|100%||
 |ExGrid.KeyedRows<TRow>|97.5%|87.5%|
@@ -1045,7 +1045,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 |**Name**|**Line**|**Branch**|
 |:---|---:|---:|
-|**ExSheet**|**60.3%**|**51.4%**|
+|**ExSheet**|**60.3%**|**51.5%**|
 |ExGrid.Components.ClosingCircuit|0%|0%|
 |ExGrid.Components.CrossedText|92%|72.2%|
 |ExGrid.Components.HeldCalls|80.4%|75%|
@@ -1099,7 +1099,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExSheet.SheetTabContext|100%||
 |ExSheet.SheetToolbarChoiceView|100%||
 |ExSheet.SheetToolbarItemView|53.3%||
-|ExSheet.SheetWords|27.8%|35%|
+|ExSheet.SheetWords|28.8%|36.6%|
 |ExSheet.ToolbarButton|100%||
 |ExSheet.ToolbarItemBase|100%|50%|
 |ExSheet.ToolbarOrder|91.6%|66.6%|
