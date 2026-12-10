@@ -7,7 +7,7 @@ namespace ExGrid.Finding;
 /// match, under the Row Sequence Version it was read in. ExGrid holds no rows (ADR-0001), so only the
 /// Consumer can reach every match: it performs the whole write — all of it or none of it — and answers
 /// with a <see cref="GridReplaceResult"/>. The grid writes nothing itself.
-/// <see cref="GridReplace.Plan{TRow}"/> is the reference for what is replaced, as
+/// <see cref="GridReplace.Plan{TRow}(System.Collections.Generic.IReadOnlyList{TRow}, int, GridReplaceRequest, System.Func{string, System.Func{TRow, string}}, System.Func{TRow, string, string, GridReplaceWrite{TRow}}, System.Func{TRow, string, bool})"/> is the reference for what is replaced, as
 /// <see cref="GridFind.Step{TRow}"/> is for what is found.
 ///
 /// <para><b>What is matched is the cell's entry</b> — the text the Cell Editor would open with — not
@@ -43,6 +43,12 @@ public sealed record GridReplaceRequest
     /// may land only there. A match in any other column cannot be written, so it refuses the whole
     /// Replace All, naming the cell (ADR-0332 §2).</summary>
     public required IReadOnlyList<string> EditableColumns { get; init; }
+
+    /// <summary>The names among <see cref="EditableColumns"/> whose column asks the row whether a cell
+    /// takes a write (<c>GridColumn.EditableWhen</c>, ADR-0520): a write may land in a cell of one only
+    /// where its row answers yes, which whoever performs the Replace All asks. A match whose row answers
+    /// no refuses the whole Replace All, naming the cell. Empty where no column asks the row.</summary>
+    public IReadOnlyList<string> RowEditableColumns { get; init; } = [];
 
     /// <summary>What this request looks for, as a Find step and a Match Mark judge a cell.</summary>
     public GridFindPattern Pattern => new(Text, MatchCase, WholeCell);

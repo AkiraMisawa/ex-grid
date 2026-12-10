@@ -48,6 +48,8 @@ export const findPanelLabelIds = Object.freeze({
     replaceRefusedMore: 'find-replace-refused-more',
     /** Why a match in a column that is not Editable cannot be written. */
     notEditable: 'find-not-editable',
+    /** Why a match in a cell that is not Editable, in a column that asks the row, cannot be written (ADR-0520). */
+    cellNotEditable: 'find-cell-not-editable',
     /** The Find All button (ADR-0470 §1). */
     findAll: 'find-all',
     /** The list of a Find All's matches: its accessible name. */
@@ -88,6 +90,7 @@ export const findPanelWords: readonly (readonly [string, string])[] = Object.fre
     [findPanelLabelIds.replaceRefusedCell, 'Row {row}, {column}: {reason}.'],
     [findPanelLabelIds.replaceRefusedMore, 'And {count} more.'],
     [findPanelLabelIds.notEditable, 'this column cannot be edited'],
+    [findPanelLabelIds.cellNotEditable, 'this cell cannot be edited'],
     [findPanelLabelIds.findAll, 'Find All'],
     [findPanelLabelIds.findAllList, 'Matches'],
     [findPanelLabelIds.findAllFound, '{count} cells found'],
@@ -102,14 +105,17 @@ export const findPanelWords: readonly (readonly [string, string])[] = Object.fre
 export const refusedCellsNamed = 5;
 
 /** One cell a Replace could not write, as the panel names it: its row's number from 1, its column's header,
- * and why in the Consumer's words, or `undefined` where the column is not Editable. */
+ * and why in the Consumer's words, or `undefined` where the cell is not Editable. */
 export interface FindPanelRefusedCell {
     /** The cell's row, counted from 1 in the order shown. */
     readonly rowNumber: number;
     /** The header of the cell's column. */
     readonly column: string;
-    /** Why the cell was not written, in the Consumer's words, or `undefined` where its column is not Editable. */
+    /** Why the cell was not written, in the Consumer's words, or `undefined` where it is not Editable. */
     readonly reason: string | undefined;
+    /** Where `reason` is `undefined`: whether the cell's column takes writes and asks the row, which answered no
+     * (ADR-0520), so the cell is what cannot be edited, not the column. False unless given. */
+    readonly byRow?: boolean;
 }
 
 /**
@@ -151,7 +157,8 @@ export function findOutcomeText(outcome: FindOutcome, words: (id: string) => str
             const named = cells.slice(0, refusedCellsNamed).map(cell => filledWords(words(findPanelLabelIds.replaceRefusedCell), {
                 row: String(cell.rowNumber),
                 column: cell.column,
-                reason: trimmedReason(cell.reason === undefined ? words(findPanelLabelIds.notEditable) : cell.reason),
+                reason: trimmedReason(cell.reason !== undefined ? cell.reason
+                    : words(cell.byRow === true ? findPanelLabelIds.cellNotEditable : findPanelLabelIds.notEditable)),
             }));
             const more = cells.length > refusedCellsNamed
                 ? [filledWords(words(findPanelLabelIds.replaceRefusedMore), { count: String(cells.length - refusedCellsNamed) })]

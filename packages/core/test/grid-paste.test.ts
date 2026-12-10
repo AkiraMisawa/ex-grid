@@ -223,6 +223,28 @@ describe('a paste into the grid', () => {
             .toBe('Nothing was changed: the selection covers Trading desk ($&), which cannot be edited. Select cells only in columns that can be edited.');
     });
 
+    it('ADR-0220: a refusal said while a Selection\'s announcement is still owed takes its place, and the grid settles', async () => {
+        const listener = heard();
+        const { root, told } = mount({ columns, rows: trades(20), rowHeight: 24, viewportHeight: 480, ...listener });
+        await painted();
+        press(root, notional, rowY(0));
+        key(root, 'ArrowRight', { shiftKey: true });
+        // The pass has painted the range and the keys' page follow is done, a frame and a task later: the range's
+        // sentence alone is owed, for the settle delay, and the mark is off.
+        await painted();
+        told.frame();
+        told.clock.advance(0);
+        expect(root.hasAttribute('data-ex-settled')).toBe(false);
+
+        paste(root, 'v\r\n', table([['v']]));
+        expect(listener.refusals).toEqual([{ kind: 'paste', reason: 'targetNotEditable' }]);
+        // The refusal is what is said, and the range's sentence is owed no longer. No pass follows a refusal, so
+        // nothing else would look again: the mark comes back here, or never.
+        expect([q(root, '.ex-announce').textContent.startsWith('Nothing was changed'), root.hasAttribute('data-ex-settled')]).toEqual([true, true]);
+        told.clock.advance(150);
+        expect([q(root, '.ex-announce').textContent.startsWith('Nothing was changed'), root.hasAttribute('data-ex-settled')]).toEqual([true, true]);
+    });
+
     it('ADR-0014 / ADR-0050 item 3: a block onto one cell is refused unless the paste may spill, and then it becomes the Selection', async () => {
         const listener = heard();
         const options = { columns, rows: trades(20), rowHeight: 24, viewportHeight: 480, ...listener } as const;

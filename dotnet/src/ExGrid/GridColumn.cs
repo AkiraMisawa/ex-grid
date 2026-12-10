@@ -293,6 +293,27 @@ public sealed record GridColumn<TRow>
         }
     }
 
+    /// <summary>
+    /// Whether a cell of this column takes a write, asked of its row (ADR-0520). Set on a column declared
+    /// <see cref="Editable"/>: a cell is then Editable where its row answers <see langword="true"/>. Where it
+    /// answers <see langword="false"/> no Cell Editor opens on the cell, and a paste, a fill or a Delete that
+    /// covers it is refused whole, naming it. It reads the row and nothing else: a row whose answer changes is
+    /// a new instance (ADR-0003), and ExGrid (<see cref="Components.ExGrid{TRow}"/>) asks it once for each row
+    /// it sends to the browser.
+    /// </summary>
+    /// <exception cref="ArgumentException">Set on a column that is not <see cref="Editable"/>: a column that
+    /// takes no write has no row to ask.</exception>
+    public Func<TRow, bool>? EditableWhen
+    {
+        get;
+        init
+        {
+            if (value is not null && !Editable)
+                throw new ArgumentException($"Column '{Name}' is not Editable; EditableWhen narrows a column that takes writes to the rows it takes them on (ADR-0520).", nameof(EditableWhen));
+            field = value;
+        }
+    }
+
     /// <summary>Never <c>default(ColumnWidthSpec)</c>: an unspecified width means Auto
     /// within the default bounds, and the constructor refuses a default spec, or a Fixed
     /// width below its MinWidth, naming the column (ADR-0016, FN-12).</summary>

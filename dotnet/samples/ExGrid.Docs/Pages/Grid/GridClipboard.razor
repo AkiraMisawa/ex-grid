@@ -101,7 +101,10 @@
         </MudSimpleTable>
         <p>
             A selection that covers a column which is not editable is refused first, as
-            <code>TargetNotEditable</code>, since no reselection of the same shape would help. A single value pasted
+            <code>TargetNotEditable</code>, since no reselection of the same shape would help. Where
+            <a href="exgrid/editing#a-column-that-asks-the-row">a column asks the row</a>, a target that covers a
+            cell whose row answers no is refused once the shape rules have passed, as
+            <code>TargetCellNotEditable</code>. A single value pasted
             as plain text — not as a table — over a range lands in its top-left cell only. A table copied from a web
             page is read cell by cell in the order its cells stand, row headings included. Numbers copied from Excel
             arrive at full precision, and <code>Origins</code> tells you whether a field is invariant-culture text
@@ -156,6 +159,8 @@
                 <tr><td><code>ShapeMismatch</code></td><td>@BuiltInCommandLabels.For(RefusalLabelIds.PasteShapeMismatch)</td></tr>
                 <tr><td><code>ShapeMismatch</code>, with <code>PasteMaySpill</code></td><td>@BuiltInCommandLabels.For(RefusalLabelIds.PasteShapeMismatchMaySpill) — where a paste may spill, one cell takes the block from its top-left, so the words offer it.</td></tr>
                 <tr><td><code>TargetNotEditable</code></td><td>@BuiltInCommandLabels.For(RefusalLabelIds.PasteTargetNotEditable).Replace(RefusalLabelIds.ColumnPlaceholder, "Desk") — naming the column that refused, by its header, or by its name where the header is blank, as a Mark Column's is.</td></tr>
+                <tr><td><code>TargetCellNotEditable</code></td><td>@BuiltInCommandLabels.For(RefusalLabelIds.PasteTargetCellNotEditable).Replace(RefusalLabelIds.ColumnPlaceholder, "Kind").Replace(RefusalLabelIds.RowPlaceholder, "3") — naming the cell whose row answered no, by its column and its row's number in the order shown.</td></tr>
+                <tr><td><code>TargetRowsUnavailable</code></td><td>@BuiltInCommandLabels.For(RefusalLabelIds.PasteTargetRowsUnavailable) — the write reached rows the grid does not hold, and the source could not hand them all over to be asked.</td></tr>
                 <tr><td><code>TooLarge</code> (copy)</td><td>@BuiltInCommandLabels.For(RefusalLabelIds.CopyTooLarge)</td></tr>
                 <tr><td><code>ClipboardUnavailable</code></td><td>@BuiltInCommandLabels.For(RefusalLabelIds.CopyClipboardUnavailable)</td></tr>
                 <tr><td><code>Cancelled</code></td><td>@BuiltInCommandLabels.For(RefusalLabelIds.PasteCancelled) — <kbd>Escape</kbd> was pressed while the paste was still being read, so nothing is written.</td></tr>
@@ -168,7 +173,9 @@
             — a shape mismatch by <code>PasteShapeMismatchMaySpill</code> on a grid with <code>PasteMaySpill</code>.
             Answer your own sentence to replace one, <code>null</code> to keep the English, and the empty string to
             silence one — you then own saying it. Where the words hold <code>{column}</code>
-            (<code>RefusalLabelIds.ColumnPlaceholder</code>), the grid writes the refusing column's header. Under
+            (<code>RefusalLabelIds.ColumnPlaceholder</code>), the grid writes the refusing column's header, and
+            where those for <code>TargetCellNotEditable</code> hold <code>{row}</code>
+            (<code>RefusalLabelIds.RowPlaceholder</code>), the refusing row's number. Under
             ExGrid.MudBlazor the Chrome's <code>Label</code> answers the same ids (MudBlazor has no localised text
             for these), and a Chrome of your own answers them through <code>IGridChrome.Words</code>. A copy past
             the cap points at export, never at a smaller selection, for the reason above: if your page has no
@@ -182,7 +189,8 @@
         <p>
             In React the grid's <code>commandLabel</code> is asked with the same ids, which <code>@@ex-grid/core</code>
             exports as <code>copyRefusalLabelIds</code>, <code>pasteRefusalLabelIds</code> and
-            <code>shapeMismatchMaySpillLabelId</code>, with <code>refusalColumnPlaceholder</code> for the column;
+            <code>shapeMismatchMaySpillLabelId</code>, with <code>refusalColumnPlaceholder</code> for the column
+            and <code>refusalRowPlaceholder</code> for the row;
             <code>undefined</code> keeps the English, the empty string silences one, and <code>onRefused</code>
             still receives the reason. <code>japaneseGridWords</code> answers every one of them.
         </p>

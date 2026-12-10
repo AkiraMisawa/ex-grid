@@ -116,8 +116,14 @@ export interface GridColumn<Row> extends QueryColumn<Row> {
     /** Whether typing and a paste may write this column's cells (ADR-0007, ADR-0035). Off unless given: this
      * is a display-first grid, and a cell written where nobody hears the intent would be written into
      * nothing, so a grid with no `onEdit` opens no Cell Editor, and one with no `onPaste` takes a paste on no
-     * column. The grid never holds the value either way: a write leaves as an intent. */
-    readonly editable?: boolean;
+     * column. The grid never holds the value either way: a write leaves as an intent.
+     *
+     * A function asks the row (ADR-0520): the column is Editable, and a cell of it takes a write where its row
+     * answers `true`. Where it answers `false` no Cell Editor opens on the cell, and a paste, a fill or a Delete
+     * that covers it is refused whole, naming it. It reads the row and nothing else, since a row whose answer
+     * changes is a new row (ADR-0003), and it is asked of rows beyond the Window too, which a write that reaches
+     * them reads from the source first. */
+    readonly editable?: boolean | ((row: Row) => boolean);
     /** The column's tone rule (ADR-0006): what a value means, a gain or a loss, for the theme to paint. The
      * Consumer declares when; the theme's Visual Tokens say what colour, and the bare grid paints none. A null or
      * missing value has no tone and the rule is not asked. It is asked once per painted cell, so it stays a
@@ -154,8 +160,12 @@ export interface ResolvedColumn<Row> {
     readonly spec: ColumnWidthSpec;
     /** Whether its cells are a numeric presentation, `####` when too narrow (ADR-0016). */
     readonly numeric: boolean;
-    /** Whether a paste may write its cells (ADR-0035). */
+    /** Whether a write may land in the column (ADR-0035): in every cell of it, or, where {@link editableOf} asks
+     * the row, in the cells whose row answers yes. */
     readonly editable: boolean;
+    /** The row's answer where the column's `editable` asks the row (ADR-0520), checked to be `true` or `false`;
+     * `undefined` where the column answers for every row. */
+    readonly editableOf: ((row: Row) => boolean) | undefined;
     /** What its filter panel lays out (ADR-0009). */
     readonly filterUi: FilterUi;
     /** The actions its cells carry; none for every column but an Action Column (ADR-0020). */
@@ -207,9 +217,11 @@ export function resolveColumns<Row>(columns: readonly GridColumn<Row>[]): readon
         if (header !== undefined && typeof header !== 'string') {
             throw new TypeError(`Column '${name}': a header is a string.`);
         }
-        if (editable !== undefined && typeof editable !== 'boolean') {
-            throw new TypeError(`Column '${name}': editable is true or false.`);
+        if (editable !== undefined && typeof editable !== 'boolean' && typeof editable !== 'function') {
+            throw new TypeError(`Column '${name}': editable is true or false, or a function of the row that answers one (ADR-0520).`);
         }
+        // A column that asks the row is one a write may land in (ADR-0520).
+        const edits = editable === true || typeof editable === 'function';
         if (validate !== undefined && typeof validate !== 'function') {
             throw new TypeError(`Column '${name}': validate is a function of the row and the text (ADR-0034).`);
         }
@@ -230,9 +242,9 @@ export function resolveColumns<Row>(columns: readonly GridColumn<Row>[]): readon
         if (mark !== undefined && typeof mark !== 'boolean') {
             throw new TypeError(`Column '${name}': mark is true or false (ADR-0043).`);
         }
-        if (mark === true && (queryable !== false || actions !== undefined || template !== undefined || editable === true)) {
+        if (mark === true && (queryable !== false || actions !== undefined || template !== undefined || edits)) {
             throw new TypeError(`Column '${name}' is a Mark Column and also ${actions !== undefined ? 'carries actions' : template !== undefined
-                ? 'paints a template' : editable === true ? 'edits' : 'carries a value to sort and filter by'}: a Mark Column paints only its `
+                ? 'paints a template' : edits ? 'edits' : 'carries a value to sort and filter by'}: a Mark Column paints only its `
                 + 'checkboxes, and a Row Mark is not the row\'s data, so it is made by markColumn (ADR-0043).');
         }
         if (mark === true) {
@@ -242,7 +254,7 @@ export function resolveColumns<Row>(columns: readonly GridColumn<Row>[]): readon
             }
             marking = name;
         }
-        if (editable === true && (actions !== undefined || template !== undefined)) {
+        if (edits && (actions !== undefined || template !== undefined)) {
             throw new TypeError(`Column '${name}' is editable and paints ${actions === undefined ? 'a template' : 'actions'}: the Cell Editor `
                 + 'opens over a value painted as text, and these cells paint none (ADR-0020).');
         }
@@ -251,7 +263,8 @@ export function resolveColumns<Row>(columns: readonly GridColumn<Row>[]): readon
             header: header ?? name,
             spec: specOf(column),
             numeric: hashesWhenOverflowing(type),
-            editable: editable === true,
+            editable: edits,
+            editableOf: rowAnswerOf(name, column.editable),
             filterUi: column.filterUi ?? 'condition', // oxlint-disable-line ex-grid/no-stand-in-default -- ADR-0009: the condition form is the safe default, which never enumerates
             actions: declaredActions,
             template: column.template,
@@ -259,6 +272,19 @@ export function resolveColumns<Row>(columns: readonly GridColumn<Row>[]): readon
             paintsValue: actions === undefined && template === undefined && mark !== true,
         });
     }));
+}
+
+// The row's answer to a column's `editable`, where it asks the row (ADR-0520). An answer that is neither `true`
+// nor `false` is refused where it is given: read as a no it would close a cell quietly, and as a yes open one.
+function rowAnswerOf<Row>(name: string, editable: boolean | ((row: Row) => boolean) | undefined): ((row: Row) => boolean) | undefined {
+    if (typeof editable !== 'function') return undefined;
+    return (row: Row): boolean => {
+        const answer: unknown = editable(row);
+        if (typeof answer !== 'boolean') {
+            throw new TypeError(`Column '${name}': editable answers true or false for a row, not ${typeof answer} (ADR-0520).`);
+        }
+        return answer;
+    };
 }
 
 /**

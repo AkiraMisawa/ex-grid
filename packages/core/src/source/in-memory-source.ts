@@ -30,7 +30,7 @@ import { CellChangeTimes, defaultChangeTimesKeptFor, type CellChangedAt, type Ch
 import { InMemoryRowMarks } from './in-memory-row-marks';
 import { findStep, type GridFindRequest, type GridFindResult } from '../finding/find';
 import { FindAllMatches, type GridFindAllPage, type GridFindAllRequest } from '../finding/find-all';
-import { planReplace, replacedCells, type GridReplaceAnswer, type GridReplacedRow, type GridReplaceRequest, type GridReplaceWrite } from '../finding/replace';
+import { planReplace, replacedCells, type EditableDeclaration, type GridReplaceAnswer, type GridReplacedRow, type GridReplaceRequest, type GridReplaceWrite } from '../finding/replace';
 import { KeyedRows } from './keyed-rows';
 import { summaryOf, type GridSummaryRequest, type GridSummaryResult } from '../summary/grid-summary';
 import { liveRequery, type LiveRequeryOutcome, type RowChange } from './live-requery';
@@ -441,11 +441,16 @@ export class InMemoryGridSource<Row> implements GridSource<Row> {
      * and the column's name, answered with the entry, or `undefined` for the default. Without it, every
      * entry is what the editor opens with by default: the column's displayed text, but a number in a column
      * with no format whole, so a Replace never writes the 15 digits it shows back over the value.
+     *
+     * `editableColumns` is the grid's columns, where any of them asks the row whether a cell takes a write
+     * (ADR-0520 section 5): the columns you gave the grid, which are read for each one's `editable` by its name.
+     * A match in such a column with no columns given throws, as `planReplace` says.
      */
     replace(
         request: GridReplaceRequest,
         write: (row: Row, column: string, text: string) => GridReplaceWrite<Row>,
         entryOf?: (row: Row, column: string) => string | undefined,
+        editableColumns?: readonly EditableDeclaration<Row>[],
     ): GridReplaceAnswer<Row> {
         const columns = this.#queryColumns();
         const { window, rowSequenceVersion } = this.#state;
@@ -453,7 +458,14 @@ export class InMemoryGridSource<Row> implements GridSource<Row> {
             const entry = textsOf(columns, name, entryFor);
             if (entry === undefined || entryOf === undefined) return entry;
             return (row: Row) => entryOf(row, name) ?? entry(row);
-        }, write);
+        }, write, editableColumns === undefined ? undefined : (row, name) => {
+            const declared = editableColumns.find(column => column.name === name);
+            if (declared === undefined) {
+                throw new TypeError(`Column '${name}' is not among the columns replace was given: they are the columns the grid holds (ADR-0520).`);
+            }
+            const { editable } = declared;
+            return typeof editable === 'function' ? editable(row) : editable === true;
+        });
         // A row changed under the plan, by a change taken in while the Consumer's write planned: nothing is
         // applied, and the answer is under no version the request was read in, which the grid refuses as the
         // order having moved rather than write over the newer row.

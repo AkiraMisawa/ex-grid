@@ -32,6 +32,9 @@ public class ScriptWireTests
         => Written(rows, key, cellState, state: null, written);
 
     private static JsonElement Written(ScriptRows<Trade> rows, Func<Trade, object>? key, CellStateOf<Trade>? cellState, RowsRead? state, params Trade[] written)
+        => Written(rows, Columns, key, cellState, state, written);
+
+    private static JsonElement Written(ScriptRows<Trade> rows, GridColumn<Trade>[] columns, Func<Trade, object>? key, CellStateOf<Trade>? cellState, RowsRead? state, params Trade[] written)
     {
         var text = rows.Sending(sequence =>
         {
@@ -42,7 +45,7 @@ public class ScriptWireTests
                 json.WriteNumber("seq", sequence);
                 json.WriteStartArray("rows");
                 foreach (var row in written)
-                    rows.Write(json, row, Columns, key, new RowPaint<Trade>(cellState, null, null, null, null), tableRow: null);
+                    rows.Write(json, row, columns, key, new RowPaint<Trade>(cellState, null, null, null, null), tableRow: null);
                 json.WriteEndArray();
                 json.WriteEndObject();
             }
@@ -113,6 +116,68 @@ public class ScriptWireTests
         Assert.True(State(rows, read with { ColumnsVersion = 2 }, rates).TryGetProperty("c", out _));
         Assert.True(State(rows, read with { ColumnsVersion = 2, RowKey = book }, rates).TryGetProperty("c", out _));
         Assert.Equal("""{"i":1}""", State(rows, read with { ColumnsVersion = 2, RowKey = book }, rates).GetRawText());
+    }
+
+    private static readonly GridColumn<Trade>[] AskingColumns =
+    [
+        new("Book", ColumnType.Text, t => t.Book, editable: true) { EditableWhen = t => t.Book.Length == 0 },
+        new("Notional", ColumnType.Number, t => t.Notional, editable: true) { EditableWhen = t => t.Book.Length > 0 },
+        new("Desk", ColumnType.Text, t => t.Book, editable: true),
+    ];
+
+    [Fact] // ADR-0520 section 6: a row crosses with the columns that answer no for it, and with none where every one answers yes
+    public void ADR0520_a_row_carries_the_columns_whose_EditableWhen_answers_no_for_it()
+    {
+        var rows = new ScriptRows<Trade>();
+        GridColumn<Trade>[] everyRow = [AskingColumns[2], new("Notional", ColumnType.Number, t => t.Notional, editable: true) { EditableWhen = _ => true }];
+
+        var written = Written(rows, AskingColumns, null, null, null, new Trade("Rates", 1m), new Trade("", 2m)).GetProperty("rows");
+        var yes = Written(rows, everyRow, null, null, null, new Trade("FX", 3m)).GetProperty("rows")[0];
+
+        Assert.Equal("[0]", written[0].GetProperty("n").GetRawText());
+        Assert.Equal("[1]", written[1].GetProperty("n").GetRawText());
+        Assert.False(yes.TryGetProperty("n", out _));
+        // Columns that ask no row cost a row nothing (the first test's text is the whole of a row).
+        Assert.False(Written(rows, new Trade("Rates", 1m)).TryGetProperty("n", out _));
+    }
+
+    [Fact] // ADR-0520 section 6: the answer is read of the row alone, so a state that names a row by its id carries none,
+           // and the bridge keeps the one that crossed with the row's values
+    public void ADR0520_a_row_named_by_its_id_keeps_the_answer_that_crossed_with_its_values()
+    {
+        var rows = new ScriptRows<Trade>();
+        var rates = new Trade("Rates", 1500m);
+        var read = new RowsRead(ColumnsVersion: 1, RowKey: null);
+
+        var whole = Written(rows, AskingColumns, null, null, read, rates).GetProperty("rows")[0];
+        var byId = Written(rows, AskingColumns, null, null, read, rates).GetProperty("rows")[0];
+
+        Assert.Equal("[0]", whole.GetProperty("n").GetRawText());
+        Assert.Equal("""{"i":1}""", byId.GetRawText());
+    }
+
+    [Fact] // ADR-0520 sections 1 and 6: a column that asks the row says so to the bridge, and one that asks none says nothing
+    public void ADR0520_a_column_with_EditableWhen_crosses_as_editable_by_row()
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var json = new Utf8JsonWriter(buffer))
+            ScriptColumns.Write(json, AskingColumns, new FormatNames(), "en-GB");
+        using var document = JsonDocument.Parse(buffer.WrittenMemory);
+        var columns = document.RootElement;
+
+        Assert.True(columns[0].GetProperty("editable").GetBoolean());
+        Assert.True(columns[0].GetProperty("editableByRow").GetBoolean());
+        Assert.True(columns[2].GetProperty("editable").GetBoolean());
+        Assert.False(columns[2].TryGetProperty("editableByRow", out _));
+    }
+
+    [Fact] // ADR-0520 section 1: a column that takes no write has no row to ask, and says so where it is declared
+    public void ADR0520_EditableWhen_on_a_column_that_is_not_Editable_is_refused()
+    {
+        var refused = Assert.Throws<ArgumentException>(() => new GridColumn<Trade>("Book", ColumnType.Text, t => t.Book) { EditableWhen = _ => true });
+
+        Assert.Contains("Column 'Book' is not Editable", refused.Message, StringComparison.Ordinal);
+        Assert.Null(new GridColumn<Trade>("Book", ColumnType.Text, t => t.Book) { EditableWhen = null }.EditableWhen);
     }
 
     [Fact] // ADR-0350 s15: an answer may cross before a state sent ahead of it, so it carries every row whole, and

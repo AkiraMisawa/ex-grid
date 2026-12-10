@@ -1,5 +1,5 @@
 {
-  "about": "The reference Replace All (ADR-0332 §2 and §3): what is replaced, written or refused, all or nothing and uncapped, under the version it was read in, over rows written as the entries their cells' editors open with. A write to a column the file names in numberColumns takes only a number, and otherwise refuses with \"not a number\". From dotnet/tests/ExGrid.Tests/GridReplaceTests.cs.",
+  "about": "The reference Replace All (ADR-0332 §2 and §3): what is replaced, written or refused, all or nothing and uncapped, under the version it was read in, over rows written as the entries their cells' editors open with. A write to a column the file names in numberColumns takes only a number, and otherwise refuses with \"not a number\". A request's rowEditable names the columns that ask the row whether a cell takes a write (ADR-0520 section 5); a case's rowsNotEditable are the rows, by their place, that answer no, and withoutRowAnswer plans with no answer for the row at all. From dotnet/tests/ExGrid.Tests/GridReplaceTests.cs.",
   "kind": "replace",
   "columns": ["Book", "Trader", "Notional"],
   "numberColumns": ["Notional"],
@@ -112,6 +112,43 @@
       "repeat": 200000,
       "replaceAll": {"text": "novak", "replacement": "Rossi"},
       "is": {"count": 200000, "changeCount": 200000}
+    },
+    {
+      "name": "ADR-0520 §5: a match in a column that asks the row, whose row answers no, refuses the whole Replace All, naming the cell",
+      "replaceAll": {"text": "novak", "replacement": "Rossi", "rowEditable": ["Trader"]},
+      "rowsNotEditable": [1],
+      "is": {"refused": [[1, "Trader", null]], "version": 0}
+    },
+    {
+      "name": "ADR-0520 §5: the rows that answer yes are written, and a row that answers no is asked only where it matches",
+      "replaceAll": {"text": "novak", "replacement": "Rossi", "rowEditable": ["Trader"]},
+      "rowsNotEditable": [0, 3],
+      "is": {"count": 2, "changes": [[1, ["Beta", "Rossi", "2500.5"]], [2, ["Gamma", "Rossi", "30"]]]}
+    },
+    {
+      "name": "ADR-0520 §5: the row answers for the columns that ask it, and a match of the same row in another column is written",
+      "replaceAll": {"text": "alpha", "replacement": "Omega", "rowEditable": ["Trader"]},
+      "rowsNotEditable": [0, 3],
+      "is": {"count": 2, "changes": [[0, ["Omega", "Ishikawa", "1000"]], [3, ["Omega", "Osei", "1000"]]]}
+    },
+    {
+      "name": "ADR-0520 §5: a cell not Editable by its row is named with the cells refused for other reasons",
+      "replaceAll": {"text": "0", "replacement": "x", "editable": ["Trader", "Notional"], "rowEditable": ["Notional"]},
+      "rowsNotEditable": [2],
+      "is": {"refused": [[0, "Notional", "not a number"], [1, "Notional", "not a number"], [2, "Notional", null], [3, "Notional", "not a number"]], "version": 0}
+    },
+    {
+      "name": "ADR-0520 §5: a match in a column that asks the row, planned with no answer for the row, throws",
+      "replaceAll": {"text": "novak", "replacement": "Rossi", "rowEditable": ["Trader"]},
+      "withoutRowAnswer": true,
+      "throws": "argument",
+      "saying": "ADR-0520"
+    },
+    {
+      "name": "ADR-0520 §5: planned with no answer for the row, a Replace All with no match in a column that asks is planned as ever",
+      "replaceAll": {"text": "alpha", "replacement": "Omega", "rowEditable": ["Trader"]},
+      "withoutRowAnswer": true,
+      "is": {"count": 2}
     }
   ]
 }

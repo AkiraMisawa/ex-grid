@@ -52,6 +52,9 @@ export type CopyDecision =
  * shape and declaration reasons and `tooLarge` for a fill's source; the rest are the grid's: a clipboard
  * past its byte ceiling, a fill's source rows not had whole, an order or a Source that moved since the
  * gesture was aimed (ADR-0011, ADR-0142), an unreadable clipboard, and an Escape that cancelled the paste.
+ * Where a column's `editable` asks the row (ADR-0520), a target that covers a cell whose row answers no is
+ * `targetCellNotEditable`, and one whose rows beyond the Window could not all be read to ask them is
+ * `targetRowsUnavailable`.
  */
 export type PasteRefusalReason =
     | 'emptySelection'
@@ -59,6 +62,8 @@ export type PasteRefusalReason =
     | 'shapeMismatch'
     | 'disjointTarget'
     | 'targetNotEditable'
+    | 'targetCellNotEditable'
+    | 'targetRowsUnavailable'
     | 'tooLarge'
     | 'spillPastExtent'
     | 'nothingToFillFrom'

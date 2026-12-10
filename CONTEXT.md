@@ -717,6 +717,9 @@ A column's declaration that a write may land in it. It gates both the Cell Edito
 writes that arrive without one — a paste, or a Ctrl+Enter fill. A target covering a column that is
 not Editable is refused whole, never applied in part
 ([ADR-0035](./docs/adr/0035-paste-and-fill-respect-the-editable-declaration.md)).
+The declaration may ask the row. A cell is then Editable where its column is and its row answers
+yes, and a target covering a cell that is not is refused whole in the same way
+([ADR-0520](./docs/adr/0520-a-columns-editable-may-be-asked-of-the-row-and-a-write-is-judged-on-every-cell-it-covers.md)).
 _Avoid_: read-only, locked, protected, disabled
 
 **Edit Intent**:
