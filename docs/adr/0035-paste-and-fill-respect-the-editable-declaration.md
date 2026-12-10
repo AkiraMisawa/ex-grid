@@ -185,3 +185,12 @@ no reselection will cure — rather than told there is nothing above it.
 
 **Consequences.** `PasteRefusalReason` gains `NothingToFillFrom`, `MultipleRanges` and
 `SourceUnavailable`. Chrome words them (ADR-0010); the grid holds no string.
+
+**Note of 2026-12-10: Editable may be asked of the row.**
+[ADR-0520](./0520-a-columns-editable-may-be-asked-of-the-row-and-a-write-is-judged-on-every-cell-it-covers.md)
+lets a column's declaration ask the row, for the Consumer whose records take no typing in a column
+their blank lines do (issue #573). What this ADR decided stands for the column: a target over a column
+that takes no write at all is still refused first, as `TargetNotEditable`. A target that covers a cell
+whose row answers no is refused whole in its turn, after the shape rules, as `TargetCellNotEditable`,
+and the fill keys' order above gains that last step. "The editability judged is the target's" holds for
+the row as for the column: the row a fill reads from is never asked.

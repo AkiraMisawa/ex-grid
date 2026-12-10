@@ -1563,3 +1563,34 @@ describe('the Consumer\'s popover and its controls (ADR-0441 section 4)', () => 
         expect(root.querySelector('.ex-popover-consumer')).toBeNull();
     });
 });
+
+describe('a column .NET asks the row of (ADR-0520 section 6)', () => {
+    const byRow: WireColumn = { ...book, editableByRow: true };
+
+    it('ED-42: a cell of a row that carries its column among those that take no write opens no editor, and the next row\'s does', async () => {
+        const dotnet = new FakeDotNet();
+        const { root } = mount({
+            options: options({ columns: [byRow, notional], rowHeight: 24, hears: ['edit'] }), state: state(1, [{ ...rates, n: [0] }, credit]),
+        }, dotnet);
+        await turns();
+        press(root, 10, 5);
+        type('D');
+        expect(editorOf(root)).toBeNull();
+
+        press(root, 10, 29);
+        type('D');
+        expect([editorOf(root)?.value, editorOf(root)?.getAttribute('data-ex-cell')]).toEqual(['D', '1 0']);
+    });
+
+    it('ED-42: the answer crosses with a row\'s values, a row named by its id keeps it, and a column outside those declared is refused', () => {
+        const columns = new ColumnSet();
+        columns.take([byRow, notional], 1);
+        const rows = new RowSet(new FakeCollector().make, () => { throw new Error('Nothing is collected here.'); });
+        const [first, second] = rows.readState([{ ...rates, n: [0] }, credit], 1, columns);
+        expect([first?.notEditable, second?.notEditable]).toEqual([[0], undefined]);
+        // Another Cell State makes another row instance (ADR-0003), which still holds what crossed with the values.
+        const [named] = rows.readState([{ i: 1, s: ['stale', 'normal'] }], 2, columns);
+        expect([named === first, named?.notEditable]).toEqual([false, [0]]);
+        expect(() => rows.readState([{ i: 3, c: ['FX', 1], t: [null, '1.00'], n: [2] }], 3, columns)).toThrow(/named a column outside the 2 it declared/u);
+    });
+});

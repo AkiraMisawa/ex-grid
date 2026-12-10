@@ -118,6 +118,7 @@ function editDiscarded(reason: EditDiscardReason): string {
             return 'OrderMoved — the rows moved before your typing reached the grid; nothing was written';
         case 'columnsChanged':
         case 'columnNoLongerEditable':
+        case 'cellNoLongerEditable':
             return pascal(reason);
     }
 }

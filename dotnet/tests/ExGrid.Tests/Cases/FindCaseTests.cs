@@ -101,7 +101,13 @@ public partial class FindCaseTests
             after[at] = text;
             return GridReplaceWrite<string[]>.To(after);
         }
-        GridReplaceAnswer<string[]> Plan() => GridReplace.Plan(rows, readIn, request, TextsOf(columns), Write);
+        // The rows, by their place, that answer no to a column that asks the row (ADR-0520 section 5); a case
+        // that plans with no answer for the row at all takes the overload that has none.
+        int[] notEditable = entry.TryGetProperty("rowsNotEditable", out var no) ? [.. no.EnumerateArray().Select(row => row.GetInt32())] : [];
+        var withoutRowAnswer = entry.TryGetProperty("withoutRowAnswer", out var without) && without.GetBoolean();
+        GridReplaceAnswer<string[]> Plan() => request.RowEditableColumns.Count == 0 || withoutRowAnswer
+            ? GridReplace.Plan(rows, readIn, request, TextsOf(columns), Write)
+            : GridReplace.Plan(rows, readIn, request, TextsOf(columns), Write, (row, _) => !notEditable.Contains(IndexOf(rows, row)));
 
         if (entry.TryGetProperty("throws", out var refusal))
         {
@@ -165,6 +171,8 @@ public partial class FindCaseTests
             Scope = written.TryGetProperty("scope", out var scope) ? SharedCases.Ranges(scope) : null,
             Columns = named,
             EditableColumns = written.TryGetProperty("editable", out var editable) ? Strings(editable) : columns,
+            // The columns that ask the row whether a cell takes a write (ADR-0520 section 5).
+            RowEditableColumns = written.TryGetProperty("rowEditable", out var asking) ? Strings(asking) : [],
             RowSequenceVersion = written.TryGetProperty("version", out var given) ? given.GetInt32() : version,
         };
     }
