@@ -1,0 +1,44 @@
+﻿2026-12-10T01:16:22.0051883Z Current runner version: '2.338.2'
+2026-12-10T01:16:22.0069121Z ##[group]Runner Image Provisioner
+2026-12-10T01:16:22.0069801Z Hosted Compute Agent
+2026-12-10T01:16:22.0070298Z Version: 20261111.635
+2026-12-10T01:16:22.0070750Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-10T01:16:22.0071283Z Build Date: 2026-11-11T01:49:01Z
+2026-12-10T01:16:22.0071804Z Worker ID: {bd93ef99-1fdb-484c-bd32-79f487c5e1e2}
+2026-12-10T01:16:22.0072311Z Region: us-west-2
+2026-12-10T01:16:22.0072721Z Cloud: AWS
+2026-12-10T01:16:22.0073103Z ##[endgroup]
+2026-12-10T01:16:22.0074021Z ##[group]Operating System
+2026-12-10T01:16:22.0074461Z Ubuntu
+2026-12-10T01:16:22.0074849Z 24.04.5
+2026-12-10T01:16:22.0075228Z LTS
+2026-12-10T01:16:22.0075591Z ##[endgroup]
+2026-12-10T01:16:22.0075979Z ##[group]Runner Image
+2026-12-10T01:16:22.0076446Z Image: ubuntu-24.04
+2026-12-10T01:16:22.0076839Z Version: 20261129.29.1
+2026-12-10T01:16:22.0077771Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-10T01:16:22.0079081Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-10T01:16:22.0079781Z ##[endgroup]
+2026-12-10T01:16:22.0080586Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T01:16:22.0082115Z Contents: read
+2026-12-10T01:16:22.0082568Z Metadata: read
+2026-12-10T01:16:22.0082947Z ##[endgroup]
+2026-12-10T01:16:22.0084568Z Secret source: Actions
+2026-12-10T01:16:22.0085410Z Cache mode: write
+2026-12-10T01:16:22.0086135Z Prepare workflow directory
+2026-12-10T01:16:22.0432751Z Prepare all required actions
+2026-12-10T01:16:22.0485274Z Uses: AkiraMisawa/ex-grid/.github/workflows/ci.yml@refs/tags/v0.4.0-rc.2 (e3f4e6c38c3a38288cbbdf061140e7bce64d75a9)
+2026-12-10T01:16:22.0488778Z ##[group] Inputs
+2026-12-10T01:16:22.0489314Z   version: 0.4.0-rc.2
+2026-12-10T01:16:22.0489934Z   long: true
+2026-12-10T01:16:22.0490375Z ##[endgroup]
+2026-12-10T01:16:22.0491106Z Complete job name: Every layer, and the packages / Layer 3 on Chrome and Edge against the React host (Linux, headed)
+2026-12-10T01:16:22.1130262Z ##[group]Run test "success" = success || { test "true" = false && test "success" = skipped; }
+2026-12-10T01:16:22.1131293Z [36;1mtest "success" = success || { test "true" = false && test "success" = skipped; }[0m
+2026-12-10T01:16:24.2799413Z shell: /usr/bin/bash -e {0}
+2026-12-10T01:16:24.2800107Z env:
+2026-12-10T01:16:24.2800450Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-10T01:16:24.2800809Z   DOTNET_NOLOGO: 1
+2026-12-10T01:16:24.2801073Z   LONG_RUN: true
+2026-12-10T01:16:24.2801331Z ##[endgroup]
+2026-12-10T01:16:24.3065706Z Cleaning up orphan processes

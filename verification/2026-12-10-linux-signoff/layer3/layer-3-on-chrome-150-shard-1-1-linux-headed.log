@@ -1,0 +1,501 @@
+﻿2026-12-10T00:58:14.3431945Z Current runner version: '2.338.2'
+2026-12-10T00:58:14.3448734Z ##[group]Runner Image Provisioner
+2026-12-10T00:58:14.3449370Z Hosted Compute Agent
+2026-12-10T00:58:14.3449823Z Version: 20261111.635
+2026-12-10T00:58:14.3450298Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-10T00:58:14.3450883Z Build Date: 2026-11-11T01:49:01Z
+2026-12-10T00:58:14.3451649Z Worker ID: {fffcca93-7a01-4d7f-a93b-044da75f86f4}
+2026-12-10T00:58:14.3452201Z Region: us-east-1
+2026-12-10T00:58:14.3452603Z Cloud: AWS
+2026-12-10T00:58:14.3452979Z ##[endgroup]
+2026-12-10T00:58:14.3454375Z ##[group]Operating System
+2026-12-10T00:58:14.3454944Z Ubuntu
+2026-12-10T00:58:14.3455305Z 24.04.5
+2026-12-10T00:58:14.3455664Z LTS
+2026-12-10T00:58:14.3456059Z ##[endgroup]
+2026-12-10T00:58:14.3456415Z ##[group]Runner Image
+2026-12-10T00:58:14.3457122Z Image: ubuntu-24.04
+2026-12-10T00:58:14.3457520Z Version: 20261129.29.1
+2026-12-10T00:58:14.3458429Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-10T00:58:14.3459598Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-10T00:58:14.3460303Z ##[endgroup]
+2026-12-10T00:58:14.3461219Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T00:58:14.3463181Z Contents: read
+2026-12-10T00:58:14.3463600Z Metadata: read
+2026-12-10T00:58:14.3464040Z ##[endgroup]
+2026-12-10T00:58:14.3465578Z Secret source: Actions
+2026-12-10T00:58:14.3466256Z Cache mode: write
+2026-12-10T00:58:14.3466752Z Prepare workflow directory
+2026-12-10T00:58:14.3820718Z Prepare all required actions
+2026-12-10T00:58:14.3872919Z Getting action download info
+2026-12-10T00:58:14.6615156Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-10T00:58:15.9719035Z Download action repository 'actions/download-artifact@v8' (SHA:9000827ccba6bdab643e8b6fd33ac0654aef8333)
+2026-12-10T00:58:16.1074361Z Download action repository 'actions/upload-artifact@v7' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-10T00:58:16.3959774Z Uses: AkiraMisawa/ex-grid/.github/workflows/ci.yml@refs/tags/v0.4.0-rc.2 (e3f4e6c38c3a38288cbbdf061140e7bce64d75a9)
+2026-12-10T00:58:16.3964426Z ##[group] Inputs
+2026-12-10T00:58:16.3965301Z   version: 0.4.0-rc.2
+2026-12-10T00:58:16.3966380Z   long: true
+2026-12-10T00:58:16.3967138Z ##[endgroup]
+2026-12-10T00:58:16.3968448Z Complete job name: Every layer, and the packages / Layer 3 on chrome-150, shard 1/1 (Linux, headed)
+2026-12-10T00:58:16.4648919Z ##[group]Run actions/checkout@v7
+2026-12-10T00:58:16.4650012Z with:
+2026-12-10T00:58:16.4650747Z   repository: AkiraMisawa/ex-grid
+2026-12-10T00:58:16.4657633Z   token: ***
+2026-12-10T00:58:16.4658414Z   ssh-strict: true
+2026-12-10T00:58:16.4659191Z   ssh-user: git
+2026-12-10T00:58:16.4660149Z   persist-credentials: true
+2026-12-10T00:58:16.4661097Z   clean: true
+2026-12-10T00:58:16.4662077Z   sparse-checkout-cone-mode: true
+2026-12-10T00:58:16.4663009Z   fetch-depth: 1
+2026-12-10T00:58:16.4663792Z   fetch-tags: false
+2026-12-10T00:58:16.4664611Z   show-progress: true
+2026-12-10T00:58:16.4665414Z   lfs: false
+2026-12-10T00:58:16.4666179Z   submodules: false
+2026-12-10T00:58:16.4666981Z   set-safe-directory: true
+2026-12-10T00:58:16.4667872Z   allow-unsafe-pr-checkout: false
+2026-12-10T00:58:16.4668972Z env:
+2026-12-10T00:58:16.4669706Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-10T00:58:16.4670607Z   DOTNET_NOLOGO: 1
+2026-12-10T00:58:16.4671534Z   LONG_RUN: true
+2026-12-10T00:58:16.4672458Z ##[endgroup]
+2026-12-10T00:58:19.4033898Z Syncing repository: AkiraMisawa/ex-grid
+2026-12-10T00:58:19.4035233Z ##[group]Getting Git version info
+2026-12-10T00:58:19.4035614Z Working directory is '/home/runner/work/ex-grid/ex-grid'
+2026-12-10T00:58:19.4036232Z [command]/usr/bin/git version
+2026-12-10T00:58:19.5868101Z git version 2.56.1
+2026-12-10T00:58:19.5882252Z ##[endgroup]
+2026-12-10T00:58:19.5889182Z Temporarily overriding HOME='/home/runner/work/_temp/43663640-6c72-4b10-844b-5cbd41207418' before making global git config changes
+2026-12-10T00:58:19.5890185Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T00:58:19.5893914Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ex-grid/ex-grid
+2026-12-10T00:58:19.6328523Z Deleting the contents of '/home/runner/work/ex-grid/ex-grid'
+2026-12-10T00:58:19.6330744Z ##[group]Determining repository object format
+2026-12-10T00:58:19.6332096Z ##[endgroup]
+2026-12-10T00:58:19.6332579Z ##[group]Initializing the repository
+2026-12-10T00:58:19.6335457Z [command]/usr/bin/git init /home/runner/work/ex-grid/ex-grid
+2026-12-10T00:58:19.7128691Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-10T00:58:19.7129443Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-10T00:58:19.7130035Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-10T00:58:19.7130369Z hint: call:
+2026-12-10T00:58:19.7130578Z hint:
+2026-12-10T00:58:19.7130956Z hint: 	git config --global init.defaultBranch <name>
+2026-12-10T00:58:19.7131253Z hint:
+2026-12-10T00:58:19.7131789Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-10T00:58:19.7132243Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-10T00:58:19.7132570Z hint:
+2026-12-10T00:58:19.7132792Z hint: 	git branch -m <name>
+2026-12-10T00:58:19.7133048Z hint:
+2026-12-10T00:58:19.7133380Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-10T00:58:19.7136511Z Initialized empty Git repository in /home/runner/work/ex-grid/ex-grid/.git/
+2026-12-10T00:58:19.7144730Z [command]/usr/bin/git remote add origin https://github.com/AkiraMisawa/ex-grid
+2026-12-10T00:58:19.7197442Z ##[endgroup]
+2026-12-10T00:58:19.7198017Z ##[group]Disabling automatic garbage collection
+2026-12-10T00:58:19.7200415Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-10T00:58:19.7221711Z ##[endgroup]
+2026-12-10T00:58:19.7222106Z ##[group]Setting up auth
+2026-12-10T00:58:19.7222554Z Removing SSH command configuration
+2026-12-10T00:58:19.7226201Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T00:58:19.7250190Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T00:58:19.9974466Z Removing HTTP extra header
+2026-12-10T00:58:19.9979081Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T00:58:20.0002911Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T00:58:20.0144194Z Removing includeIf entries pointing to credentials config files
+2026-12-10T00:58:20.0153867Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T00:58:20.0175556Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T00:58:20.0324677Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-aac3e0f6-c32a-4fb9-8213-662f630f82cc.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-10T00:58:20.0353070Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/ex-grid/ex-grid/.git.path /home/runner/work/_temp/git-credentials-aac3e0f6-c32a-4fb9-8213-662f630f82cc.config
+2026-12-10T00:58:20.0374544Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/ex-grid/ex-grid/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-aac3e0f6-c32a-4fb9-8213-662f630f82cc.config
+2026-12-10T00:58:20.0396817Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-aac3e0f6-c32a-4fb9-8213-662f630f82cc.config
+2026-12-10T00:58:20.0419456Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-aac3e0f6-c32a-4fb9-8213-662f630f82cc.config
+2026-12-10T00:58:20.0444658Z ##[endgroup]
+2026-12-10T00:58:20.0445099Z ##[group]Fetching the repository
+2026-12-10T00:58:20.0445661Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +refs/tags/v0.4.0-rc.2:refs/tags/v0.4.0-rc.2
+2026-12-10T00:58:23.1215766Z From https://github.com/AkiraMisawa/ex-grid
+2026-12-10T00:58:23.1216435Z  * [new tag]         v0.4.0-rc.2 -> v0.4.0-rc.2
+2026-12-10T00:58:23.1223749Z [command]/usr/bin/git tag --list v0.4.0-rc.2
+2026-12-10T00:58:23.1259633Z v0.4.0-rc.2
+2026-12-10T00:58:23.1265809Z [command]/usr/bin/git rev-parse refs/tags/v0.4.0-rc.2^{commit}
+2026-12-10T00:58:23.1282560Z e3f4e6c38c3a38288cbbdf061140e7bce64d75a9
+2026-12-10T00:58:23.1284823Z ##[endgroup]
+2026-12-10T00:58:23.1285403Z ##[group]Determining the checkout info
+2026-12-10T00:58:23.1286041Z ##[endgroup]
+2026-12-10T00:58:23.1288532Z [command]/usr/bin/git sparse-checkout disable
+2026-12-10T00:58:23.1338767Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-10T00:58:23.1357975Z ##[group]Checking out the ref
+2026-12-10T00:58:23.1360058Z [command]/usr/bin/git checkout --progress --force refs/tags/v0.4.0-rc.2
+2026-12-10T00:58:24.1689394Z Updating files:  65% (10696/16344)
+2026-12-10T00:58:24.1951600Z Updating files:  66% (10788/16344)
+2026-12-10T00:58:24.2042272Z Updating files:  67% (10951/16344)
+2026-12-10T00:58:24.2277932Z Updating files:  68% (11114/16344)
+2026-12-10T00:58:24.2513324Z Updating files:  69% (11278/16344)
+2026-12-10T00:58:24.2581786Z Updating files:  70% (11441/16344)
+2026-12-10T00:58:24.2695635Z Updating files:  71% (11605/16344)
+2026-12-10T00:58:24.2773492Z Updating files:  72% (11768/16344)
+2026-12-10T00:58:24.2858362Z Updating files:  73% (11932/16344)
+2026-12-10T00:58:24.2949961Z Updating files:  74% (12095/16344)
+2026-12-10T00:58:24.3273260Z Updating files:  75% (12258/16344)
+2026-12-10T00:58:24.3579467Z Updating files:  76% (12422/16344)
+2026-12-10T00:58:24.3756567Z Updating files:  77% (12585/16344)
+2026-12-10T00:58:24.3933908Z Updating files:  78% (12749/16344)
+2026-12-10T00:58:24.4008239Z Updating files:  79% (12912/16344)
+2026-12-10T00:58:24.4299083Z Updating files:  80% (13076/16344)
+2026-12-10T00:58:24.4359199Z Updating files:  81% (13239/16344)
+2026-12-10T00:58:24.4445463Z Updating files:  82% (13403/16344)
+2026-12-10T00:58:24.4527083Z Updating files:  83% (13566/16344)
+2026-12-10T00:58:24.4576245Z Updating files:  84% (13729/16344)
+2026-12-10T00:58:24.4786915Z Updating files:  85% (13893/16344)
+2026-12-10T00:58:24.5831222Z Updating files:  86% (14056/16344)
+2026-12-10T00:58:24.6117264Z Updating files:  87% (14220/16344)
+2026-12-10T00:58:24.6428747Z Updating files:  88% (14383/16344)
+2026-12-10T00:58:24.6652880Z Updating files:  89% (14547/16344)
+2026-12-10T00:58:24.7175381Z Updating files:  90% (14710/16344)
+2026-12-10T00:58:24.7377585Z Updating files:  91% (14874/16344)
+2026-12-10T00:58:24.7655262Z Updating files:  92% (15037/16344)
+2026-12-10T00:58:24.7810566Z Updating files:  93% (15200/16344)
+2026-12-10T00:58:24.8320630Z Updating files:  94% (15364/16344)
+2026-12-10T00:58:24.8568102Z Updating files:  95% (15527/16344)
+2026-12-10T00:58:24.8769817Z Updating files:  96% (15691/16344)
+2026-12-10T00:58:24.9065859Z Updating files:  97% (15854/16344)
+2026-12-10T00:58:25.0015249Z Updating files:  98% (16018/16344)
+2026-12-10T00:58:25.0739235Z Updating files:  99% (16181/16344)
+2026-12-10T00:58:25.0740029Z Updating files: 100% (16344/16344)
+2026-12-10T00:58:25.0740608Z Updating files: 100% (16344/16344), done.
+2026-12-10T00:58:25.0858416Z Note: switching to 'refs/tags/v0.4.0-rc.2'.
+2026-12-10T00:58:25.0858685Z 
+2026-12-10T00:58:25.0859134Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-10T00:58:25.0859565Z changes and commit them, and you can discard any commits you make in this
+2026-12-10T00:58:25.0860106Z state without impacting any branches by switching back to a branch.
+2026-12-10T00:58:25.0860409Z 
+2026-12-10T00:58:25.0860576Z If you want to create a new branch to retain commits you create, you may
+2026-12-10T00:58:25.0860954Z do so (now or later) by using -c with the switch command. Example:
+2026-12-10T00:58:25.0861173Z 
+2026-12-10T00:58:25.0861307Z   git switch -c <new-branch-name>
+2026-12-10T00:58:25.0861679Z 
+2026-12-10T00:58:25.0861818Z Or undo this operation with:
+2026-12-10T00:58:25.0861961Z 
+2026-12-10T00:58:25.0862243Z   git switch -
+2026-12-10T00:58:25.0862406Z 
+2026-12-10T00:58:25.0862667Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-10T00:58:25.0862968Z 
+2026-12-10T00:58:25.0863194Z HEAD is now at e3f4e6c Release notes for 0.4.0-rc.2 (#590)
+2026-12-10T00:58:25.0915412Z ##[endgroup]
+2026-12-10T00:58:25.0953377Z [command]/usr/bin/git log -1 --format=%H
+2026-12-10T00:58:25.0970930Z e3f4e6c38c3a38288cbbdf061140e7bce64d75a9
+2026-12-10T00:58:25.1229833Z Prepare all required actions
+2026-12-10T00:58:25.1230372Z Getting action download info
+2026-12-10T00:58:25.1737891Z Download action repository 'actions/setup-node@v7' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+2026-12-10T00:58:25.3288316Z ##[group]Run ./.github/actions/dotnet
+2026-12-10T00:58:25.3288592Z with:
+2026-12-10T00:58:25.3288815Z   fallback: true
+2026-12-10T00:58:25.3289178Z env:
+2026-12-10T00:58:25.3289436Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-10T00:58:25.3289682Z   DOTNET_NOLOGO: 1
+2026-12-10T00:58:25.3289905Z   LONG_RUN: true
+2026-12-10T00:58:25.3290130Z ##[endgroup]
+2026-12-10T00:58:25.3341247Z ##[start-action display=global.json rolls forward across feature bands;id=__self.__run]
+2026-12-10T00:58:25.3372337Z ##[group]Run set -euo pipefail
+2026-12-10T00:58:25.3372679Z [36;1mset -euo pipefail[0m
+2026-12-10T00:58:25.3373004Z [36;1mroll=$(jq -r '.sdk.rollForward' global.json)[0m
+2026-12-10T00:58:25.3373760Z [36;1m[[ "$roll" == latestFeature ]] || { echo "::error::global.json rolls forward by '$roll': .github/actions/dotnet installs the newest SDK of its major.minor, which only latestFeature accepts."; exit 1; }[0m
+2026-12-10T00:58:25.8522190Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T00:58:25.8522582Z env:
+2026-12-10T00:58:25.8522826Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-10T00:58:25.8523095Z   DOTNET_NOLOGO: 1
+2026-12-10T00:58:25.8523309Z   LONG_RUN: true
+2026-12-10T00:58:25.8523521Z ##[endgroup]
+2026-12-10T00:58:25.8622588Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=528]
+2026-12-10T00:58:25.8624727Z ##[start-action display=Run set -euo pipefail;id=__self.install]
+2026-12-10T00:58:25.8637706Z ##[group]Run set -euo pipefail
+2026-12-10T00:58:25.8637944Z [36;1mset -euo pipefail[0m
+2026-12-10T00:58:25.8638188Z [36;1mfeed=https://builds.dotnet.microsoft.com/dotnet[0m
+2026-12-10T00:58:25.8638518Z [36;1mchannel=$(jq -r '.sdk.version | split(".")[0:2] | join(".")' global.json)[0m
+2026-12-10T00:58:25.8638956Z [36;1mversion=$(curl -fsSL --retry 3 "$feed/Sdk/$channel/latest.version" | tail -n 1 | tr -d '\r')[0m
+2026-12-10T00:58:25.8639485Z [36;1m[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::warning::$feed/Sdk/$channel/latest.version names no version: '$version'"; exit 1; }[0m
+2026-12-10T00:58:25.8639893Z [36;1mscript="$RUNNER_TEMP/dotnet-install.sh"[0m
+2026-12-10T00:58:25.8640195Z [36;1mcurl -fsSL --retry 3 -o "$script" "$feed/scripts/v1/dotnet-install.sh"[0m
+2026-12-10T00:58:25.8640532Z [36;1mbash "$script" --version "$version" --install-dir "$HOME/.dotnet"[0m
+2026-12-10T00:58:25.8640831Z [36;1mecho "DOTNET_ROOT=$HOME/.dotnet" >> "$GITHUB_ENV"[0m
+2026-12-10T00:58:25.8641071Z [36;1mecho "$HOME/.dotnet" >> "$GITHUB_PATH"[0m
+2026-12-10T00:58:25.8641300Z [36;1mecho "version=$version" >> "$GITHUB_OUTPUT"[0m
+2026-12-10T00:58:25.8668047Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T00:58:25.8668288Z env:
+2026-12-10T00:58:25.8668460Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-10T00:58:25.8668763Z   DOTNET_NOLOGO: 1
+2026-12-10T00:58:25.8668917Z   LONG_RUN: true
+2026-12-10T00:58:25.8669070Z ##[endgroup]
+2026-12-10T00:58:26.6558747Z dotnet-install: Attempting to download using primary link https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-linux-x64.tar.gz
+2026-12-10T00:58:27.4246140Z dotnet-install: Remote file https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-linux-x64.tar.gz size is 243163691 bytes.
+2026-12-10T00:58:27.4247783Z dotnet-install: Extracting archive from https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-linux-x64.tar.gz
+2026-12-10T00:58:31.3347013Z dotnet-install: Downloaded file size is 243163691 bytes.
+2026-12-10T00:58:31.3347355Z dotnet-install: The remote and local file sizes are equal.
+2026-12-10T00:58:31.4426952Z dotnet-install: Installed version is 10.0.405
+2026-12-10T00:58:31.4471802Z dotnet-install: Adding to current process PATH: `/home/runner/.dotnet`. Note: This change will be visible only when sourcing script.
+2026-12-10T00:58:31.4472413Z dotnet-install: Note that the script does not resolve dependencies during installation.
+2026-12-10T00:58:31.4473257Z dotnet-install: To check the list of dependencies, go to https://learn.microsoft.com/dotnet/core/install, select your operating system and check the "Dependencies" section.
+2026-12-10T00:58:31.4474031Z dotnet-install: Installation finished successfully.
+2026-12-10T00:58:31.4499649Z ##[end-action id=__self.install;outcome=success;conclusion=success;duration_ms=5587]
+2026-12-10T00:58:31.4505944Z ##[start-action display=The SDK global.json resolves;id=__self.__run_2]
+2026-12-10T00:58:31.4518096Z ##[group]Run set -euo pipefail
+2026-12-10T00:58:31.4518329Z [36;1mset -euo pipefail[0m
+2026-12-10T00:58:31.4518514Z [36;1mif [[ -z "$INSTALLED" ]]; then[0m
+2026-12-10T00:58:31.4518721Z [36;1m  if [[ "$FALLBACK" != true ]]; then[0m
+2026-12-10T00:58:31.4519162Z [36;1m    echo "::error::The newest .NET SDK could not be installed from builds.dotnet.microsoft.com, and this job does not run on the runner's own."[0m
+2026-12-10T00:58:31.4519596Z [36;1m    exit 1[0m
+2026-12-10T00:58:31.4519751Z [36;1m  fi[0m
+2026-12-10T00:58:31.4520224Z [36;1m  resolved=$(dotnet --version) || { echo "::error::The newest .NET SDK could not be installed from builds.dotnet.microsoft.com, and the runner holds none that global.json accepts."; exit 1; }[0m
+2026-12-10T00:58:31.4520977Z [36;1m  echo "::warning::The newest .NET SDK could not be installed from builds.dotnet.microsoft.com; this job runs on the runner's own $resolved."[0m
+2026-12-10T00:58:31.4521582Z [36;1melse[0m
+2026-12-10T00:58:31.4521757Z [36;1m  resolved=$(dotnet --version)[0m
+2026-12-10T00:58:31.4521981Z [36;1m  if [[ "$resolved" != "$INSTALLED" ]]; then[0m
+2026-12-10T00:58:31.4522304Z [36;1m    echo "::error::.NET $INSTALLED was installed, and global.json resolves $resolved."[0m
+2026-12-10T00:58:31.4522593Z [36;1m    exit 1[0m
+2026-12-10T00:58:31.4522743Z [36;1m  fi[0m
+2026-12-10T00:58:31.4522891Z [36;1mfi[0m
+2026-12-10T00:58:31.4523045Z [36;1mecho ".NET SDK $resolved"[0m
+2026-12-10T00:58:31.4523328Z [36;1m# The compiler's errors and warnings as annotations on the lines they name, as[0m
+2026-12-10T00:58:31.4523679Z [36;1m# actions/setup-dotnet registered them (its csc.json).[0m
+2026-12-10T00:58:31.4523964Z [36;1mecho "::add-matcher::$GITHUB_ACTION_PATH/csc.json"[0m
+2026-12-10T00:58:31.4554820Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T00:58:31.4555072Z env:
+2026-12-10T00:58:31.4555247Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-10T00:58:31.4555429Z   DOTNET_NOLOGO: 1
+2026-12-10T00:58:31.4555584Z   LONG_RUN: true
+2026-12-10T00:58:31.4555744Z   DOTNET_ROOT: /home/runner/.dotnet
+2026-12-10T00:58:31.4555939Z   INSTALLED: 10.0.405
+2026-12-10T00:58:31.4556096Z   FALLBACK: true
+2026-12-10T00:58:31.4556244Z ##[endgroup]
+2026-12-10T00:58:31.5322866Z .NET SDK 10.0.405
+2026-12-10T00:58:31.5343266Z ##[end-action id=__self.__run_2;outcome=success;conclusion=success;duration_ms=83]
+2026-12-10T00:58:31.5345237Z ##[start-action display=Run actions/setup-node@v7;id=__self.__actions_setup-node]
+2026-12-10T00:58:31.5397107Z ##[group]Run actions/setup-node@v7
+2026-12-10T00:58:31.5397303Z with:
+2026-12-10T00:58:31.5397470Z   node-version-file: .node-version
+2026-12-10T00:58:31.5397674Z   cache: npm
+2026-12-10T00:58:31.5397853Z   cache-dependency-path: package-lock.json
+2026-12-10T00:58:31.5398067Z   check-latest: false
+2026-12-10T00:58:31.5398228Z   allow-alpha: false
+2026-12-10T00:58:31.5399879Z   token: ***
+2026-12-10T00:58:31.5400043Z   package-manager-cache: true
+2026-12-10T00:58:31.5400227Z env:
+2026-12-10T00:58:31.5400387Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-10T00:58:31.5400564Z   DOTNET_NOLOGO: 1
+2026-12-10T00:58:31.5400716Z   LONG_RUN: true
+2026-12-10T00:58:31.5400881Z   DOTNET_ROOT: /home/runner/.dotnet
+2026-12-10T00:58:31.5401068Z ##[endgroup]
+2026-12-10T00:58:31.6319734Z Node version file is not JSON file
+2026-12-10T00:58:31.6322062Z Node version file is not TOML file
+2026-12-10T00:58:31.6322367Z Resolved .node-version as 26.12.1
+2026-12-10T00:58:31.6972379Z Attempting to download 26.12.1...
+2026-12-10T00:58:32.1990068Z Acquiring 26.12.1 - x64 from https://github.com/actions/node-versions/releases/download/26.12.1-39618969937/node-26.12.1-linux-x64.tar.gz
+2026-12-10T00:58:32.6576519Z Extracting ...
+2026-12-10T00:58:32.6703985Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/c9216ef8-af6d-4305-9c4d-9701bf36063f -f /home/runner/work/_temp/d067a352-2278-431c-881c-278d1a004c33
+2026-12-10T00:58:33.8230818Z Adding to the cache ...
+2026-12-10T00:58:34.8242447Z ##[group]Environment details
+2026-12-10T00:58:35.3515665Z node: v26.12.1
+2026-12-10T00:58:35.3515975Z npm: 11.20.0
+2026-12-10T00:58:35.3516177Z yarn: 1.22.22
+2026-12-10T00:58:35.3516734Z ##[endgroup]
+2026-12-10T00:58:35.3526530Z [command]/opt/hostedtoolcache/node/26.12.1/x64/bin/npm config get cache
+2026-12-10T00:58:35.4205874Z /home/runner/.npm
+2026-12-10T00:58:35.4754320Z Cache hit for: node-cache-Linux-x64-npm-9d381736ba0c72b87fcd4185e6afeda3105717cdd8021c7d5d726e2a6dce7b54
+2026-12-10T00:58:36.0670915Z Received 90168603 of 90168603 (100.0%), 167.0 MBs/sec
+2026-12-10T00:58:36.0671592Z Cache Size: ~86 MB (90168603 B)
+2026-12-10T00:58:36.0719958Z [command]/usr/bin/tar -xf /home/runner/work/_temp/191e075b-e229-4109-a27d-b26d7cbfdd14/cache.tzst -P -C /home/runner/work/ex-grid/ex-grid --use-compress-program unzstd
+2026-12-10T00:58:36.1561937Z Cache restored successfully
+2026-12-10T00:58:36.1607098Z Cache restored from key: node-cache-Linux-x64-npm-9d381736ba0c72b87fcd4185e6afeda3105717cdd8021c7d5d726e2a6dce7b54
+2026-12-10T00:58:36.1769095Z ##[end-action id=__self.__actions_setup-node;outcome=success;conclusion=success;duration_ms=4642]
+2026-12-10T00:58:36.1771616Z ##[start-action display=The npm workspace's dependencies;id=__self.__run_3]
+2026-12-10T00:58:36.1785166Z ##[group]Run npm ci --no-audit --no-fund
+2026-12-10T00:58:36.1785450Z [36;1mnpm ci --no-audit --no-fund[0m
+2026-12-10T00:58:36.1814050Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T00:58:36.1814334Z env:
+2026-12-10T00:58:36.1814553Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-10T00:58:36.1814791Z   DOTNET_NOLOGO: 1
+2026-12-10T00:58:36.1814989Z   LONG_RUN: true
+2026-12-10T00:58:36.1815193Z   DOTNET_ROOT: /home/runner/.dotnet
+2026-12-10T00:58:36.1815444Z ##[endgroup]
+2026-12-10T00:58:39.5041238Z 
+2026-12-10T00:58:39.5046752Z added 270 packages in 3s
+2026-12-10T00:58:39.5354638Z ##[end-action id=__self.__run_3;outcome=success;conclusion=success;duration_ms=3358]
+2026-12-10T00:58:39.5382448Z ##[group]Run google-chrome --version
+2026-12-10T00:58:39.5382707Z [36;1mgoogle-chrome --version[0m
+2026-12-10T00:58:39.5382921Z [36;1mmicrosoft-edge --version[0m
+2026-12-10T00:58:39.5410743Z shell: /usr/bin/bash -e {0}
+2026-12-10T00:58:39.5410958Z env:
+2026-12-10T00:58:39.5411130Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-10T00:58:39.5411796Z   DOTNET_NOLOGO: 1
+2026-12-10T00:58:39.5412019Z   LONG_RUN: true
+2026-12-10T00:58:39.5412406Z   DOTNET_ROOT: /home/runner/.dotnet
+2026-12-10T00:58:39.5412675Z ##[endgroup]
+2026-12-10T00:58:42.8518672Z Google Chrome 158.0.8127.88 
+2026-12-10T00:58:45.5649149Z Microsoft Edge 158.0.4370.45 
+2026-12-10T00:58:45.7043853Z ##[group]Run actions/download-artifact@v8
+2026-12-10T00:58:45.7044081Z with:
+2026-12-10T00:58:45.7044238Z   name: layer3-hosts
+2026-12-10T00:58:45.7044399Z   path: hosts
+2026-12-10T00:58:45.7044566Z   merge-multiple: false
+2026-12-10T00:58:45.7044748Z   repository: AkiraMisawa/ex-grid
+2026-12-10T00:58:45.7044939Z   run-id: 48443801688
+2026-12-10T00:58:45.7045103Z   skip-decompress: false
+2026-12-10T00:58:45.7045287Z   digest-mismatch: error
+2026-12-10T00:58:45.7045452Z env:
+2026-12-10T00:58:45.7045605Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-10T00:58:45.7045788Z   DOTNET_NOLOGO: 1
+2026-12-10T00:58:45.7045939Z   LONG_RUN: true
+2026-12-10T00:58:45.7046109Z   DOTNET_ROOT: /home/runner/.dotnet
+2026-12-10T00:58:45.7046304Z ##[endgroup]
+2026-12-10T00:58:45.8096616Z Downloading single artifact
+2026-12-10T00:58:45.9384564Z Preparing to download the following artifacts:
+2026-12-10T00:58:45.9385710Z - layer3-hosts (ID: 16353047288, Size: 80429117, Expected Digest: sha256:f4879e8e5bbe086027a8e202885c4ab4c10a3b0e006cddbcb0390a9b4d826da7)
+2026-12-10T00:58:46.1549238Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/360d667d-f9a6-8ba0-a735-4962a09f9df4/workflow-job-run-ee13a124-587c-5e39-b704-f1ee1652a48a/artifacts/e5d39098aaa4cdedd7a5cb3ae8e8192302bf1bdbb24aa0ad756940b26e2a3812.zip
+2026-12-10T00:58:46.1550679Z Starting download of artifact to: /home/runner/work/ex-grid/ex-grid/hosts
+2026-12-10T00:58:46.2147917Z (node:2638) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-10T00:58:46.2148684Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-10T00:58:47.1651271Z SHA256 digest of downloaded artifact is f4879e8e5bbe086027a8e202885c4ab4c10a3b0e006cddbcb0390a9b4d826da7
+2026-12-10T00:58:47.1652215Z Artifact download completed successfully.
+2026-12-10T00:58:47.1655621Z Total of 1 artifact(s) downloaded
+2026-12-10T00:58:47.1656003Z Download artifact has finished successfully
+2026-12-10T00:58:47.1776854Z ##[group]Run xvfb-run --auto-servernum --server-args="-screen 0 2560x1600x24" npx playwright test --project=chrome-150 --shard=1/1
+2026-12-10T00:58:47.1777485Z [36;1mxvfb-run --auto-servernum --server-args="-screen 0 2560x1600x24" npx playwright test --project=chrome-150 --shard=1/1[0m
+2026-12-10T00:58:47.1806144Z shell: /usr/bin/bash -e {0}
+2026-12-10T00:58:47.1806353Z env:
+2026-12-10T00:58:47.1806528Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-10T00:58:47.1806718Z   DOTNET_NOLOGO: 1
+2026-12-10T00:58:47.1806890Z   LONG_RUN: true
+2026-12-10T00:58:47.1807060Z   DOTNET_ROOT: /home/runner/.dotnet
+2026-12-10T00:58:47.1807301Z   EXGRID_HOSTS: /home/runner/work/ex-grid/ex-grid/hosts
+2026-12-10T00:58:47.1807554Z   EXGRID_SOAK: 1
+2026-12-10T00:58:47.1807712Z ##[endgroup]
+2026-12-10T00:58:49.1186738Z [WebServer] Serving /home/runner/work/ex-grid/ex-grid/hosts/wasm/wwwroot at http://localhost:5299
+2026-12-10T00:58:50.5053839Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-10T00:58:50.5055177Z [DemoApi]       Generating 20000 trades into /tmp/exgrid-demo-api/trades-v1-20000.sqlite: the first start for this count.
+2026-12-10T00:58:50.5928161Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-10T00:58:50.5929014Z [DemoApi]       Generated 10000 of 20000 trades (50%).
+2026-12-10T00:58:50.6248048Z [DemoApi] info: Microsoft.Hosting.Lifetime[14]
+2026-12-10T00:58:50.6252344Z [DemoApi]       Now listening on: http://localhost:8299
+2026-12-10T00:58:50.6257163Z [DemoApi] info: Microsoft.Hosting.Lifetime[0]
+2026-12-10T00:58:50.6257919Z [DemoApi]       Application started. Press Ctrl+C to shut down.
+2026-12-10T00:58:50.6258669Z [DemoApi] info: Microsoft.Hosting.Lifetime[0]
+2026-12-10T00:58:50.6259591Z [DemoApi]       Hosting environment: Development
+2026-12-10T00:58:50.6260214Z [DemoApi] info: Microsoft.Hosting.Lifetime[0]
+2026-12-10T00:58:50.6260905Z [DemoApi]       Content root path: /home/runner/work/ex-grid/ex-grid/hosts/api
+2026-12-10T00:58:50.6491758Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-10T00:58:50.6492178Z [DemoApi]       Generated 20000 trades in 0.1 s: 1.6 MB.
+2026-12-10T00:58:50.6579738Z [DemoApi] info: ExGrid.DemoApi.TradeStore[0]
+2026-12-10T00:58:50.6580702Z [DemoApi]       Serving 20000 trades at version ad50c937-0 from /tmp/exgrid-demo-api/runs/trades-v1-20000.2705.ad50c937.sqlite.
+2026-12-10T00:58:52.5160412Z 
+2026-12-10T00:58:52.5161155Z Running 11 tests using 1 worker, shard 1 of 1
+2026-12-10T00:58:52.5161542Z 
+2026-12-10T00:59:05.5183533Z   ✓   1 [chrome-150] › appearance.spec.mjs:270:1 › DC-58: a Split Fill given in C# as LowerRightFill reaches the paint, both halves and its own gridlines (ADR-0490) @blazor (2.6s)
+2026-12-10T00:59:14.8347785Z   ✓   2 [chrome-150] › circuit.spec.mjs:892:1 › a far reveal paints rows in every frame, and never calls the Focus it scrolls to off screen (ADR-0012, ADR-0053) @blazor (9.3s)
+2026-12-10T00:59:19.0134273Z   ✓   3 [chrome-150] › heading-mark.spec.mjs:75:5 › UX-21 (MudBlazor Chrome): on the Sheet the Headings of the columns and rows several ranges hold carry a line of two Device Pixels on their edge toward the cells, in the outline's colour, and the Headings between them none (ADR-0008, 2026-10-13; R4) @blazor (4.2s)
+2026-12-10T00:59:20.4997171Z   ✓   4 [chrome-150] › mud.spec.mjs:169:1 › UX-19/UX-9: among several ranges the Focus's thin border is the Focus outline's colour, the primary in both palettes, with no mapping of its own (ADR-0008, 2026-10-12; ADR-0030) @blazor (1.5s)
+2026-12-10T00:59:22.0849495Z   ✓   5 [chrome-150] › part-c.spec.mjs:134:1 › SH-54/DC-59 (MudBlazor Chrome): the outline is the palette's primary and the shade the primary mixed into white, and a black line inside stays black (ADR-0071, case 11) @blazor (1.6s)
+2026-12-10T00:59:23.6885331Z   ✓   6 [chrome-150] › part-c.spec.mjs:194:5 › SH-54/DC-59 (MudBlazor Chrome): in a Pinned Column, a black line inside the shade stays black and the shade is the primary mixed into white (ADR-0206, case 11) @blazor (1.6s)
+2026-12-10T00:59:25.3537194Z   ✓   7 [chrome-150] › part-c.spec.mjs:194:5 › SH-54/DC-59 (MudBlazor Chrome): across the pinned boundary, a black line inside the shade stays black and the shade is the primary mixed into white (ADR-0206, case 11) @blazor (1.7s)
+2026-12-10T00:59:26.9534229Z   ✓   8 [chrome-150] › part-c.spec.mjs:435:5 › DC-59/SH-39 (MudBlazor Chrome, dark scheme): across the pinned boundary the shade is the same on both sides and a black line inside stays black, as in the light scheme (ADR-0206, ADR-0071) @blazor (1.6s)
+2026-12-10T00:59:28.6212003Z   ✓   9 [chrome-150] › sheet-borders.spec.mjs:260:5 › SH-46: Fills and lines beside Excel's › SH-46/DC-59: the Selection's outline lies on the gridline and a pixel outside the range on all four sides, over the outer lines, and the lines inside stay drawn over its shade (ADR-0071, ADR-0008, case 11) @blazor (1.6s)
+2026-12-10T00:59:33.0184743Z   ✓  10 [chrome-150] › sheet-paper.spec.mjs:209:5 › UX-19/SH-39 (MudBlazor Chrome): on the Paper the Focus among several ranges is one Device Pixel inside its cell in the Focus outline's colour, beside the Headings, a Pinned Column and the header and in the open, in either scheme (ADR-0008, 2026-10-12; ADR-0071) @blazor (4.4s)
+2026-12-10T00:59:35.9458721Z   ✓  11 [chrome-150] › sheet-paper.spec.mjs:714:5 › SH-41/VZ-19 (MudBlazor Chrome): a bold number shown a hundredth over the bold edge is painted whole, wherever its column's edges fall on Device Pixels (ADR-0071, ADR-0016, ADR-0090) @blazor (2.9s)
+2026-12-10T00:59:36.0150407Z [DemoApi] info: Microsoft.Hosting.Lifetime[0]
+2026-12-10T00:59:36.0150907Z [DemoApi]       Application is shutting down...
+2026-12-10T00:59:36.0419028Z 
+2026-12-10T00:59:36.0422371Z   11 passed (47.6s)
+2026-12-10T00:59:36.0724514Z ##[group]Run actions/upload-artifact@v7
+2026-12-10T00:59:36.0724850Z with:
+2026-12-10T00:59:36.0725024Z   name: layer3-records-chrome-150-1
+2026-12-10T00:59:36.0725294Z   path: verification/
+tests/browser/test-results/
+
+2026-12-10T00:59:36.0725546Z   if-no-files-found: ignore
+2026-12-10T00:59:36.0725734Z   retention-days: 30
+2026-12-10T00:59:36.0725909Z   compression-level: 6
+2026-12-10T00:59:36.0726089Z   overwrite: false
+2026-12-10T00:59:36.0726262Z   include-hidden-files: false
+2026-12-10T00:59:36.0726500Z   archive: true
+2026-12-10T00:59:36.0726658Z env:
+2026-12-10T00:59:36.0726818Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-12-10T00:59:36.0727013Z   DOTNET_NOLOGO: 1
+2026-12-10T00:59:36.0727167Z   LONG_RUN: true
+2026-12-10T00:59:36.0727334Z   DOTNET_ROOT: /home/runner/.dotnet
+2026-12-10T00:59:36.0727538Z ##[endgroup]
+2026-12-10T00:59:36.6966133Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-10T00:59:36.6967172Z The least common ancestor is /home/runner/work/ex-grid/ex-grid. This will be the root directory of the artifact
+2026-12-10T00:59:36.6967872Z With the provided path, there will be 11499 files uploaded
+2026-12-10T00:59:36.6968416Z Artifact name is valid!
+2026-12-10T00:59:36.6968709Z Root directory input is valid!
+2026-12-10T00:59:37.0690453Z Uploading artifact: layer3-records-chrome-150-1.zip
+2026-12-10T00:59:37.0701816Z Beginning upload of artifact content to blob storage
+2026-12-10T00:59:37.7305009Z Uploaded bytes 8388608
+2026-12-10T00:59:38.0413011Z Uploaded bytes 16777216
+2026-12-10T00:59:38.3869797Z Uploaded bytes 25165824
+2026-12-10T00:59:38.6400573Z Uploaded bytes 33554432
+2026-12-10T00:59:38.9833922Z Uploaded bytes 41943040
+2026-12-10T00:59:39.4535175Z Uploaded bytes 50331648
+2026-12-10T00:59:39.8828574Z Uploaded bytes 58720256
+2026-12-10T00:59:40.2326925Z Uploaded bytes 67108864
+2026-12-10T00:59:40.6938201Z Uploaded bytes 75497472
+2026-12-10T00:59:40.9732772Z Uploaded bytes 83886080
+2026-12-10T00:59:41.3172866Z Uploaded bytes 92274688
+2026-12-10T00:59:41.6868696Z Uploaded bytes 100663296
+2026-12-10T00:59:42.1598425Z Uploaded bytes 109051904
+2026-12-10T00:59:42.5930624Z Uploaded bytes 117440512
+2026-12-10T00:59:43.0846566Z Uploaded bytes 125829120
+2026-12-10T00:59:43.6862238Z Uploaded bytes 134217728
+2026-12-10T00:59:43.9779281Z Uploaded bytes 142606336
+2026-12-10T00:59:44.4279963Z Uploaded bytes 150994944
+2026-12-10T00:59:44.8774859Z Uploaded bytes 159383552
+2026-12-10T00:59:46.0435227Z Uploaded bytes 167772160
+2026-12-10T00:59:46.0716077Z Uploaded bytes 176160768
+2026-12-10T00:59:46.3144466Z Uploaded bytes 184549376
+2026-12-10T00:59:46.7742380Z Uploaded bytes 192937984
+2026-12-10T00:59:47.0759906Z Uploaded bytes 201326592
+2026-12-10T00:59:47.4027439Z Uploaded bytes 209715200
+2026-12-10T00:59:47.8605514Z Uploaded bytes 218103808
+2026-12-10T00:59:48.1238210Z Uploaded bytes 226492416
+2026-12-10T00:59:48.3763150Z Uploaded bytes 234881024
+2026-12-10T00:59:48.9247537Z Uploaded bytes 243269632
+2026-12-10T00:59:49.6118629Z Uploaded bytes 250653812
+2026-12-10T00:59:49.6243111Z Finished uploading artifact content to blob storage!
+2026-12-10T00:59:49.6244047Z SHA256 digest of uploaded artifact is 4121692a1af42a1e2bd28a6ad6133efd43237f6461a8ad6e82854ed914581f9a
+2026-12-10T00:59:49.6245910Z Finalizing artifact upload
+2026-12-10T00:59:49.9734067Z Artifact layer3-records-chrome-150-1 successfully finalized. Artifact ID 16354016881
+2026-12-10T00:59:49.9735024Z Artifact layer3-records-chrome-150-1 has been successfully uploaded! Final size is 250653812 bytes. Artifact ID is 16354016881
+2026-12-10T00:59:49.9738883Z Artifact download URL: https://github.com/AkiraMisawa/ex-grid/actions/runs/48443801688/artifacts/16354016881
+2026-12-10T00:59:50.0053674Z Post job cleanup.
+2026-12-10T00:59:50.0056671Z ##[start-action display=Run actions/setup-node@v7;id=__01e40193-c791-4190-b669-22e6f729cdc9.__actions_setup-node]
+2026-12-10T00:59:50.0086799Z Post job cleanup.
+2026-12-10T00:59:50.0953450Z Cache hit occurred on the primary key node-cache-Linux-x64-npm-9d381736ba0c72b87fcd4185e6afeda3105717cdd8021c7d5d726e2a6dce7b54, not saving cache.
+2026-12-10T00:59:50.0995616Z ##[end-action id=__01e40193-c791-4190-b669-22e6f729cdc9.__actions_setup-node;outcome=success;conclusion=success;duration_ms=93]
+2026-12-10T00:59:50.1045199Z Post job cleanup.
+2026-12-10T00:59:50.1668948Z [command]/usr/bin/git version
+2026-12-10T00:59:50.1699895Z git version 2.56.1
+2026-12-10T00:59:50.1723846Z Temporarily overriding HOME='/home/runner/work/_temp/fd9c7baf-50a4-4bae-ac63-fd603854464d' before making global git config changes
+2026-12-10T00:59:50.1724787Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T00:59:50.1727595Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ex-grid/ex-grid
+2026-12-10T00:59:50.1751717Z Removing SSH command configuration
+2026-12-10T00:59:50.1756172Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T00:59:50.1780993Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T00:59:50.1953115Z Removing HTTP extra header
+2026-12-10T00:59:50.1956717Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T00:59:50.1981958Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T00:59:50.2150855Z Removing includeIf entries pointing to credentials config files
+2026-12-10T00:59:50.2156398Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T00:59:50.2180978Z includeif.gitdir:/home/runner/work/ex-grid/ex-grid/.git.path
+2026-12-10T00:59:50.2181607Z includeif.gitdir:/home/runner/work/ex-grid/ex-grid/.git/worktrees/*.path
+2026-12-10T00:59:50.2182059Z includeif.gitdir:/github/workspace/.git.path
+2026-12-10T00:59:50.2182453Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T00:59:50.2189508Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/ex-grid/ex-grid/.git.path
+2026-12-10T00:59:50.2204577Z /home/runner/work/_temp/git-credentials-aac3e0f6-c32a-4fb9-8213-662f630f82cc.config
+2026-12-10T00:59:50.2210746Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/ex-grid/ex-grid/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-aac3e0f6\-c32a\-4fb9\-8213\-662f630f82cc\.config
+2026-12-10T00:59:50.2234772Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/ex-grid/ex-grid/.git/worktrees/*.path
+2026-12-10T00:59:50.2257720Z /home/runner/work/_temp/git-credentials-aac3e0f6-c32a-4fb9-8213-662f630f82cc.config
+2026-12-10T00:59:50.2264343Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/ex-grid/ex-grid/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-aac3e0f6\-c32a\-4fb9\-8213\-662f630f82cc\.config
+2026-12-10T00:59:50.2296894Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-10T00:59:50.2317733Z /github/runner_temp/git-credentials-aac3e0f6-c32a-4fb9-8213-662f630f82cc.config
+2026-12-10T00:59:50.2319034Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-aac3e0f6\-c32a\-4fb9\-8213\-662f630f82cc\.config
+2026-12-10T00:59:50.2342689Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T00:59:50.2359313Z /github/runner_temp/git-credentials-aac3e0f6-c32a-4fb9-8213-662f630f82cc.config
+2026-12-10T00:59:50.2365447Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-aac3e0f6\-c32a\-4fb9\-8213\-662f630f82cc\.config
+2026-12-10T00:59:50.2390747Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T00:59:50.2556122Z Removing credentials config '/home/runner/work/_temp/git-credentials-aac3e0f6-c32a-4fb9-8213-662f630f82cc.config'
+2026-12-10T00:59:50.2664880Z Cleaning up orphan processes

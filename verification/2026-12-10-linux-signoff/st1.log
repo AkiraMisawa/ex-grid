@@ -1,0 +1,10 @@
+node v26.12.1, dotnet 10.0.203
+
+ RUN  v5.0.5 /home/claude/ex-grid/packages/core
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  01:03:56
+   Duration  41.42s (tests 99%)
+
