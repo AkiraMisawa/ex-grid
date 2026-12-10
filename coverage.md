@@ -53,7 +53,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 |||
 |:---|:---|
-| Generated on: | 12/10/2026 - 00:58:43 |
+| Generated on: | 12/10/2026 - 22:55:01 |
 | Parser: | MultiReport (19x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1141 |
@@ -663,8 +663,8 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExGrid.Data.Storage.Keys|100%|75%|
 |ExGrid.Data.Storage.KeySource|100%|100%|
 |ExGrid.Data.Storage.ObjectColumn<T>|100%|100%|
-|ExGrid.Data.Storage.ObjectsBuild<T>|100%||
 |ExGrid.Data.Storage.ObjectsBuild<T>|98.8%|97.7%|
+|ExGrid.Data.Storage.ObjectsBuild<T>|100%||
 |ExGrid.Data.Storage.Pacer|95.4%|100%|
 |ExGrid.Data.Storage.RecordGather<T>|87.5%|50%|
 |ExGrid.Data.Storage.RecordStore<T>|80%||
