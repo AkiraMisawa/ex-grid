@@ -57,6 +57,27 @@ Rejected:
 - **`Microsoft.AspNetCore.Components.Web` is referenced at the lowest 10.0.x version.** The
   Consumer's application resolves it upward; referencing a higher version would silently raise
   the real floor.
+  *(2026-12-10, decided with the user. **An advisory against the floor does not raise it.** That
+  day nuget.org's vulnerability data gained GHSA-rqwp-67g9-2w53 (CVE-2026-136568), a High
+  advisory of a denial of service in ASP.NET Core's validation, against
+  `Microsoft.Extensions.Validation` below 10.0.16, which `Microsoft.AspNetCore.Components.Web`
+  10.0.0 brings with it. NuGet's audit reports it at restore (NU1903), this repository treats
+  warnings as errors, and so every project that reaches the reference stopped restoring, the
+  shipped packages among them, on a commit a release candidate had been tagged on five hours before.
+  The advisory is about what an application runs, and the application resolves these packages to
+  its own version: a Server application takes them from its shared framework, and a WebAssembly
+  application from the version it references. No package this repository ships contains it.
+  So the floor stays, and this repository's own restore suppresses that one advisory by its id
+  (`NuGetAuditSuppress` in `dotnet/Directory.Build.props`); any other advisory still fails the
+  restore, and is decided as this one was. A Consumer whose own graph resolves the package below
+  10.0.16 is told so by NuGet in its own build, which is the truth about that build. Raising the
+  reference to 10.0.16 was the option rejected: it restores too, but it makes every Consumer's
+  floor a patch level, which the rule below calls a breaking change, for a defect the floor does
+  not carry. Reporting the audit as a warning was rejected too: the next advisory would pass
+  unread. A lowest-patch floor will meet the next advisory as it met this one; each is an entry
+  here and a line in that file. Not decided here: this repository's own WebAssembly samples, the
+  Docs Site among them, reference ASP.NET Core 10.0.7, and the flake's SDK carries runtime 10.0.7;
+  moving them to a patched level is a change to the samples and the toolchain, not to the floor.)*
 - **The code is C# 14**, the language `net10.0` defaults to. `LangVersion` stays unset: the
   compiler ties the language to the target framework by itself, so a newer SDK does not let
   newer syntax slip in. Do not raise `LangVersion` to get around it.
