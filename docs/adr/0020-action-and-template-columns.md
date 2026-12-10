@@ -189,10 +189,8 @@ Template Column is the wrong price for it: the cell becomes the Consumer's conte
 
 **Decision: an Action Column may declare which of its actions a row carries.** The column still declares
 its actions once; beside them it may declare a rule, `actionAvailable(row, action)`, answering true or
-false. *(Put to the user on 2026-12-10 as a choice: the rule is the column's, declared where its actions
-are, as `tone` and `validate` are, or a grid option beside `cellState` that would name the column back.
-The pull request that carries this note builds the first, the one recommended; this sentence becomes
-"decided with the user" when they have chosen, and the note is rewritten if they choose the other.)*
+false. *(Decided with the user, 2026-12-10: the rule is the column's, declared where its actions are, as
+`tone` and `validate` are, over a grid option beside `cellState` that would name the column back.)*
 
 | | |
 |---|---|
