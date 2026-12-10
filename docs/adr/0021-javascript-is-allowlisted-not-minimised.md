@@ -337,7 +337,8 @@ These are the places where reaching for JS would be the easy answer, and where w
   therefore the event's target, and the offsets arrive measured from it. `scrollIntoView()` is
   refused for the grid's own reveal, for the mirror-image reason — it knows nothing of a sticky header or a pinned block and
   would tuck the revealed cell underneath them. The page's follow, which ADR-0204 allows, is the note
-  of 2026-10-22 above.)* **The fifth entry does not move this line**:
+  of 2026-10-22 above. A scroll the browser makes by itself, asked for by nobody in the grid, is told
+  what covers the scroller in CSS, with no script: ADR-0204's section of 2026-12-10.)* **The fifth entry does not move this line**:
   during a drag the cell still comes from C# over the event's offsets, and JS still measures
   nothing. What the fifth entry adds is a *filter* on idle movement — whether the row changed,
   read off the Geometry Tokens C# wrote — so that only a row change or a rest crosses to .NET.
