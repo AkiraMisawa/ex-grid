@@ -89,6 +89,53 @@ that press behind the opening input, so it is handled after it, but the browser 
 focus to what was pressed, and the opening focus arriving afterwards would still take it back.
 Removed, ticket 240's test failed 3 runs of 3 on the Server host.
 
+### A scroll the browser makes by itself is told what covers the scroller *(2026-12-10, issue #575, found from qube)*
+
+The grid's own reveal is arithmetic, and its own focuses are taken with `preventScroll`, so that the browser
+never places a cell inside the grid's scroller. It does so all the same, without being asked by the grid:
+
+- a key typed in the Cell Editor after the rows were scrolled on with the wheel, which reveals the caret;
+- a `focus()` without `preventScroll`, or a `scrollIntoView()`, that a Consumer's code or a tool makes on the
+  field holding the keyboard;
+- the grid's root moved in the document while the field holds the keyboard (`Element.moveBefore`, Chromium).
+
+The header band covers the top of the scroller's box, and the Pinned Columns with the Row Headings its left.
+The browser knows of neither, which is ADR-0021's reason for refusing `scrollIntoView()` for the grid's own
+reveal, so it brought the field in under them: the editor drawn over the Pinned Columns' cells, its heading
+behind theirs (qube, Chromium 153; here, Chrome 158, on `/sheet`).
+
+- **While the Cell Editor stands, the scroller declares the two as its `scroll-padding`**: the band's height
+  at the top and the Pinned Columns' width at the left, inline from the resolved geometry, as every pixel is
+  (ADR-0027, ADR-0028). Nothing is measured and no script runs: the browser is told, and it places.
+- **With no edit open, the Keyboard Field carries the same as its `scroll-margin`**, so that the Focus is
+  brought in clear of them when the field is scrolled into view. One of the two is declared at a time: both
+  together clear the band and the Pinned Columns twice (seen with the padding left on: the field landed a band
+  and a Pinned Column further in).
+- **Nothing is declared sideways over a Pinned Column.** A Pinned Column is held in place and never needs
+  revealing (ADR-0012). Told that the Pinned Columns cover it, the browser scrolls the other columns back
+  under it to bring it out, which cannot be done: with the padding declared, each key typed in a Pinned
+  Column's editor moved `scrollLeft` (522 to 438 at one key, measured on `/sheet?pin=2`).
+- **The padding is not declared while no edit is open**, for the same reason one step out: a control of the
+  header's or of a Pinned Column's that takes the keyboard is held in place inside what the padding calls
+  covered, and the browser would scroll the rows for it. A scroll margin is the field's own and reaches
+  nothing else, which is why the Keyboard Field can carry one whenever it holds the keyboard.
+- **What the browser brings in is what it was asked for.** A field scrolled into view (a focus, a
+  `scrollIntoView()`, a move in the document) is brought in whole. A key typed reveals the caret alone, as in
+  any text field, so the editor may still stand partly under a Pinned Column with its caret clear of it.
+- **Where the Pinned Columns are wider than the Viewport, nothing is clamped.** The browser then puts the
+  field just past them, out of the Viewport, which is where the grid's own reveal puts the cell.
+- **A reveal the browser makes this way is not the grid's.** It moves the scroller and no more, as a wheel
+  does. What is settled here is only where it lands.
+
+**Not decided here:** text the browser's own find in page lands on, and a `scrollIntoView()` on a cell's
+element with no edit open, are still brought in at the scroller's edge. The padding that would clear them is
+the one refused above. Nor whether a key typed in an editor that was scrolled out of view should bring its
+cell back whole, as the grid's reveal would: today the browser brings the caret in, and the grid adds nothing.
+
+Rejected: **the padding at all times**, which is what the issue proposed (the measurements above); and
+**putting the scroll back in script** when the browser has moved it, as qube does around its own move, since
+the grid cannot tell the browser's scroll from the user's.
+
 ## Considered options
 
 - **The page never follows**, the editor included (`preventScroll` on its focus). Consistent, but the
@@ -106,5 +153,8 @@ Removed, ticket 240's test failed 3 runs of 3 on the Server host.
   here.
 - The Definition of Done gains the page-follow rule beside the reveal criteria, layer 3 on both hosts,
   and SRV-5 the popover and Template cases.
+- *(2026-12-10)* ADR-0021's refusal of `scrollIntoView()` carries a note pointing at the section on a scroll
+  the browser makes by itself, the Definition of Done gains KB-45b, and the Docs Site says it beside the
+  page's follow.
 - The Docs Site's keyboard pages say the page follows, and what a page with a fixed bar sets. The
   Template Example and the DemoHost's `NoteInput` move to `HandKeyboardToAsync`.

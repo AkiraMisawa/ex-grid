@@ -116,7 +116,9 @@
             <li>
                 A Sheet taller than the window scrolls the page with the Focus: an arrow, Enter or Tab, Ctrl+arrow,
                 and an edit opening bring the cell into the window at the nearest edge, as
-                <a href="exgrid/selection#the-page-follows-the-focus">ExGrid's moves do</a>.
+                <a href="exgrid/selection#the-page-follows-the-focus">ExGrid's moves do</a>. Where the browser scrolls
+                the Sheet's own cells by itself, when your code focuses the field that holds the keyboard, say, the editor
+                is brought in below the Column Headings and right of the Row Headings and any frozen column, never under them.
             </li>
             <li>
                 A copy or a paste the grid refuses — a block that would run past the Sheet's last cell, say — is announced once,

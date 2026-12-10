@@ -1,6 +1,7 @@
-import { test, expect, circuitQuiet, setRoundTrip } from './fixtures.mjs';
+import { test, expect, circuitQuiet, setRoundTrip, settled as gridSettled } from './fixtures.mjs';
 import { expectKeyboardOn, activeDescendant, expectTabStopTaken } from './keyboard.mjs';
 import { journalPress, pressFirstCell } from './press-journal.mjs';
+import { openSheet, sheet, pressCell, editor } from './sheet-helpers.mjs';
 
 // The page follows what a move reveals, and a scripted focus asks whether the keyboard is still here
 // (ADR-0204, KB-45; SRV-5's popover and Template cases).
@@ -265,4 +266,77 @@ test('KB-23/ADR-0204: with nothing pressed meanwhile, Space still gives a Templa
     await expect(note).toHaveValue('memo');
     await page.keyboard.press('Escape');
     await expectKeyboardOn(cells);
+});
+
+// A scroll the browser makes by itself is told what covers the scroller's box (ADR-0204's note of
+// 2026-12-10, issue #575). /sheet's Sheet holds its Row Headings and column A at the Viewport's left
+// edge and its header band at the top. The browser, scrolling the field that holds the keyboard into
+// view, knows of neither unless the grid declares them: it left the Cell Editor where they cover it.
+// Declared at all times, they had every key typed in column A's editor scroll the columns under it.
+
+/** How far the field holding the keyboard stands clear of what covers the scroller: its left edge past
+ * the Pinned Columns' right edge, and its top past the header band's lower edge, in CSS pixels. */
+const clearOfCovers = (grid) => grid.evaluate((root) => {
+    const held = root.ownerDocument.activeElement.getBoundingClientRect();
+    const covers = [...root.querySelectorAll('.ex-header .ex-pinned, .ex-headings-corner')].map((cover) => cover.getBoundingClientRect().right);
+    const band = root.querySelector('.ex-header').getBoundingClientRect().bottom;
+    return { left: Math.round(held.left - Math.max(...covers)), top: Math.round(held.top - band) };
+});
+
+/** Scrolls the grid on, as a wheel does, until the field holding the keyboard stands 30px under the
+ * Pinned Columns and 10px under the header band: inside the scroller's box, and covered. */
+async function scrollUnderCovers(grid) {
+    const clear = await clearOfCovers(grid);
+    await grid.locator('.ex-scroller').evaluate((scroller, by) => { scroller.scrollBy(by.left, by.top); }, { left: clear.left + 30, top: clear.top + 10 });
+    await expect.poll(() => clearOfCovers(grid)).toEqual({ left: -30, top: -10 });
+}
+
+const intoView = (field) => field.evaluate((element) => { element.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+
+test('KB-45b: the Cell Editor and the Keyboard Field, scrolled into view by the browser, stand clear of the header and the Pinned Columns (ADR-0204, #575) @behaviour', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    await openSheet(page);
+    const grid = sheet(page);
+    await pressCell(grid, 'E6');
+    await page.keyboard.press('F2');
+    const field = editor(grid);
+    await expect(field).toBeFocused();
+    await gridSettled(grid);
+
+    await scrollUnderCovers(grid);
+    await intoView(field);
+    await expect.poll(() => clearOfCovers(grid), 'the editor stands just right of column A and just below the band').toEqual({ left: 0, top: 0 });
+
+    // The Keyboard Field, over the same cell once the edit is over, is brought in the same way.
+    await page.keyboard.press('Escape');
+    await expect(field).toHaveCount(0);
+    await expectKeyboardOn(grid);
+    await gridSettled(grid);
+    await scrollUnderCovers(grid);
+    await intoView(grid.locator('input.ex-key-field'));
+    await expect.poll(() => clearOfCovers(grid), 'the Keyboard Field stands just right of column A and just below the band').toEqual({ left: 0, top: 0 });
+});
+
+test('KB-45b: typing in a Cell Editor over a Pinned Column scrolls no column under it (ADR-0204, #575) @behaviour', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    await openSheet(page);
+    const grid = sheet(page);
+    await pressCell(grid, 'A6');
+    const scroller = grid.locator('.ex-scroller');
+    await scroller.evaluate((element) => { element.scrollBy(300, 0); });
+    const left = () => scroller.evaluate((element) => element.scrollLeft);
+    await expect.poll(left).toBe(300);
+    await gridSettled(grid);
+
+    await page.keyboard.press('F2');
+    const field = editor(grid);
+    await expect(field).toBeFocused();
+    await page.keyboard.type('abc');
+    await expect(field).toHaveValue(/abc$/);
+    await intoView(field);
+    await gridSettled(grid);
+
+    // Column A is held in place and in view: told that the Pinned Columns cover it, the browser scrolled
+    // the columns back under it at each key.
+    expect(await left()).toBe(300);
 });
