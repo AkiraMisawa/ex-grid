@@ -47,6 +47,20 @@ public class ActionAndTemplateColumnTests
         Assert.False((column with { IsQueryable = false }).IsQueryable);
     }
 
+    [Fact] // ADR-0020's note of 2026-12-10: a row may withhold an action, and only an Action Column has actions to withhold
+    public void Only_an_action_column_declares_which_actions_a_row_carries()
+    {
+        Func<Trade, GridAction, bool> rule = (trade, _) => trade.Book != "";
+        var column = GridColumn<Trade>.ActionColumn("Actions", [Open]);
+
+        Assert.Null(column.ActionAvailable);
+        Assert.Same(rule, (column with { ActionAvailable = rule }).ActionAvailable);
+        Assert.Contains("'Book' is not an Action Column", Assert.Throws<ArgumentException>(
+            () => new GridColumn<Trade>("Book", ColumnType.Text, r => r.Book) { ActionAvailable = rule }).Message);
+        Assert.Contains("'Mark' is not an Action Column", Assert.Throws<ArgumentException>(
+            () => GridColumn<Trade>.MarkColumn() with { ActionAvailable = rule }).Message);
+    }
+
     [Fact] // ADR-0020: the number of actions is declared, so declaring none is a mistake, not an empty cell
     public void An_action_column_with_no_actions_is_refused()
     {

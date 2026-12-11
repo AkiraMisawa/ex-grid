@@ -85,6 +85,10 @@ public static class FindPanelLabelIds
     /// <summary>Why a match in a column that is not Editable cannot be written.</summary>
     public const string NotEditable = "find-not-editable";
 
+    /// <summary>Why a match in a cell that is not Editable, in a column that asks the row, cannot be
+    /// written (ADR-0520).</summary>
+    public const string CellNotEditable = "find-cell-not-editable";
+
     /// <summary>The Find All button (ADR-0470 §1).</summary>
     public const string FindAll = "find-all";
 

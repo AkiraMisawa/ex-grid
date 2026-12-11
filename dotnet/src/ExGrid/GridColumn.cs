@@ -293,6 +293,27 @@ public sealed record GridColumn<TRow>
         }
     }
 
+    /// <summary>
+    /// Whether a cell of this column takes a write, asked of its row (ADR-0520). Set on a column declared
+    /// <see cref="Editable"/>: a cell is then Editable where its row answers <see langword="true"/>. Where it
+    /// answers <see langword="false"/> no Cell Editor opens on the cell, and a paste, a fill or a Delete that
+    /// covers it is refused whole, naming it. It reads the row and nothing else: a row whose answer changes is
+    /// a new instance (ADR-0003), and ExGrid (<see cref="Components.ExGrid{TRow}"/>) asks it once for each row
+    /// it sends to the browser.
+    /// </summary>
+    /// <exception cref="ArgumentException">Set on a column that is not <see cref="Editable"/>: a column that
+    /// takes no write has no row to ask.</exception>
+    public Func<TRow, bool>? EditableWhen
+    {
+        get;
+        init
+        {
+            if (value is not null && !Editable)
+                throw new ArgumentException($"Column '{Name}' is not Editable; EditableWhen narrows a column that takes writes to the rows it takes them on (ADR-0520).", nameof(EditableWhen));
+            field = value;
+        }
+    }
+
     /// <summary>Never <c>default(ColumnWidthSpec)</c>: an unspecified width means Auto
     /// within the default bounds, and the constructor refuses a default spec, or a Fixed
     /// width below its MinWidth, naming the column (ADR-0016, FN-12).</summary>
@@ -301,6 +322,32 @@ public sealed record GridColumn<TRow>
     /// <summary>The actions this column's cells carry — empty for every other column
     /// (ADR-0020).</summary>
     public IReadOnlyList<GridAction> Actions { get; }
+
+    /// <summary>
+    /// Whether a row carries one of this column's <see cref="Actions"/>, or null, where every row carries every
+    /// action (ADR-0020's note of 2026-12-10). An action a row withholds paints no button, takes no press and no
+    /// Space, and is not announced: a row with nothing to open has no button whose one outcome is a refusal. A cell
+    /// whose row carries none of the actions is empty; where it carries some, each withheld one keeps its place, so
+    /// an action stands at one place down the column. Set on an Action Column:
+    /// <c>GridColumn&lt;Row&gt;.ActionColumn(…) with { ActionAvailable = (row, action) =&gt; … }</c>.
+    /// <para>It is asked for each action of each row the grid paints, a group or a total row among them, as the row
+    /// crosses to the browser, and again as a press arrives, so it stays a comparison. It answers from the row alone:
+    /// a row is sent again when a new instance of it arrives (ADR-0003), and a rule that reads anything else is
+    /// handed over as a new column, which sends the rows the browser shows again. A press on a button the row, as it
+    /// is now, withholds is refused as <see cref="Cells.ActionRefusalReason.ActionWithheld"/>.</para>
+    /// </summary>
+    /// <exception cref="ArgumentException">Set on a column that is not an Action Column: it has no actions for a
+    /// row to withhold.</exception>
+    public Func<TRow, GridAction, bool>? ActionAvailable
+    {
+        get;
+        init
+        {
+            if (value is not null && Actions.Count == 0)
+                throw new ArgumentException($"Column '{Name}' is not an Action Column; it has no actions for a row to withhold (ADR-0020).", nameof(ActionAvailable));
+            field = value;
+        }
+    }
 
     /// <summary>Whether this is the grid's Mark Column (ADR-0043), declared through
     /// <see cref="MarkColumn"/>.</summary>

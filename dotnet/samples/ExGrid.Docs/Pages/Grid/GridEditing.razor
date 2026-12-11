@@ -234,7 +234,9 @@ rules.evaluate(trades, columns);   // after each apply, over the whole collectio
                 <strong>A gesture that touches a column that is not editable is refused whole</strong> through
                 <code>OnRefused</code>, before anything is raised, never half-applied. The grid says so in its
                 live region, naming the column — see
-                <a href="exgrid/clipboard#what-a-refusal-sounds-like">what a refusal sounds like</a>.
+                <a href="exgrid/clipboard#what-a-refusal-sounds-like">what a refusal sounds like</a>. So is one
+                that covers a cell whose row answers no, where
+                <a href="exgrid/editing#a-column-that-asks-the-row">a column asks the row</a>, naming the cell.
             </li>
             <li>
                 <strong><kbd>Ctrl</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd></strong> (or
@@ -261,6 +263,58 @@ rules.evaluate(trades, columns);   // after each apply, over the whole collectio
             few cells and press <kbd>Ctrl</kbd>+<kbd>D</kbd>, drag the fill handle, press <kbd>Delete</kbd> on
             traders, then undo each step. A paste that holds text a quantity or a price cannot hold is refused whole
             with <code>Refuse()</code>, and the Example names the text, rather than writing the cells around it.
+        </DocsExample>
+    </DocsSection>
+
+    <DocsSection Title="A column that asks the row">
+        <p>
+            Some cells of an editable column take no write: a settled record's kind, a total row's amount, a
+            line someone else has locked. Set <code>EditableWhen</code> on a column declared
+            <code>editable: true</code> and the grid asks it of each row: a cell is Editable where its column is
+            and its row answers <code>true</code>. <code>EditableWhen</code> on a column that is not editable
+            throws where the column is declared, since a column that takes no write has no row to ask. In
+            ExGrid for React the column's <code>editable</code> is itself <code>true</code>, <code>false</code>
+            or a function of the row, <code>editable: row =&gt; row.open</code>.
+        </p>
+        <p>
+            <strong>A cell whose row answers no behaves as a cell of a column that is not editable.</strong>
+            Typing, <kbd>F2</kbd> and <kbd>Backspace</kbd> open no Cell Editor on it, and a double click raises
+            <code>OnCellDoubleClick</code> instead. A paste, a fill key, the fill handle or <kbd>Delete</kbd>
+            whose target covers such a cell is <strong>refused whole</strong>, before anything is raised, as
+            <code>PasteRefusalReason.TargetCellNotEditable</code>: your handler is never handed a cell it would
+            have to skip. The grid says which cell in its live region, by its column and its row's number in the
+            order shown. A selection that covers a column which takes no write at all is still refused first, as
+            <code>TargetNotEditable</code>; the row is asked once the shape rules have passed, about the cells the
+            write would land on, so a block that spills is judged where it lands and a fill is judged on the
+            cells it fills, not on the row it reads from.
+        </p>
+        <p>
+            <strong>The answer reads the row and nothing else</strong>, as a column's <code>value</code> does: a
+            row whose answer changes is a new instance, which is what repaints it. If the row under an open
+            editor is replaced by one that answers no, the commit writes nothing, the editor closes, and
+            <code>OnEditDiscarded</code> says <code>CellNoLongerEditable</code>. On Blazor the answer crosses
+            to the browser with each row, so no key waits on .NET for it.
+        </p>
+        <p>
+            <strong>A write may reach rows the grid does not hold</strong>: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>↓</kbd>
+            and <kbd>Delete</kbd> over a source that hands out a Window at a time. The grid then asks the source
+            for those rows before it decides, as a copy reads them, and the write is pending meanwhile: keys and
+            presses wait their turn, and <kbd>Escape</kbd> cancels. It reads no more cells than a copy may
+            (<code>CopyCellCap</code>); past that the write is refused as <code>TooLarge</code>, and if the rows
+            cannot all be read it is refused as <code>TargetRowsUnavailable</code>. A column that answers for
+            every row costs none of this: nothing is read for it.
+        </p>
+        <p>
+            Find and Replace follow: Replace on a match in such a cell writes nothing and the panel names the
+            cell, and a Replace All names the columns that ask the row in its request. See
+            <a href="exgrid/sorting-filtering#replace">Replace</a>.
+        </p>
+        <DocsExample Title="A ticket whose blank lines take a kind and nothing else" Builtin="typeof(EntryLines)" Mud="typeof(EntryLinesMud)"
+                     Files="@(["Examples/Grid/EntryLine.cs"])">
+            Type <code>x</code> on a record's kind: no editor opens. Type <code>Sell</code> into the kind of line
+            7: the line becomes a record, its kind is fixed from then on, and its instrument and quantity take
+            typing. Select the quantities of lines 5 to 8, type <code>100</code> and press
+            <kbd>Ctrl</kbd>+<kbd>Enter</kbd>: nothing is written, because the selection covers a blank line.
         </DocsExample>
     </DocsSection>
 

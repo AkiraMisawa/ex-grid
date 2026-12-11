@@ -100,6 +100,19 @@ public enum PasteRefusalReason
     /// raised its Edit Intent: nothing is written (ADR-0240 section 12). Component-level, never produced
     /// by the pure rules.</summary>
     Cancelled,
+
+    /// <summary>The target covers a cell that is not Editable, in a column that is: the column asks the
+    /// row (<c>GridColumn.EditableWhen</c>), and that cell's row answers no (ADR-0520). The write is refused
+    /// whole, as one over a column that is not Editable is, and the words name the cell. Judged once the
+    /// shape rules have approved a plan, on the cells the plan would write. Component-level, never produced
+    /// by the pure rules.</summary>
+    TargetCellNotEditable,
+
+    /// <summary>The target reaches rows the Window does not hold, in a column that asks the row whether a
+    /// cell is Editable, and those rows could not all be read to ask them: an answer that came back short or
+    /// failed, or columns that moved while it was out (ADR-0520). Nothing is written rather than a row left
+    /// unasked. Component-level, never produced by the pure rules.</summary>
+    TargetRowsUnavailable,
 }
 
 /// <summary>

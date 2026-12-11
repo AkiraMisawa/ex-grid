@@ -775,6 +775,8 @@
                 $"OrderMoved — {refusal.ActionName} was not done: the rows moved before the press landed; press it on the row again",
             ActionRefusalReason.SourceChanged =>
                 $"SourceChanged — {refusal.ActionName} was not done: the data the grid shows was replaced before the press landed",
+            ActionRefusalReason.ActionWithheld =>
+                $"ActionWithheld — {refusal.ActionName} was not done: the row no longer offers it",
             _ => throw new ArgumentOutOfRangeException(nameof(refusal), refusal.Reason, "An action refusal this page does not word."),
         }, s => _actionRefusedStatus = s);
 

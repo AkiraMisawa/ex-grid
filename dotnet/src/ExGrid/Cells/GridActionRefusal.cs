@@ -5,7 +5,8 @@ namespace ExGrid.Cells;
 /// pressed on, as that row is now: its values changing since it was painted refuses nothing. It is
 /// refused only when the grid can no longer find that row in the rows it holds now — out of the
 /// Window, named by a position under an order that has moved, or shown by a Source since replaced —
-/// because acting on whatever row stands there now would act on a stranger (ADR-0011).
+/// because acting on whatever row stands there now would act on a stranger (ADR-0011) — or when that row, as it
+/// is now, withholds the action (ADR-0020's note of 2026-12-10).
 /// </summary>
 public enum ActionRefusalReason
 {
@@ -30,4 +31,10 @@ public enum ActionRefusalReason
     /// the two sources' Row Sequence Versions are — and the refusal names no row (ADR-0142,
     /// ADR-0160).</summary>
     SourceChanged,
+
+    /// <summary>The row the press was made on, as it is now, withholds the action
+    /// (<see cref="GridColumn{TRow}.ActionAvailable"/>): its button stood when it was pressed, and a new
+    /// version of the row, or another rule, has taken it away since. Nothing was done, and the refusal names
+    /// the row as it is now (ADR-0020's note of 2026-12-10).</summary>
+    ActionWithheld,
 }

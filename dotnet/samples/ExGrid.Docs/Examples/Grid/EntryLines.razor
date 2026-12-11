@@ -1,0 +1,105 @@
+@using System.Globalization
+@using ExGrid.Cells
+@using ExGrid.Clipboard
+@using ExGrid.Columns
+@using ExGrid.Selection
+@using ExGrid.Validation
+
+@* Six records with four blank lines below them. A column's EditableWhen asks the row: a blank line takes typing in
+   Kind alone, and a record takes it everywhere but Kind (ADR-0520). *@
+<ExGrid TRow="EntryLine" Source="_source" Columns="_columns" PinnedColumnCount="1"
+        OnEdit="OnEdit" OnPaste="OnPaste" OnRefused="OnRefused"
+        ViewportHeight="380" ViewportWidth="ViewportSize.Stretch" />
+
+<p role="status" style="margin: 12px 0 0; font-size: 14px">@_message</p>
+@* Not a live region: the grid has said the refusal already, and this only shows which rule it was. *@
+<p style="margin: 4px 0 0; font-size: 14px">@_refused</p>
+
+@code {
+    private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
+
+    private readonly InMemoryGridSource<EntryLine> _source = GridSource.From(EntryLine.Sample());
+    private string _message = "Type Buy or Sell into the Kind of a blank line, or a quantity into a record.";
+    private string _refused = "";
+
+    private readonly GridColumn<EntryLine>[] _columns =
+    [
+        new("Line", ColumnType.Number, l => l.Line, width: Fixed(70), align: CellAlign.Left),
+        // A blank line takes its kind, and a record's kind is fixed.
+        new("Kind", ColumnType.Text, l => l.Kind, width: Fixed(110), editable: true, validate: KindRule) { EditableWhen = l => l.IsBlank },
+        // A record takes the rest, and a blank line takes none of it until it has a kind.
+        new("Instrument", ColumnType.Text, l => l.Instrument, width: Fixed(140), editable: true) { EditableWhen = l => !l.IsBlank },
+        new("Quantity", ColumnType.Number, l => l.Quantity, width: Fixed(110), editable: true, validate: QuantityRule) { EditableWhen = l => !l.IsBlank },
+    ];
+
+    private static EditVerdict KindRule(EntryLine line, string text)
+        => Kind(text) is null ? EditVerdict.Reject($"'{text}' is not a kind: type Buy or Sell") : EditVerdict.Accept;
+
+    private static EditVerdict QuantityRule(EntryLine line, string text)
+        => int.TryParse(text, NumberStyles.Number, Invariant, out _) ? EditVerdict.Accept : EditVerdict.Reject($"'{text}' is not a whole number");
+
+    private static string? Kind(string text) => text.Trim().ToUpperInvariant() switch
+    {
+        "BUY" => "Buy",
+        "SELL" => "Sell",
+        _ => null,
+    };
+
+    // A kind typed into a blank line makes it a record: a new instance, which answers the columns differently, so
+    // its Kind is fixed from here on and its other cells take typing.
+    private void OnEdit(GridEditIntent<EntryLine> edit)
+    {
+        var written = Edited(edit.Row, edit.Column, edit.Value)
+            ?? throw new InvalidOperationException($"The rule for {edit.Column} accepted '{edit.Value}', which the column cannot hold.");
+        _source.ReplaceRow(edit.Row, written);
+        _refused = "";
+        _message = edit.Column == "Kind"
+            ? $"Line {written.Line} is now a record: its kind is fixed, and its instrument and quantity take typing."
+            : $"Line {written.Line}: {edit.Column} written.";
+    }
+
+    // The grid has asked every row of the target before this is raised: no cell here is one its line refuses.
+    // Each cell is resolved to its row before any row is replaced.
+    private void OnPaste(GridPasteIntent paste)
+    {
+        var writes = (
+            from range in paste.Plan.Targets
+            from row in Enumerable.Range(range.TopRow, range.RowCount)
+            from column in Enumerable.Range(range.LeftColumn, range.ColumnCount)
+            let cell = new CellPosition(row, column)
+            select (Row: _source.Window[row], Column: _columns[column].Name, Text: paste.ValueFor(cell))).Distinct().ToList();
+        var latest = new Dictionary<int, EntryLine>();
+        foreach (var (row, column, text) in writes)
+        {
+            if (Edited(latest.GetValueOrDefault(row.Line, row), column, text) is not { } written)
+            {
+                paste.Refuse();
+                _message = $"Nothing written: '{text}' is not a value {column} holds.";
+                return;
+            }
+            latest[row.Line] = written;
+        }
+        foreach (var (row, _, _) in writes.DistinctBy(write => write.Row.Line))
+            _source.ReplaceRow(row, latest[row.Line]);
+        _refused = "";
+        _message = $"{writes.Count} cell(s) written.";
+    }
+
+    // The grid has said the refusal already, naming the cell; the event names the rule.
+    private void OnRefused(GridRefusal<EntryLine> refusal)
+    {
+        if (refusal is GridRefusal<EntryLine>.Paste paste)
+            _refused = $"Refused whole: {paste.Reason}.";
+    }
+
+    // A new instance with one value changed, or null for text the column cannot hold.
+    private static EntryLine? Edited(EntryLine line, string column, string text) => column switch
+    {
+        "Kind" when Kind(text) is { } kind => line with { Kind = kind },
+        "Instrument" => line with { Instrument = text },
+        "Quantity" when int.TryParse(text, NumberStyles.Number, Invariant, out var quantity) => line with { Quantity = quantity },
+        _ => null,
+    };
+
+    private static ColumnWidthSpec Fixed(double px) => new(ColumnWidth.Fixed(px));
+}

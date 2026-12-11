@@ -2,7 +2,7 @@ namespace ExGrid.Finding;
 
 /// <summary>
 /// The reference implementation of Replace (ADR-0332 §2 and §3), which
-/// <see cref="InMemoryGridSource{TRow}.Replace"/> answers with and a remote Source is held to, as
+/// <see cref="InMemoryGridSource{TRow}.Replace(GridReplaceRequest, System.Func{TRow, string, string, GridReplaceWrite{TRow}}, System.Func{TRow, string, string}, System.Collections.Generic.IReadOnlyList{GridColumn{TRow}})"/> answers with and a remote Source is held to, as
 /// <see cref="GridFind"/> is for Find.
 ///
 /// <para><b>What is matched is the cell's entry</b> — the text the Cell Editor would open with — by
@@ -62,12 +62,42 @@ public static class GridReplace
     /// nothing it returns is applied then.</param>
     /// <exception cref="InvalidOperationException"><paramref name="write"/> returned the instance it
     /// was handed: an in-place rewrite does not reach the screen (ADR-0003).</exception>
+    /// <exception cref="ArgumentException">A match stands in a column the request names in
+    /// <see cref="GridReplaceRequest.RowEditableColumns"/>: this overload has no answer for the row, so use
+    /// the one that takes it (ADR-0520).</exception>
     public static GridReplaceAnswer<TRow> Plan<TRow>(
         IReadOnlyList<TRow> rows,
         int rowSequenceVersion,
         GridReplaceRequest request,
         Func<string, Func<TRow, string>?> entryOf,
-        Func<TRow, string, string, GridReplaceWrite<TRow>> write)
+        Func<TRow, string, string, GridReplaceWrite<TRow>> write) =>
+        Plan(rows, rowSequenceVersion, request, entryOf, write, editable: null);
+
+    /// <summary>
+    /// <see cref="Plan{TRow}(IReadOnlyList{TRow}, int, GridReplaceRequest, Func{string, Func{TRow, string}}, Func{TRow, string, string, GridReplaceWrite{TRow}})"/>
+    /// for a grid some column of which asks the row whether a cell takes a write (ADR-0520 section 5).
+    /// </summary>
+    /// <param name="rows">Every row of the result, in the order the rows are held now.</param>
+    /// <param name="rowSequenceVersion">The Row Sequence Version <paramref name="rows"/> are in.</param>
+    /// <param name="request">The Replace All.</param>
+    /// <param name="entryOf">The entry of a column by name, or null for a column with no text to search.</param>
+    /// <param name="write">Writes one cell's replaced entry, as the other overload's does.</param>
+    /// <param name="editable">Whether a cell takes a write, for the columns the request names in
+    /// <see cref="GridReplaceRequest.RowEditableColumns"/>: the row as read and the column's name, answered
+    /// as the column's <c>EditableWhen</c> answers. A match whose row answers no refuses the Replace All with
+    /// the others. Null where no column asks the row.</param>
+    /// <exception cref="InvalidOperationException"><paramref name="write"/> returned the instance it was
+    /// handed.</exception>
+    /// <exception cref="ArgumentException">A match stands in a column that asks the row and
+    /// <paramref name="editable"/> is null: writing it would ignore the column's declaration, and refusing it
+    /// would say a cell cannot be edited that perhaps can.</exception>
+    public static GridReplaceAnswer<TRow> Plan<TRow>(
+        IReadOnlyList<TRow> rows,
+        int rowSequenceVersion,
+        GridReplaceRequest request,
+        Func<string, Func<TRow, string>?> entryOf,
+        Func<TRow, string, string, GridReplaceWrite<TRow>> write,
+        Func<TRow, string, bool>? editable)
     {
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(request);
@@ -82,11 +112,13 @@ public static class GridReplace
         var pattern = request.Pattern;
         var columnCount = request.Columns.Count;
         var entries = new Func<TRow, string>?[columnCount];
-        var editable = new bool[columnCount];
+        var takesWrites = new bool[columnCount];
+        var asksRow = new bool[columnCount];
         for (var i = 0; i < columnCount; i++)
         {
             entries[i] = entryOf(request.Columns[i]);
-            editable[i] = request.EditableColumns.Contains(request.Columns[i]);
+            takesWrites[i] = request.EditableColumns.Contains(request.Columns[i]);
+            asksRow[i] = request.RowEditableColumns.Contains(request.Columns[i]);
         }
 
         var refused = new List<GridReplaceRefusedCell>();
@@ -106,10 +138,26 @@ public static class GridReplace
                 if (Replaced(entry(before), pattern, request.Replacement) is not { } text)
                     continue;
                 var name = request.Columns[column];
-                if (!editable[column])
+                if (!takesWrites[column])
                 {
                     refused.Add(new GridReplaceRefusedCell(row, name, null));
                     continue;
+                }
+                if (asksRow[column])
+                {
+                    if (editable is null)
+                    {
+                        throw new ArgumentException(
+                            $"Column '{name}' asks the row whether a cell takes a write, and this Replace All was planned without " +
+                            "that answer: pass Plan the function, or InMemoryGridSource.Replace the grid's columns (ADR-0520).",
+                            nameof(editable));
+                    }
+                    // Asked of the row as read, as the match is.
+                    if (!editable(before, name))
+                    {
+                        refused.Add(new GridReplaceRefusedCell(row, name, null));
+                        continue;
+                    }
                 }
                 // Asked even once a match has refused, so the refusal names every cell that cannot
                 // be written; nothing it returns is applied then.

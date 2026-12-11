@@ -40,6 +40,9 @@ export type EditDiscardReason =
     /** The column stopped being Editable while its editor was open: `editable` is asked again at the commit,
      * not only when the editor opened (ADR-0035). A grid no longer given `onEdit` edits no column. */
     | 'columnNoLongerEditable'
+    /** The cell stopped being Editable while its editor was open (ADR-0520): its column asks the row, and the
+     * row the commit would land on, another version of the one the editor was opened on, answers no. */
+    | 'cellNoLongerEditable'
     /** Typing reached the grid aimed at a Selection the rows' order took away since it was painted: it opens
      * nothing, since the cell it would open on is one the user has not seen focused (ADR-0142, 2026-10-08). Said
      * once for the keys typed at it. */

@@ -1,8 +1,8 @@
 namespace ExGrid.Finding;
 
 /// <summary>
-/// The Consumer's write of one replaced cell, for <see cref="GridReplace.Plan{TRow}"/> and
-/// <see cref="InMemoryGridSource{TRow}.Replace"/> (ADR-0332 §3): a new row instance holding the new
+/// The Consumer's write of one replaced cell, for <see cref="GridReplace.Plan{TRow}(System.Collections.Generic.IReadOnlyList{TRow}, int, GridReplaceRequest, System.Func{string, System.Func{TRow, string}}, System.Func{TRow, string, string, GridReplaceWrite{TRow}}, System.Func{TRow, string, bool})"/> and
+/// <see cref="InMemoryGridSource{TRow}.Replace(GridReplaceRequest, System.Func{TRow, string, string, GridReplaceWrite{TRow}}, System.Func{TRow, string, string}, System.Collections.Generic.IReadOnlyList{GridColumn{TRow}})"/> (ADR-0332 §3): a new row instance holding the new
 /// value — identity is the change signal (ADR-0003) — or a refusal in the Consumer's words, as an
 /// Edit Verdict's Reject is (ADR-0034).
 /// </summary>

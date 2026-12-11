@@ -381,6 +381,7 @@ public sealed partial class ExGrid<TRow>
                     Scope = ScriptJson.Present(payload, "scope", out var scope) ? ScriptJson.Ranges(scope) : null,
                     Columns = ScriptJson.Texts(payload.GetProperty("columns")),
                     EditableColumns = ScriptJson.Texts(payload.GetProperty("editableColumns")),
+                    RowEditableColumns = ScriptJson.Texts(payload.GetProperty("rowEditableColumns")),
                     RowSequenceVersion = payload.GetProperty("rowSequenceVersion").GetInt32(),
                 };
                 return async () =>

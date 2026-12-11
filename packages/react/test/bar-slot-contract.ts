@@ -88,6 +88,9 @@ export function formulaBarSlotContract(name: string, chrome: ExGridChrome<unknow
             const text = fieldIn(root, '.ex-formula-bar-text');
             expect([text.value, text.readOnly]).toEqual(['Book-1', false]);
             act(() => { text.focus(); });
+            // The focus opened the edit, and the Wrapper's Cell Editor with it: typing comes in a later task, as it does
+            // from a keyboard, once that editor is rendered (ADR-0410 section 5).
+            await settled();
             act(() => { typeText(text, '-x'); });
             await settled();
             key('Enter');

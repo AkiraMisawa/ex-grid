@@ -189,7 +189,9 @@
                 stays there) and then finds the next; a header as the current match is never written, and the
                 press only finds the next. It is an ordinary write of that one cell: an
                 <code>OnEdit</code> Edit Intent, with the column's Edit Verdict. With no current match it finds one
-                first, so you see what the next press writes. A match in a column that is not Editable, a Reject,
+                first, so you see what the next press writes. A match in a column that is not Editable, in a cell
+                whose row answers no where
+                <a href="exgrid/editing#a-column-that-asks-the-row">its column asks the row</a>, a Reject,
                 or an intent you <code>Refuse</code> writes nothing, and the panel says which cell and why.
                 Replace moves as Find's steps do, so it reaches the cells whose shown text matches; a cell whose
                 entry matches and whose shown text does not (a number shown formatted) is reached by Replace All
@@ -197,7 +199,8 @@
             </li>
             <li>
                 <strong>Replace All</strong> is one <code>GridReplaceRequest</code>: Find's text and options, the
-                replacement, the scope, the visible columns, which of them are Editable, and the
+                replacement, the scope, the visible columns, which of them are Editable, which of those ask the
+                row (<code>RowEditableColumns</code>), and the
                 <code>RowSequenceVersion</code> it was read in. The grid writes nothing: you write every match
                 <strong>or none</strong>, as one step of your undo stack, and answer with the count
                 (<code>GridReplaceResult.Replaced</code>) or the cells you could not write and why
@@ -212,6 +215,9 @@
                 new row instance or a refusal — and it plans every match, applies the rewritten rows at once if
                 none refused, and gives you the result for the grid and the rows it changed for your undo stack.
                 <code>GridReplace.Plan</code> is that reference implementation, for a server that answers itself.
+                Where a column asks the row, hand <code>Replace</code> your columns as well: a match in a cell
+                whose row answers no then refuses the whole of it, naming the cell, and a request that names such
+                a column throws if no columns were handed over, so that no such cell is written by oversight.
                 In ExGrid for React it is <code>GridSource.from</code>'s <code>replace</code>, whose answer's
                 <code>result</code> goes back to the grid's <code>onReplace</code>.
             </li>

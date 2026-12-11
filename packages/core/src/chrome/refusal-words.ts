@@ -17,9 +17,13 @@ export const copyRefusalWords: Readonly<Record<CopyRefusalReason, string>> = Obj
     refusedByConsumer: 'Nothing was copied.',
 });
 
-/** Where the words for `targetNotEditable` name the column that refused: its header is written in its place, or
- * its name where the header is blank, as a Mark or an Action Column's is. */
+/** Where the words for `targetNotEditable` and `targetCellNotEditable` name the column that refused: its header is
+ * written in its place, or its name where the header is blank, as a Mark or an Action Column's is. */
 export const columnPlaceholder = '{column}';
+
+/** Where the words for `targetCellNotEditable` name the row of the cell that refused (ADR-0520): its number in the
+ * current order, counted from 1, is written in its place. */
+export const rowPlaceholder = '{row}';
 
 /**
  * The built-in Chrome's words for a refused paste, as the C# core's built-in labels say them (ADR-0035,
@@ -33,6 +37,8 @@ export const pasteRefusalWords: Readonly<Record<PasteRefusalReason, string>> = O
         + 'or one it repeats over exactly.',
     disjointTarget: 'Nothing was pasted: a block of several cells goes into one range, not several. Select one range.',
     targetNotEditable: `Nothing was changed: the selection covers ${columnPlaceholder}, which cannot be edited. Select cells only in columns that can be edited.`,
+    targetCellNotEditable: `Nothing was changed: ${columnPlaceholder} cannot be edited in row ${rowPlaceholder}. Select only cells that can be edited.`,
+    targetRowsUnavailable: 'Nothing was changed: the rows of the selection could not all be read, to see whether their cells can be edited.',
     tooLarge: 'Nothing was changed: that is more than the grid reads at once. Use a smaller block.',
     spillPastExtent: 'Nothing was pasted: the copied block would run past the last row or column. Select a cell further from the edge.',
     nothingToFillFrom: 'Nothing was filled: there is no row above the selection, or column to its left, to fill from. '
@@ -67,7 +73,7 @@ export const copyRefusalLabelIds: Readonly<Record<CopyRefusalReason, string>> = 
 /**
  * The ids a refused paste, fill or Delete's words are asked for by, through the grid's `commandLabel`, as the C#
  * core's RefusalLabelIds names them (ADR-0203). Words for `targetNotEditable` may hold `columnPlaceholder`, where
- * the column that refused is written in.
+ * the column that refused is written in; words for `targetCellNotEditable` may hold it and `rowPlaceholder`.
  */
 export const pasteRefusalLabelIds: Readonly<Record<PasteRefusalReason, string>> = Object.freeze({
     emptySelection: 'refused-paste-empty-selection',
@@ -75,6 +81,8 @@ export const pasteRefusalLabelIds: Readonly<Record<PasteRefusalReason, string>> 
     shapeMismatch: 'refused-paste-shape-mismatch',
     disjointTarget: 'refused-paste-disjoint-target',
     targetNotEditable: 'refused-paste-target-not-editable',
+    targetCellNotEditable: 'refused-paste-target-cell-not-editable',
+    targetRowsUnavailable: 'refused-paste-target-rows-unavailable',
     tooLarge: 'refused-paste-too-large',
     spillPastExtent: 'refused-paste-spill-past-extent',
     nothingToFillFrom: 'refused-paste-nothing-to-fill-from',
@@ -108,9 +116,15 @@ function byId(ids: Readonly<Record<string, string>>, words: Readonly<Record<stri
  * KeyRefusalLabelIds names it: resolved through the grid's `commandLabel`, as the menus' words are. */
 export const rowCommandRefusalId = 'key-refusal-row-command-target-left';
 
-/** The built-in English for {@link rowCommandRefusalId}, as the C# core's built-in labels say it. */
+/** The id of what an action says when the row it was pressed on, as it is now, withholds it (ADR-0020's note of
+ * 2026-12-10): its button stood when it was pressed. Resolved through the grid's `commandLabel`. */
+export const actionWithheldRefusalId = 'key-refusal-action-withheld';
+
+/** The built-in English for {@link rowCommandRefusalId}, as the C# core's built-in labels say it, and for
+ * {@link actionWithheldRefusalId}. */
 export const rowCommandRefusalWords: readonly (readonly [string, string])[] = Object.freeze([
     [rowCommandRefusalId, 'The row is no longer available. Repeat the command on the current data.'],
+    [actionWithheldRefusalId, 'Nothing was done: the row no longer offers that action.'],
 ]);
 
 /** The id of what a commit says when the user cancelled it while its verdict or its `onEdit` was still answering

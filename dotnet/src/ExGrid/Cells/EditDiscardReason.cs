@@ -60,4 +60,10 @@ public enum EditDiscardReason
     /// decided 2026-10-08). Raised once for all the keys typed against that Selection. An edit already
     /// open is not discarded by an order move: it outlives it (ADR-0011's note of 2026-10-07).</summary>
     OrderMoved,
+
+    /// <summary>The cell stopped being Editable while its editor was open, though its column still is: the
+    /// column asks the row (<c>GridColumn.EditableWhen</c>), and the row the commit would land on, another
+    /// version of the one the editor was opened on, answers no (ADR-0520). The row is asked again at the
+    /// commit, as the column's declaration is.</summary>
+    CellNoLongerEditable,
 }

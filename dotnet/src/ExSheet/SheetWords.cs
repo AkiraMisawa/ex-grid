@@ -131,6 +131,8 @@ internal static class SheetWords
             "What was typed was not entered: the row being edited was scrolled too far away to be written. Go back to it and type it again.",
         EditDiscardReason.ColumnsChanged => "What was typed was not entered: the columns changed while the cell was being edited.",
         EditDiscardReason.ColumnNoLongerEditable => "What was typed was not entered: the cell stopped taking entries while it was being edited.",
+        // ADR-0520: a column that asks the row. A Sheet's columns ask none, so it is said for truth's sake.
+        EditDiscardReason.CellNoLongerEditable => "What was typed was not entered: the cell stopped taking entries while it was being edited.",
         // ADR-0142, decided 2026-10-08: typing that reached the Sheet after another Sheet Document was
         // opened or another Sheet shown, the two moves of order a Sheet has (ADR-0046, ADR-0331).
         EditDiscardReason.OrderMoved =>
@@ -183,6 +185,9 @@ internal static class SheetWords
         PasteRefusalReason.DisjointTarget =>
             "Nothing was pasted: a block of several cells cannot be pasted into a selection of several ranges. Select one range.",
         PasteRefusalReason.TargetNotEditable => "Nothing was pasted: the selection covers cells that cannot be written.",
+        // ADR-0520: a column that asks the row. A Sheet's columns ask none, so these are said for truth's sake.
+        PasteRefusalReason.TargetCellNotEditable => "Nothing was pasted: the selection covers cells that cannot be written.",
+        PasteRefusalReason.TargetRowsUnavailable => "Nothing was pasted: the cells of the selection could not be read.",
         PasteRefusalReason.TooLarge => "Nothing was pasted: the clipboard holds more than a paste reads at once.",
         PasteRefusalReason.Unreadable => "Nothing was pasted: the clipboard could not be read. Paste again.",
         PasteRefusalReason.Cancelled => "Nothing was pasted: the paste was cancelled.",

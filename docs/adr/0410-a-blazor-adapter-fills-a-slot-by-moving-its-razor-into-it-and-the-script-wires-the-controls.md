@@ -223,6 +223,28 @@ since a key that moves the keyboard moves focus, and one typed meanwhile is held
 owed control stands. The dialog's frame also takes the keyboard as it opens, when the keyboard was the
 pivot's, so the report it covers, made inert, does not drop it on the page while Close is on its way.
 
+*Note of 2026-12-10, issue #574:* React's adapter holds too. Its contents were taken to need no hold: they are
+rendered in the microtask after their slot's mount, before the browser hands over the next input. But the core
+hands inputs over itself. The inputs held behind a Pending Commit or placed work are taken one after another in
+one task (ADR-0380 section 3), so the key after a held key that opened a Wrapper's editor was taken before the
+editor's field stood. The commit that followed threw `The cell editor's contents drew no text field to commit`,
+the editor was left open, and the inputs behind it were lost (seen in a Consumer's application on 0.3.0, driven
+by Playwright with a Mantine Chrome). A word typed after a held Ctrl+F went into a cell's editor in place of the
+find field, which under a built-in editor would have been written to the cell. `GridPortals` therefore places a
+hold in the product's Input Order (`inOrder`) at the mount of a part that takes the keyboard, the two menus, the
+filter panel, the find panel and the Cell Editor, and a Sheet's Format Cells, and lets it go once the render it
+owes is made. For an input of the browser's the hold begins and ends inside that input's own task, and nothing a
+user or Playwright does meets it. In a replay the next held input waits for it, as it waits for a Razor Chrome's
+contents. So the note of 2026-10-28 above, as the filter panel was built, is the rule of every adapter whose
+contents are not drawn by the time its mount function returns, and no adapter is exempt for being quick. One
+thing changes for a script: an event it dispatches in the same task as the input that mounted such a part is
+held until the part is rendered, where it was taken at once against a part not yet drawn. ExPivot's, ExBoard's
+and ExChart's React adapters hand `GridPortals` no order: their products place no work and hold no commit from
+React, so no input is taken again there. The order was fixed in the adapter and not in the core's replay, since
+only the adapter knows when its contents stand: the core waiting for a slot's owed focus would wait for ever on
+a menu with no enabled item, and waiting on the Settled Mark's holds would make every held key wait for a
+loading indicator's round trip, which that note refuses.
+
 ### 6. Template cells use the same mechanism, and ExGrid takes it first
 
 A Template cell (ADR-0020) is a slot like any other, drawn from the row .NET holds. The mechanism is built

@@ -200,6 +200,41 @@ describe('rows', () => {
         expect(() => rows.read([{ i: 3, c: ['FX', 1500], t: [null, '1,500.0'] }], 2, columns)).toThrow(/formats one value two ways/);
     });
 
+    it('ADR-0020 (note of 2026-12-10): an Action Column .NET says withholds reads which actions each row carries from the row', () => {
+        const open: WireColumn = {
+            ...book, name: 'Open', header: '', editable: false, queryable: false,
+            actions: [{ name: 'open', label: 'Open' }, { name: 'close', label: 'Close' }], withholds: true,
+        };
+        const columns = new ColumnSet();
+        columns.take([book, notional, open], 1);
+        const rows = new RowSet(new FakeCollector().make, () => { throw new Error('Nothing is collected here.'); });
+        const [all, some] = rows.readState([
+            { i: 1, c: ['Rates', 1500, null], t: [null, '1,500.00', null] }, { i: 2, c: ['', null, null], t: [null, null, null], w: [null, null, [1]] },
+        ], 1, columns);
+        const column = columns.columns[2];
+        const actions = column?.actions;
+        if (column === undefined || actions === undefined || all === undefined || some === undefined) throw new Error('The column and its rows were read.');
+        const carried = (row: BlazorRow | undefined): unknown[] => {
+            if (row === undefined) throw new Error('The row was read.');
+            return actions.map(action => column.actionAvailable?.(row, action));
+        };
+        // A row that came with nothing withheld carries every action.
+        expect(carried(all)).toEqual([true, true]);
+        expect(carried(some)).toEqual([true, false]);
+        // What a row withholds is part of what it paints: sent again with another answer, it is another object.
+        const [same] = rows.readState([{ i: 2, w: [null, null, [1]] }], 2, columns);
+        expect(same).toBe(some);
+        const [none] = rows.readState([{ i: 2, w: [null, null, [0, 1]] }], 3, columns);
+        expect(none).not.toBe(some);
+        expect(carried(none)).toEqual([false, false]);
+        expect(() => rows.readState([{ i: 3, c: ['FX', null, null], t: [null, null, null], w: [[0]] }], 4, columns)).toThrow(/sent 1 withheld actions for 3 columns/);
+        // A column that does not say so asks nothing of its rows.
+        const plain = new ColumnSet();
+        const { withholds: _, ...declared } = open;
+        plain.take([book, notional, declared], 1);
+        expect(plain.columns[2]?.actionAvailable).toBeUndefined();
+    });
+
     it('ADR-0016: a column declared again unchanged is the object it was, and one moved to another place is not', () => {
         const columns = new ColumnSet();
         columns.take([book, notional], 1);
@@ -1561,5 +1596,36 @@ describe('the Consumer\'s popover and its controls (ADR-0441 section 4)', () => 
         key('Escape');
         await turns();
         expect(root.querySelector('.ex-popover-consumer')).toBeNull();
+    });
+});
+
+describe('a column .NET asks the row of (ADR-0520 section 6)', () => {
+    const byRow: WireColumn = { ...book, editableByRow: true };
+
+    it('ED-42: a cell of a row that carries its column among those that take no write opens no editor, and the next row\'s does', async () => {
+        const dotnet = new FakeDotNet();
+        const { root } = mount({
+            options: options({ columns: [byRow, notional], rowHeight: 24, hears: ['edit'] }), state: state(1, [{ ...rates, n: [0] }, credit]),
+        }, dotnet);
+        await turns();
+        press(root, 10, 5);
+        type('D');
+        expect(editorOf(root)).toBeNull();
+
+        press(root, 10, 29);
+        type('D');
+        expect([editorOf(root)?.value, editorOf(root)?.getAttribute('data-ex-cell')]).toEqual(['D', '1 0']);
+    });
+
+    it('ED-42: the answer crosses with a row\'s values, a row named by its id keeps it, and a column outside those declared is refused', () => {
+        const columns = new ColumnSet();
+        columns.take([byRow, notional], 1);
+        const rows = new RowSet(new FakeCollector().make, () => { throw new Error('Nothing is collected here.'); });
+        const [first, second] = rows.readState([{ ...rates, n: [0] }, credit], 1, columns);
+        expect([first?.notEditable, second?.notEditable]).toEqual([[0], undefined]);
+        // Another Cell State makes another row instance (ADR-0003), which still holds what crossed with the values.
+        const [named] = rows.readState([{ i: 1, s: ['stale', 'normal'] }], 2, columns);
+        expect([named === first, named?.notEditable]).toEqual([false, [0]]);
+        expect(() => rows.readState([{ i: 3, c: ['FX', 1], t: [null, '1.00'], n: [2] }], 3, columns)).toThrow(/named a column outside the 2 it declared/u);
     });
 });

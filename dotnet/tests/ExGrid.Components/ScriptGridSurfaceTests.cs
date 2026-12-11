@@ -4,6 +4,7 @@ using Bunit;
 using ExGrid.Cells;
 using ExGrid.Chrome;
 using ExGrid.Clipboard;
+using ExGrid.Columns;
 using ExGrid.Components.Tests.Support;
 using ExGrid.Data;
 using ExGrid.Keys;
@@ -87,6 +88,72 @@ public class ScriptGridSurfaceTests : BunitContext
         Assert.Equal(1_000_000, window[0].GetProperty("h")[0].GetInt64());
         Assert.Equal(JsonValueKind.Null, window[0].GetProperty("h")[1].ValueKind);
         Assert.False(window[1].TryGetProperty("h", out _));
+    }
+
+    private static GridColumn<TestRow> Review(Func<TestRow, GridAction, bool> available)
+        => GridColumn<TestRow>.ActionColumn("Review", [new GridAction("open", "Open"), new GridAction("close", "Close")]) with { ActionAvailable = available };
+
+    [Fact] // ADR-0020's note of 2026-12-10 / KB-49: what a row withholds crosses with it, and another rule sends the rows again
+    public void ADR0020_what_a_row_withholds_crosses_with_it_and_a_new_rule_sends_the_rows_again()
+    {
+        var asked = 0;
+        GridColumn<TestRow>[] columns = [.. TestRows.Columns(), Review((row, action) =>
+        {
+            asked++;
+            return row.Book switch { "Beta" => action.Name != "open", "Gamma" => false, _ => true };
+        })];
+        var cut = Grid(columns: columns);
+
+        var declared = Attached().GetProperty("options").GetProperty("columns");
+        Assert.True(declared[4].GetProperty("withholds").GetBoolean());
+        Assert.False(declared[0].TryGetProperty("withholds", out _));
+        var window = Window();
+        // A row that withholds nothing crosses with nothing about it, as most rows do.
+        Assert.False(window[0].TryGetProperty("w", out _));
+        Assert.Equal("[null,null,null,null,[0]]", window[1].GetProperty("w").GetRawText());
+        Assert.Equal("[null,null,null,null,[0,1]]", window[2].GetProperty("w").GetRawText());
+        // Asked as the rows crossed, once for each action of each row, and of nothing else.
+        Assert.Equal(6, asked);
+
+        // Another rule is another column: the rows the browser shows go again, judged by it.
+        cut.Render(ps => ps.Add(g => g.Columns, [.. TestRows.Columns(), Review((row, _) => row.Book != "Alpha")]));
+        var again = Parsed(_grid.Invocations["update"][^1].Arguments[0]).GetProperty("state").GetProperty("window");
+        Assert.Equal("[null,null,null,null,[0,1]]", again[0].GetProperty("w").GetRawText());
+        Assert.False(again[1].TryGetProperty("w", out _));
+    }
+
+    [Fact] // ADR-0020's note of 2026-12-10 / KB-49: a column with no rule says nothing of it, and its rows carry nothing
+    public void ADR0020_an_action_column_without_a_rule_crosses_as_it_always_did()
+    {
+        Grid(columns: [.. TestRows.Columns(), GridColumn<TestRow>.ActionColumn("Review", [new GridAction("open", "Open")])]);
+
+        Assert.False(Attached().GetProperty("options").GetProperty("columns")[4].TryGetProperty("withholds", out _));
+        Assert.All(Window().EnumerateArray(), row => Assert.False(row.TryGetProperty("w", out _)));
+    }
+
+    [Fact] // ADR-0020's note of 2026-12-10 / KB-49: a press that arrives for an action the column now withholds is refused, and one it carries is heard
+    public async Task ADR0020_a_press_arriving_for_an_action_the_row_withholds_now_is_refused_and_not_heard()
+    {
+        var closed = false;
+        List<string> heard = [];
+        List<GridRefusal<TestRow>> refused = [];
+        // A rule that reads beyond the row, as a Consumer's may until it hands a new column over: the browser still
+        // shows the button it was sent.
+        var cut = Grid(ps => ps
+            .Add(g => g.OnAction, (GridActionEventArgs<TestRow> args) => heard.Add($"{args.ColumnName}.{args.ActionName} on {args.Row.Book}"))
+            .Add(g => g.OnRefused, (GridRefusal<TestRow> refusal) => refused.Add(refusal)),
+            [.. TestRows.Columns(), Review((_, action) => !closed || action.Name != "open")]);
+        var beta = Window()[1].GetProperty("i").GetInt64();
+        var press = Payload($$"""{"row":{{beta}},"column":"Review","action":"open"}""");
+
+        await cut.InvokeAsync(() => Bridge().Heard("action", press));
+        Assert.Equal(["Review.open on Beta"], heard);
+
+        closed = true;
+        await cut.InvokeAsync(() => Bridge().Heard("action", press));
+        Assert.Equal(["Review.open on Beta"], heard);
+        var refusal = Assert.IsType<GridRefusal<TestRow>.Action>(Assert.Single(refused));
+        Assert.Equal((ActionRefusalReason.ActionWithheld, _rows[1], "Review", "open"), (refusal.Reason, refusal.Row, refusal.Column, refusal.ActionName));
     }
 
     [Fact] // ADR-0043 / ADR-0440: a source's marks cross only beside a Mark Column, and a press hands the source the row the browser named

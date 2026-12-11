@@ -40,7 +40,7 @@ export interface CellEditorHandles {
 }
 
 // @public
-export function chromeMounts<Row>(given: ExGridChrome<Row> | undefined, portals: GridPortals, made: ChromeMountsMade): GridChrome<Row> | undefined;
+export function chromeMounts<Row>(given: ExGridChrome<Row> | undefined, portals: GridPortals, made: ChromeMountsMade, alsoTakeKeyboard?: readonly string[]): GridChrome<Row> | undefined;
 
 // @public
 export type ChromeMountsMade = Map<string, {
@@ -117,11 +117,11 @@ export interface FormulaBarTextHandles {
 // @public
 export class GridPortals {
     constructor(render: () => void);
-    begin(): void;
+    begin(order?: PortalsOrder): void;
     delete(id: string): void;
     elements(): ReactElement[];
     end(): void;
-    mount(slot: HTMLElement, show: () => ReactNode): () => void;
+    mount(slot: HTMLElement, show: () => ReactNode, takesKeyboard?: boolean): () => void;
     set(id: string, slot: HTMLElement, show: () => ReactNode): void;
 }
 
@@ -142,6 +142,9 @@ export interface MenuItemProps {
 export interface NameBoxHandles {
     readonly field: (control: HTMLInputElement | null) => void;
 }
+
+// @public
+export type PortalsOrder = (handling: () => PromiseLike<void>) => void;
 
 // @public
 export function templateColumn<Row>(column: TemplateColumnOptions<Row>, render: (cell: GridTemplateCell<Row>) => ReactNode): GridColumn<Row>;

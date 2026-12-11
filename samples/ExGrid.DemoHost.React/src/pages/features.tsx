@@ -105,6 +105,8 @@ function actionRefused(reason: ActionRefusalReason, action: string): string {
             return `OrderMoved — ${action} was not done: the rows moved before the press landed; press it on the row again`;
         case 'sourceChanged':
             return `SourceChanged — ${action} was not done: the data the grid shows was replaced before the press landed`;
+        case 'actionWithheld':
+            return `ActionWithheld — ${action} was not done: the row no longer offers it`;
     }
 }
 
@@ -118,6 +120,7 @@ function editDiscarded(reason: EditDiscardReason): string {
             return 'OrderMoved — the rows moved before your typing reached the grid; nothing was written';
         case 'columnsChanged':
         case 'columnNoLongerEditable':
+        case 'cellNoLongerEditable':
             return pascal(reason);
     }
 }
