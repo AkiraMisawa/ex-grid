@@ -323,6 +323,32 @@ public sealed record GridColumn<TRow>
     /// (ADR-0020).</summary>
     public IReadOnlyList<GridAction> Actions { get; }
 
+    /// <summary>
+    /// Whether a row carries one of this column's <see cref="Actions"/>, or null, where every row carries every
+    /// action (ADR-0020's note of 2026-12-10). An action a row withholds paints no button, takes no press and no
+    /// Space, and is not announced: a row with nothing to open has no button whose one outcome is a refusal. A cell
+    /// whose row carries none of the actions is empty; where it carries some, each withheld one keeps its place, so
+    /// an action stands at one place down the column. Set on an Action Column:
+    /// <c>GridColumn&lt;Row&gt;.ActionColumn(…) with { ActionAvailable = (row, action) =&gt; … }</c>.
+    /// <para>It is asked for each action of each row the grid paints, a group or a total row among them, as the row
+    /// crosses to the browser, and again as a press arrives, so it stays a comparison. It answers from the row alone:
+    /// a row is sent again when a new instance of it arrives (ADR-0003), and a rule that reads anything else is
+    /// handed over as a new column, which sends the rows the browser shows again. A press on a button the row, as it
+    /// is now, withholds is refused as <see cref="Cells.ActionRefusalReason.ActionWithheld"/>.</para>
+    /// </summary>
+    /// <exception cref="ArgumentException">Set on a column that is not an Action Column: it has no actions for a
+    /// row to withhold.</exception>
+    public Func<TRow, GridAction, bool>? ActionAvailable
+    {
+        get;
+        init
+        {
+            if (value is not null && Actions.Count == 0)
+                throw new ArgumentException($"Column '{Name}' is not an Action Column; it has no actions for a row to withhold (ADR-0020).", nameof(ActionAvailable));
+            field = value;
+        }
+    }
+
     /// <summary>Whether this is the grid's Mark Column (ADR-0043), declared through
     /// <see cref="MarkColumn"/>.</summary>
     public bool IsMarkColumn { get; }

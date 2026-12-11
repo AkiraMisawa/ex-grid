@@ -15,7 +15,7 @@ The toolchain is the **.NET 10 SDK** (version pinned via [`dotnet/global.json`](
 and **Node** (the version [`.node-version`](.node-version) names), which builds the TypeScript every
 product is written in. You can get both through Nix or install them yourself — both are supported.
 
-The **shipped packages target `net10.0`**, so consuming applications need .NET 10 or newer
+The **shipped packages target `net10.0`**, so consuming applications need .NET 10 (.NET 11 is not supported yet, ADR-0022's note of 2026-12-11)
 ([ADR-0022](docs/adr/0022-packages-target-net10-and-run-on-everything-newer.md)); the SDK and
 the target are the same .NET 10 today.
 

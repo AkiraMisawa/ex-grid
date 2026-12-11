@@ -17,7 +17,7 @@ internal static class FeatureMatrixByHand
     [
         new("React", "Every product runs under React 19, from the npm packages under @ex-grid, with Wrappers for Mantine and for MUI. The same Script Core draws the grid under React and under Blazor, so the keys, the refusals and the stylesheet are the same. The tables below this one are read from the Blazor packages.",
             ["ADR-0370", "ADR-0390"]),
-        new(".NET", "The NuGet packages target net10.0, and every newer runtime loads them as they are.", ["ADR-0022"]),
+        new(".NET", "The NuGet packages target net10.0 and run on .NET 10. .NET 11 is not supported yet.", ["ADR-0022"]),
         new("Browsers", "Chrome and Edge on a desktop, both verified. Safari and Firefox on a desktop are out of scope. Chrome on Android and Safari on the iPhone and the iPad are in the target, and are not yet verified.",
             ["ADR-0017"]),
         new("Devices", "A desktop, with a keyboard and a mouse, on Windows, macOS or Linux. Touch and phones are in the target: ordinary work, editing included, completed by touch alone. That is decided and not yet built: today the grid follows its box as it narrows, and its touch gestures are not complete or verified on a device. A pen is outside the first delivery.",

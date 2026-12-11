@@ -2521,3 +2521,20 @@ ExGrid.GridHeaderDisplay.Standard = 0 -> ExGrid.GridHeaderDisplay
 ExGrid.GridMetrics.HeaderRequiredPx(string! label, bool menuButton, bool sortable, ExGrid.GridHeaderDisplay display) -> double
 ExGrid.GridMetrics.HeaderRequiredPx(string! label, bool menuButton, bool sortable, ExGrid.GridHeaderDisplay display, bool filtered) -> double
 ExGrid.Components.ExGrid<TRow>.PlaceSelectionAsync(System.Collections.Generic.IReadOnlyList<ExGrid.Selection.SelectionRange>! ranges, ExGrid.Selection.CellPosition focus, int rowSequenceVersion) -> System.Threading.Tasks.Task<bool>!
+const ExGrid.Chrome.FindPanelLabelIds.CellNotEditable = "find-cell-not-editable" -> string!
+const ExGrid.Chrome.KeyRefusalLabelIds.ActionWithheld = "key-refusal-action-withheld" -> string!
+const ExGrid.Chrome.RefusalLabelIds.PasteTargetCellNotEditable = "refused-paste-target-cell-not-editable" -> string!
+const ExGrid.Chrome.RefusalLabelIds.PasteTargetRowsUnavailable = "refused-paste-target-rows-unavailable" -> string!
+const ExGrid.Chrome.RefusalLabelIds.RowPlaceholder = "{row}" -> string!
+ExGrid.Cells.ActionRefusalReason.ActionWithheld = 3 -> ExGrid.Cells.ActionRefusalReason
+ExGrid.Cells.EditDiscardReason.CellNoLongerEditable = 6 -> ExGrid.Cells.EditDiscardReason
+ExGrid.Clipboard.PasteRefusalReason.TargetCellNotEditable = 14 -> ExGrid.Clipboard.PasteRefusalReason
+ExGrid.Clipboard.PasteRefusalReason.TargetRowsUnavailable = 15 -> ExGrid.Clipboard.PasteRefusalReason
+ExGrid.Finding.GridReplaceRequest.RowEditableColumns.get -> System.Collections.Generic.IReadOnlyList<string!>!
+ExGrid.Finding.GridReplaceRequest.RowEditableColumns.init -> void
+ExGrid.GridColumn<TRow>.ActionAvailable.get -> System.Func<TRow, ExGrid.Columns.GridAction!, bool>?
+ExGrid.GridColumn<TRow>.ActionAvailable.init -> void
+ExGrid.GridColumn<TRow>.EditableWhen.get -> System.Func<TRow, bool>?
+ExGrid.GridColumn<TRow>.EditableWhen.init -> void
+ExGrid.InMemoryGridSource<TRow>.Replace(ExGrid.Finding.GridReplaceRequest! request, System.Func<TRow, string!, string!, ExGrid.Finding.GridReplaceWrite<TRow>>! write, System.Func<TRow, string!, string?>? entryOf, System.Collections.Generic.IReadOnlyList<ExGrid.GridColumn<TRow>!>! editableColumns) -> ExGrid.Finding.GridReplaceAnswer<TRow>!
+static ExGrid.Finding.GridReplace.Plan<TRow>(System.Collections.Generic.IReadOnlyList<TRow>! rows, int rowSequenceVersion, ExGrid.Finding.GridReplaceRequest! request, System.Func<string!, System.Func<TRow, string!>?>! entryOf, System.Func<TRow, string!, string!, ExGrid.Finding.GridReplaceWrite<TRow>>! write, System.Func<TRow, string!, bool>? editable) -> ExGrid.Finding.GridReplaceAnswer<TRow>!

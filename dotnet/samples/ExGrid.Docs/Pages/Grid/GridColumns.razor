@@ -339,9 +339,27 @@
                 and text) and keep the grid's box, which an Auto column is sized by.
             </li>
             <li>
+                <strong>A row can withhold an action.</strong> Every row carries every action unless the column says
+                otherwise: <code>GridColumn&lt;Order&gt;.ActionColumn(...) with { ActionAvailable = (row, action) =&gt; ... }</code>.
+                An action a row withholds has no button: nothing is painted, nothing takes a press, a screen reader
+                hears nothing, and <kbd>Space</kbd> on a cell whose one action is withheld does nothing. Use it for a
+                row with nothing to act on, such as a blank row kept below the records for the next one, rather than
+                leave a button whose only outcome is your refusal. A cell whose row carries none of the column's
+                actions is empty. In a cell that carries some, each withheld action keeps its place, so a button
+                never stands where another one stands on the row above, and <kbd>Space</kbd> enters the cell on the
+                first action the row carries, with ← and → stepping over the rest. The column's Auto width is still
+                measured from every label. The rule is asked of every row the grid shows, a group or a total row
+                among them, as the row is sent to the browser, so keep it a comparison, and let it answer from the
+                row alone: a row is sent again when a new instance of it arrives, and a rule that reads anything
+                else is handed over as a new column.
+            </li>
+            <li>
                 <strong>Under live data</strong>, a press acts on the row it was made on, as that row is now: a value
                 the feed changed since the button was painted refuses nothing, and whether the action is still
-                allowed is your rule in <code>OnAction</code>. With a Row Key, a press finds its row wherever the order
+                allowed is your rule in <code>OnAction</code>, or the column's <code>ActionAvailable</code>: a press
+                on a button the row no longer offers does nothing, reaches <code>OnRefused</code> as
+                <code>ActionWithheld</code> with the row as it is now, and is announced
+                (<code>KeyRefusalLabelIds.ActionWithheld</code> supplies customizable words). With a Row Key, a press finds its row wherever the order
                 has moved it. A press the grid can no longer pair with its row is refused through
                 <code>OnRefused</code> with a <code>GridRefusal.Action</code>, naming why: <code>OrderMoved</code>, <code>RowLeftTheWindow</code>, or
                 <code>SourceChanged</code> when the <code>Source</code> was replaced. See
@@ -389,6 +407,20 @@
         </p>
         <DocsExample Title="Marks, a template and actions" Builtin="typeof(SpecialColumns)" Mud="typeof(SpecialColumnsMud)"
                      Files="@(["Examples/Grid/NoteField.razor", "Examples/Grid/Position.cs"])" />
+        <p>
+            In the next Example the last four lines of a blotter are blank, kept for the next orders. A blank line has
+            nothing to open and nothing to review, so its cells are empty; an approved order can only be cancelled, and
+            <em>Cancel</em> stays where it stands on every other row; a cancelled order has nothing left to review.
+            Press <em>Approve</em> or <em>Cancel</em>: the order becomes a new version of its row, and only that row's
+            buttons change. In ExGrid for React the rule is <code>actionColumn(name, actions, { actionAvailable })</code>,
+            and a refused press reaches <code>onRefused</code> with kind <code>'action'</code> and the reason
+            <code>'actionWithheld'</code>.
+        </p>
+        <DocsExample Title="An action a row withholds" Builtin="typeof(WithheldActions)" Mud="typeof(WithheldActionsMud)"
+                     Files="@(["Examples/Grid/WithheldActions.razor"])">
+            Put the Focus on an <em>Open</em> cell and press <kbd>Space</kbd>: it opens an order, and does nothing on a
+            blank line. On a <em>Review</em> cell <kbd>Space</kbd> enters the cell on the first action that row offers.
+        </DocsExample>
     </DocsSection>
 
     <DocsSection Title="Columns built at run time">
