@@ -6,7 +6,7 @@ namespace ExGrid.Mcp.Tests;
 /// <summary>
 /// The shared calls of <c>tests/cases/mcp/calls.json</c> (ADR-0540 section 5), which Vitest runs against
 /// <c>@ex-grid/mcp</c> as well: each is a tool, the arguments a client sent, and the answer, character for
-/// character. Both read the documentation of <c>bundle.json</c> beside it.
+/// character. Both read the documentation of <c>bundle/bundle.json</c> beside it.
 /// </summary>
 public class CallsTests
 {

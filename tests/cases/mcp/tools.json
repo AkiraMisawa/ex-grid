@@ -1,5 +1,5 @@
 {
-  "about": "What an MCP server of the family says of itself and the tools it lists, as tools/list carries them (ADR-0540 sections 4 and 6). @ex-grid/mcp and ExGrid.Mcp are both held to this file, over the documentation of bundle.json.",
+  "about": "What an MCP server of the family says of itself and the tools it lists, as tools/list carries them (ADR-0540 sections 4 and 6). @ex-grid/mcp and ExGrid.Mcp are both held to this file, over the documentation of bundle/bundle.json.",
   "kind": "mcpTools",
   "instructions": "The documentation of the ExGrid family (ExGrid, ExSheet, ExPivot, ExChart and ExBoard: Excel-like components for React and for Blazor), as of the cases' site. Before writing code that uses these packages, find the page with search_docs or list_pages and read it with read_page: the family differs from other grids in ways its pages say and a guess does not. The text is carried in this package and no call leaves this machine. It is of one version: if the project has another installed, start this server at that version.",
   "tools": [

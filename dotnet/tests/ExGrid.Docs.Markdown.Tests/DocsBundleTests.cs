@@ -20,10 +20,10 @@ public class DocsBundleTests(WrittenSite site) : IClassFixture<WrittenSite>
     {
         var written = DocsBundle.Write(DocsBundle.Written(Path.Combine(Cases, "site")), DocsBuild.Site, "the cases' site", bound: 900);
 
-        var committed = File.ReadAllText(Path.Combine(Cases, "bundle.json"));
+        var committed = File.ReadAllText(Path.Combine(Cases, "bundle", "bundle.json"));
         Assert.True(written == committed,
-            "tests/cases/mcp/bundle.json is not what the tool writes for tests/cases/mcp/site. Write it again, from dotnet/: "
-            + "dotnet run --project samples/ExGrid.Docs.Markdown -- --bundle-of ../tests/cases/mcp/site \"the cases' site\" 900 ../tests/cases/mcp/bundle.json "
+            "tests/cases/mcp/bundle/bundle.json is not what the tool writes for tests/cases/mcp/site. Write it again, from dotnet/: "
+            + "dotnet run --project samples/ExGrid.Docs.Markdown -- --bundle-of ../tests/cases/mcp/site \"the cases' site\" 900 ../tests/cases/mcp/bundle/bundle.json "
             + "and then the answers of tests/cases/mcp/calls.json, which packages/mcp/test/calls.test.ts says how to write.");
     }
 

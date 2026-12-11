@@ -1,5 +1,5 @@
 {
-  "about": "Calls of the MCP servers' three tools and what each answers, character for character (ADR-0540). Both servers read bundle.json, the documentation of site/ written by dotnet/samples/ExGrid.Docs.Markdown with a bound of 900 characters, so that the small site has pages and sections over it.",
+  "about": "Calls of the MCP servers' three tools and what each answers, character for character (ADR-0540). Both servers read bundle/bundle.json, the documentation of site/ written by dotnet/samples/ExGrid.Docs.Markdown with a bound of 900 characters, so that the small site has pages and sections over it.",
   "kind": "mcpCalls",
   "cases": [
     {

@@ -1055,13 +1055,13 @@ refuses to read the JSON (`TypeError`).
 
 The MCP servers of the documentation ([ADR-0540](../../docs/adr/0540-a-key-less-mcp-server-serves-the-documentation-to-a-coding-agent-from-npm-and-from-nuget.md),
 section 5), run by Vitest against `@ex-grid/mcp` (`packages/mcp/test/`) and by xUnit against `ExGrid.Mcp`
-(`dotnet/tests/ExGrid.Mcp.Tests/`). Both servers answer from `mcp/bundle.json`, the documentation of the small
+(`dotnet/tests/ExGrid.Mcp.Tests/`). Both servers answer from `mcp/bundle/bundle.json`, the documentation of the small
 site in `mcp/site/`, which has the shape of the Docs Site's text and none of its words. The Docs tool writes
 the bundle, with a bound of 900 characters so that the site has pages and sections over the bound, and
 `DocsBundleTests` fails when the committed file is not what it writes:
 
 ```sh
-cd dotnet && dotnet run --project samples/ExGrid.Docs.Markdown -- --bundle-of ../tests/cases/mcp/site "the cases' site" 900 ../tests/cases/mcp/bundle.json
+cd dotnet && dotnet run --project samples/ExGrid.Docs.Markdown -- --bundle-of ../tests/cases/mcp/site "the cases' site" 900 ../tests/cases/mcp/bundle/bundle.json
 ```
 
 `mcp/calls.json` (`mcpCalls`): a case is a call and its answer.

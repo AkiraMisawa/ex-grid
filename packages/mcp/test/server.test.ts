@@ -9,7 +9,7 @@ import { Docs } from '../src/docs';
 import { instructionsOf, serverName, serverOf } from '../src/server';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../tests/cases/mcp');
-const docs = new Docs(fs.readFileSync(path.join(root, 'bundle.json'), 'utf8'));
+const docs = new Docs(fs.readFileSync(path.join(root, 'bundle', 'bundle.json'), 'utf8'));
 const expected = JSON.parse(fs.readFileSync(path.join(root, 'tools.json'), 'utf8')) as {
     readonly kind: string;
     readonly instructions: string;

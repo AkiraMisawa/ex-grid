@@ -27,6 +27,7 @@
     <!-- The shared calls and the tools' definitions (ADR-0540 section 5): written once as data, run here
          against ExGrid.Mcp and by Vitest against @ex-grid/mcp. tests/cases/README.md says what a file holds. -->
     <None Include="..\..\..\tests\cases\mcp\*.json" Link="cases\mcp\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\tests\cases\mcp\bundle\bundle.json" Link="cases\mcp\bundle\bundle.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\..\tests\cases\mcp\site\index.md" Link="cases\mcp\site\index.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

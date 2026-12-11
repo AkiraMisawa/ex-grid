@@ -1,6 +1,6 @@
 // Runs the shared calls of tests/cases/mcp/calls.json (ADR-0540 section 5), which xUnit runs against
 // ExGrid.Mcp as well: each is a tool, the arguments a client sent, and the answer, character for character.
-// Both read the documentation of tests/cases/mcp/bundle.json, which the Docs tool wrote from site/ beside it.
+// Both read the documentation of tests/cases/mcp/bundle/bundle.json, which the Docs tool wrote from site/ beside it.
 //
 // EXGRID_WRITE_MCP_CASES=1 writes each case's answer instead of comparing it; the diff is read like any other.
 import fs from 'node:fs';
@@ -28,7 +28,7 @@ interface Cases {
     readonly cases: Case[];
 }
 
-const docs = new Docs(fs.readFileSync(path.join(root, 'bundle.json'), 'utf8'));
+const docs = new Docs(fs.readFileSync(path.join(root, 'bundle', 'bundle.json'), 'utf8'));
 const read = JSON.parse(fs.readFileSync(file, 'utf8')) as Cases;
 
 describe('the shared calls of an MCP server', () => {
