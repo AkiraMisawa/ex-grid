@@ -1,0 +1,11 @@
+{
+  // The Starter's own sources and tests. The templates are an application's files, not this package's: the Starter's
+  // check type-checks them where they are generated (tools/starters/check-react.mjs).
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "resolveJsonModule": true
+  },
+  "include": ["src", "test"]
+}

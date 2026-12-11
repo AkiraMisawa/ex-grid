@@ -1,0 +1,85 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Starter for Blazor (ADR-0550): the templates `dotnet new` installs, one today, `dotnet new exgrid`. It is
+       not a package an application depends on: it holds no assembly, only the files an application is written from.
+       So it sits beside dotnet/src/, not in it, and takes none of what that folder gives a library: documentation,
+       symbols, the public surface's baseline. It is outside the solution, and
+       dotnet/tests/ExGrid.PackageSmoke/check.sh is the only way in: it packs this with the family, at the family's
+       version, and builds what the packed template writes. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <PackageId>ExGrid.Templates</PackageId>
+    <PackageType>Template</PackageType>
+    <IsPackable>true</IsPackable>
+    <!-- A tag is the only place a version is written (ADR-0042), as for the packages. -->
+    <Version>0.0.0-dev</Version>
+    <Title>ExGrid templates</Title>
+    <Authors>AkiraMisawa</Authors>
+    <Copyright>Copyright (c) 2026 AkiraMisawa</Copyright>
+    <Description>dotnet new exgrid: a Blazor Web App with an ExGrid on its first page, under the built-in Chrome or MudBlazor, on the version of the ExGrid family this package carries.</Description>
+    <PackageTags>dotnet-new;templates;blazor;grid;datagrid;excel</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/AkiraMisawa/ex-grid</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/AkiraMisawa/ex-grid</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <ContentTargetFolders>content</ContentTargetFolders>
+    <!-- No lib/ folder is this package's nature, and a file that begins with a dot is carried: .template.config. -->
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <!-- It depends on nothing, and says so with no dependency group at all. -->
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <!-- The template's sources are an application's, not this project's: nothing here compiles. -->
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <!-- The template's files are packed from a copy, in which template.json carries the version being packed: the
+       application `dotnet new exgrid` writes then takes the family at exactly this package's version. The working
+       tree's template.json says 0.0.0-dev, once, and is never rewritten. The copy is written by a task of its own
+       and not by MSBuild's string functions, which on Linux and macOS turn a JSON file's backslashes into slashes. -->
+  <PropertyGroup>
+    <TemplateStage>$(BaseIntermediateOutputPath)template-stage/$(Version)/</TemplateStage>
+  </PropertyGroup>
+
+  <UsingTask TaskName="WriteTheVersion" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Manifest ParameterType="System.String" Required="true" />
+      <Version ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        const string dev = "0.0.0-dev";
+        var text = System.IO.File.ReadAllText(Manifest);
+        var first = text.IndexOf(dev, System.StringComparison.Ordinal);
+        if (first < 0 || text.IndexOf(dev, first + dev.Length, System.StringComparison.Ordinal) >= 0)
+        {
+            Log.LogError(Manifest + " must name " + dev + " exactly once, as the value the pack replaces with the version.");
+            return false;
+        }
+        System.IO.File.WriteAllText(Manifest, text.Replace(dev, Version));
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="StageTheTemplates" BeforeTargets="AssignTargetPaths;_GetPackageFiles;GenerateNuspec">
+    <ItemGroup>
+      <TemplateSource Include="content/**/*" Exclude="content/**/bin/**;content/**/obj/**" />
+    </ItemGroup>
+    <RemoveDir Directories="$(TemplateStage)" />
+    <Copy SourceFiles="@(TemplateSource)" DestinationFiles="@(TemplateSource->'$(TemplateStage)%(RecursiveDir)%(Filename)%(Extension)')" />
+    <WriteTheVersion Manifest="$(TemplateStage)BlazorApp/.template.config/template.json" Version="$(Version)" />
+    <ItemGroup>
+      <Content Include="$(TemplateStage)**/*" Pack="true" PackagePath="content/%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

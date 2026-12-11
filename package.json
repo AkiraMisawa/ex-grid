@@ -35,6 +35,7 @@
     "packages/sheet-mantine",
     "packages/sheet-mui",
     "packages/mcp",
+    "starters/create",
     "samples/ExGrid.DemoHost.React",
     "samples/ExGrid.Docs.React",
     "tests/browser",
@@ -42,12 +43,12 @@
     "tools/readme-media"
   ],
   "scripts": {
-    "build": "npm run build -w packages",
+    "build": "npm run build -w packages && npm run build -w starters/create",
     "api": "npm run api -w packages",
     "lint": "node tools/lint/check.mjs",
-    "test": "npm run test -w packages",
+    "test": "npm run test -w packages && npm run test -w starters/create",
     "coverage": "vitest run --config tools/coverage/vitest.config.mjs --coverage --testTimeout=30000",
-    "typecheck": "npm run typecheck -w packages"
+    "typecheck": "npm run typecheck -w packages && npm run typecheck -w starters/create"
   },
   "devDependencies": {
     "@emotion/react": "11.14.0",

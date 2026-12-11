@@ -12,6 +12,23 @@
         </ul>
     </DocsSection>
 
+    <DocsSection Title="Start from a Starter">
+        <p>
+            <code>ExGrid.Templates</code> writes a Blazor Web App with a grid on its first page, set up as the rest of
+            this page says: the package at the Starter's own version, the stylesheet component in the head, and a source
+            and columns kept in fields. Under <code>--chrome mudblazor</code> it adds the Wrapper and sets MudBlazor up
+            around the page. The application is interactive on the server, every page of it.
+        </p>
+        <CodeBlock Path="Examples/Setup/starter.sh" />
+        <p>
+            The Starter asks nothing and installs nothing beyond its template: the same line writes the same files for
+            a person, a script or an agent. <code>dotnet new install ExGrid.Templates</code> takes the latest version
+            without a suffix; a prerelease is taken by its version, <code>ExGrid.Templates::&lt;version&gt;</code>. The
+            application it writes takes the family at exactly that version, and is built and opened in a browser from the
+            very package before each version is published. To add the family to an application you already have, read on.
+        </p>
+    </DocsSection>
+
     <DocsSection Title="Install">
         <p>
             The whole family is published to nuget.org at one shared version. <code>0.1.0</code> is the first stable

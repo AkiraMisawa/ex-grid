@@ -3,10 +3,12 @@
 // Consumer runs and does not import, by packPrograms), each with its README.md and the repository's
 // LICENSE, its version and every dependency on a package of the family set to exactly that version, and its
 // scripts left out. The workspace's manifests say 0.0.0-dev, as the C# projects do; only a tag writes a version.
+// The Starters under starters/ are packed the same way, after them (ADR-0550).
 //
 // Each package is copied to a stage of its own first, so the working tree is never rewritten, and npm packs the
-// stage. The tarballs are written in the order the packages depend on one another, which is the order the release
-// publishes them in (packOrder).
+// stage. The tarballs are written in the order the packages depend on one another, with the Starters last, which is
+// the order the release publishes them in (publishOrder): a Starter writes an application on the family at its own
+// version, so it is published once every package it names is there.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -70,6 +72,34 @@ export function packOrder() {
     return ordered;
 }
 
+/** Every published Starter of the workspace, `{ dir, manifest }`, by name: the members of starters/ not marked private. */
+export function starters() {
+    const root = JSON.parse(fs.readFileSync(path.join(workspace, 'package.json'), 'utf8'));
+    const members = root.workspaces
+        .filter(member => member.startsWith('starters/'))
+        .map(member => ({ dir: path.join(workspace, member), manifest: JSON.parse(fs.readFileSync(path.join(workspace, member, 'package.json'), 'utf8')) }))
+        .filter(({ manifest }) => manifest.private !== true);
+    for (const { manifest } of members) {
+        if (manifest.dependencies !== undefined || manifest.peerDependencies !== undefined) {
+            throw new Error(`${manifest.name} is a Starter and declares dependencies: it runs from npm create with nothing installed beside it.`);
+        }
+    }
+    return members.toSorted((a, b) => (a.manifest.name < b.manifest.name ? -1 : 1));
+}
+
+/** What a tag publishes to npm, in order: every package, each after the family's packages it depends on, then every Starter. */
+export function publishOrder() {
+    return [...packOrder().map(member => ({ ...member, kind: 'package' })), ...starters().map(member => ({ ...member, kind: 'starter' }))];
+}
+
+/** Every file under `directory`, relative to it, with `/` between its parts. */
+export function filesUnder(directory) {
+    return fs.readdirSync(directory, { recursive: true, withFileTypes: true })
+        .filter(entry => entry.isFile())
+        .map(entry => path.relative(directory, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'))
+        .toSorted();
+}
+
 /** The names of the family's packages a manifest depends on. */
 export function familyDependencies(manifest) {
     // oxlint-disable-next-line ex-grid/no-stand-in-default -- npm: a manifest without the field has none
@@ -100,15 +130,19 @@ export function publishedManifest(manifest, version) {
     return published;
 }
 
-/** Packs every published library at `version` into `out`, which is emptied first. Returns the tarballs, in order. */
+/**
+ * Packs every published library and Starter at `version` into `out`, which is emptied first. Returns the tarballs, in
+ * order, each with its `kind`, `'package'` or `'starter'`. A Starter's `files` may name a directory, its template,
+ * which is carried whole.
+ */
 export function packAll(version, out) {
     fs.rmSync(out, { recursive: true, force: true });
-    return packInto(packOrder(), version, out);
+    return packInto(publishOrder(), version, out);
 }
 
 /** Packs the published programs at `version` into `out`, which is left as it is otherwise. Returns the tarballs. */
 export function packPrograms(version, out) {
-    return packInto(programs(), version, out);
+    return packInto(programs().map(member => ({ ...member, kind: 'package' })), version, out);
 }
 
 function packInto(members, version, out) {
@@ -119,7 +153,7 @@ function packInto(members, version, out) {
     fs.mkdirSync(stages, { recursive: true });
     const license = path.join(workspace, 'LICENSE');
     const tarballs = [];
-    for (const { dir, manifest } of members) {
+    for (const { dir, manifest, kind } of members) {
         if (manifest.version !== devVersion) {
             throw new Error(`${manifest.name} says version ${manifest.version}, where the workspace writes '${devVersion}' and the pack writes the version.`);
         }
@@ -130,7 +164,14 @@ function packInto(members, version, out) {
                 throw new Error(`${manifest.name} has no ${file}${file.startsWith('dist/') || file.endsWith('.min.css') || file.endsWith('.min.css.map') ? ': build the workspace first (npm run build)' : ''}.`);
             }
             fs.mkdirSync(path.dirname(path.join(stage, file)), { recursive: true });
-            fs.copyFileSync(from, path.join(stage, file));
+            if (fs.statSync(from).isDirectory()) {
+                if (kind !== 'starter') {
+                    throw new Error(`${manifest.name} names the directory ${file} in its files, where a package names each file it ships.`);
+                }
+                fs.cpSync(from, path.join(stage, file), { recursive: true });
+            } else {
+                fs.copyFileSync(from, path.join(stage, file));
+            }
         }
         fs.copyFileSync(license, path.join(stage, 'LICENSE'));
         fs.writeFileSync(path.join(stage, 'package.json'), `${JSON.stringify(publishedManifest(manifest, version), null, 2)}\n`);
@@ -140,7 +181,7 @@ function packInto(members, version, out) {
         if (!fs.existsSync(tarball)) {
             throw new Error(`npm pack wrote no ${path.basename(tarball)} for ${manifest.name}.`);
         }
-        tarballs.push({ name: manifest.name, manifest: publishedManifest(manifest, version), tarball });
+        tarballs.push({ name: manifest.name, kind, dir, manifest: publishedManifest(manifest, version), tarball });
     }
     fs.rmSync(stages, { recursive: true, force: true });
     return tarballs;

@@ -478,6 +478,13 @@ the system's outer chrome around the instance root. It owns no geometry, no DOM 
 A Consumer's own CSS file doing the same is a minimal Wrapper.
 _Avoid_: theme package, skin, integration (ExGrid.Fluxor integrates a store and wraps nothing)
 
+**Starter**:
+A package that writes a Consumer's first application with a grid on its first page, set up as Installation says:
+`ExGrid.Templates` for Blazor (`dotnet new exgrid`) and `@ex-grid/create` for React (`npm create @ex-grid`). It is not a
+library: no application depends on it. It ships at the family's version and writes the family at exactly that version
+([ADR-0550](./docs/adr/0550-a-starter-writes-a-first-application-and-ships-on-the-train.md)).
+_Avoid_: template (for the whole package; `dotnet new` calls each application it writes a template), scaffold, boilerplate, sample (the repository's samples are its own hosts)
+
 **Script Core**:
 A product's core written in TypeScript, running in the browser: it holds the instance's state, decides
 what each input means, and creates the elements inside the instance root itself, under the same DOM

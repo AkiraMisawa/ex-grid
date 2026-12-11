@@ -75,3 +75,6 @@ dotnet/samples/ExGrid.Docs/wwwroot/llms-full.txt
 packages/mcp/docs.json
 # The MCP servers' check (tools/mcp-package/check.mjs): the two packages it packed and tested
 tools/mcp-package/.packed/
+
+# The React Starter (ADR-0550): its command, bundled when it is packed
+starters/*/dist/

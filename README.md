@@ -272,15 +272,27 @@ sign-off ([ADR-0042](docs/adr/0042-prereleases-ship-before-sign-off-and-only-a-s
 NuGet's first stable version is `0.1.0`, Blazor only; npm's packages begin with `0.2.0`'s prereleases. Each package
 depends on exactly the versions of the others it was built with, so upgrade them together.
 
+### Start from a Starter
+
+One command writes a first application with a grid on its first page, at the family's version, set up as the rest of
+this section says ([ADR-0550](docs/adr/0550-a-starter-writes-a-first-application-and-ships-on-the-train.md)):
+
+```sh
+npm create @ex-grid@latest my-app                       # React with Vite; add -- --chrome mantine or mui
+
+dotnet new install ExGrid.Templates
+dotnet new exgrid -o MyApp                              # a Blazor Web App; add --chrome mudblazor
+```
+
 ### React
 
 ```sh
 npm install @ex-grid/core@next @ex-grid/react@next react react-dom
 ```
 
-A prerelease is published under npm's `next` tag, so take one by `@next` or by its version. Until the first version
-without a suffix is out, npm's `latest` names the first prerelease, as npm does for any package's first version, so
-a bare `npm install` takes an old beta. React 19 is a peer dependency. Import the grid's stylesheet once, in the module that starts the application, and hand the grid a
+`@next` takes the newest prerelease, which is what this page describes: a beta or a release candidate is published
+under npm's `next` tag. Without it, `npm install @ex-grid/core @ex-grid/react` takes the latest version without a
+suffix, the one that was signed off. React 19 is a peer dependency. Import the grid's stylesheet once, in the module that starts the application, and hand the grid a
 source and its columns, made once outside the component:
 
 ```tsx
@@ -444,8 +456,17 @@ Every decision is recorded with its reasons in [`docs/adr/`](docs/adr/), and the
 was signed off against the [Definition of Done](docs/definition-of-done.md); each version after it
 ships first as betas, `x.y.z-beta.N`, and release candidates, `x.y.z-rc.N`, whose API may change from
 one to the next, and its stable version waits for its own sign-off. Being 0.x, a stable version
-promises the sign-off, not a frozen API. What remains is in
-[`docs/implementation-status.md`](docs/implementation-status.md).
+promises the sign-off, not a frozen API. What each version changed is in its
+[Release notes](https://akiramisawa.github.io/ex-grid/release-notes), and what is decided next, left for later
+or not planned is on the [Roadmap](https://akiramisawa.github.io/ex-grid/roadmap).
+
+## Questions, bugs and security
+
+A question, how to do something or why the family behaves as it does, goes to
+[Discussions](https://github.com/AkiraMisawa/ex-grid/discussions). A bug or a request goes to
+[an issue](https://github.com/AkiraMisawa/ex-grid/issues/new/choose), whose form asks for what makes it quick to
+answer. A vulnerability is reported privately: [SECURITY.md](SECURITY.md) says how, and
+which versions take a fix.
 
 ## Contributing
 
