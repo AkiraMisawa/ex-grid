@@ -272,6 +272,18 @@ sign-off ([ADR-0042](docs/adr/0042-prereleases-ship-before-sign-off-and-only-a-s
 NuGet's first stable version is `0.1.0`, Blazor only; npm's packages begin with `0.2.0`'s prereleases. Each package
 depends on exactly the versions of the others it was built with, so upgrade them together.
 
+### Start from a Starter
+
+One command writes a first application with a grid on its first page, at the family's version, set up as the rest of
+this section says ([ADR-0550](docs/adr/0550-a-starter-writes-a-first-application-and-ships-on-the-train.md)):
+
+```sh
+npm create @ex-grid@latest my-app                       # React with Vite; add -- --chrome mantine or mui
+
+dotnet new install ExGrid.Templates
+dotnet new exgrid -o MyApp                              # a Blazor Web App; add --chrome mudblazor
+```
+
 ### React
 
 ```sh

@@ -238,7 +238,8 @@ jobs:
       # The npm packages packed at the version and taken by an application as a Consumer takes them (ADR-0042,
       # ADR-0370 section 9), the counterpart of the package job's check of NuGet's: every tarball read back, its
       # imports declared and its stylesheet the NuGet package's, then installed outside the workspace, type-checked,
-      # bundled and run (tools/npm-package/check.mjs).
+      # bundled and run (tools/npm-package/check.mjs). The Starter for React is packed with them, and each application it
+      # writes is installed on those tarballs, built, and opened in the installed Chrome (ADR-0550).
       - name: The npm packages, taken as a Consumer takes them
         run: node tools/npm-package/check.mjs "${{ inputs.version || format('0.0.0-ci.{0}', github.run_number) }}"
 
@@ -1051,8 +1052,9 @@ jobs:
         with:
           fallback: ${{ !inputs.version }}
 
-      # Packs the family's sixteen, reads back what each .nuspec declares, and publishes a net10.0
-      # application that restores them from the packed files alone.
+      # Packs the family's sixteen and the Starter for Blazor, reads back what each .nuspec declares, publishes a
+      # net10.0 application that restores them from the packed files alone, and opens what the Starter writes in the
+      # installed Chrome (ADR-0550).
       - name: Pack, read back, and consume
         working-directory: dotnet
         run: tests/ExGrid.PackageSmoke/check.sh "${{ inputs.version || format('0.0.0-ci.{0}', github.run_number) }}"

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+
+  <!-- One family at one version: each package depends on exactly that version of the others, so move them together. -->
+  <ItemGroup>
+    <PackageReference Include="ExGrid" Version="0.0.0-family" />
+    <!--#if (UseMudBlazor) -->
+    <PackageReference Include="ExGrid.MudBlazor" Version="0.0.0-family" />
+    <PackageReference Include="MudBlazor" Version="9.9.0" />
+    <!--#endif -->
+  </ItemGroup>
+
+</Project>

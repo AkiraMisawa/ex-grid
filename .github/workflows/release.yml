@@ -1,10 +1,11 @@
 # Publishes the family's sixteen packages, at one version, from a v* tag (ADR-0042, ADR-0205):
 # ExGrid, ExGrid.MudBlazor, ExSheet.Engine, ExSheet, ExSheet.MudBlazor, ExSheet.Xlsx, ExGrid.Data,
 # ExGrid.Data.Arrow, ExGrid.Data.Xlsx (ADR-0330), ExPivot.Engine, ExPivot, ExPivot.MudBlazor,
-# ExChart.Engine, ExChart and ExChart.MudBlazor (ADR-0283), and ExBoard (ADR-0340).
+# ExChart.Engine, ExChart and ExChart.MudBlazor (ADR-0283), and ExBoard (ADR-0340); and the Starter for Blazor,
+# ExGrid.Templates, which `dotnet new install` takes (ADR-0550).
 # From the same tag, at the same version, it publishes to npm every member of packages/ not marked private,
-# twenty-three of them (ADR-0370 sections 5 and 9): the tarballs ci.yml's script-core job packed and took as a
-# Consumer takes them (tools/npm-package/check.mjs).
+# twenty-three of them (ADR-0370 sections 5 and 9), and then the Starter for React, @ex-grid/create (ADR-0550): the
+# tarballs ci.yml's script-core job packed and took as a Consumer takes them (tools/npm-package/check.mjs).
 #
 #   git tag v0.1.0-rc.1 <a commit on main or a release/* branch> && git push origin v0.1.0-rc.1
 #
@@ -204,7 +205,9 @@ jobs:
               [ -f "nupkg/$id.$VERSION.$ext" ] || { echo "::error::nupkg/$id.$VERSION.$ext is missing"; exit 1; }
             done
           done
-          [ "$(ls nupkg | wc -l)" -eq 32 ] || { echo "::error::the artifact holds more than the thirty-two expected files"; exit 1; }
+          # The Starter carries no assembly, so it has no symbol package (ADR-0550).
+          [ -f "nupkg/ExGrid.Templates.$VERSION.nupkg" ] || { echo "::error::nupkg/ExGrid.Templates.$VERSION.nupkg is missing"; exit 1; }
+          [ "$(ls nupkg | wc -l)" -eq 33 ] || { echo "::error::the artifact holds more than the thirty-three expected files"; exit 1; }
 
       - uses: ./.github/actions/dotnet
         with:
@@ -367,8 +370,8 @@ jobs:
           set -euo pipefail
           ls -l npm-tarballs
           node --input-type=module -e "
-            import { packOrder, tarballName } from './tools/npm-package/pack.mjs';
-            for (const { manifest } of packOrder()) console.log(tarballName(manifest.name, process.env.VERSION));
+            import { publishOrder, tarballName } from './tools/npm-package/pack.mjs';
+            for (const { manifest } of publishOrder()) console.log(tarballName(manifest.name, process.env.VERSION));
           " > "$RUNNER_TEMP/expected.txt"
           if ! diff -u "$RUNNER_TEMP/expected.txt" npm-tarballs/publish-order.txt; then
             echo "::error::The npm tarballs are not exactly the packages of packages/ at $VERSION, in the order they depend on one another."
