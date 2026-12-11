@@ -11,8 +11,9 @@ is useful reading for humans too.
 
 ## Building the repository
 
-The toolchain is the **.NET 10 SDK** (version pinned via [`global.json`](global.json)).
-You can get it through Nix or install it yourself — both are supported.
+The toolchain is the **.NET 10 SDK** (version pinned via [`dotnet/global.json`](dotnet/global.json))
+and **Node** (the version [`.node-version`](.node-version) names), which builds the TypeScript every
+product is written in. You can get both through Nix or install them yourself — both are supported.
 
 The **shipped packages target `net10.0`**, so consuming applications need .NET 10 or .NET 11 (the two CI runs the suites on, ADR-0560)
 ([ADR-0022](docs/adr/0022-packages-target-net10-and-run-on-everything-newer.md)); the SDK and
@@ -38,13 +39,19 @@ nix develop -c bash -c 'cd dotnet && dotnet test'
 Every dotnet command runs in `dotnet/`, where the SDK finds `global.json` and the tool manifest;
 every npm command runs at the repository's root, the npm workspace.
 
-A second shell provides a headless Chromium and Node.js for the render spike:
+A second shell provides Node and a Chromium, for the npm workspace and the browser test layer:
 
 ```sh
-nix develop .#browser -c node ...
+nix develop .#browser -c bash -c 'npm ci && npm run build && npm test'
 ```
 
-To see the component running, start the demo host and open <http://localhost:5299>:
+To see the grid under React, start the React demo host, which prints its address:
+
+```sh
+nix develop .#browser -c bash -c 'npm ci && cd samples/ExGrid.DemoHost.React && npx vite'
+```
+
+To see it under Blazor, start the demo host and open <http://localhost:5299>:
 
 ```sh
 nix develop -c bash -c 'cd dotnet && dotnet run --project samples/ExGrid.DemoHost'
@@ -100,11 +107,14 @@ your environment alone.
 | [`docs/adr/`](docs/adr/) | Architecture decision records — the specification and the reasons behind it |
 | [`packages/`](packages/) | The npm workspace's packages: every product's Script Core, its engines, the React adapters and Wrappers, and the Blazor adapters' browser halves (private). See its README |
 | [`dotnet/`](dotnet/) | Everything .NET, where every dotnet command runs: `ExGrid.slnx`, `global.json`, and the projects below ([ADR-0370](docs/adr/0370-the-whole-family-moves-to-typescript-and-blazor-only-adapts-it.md) section 9) |
-| [`dotnet/src/ExGrid/`](dotnet/src/ExGrid/) | The ExGrid package: pure-logic core and the Blazor components |
+| [`dotnet/src/ExGrid/`](dotnet/src/ExGrid/) | The ExGrid package: Blazor's Framework Adapter over the grid's Script Core, which its build bundles from `packages/` |
 | [`dotnet/src/ExGrid.MudBlazor/`](dotnet/src/ExGrid.MudBlazor/) | The ExGrid.MudBlazor package: the Wrapper for MudBlazor applications |
 | [`dotnet/src/ExSheet.Engine/`](dotnet/src/ExSheet.Engine/), [`dotnet/src/ExSheet/`](dotnet/src/ExSheet/), [`dotnet/src/ExSheet.MudBlazor/`](dotnet/src/ExSheet.MudBlazor/) | ExSheet: its Formula engine, the Sheet ExGrid draws, and its MudBlazor Wrapper |
 | [`dotnet/src/ExGrid.Data/`](dotnet/src/ExGrid.Data/), [`dotnet/src/ExGrid.Data.Arrow/`](dotnet/src/ExGrid.Data.Arrow/) | The Snapshot, its loaders and Change Batches; and its Apache Arrow reader and writer |
 | [`dotnet/src/ExPivot.Engine/`](dotnet/src/ExPivot.Engine/), [`dotnet/src/ExPivot/`](dotnet/src/ExPivot/), [`dotnet/src/ExPivot.MudBlazor/`](dotnet/src/ExPivot.MudBlazor/) | ExPivot: the pivot engine and the Pivot Source, the component, and its MudBlazor Wrapper |
+| [`dotnet/src/ExChart.Engine/`](dotnet/src/ExChart.Engine/), [`dotnet/src/ExChart/`](dotnet/src/ExChart/), [`dotnet/src/ExChart.MudBlazor/`](dotnet/src/ExChart.MudBlazor/) | ExChart: the chart engine, the component, and its MudBlazor Wrapper |
+| [`dotnet/src/ExBoard/`](dotnet/src/ExBoard/) | ExBoard: a Board of grids, pivots and charts, read from JSON |
+| [`dotnet/src/ExGrid.Data.Xlsx/`](dotnet/src/ExGrid.Data.Xlsx/), [`dotnet/src/ExSheet.Xlsx/`](dotnet/src/ExSheet.Xlsx/) | `.xlsx`: a workbook's cells read and written as a stream, and a Workbook opened from and saved to a file |
 | [`dotnet/tests/`](dotnet/tests/) | The .NET test layers — xUnit for each package's logic (`ExGrid.Tests`, `ExSheet.Engine.Tests`, `ExPivot.Engine.Tests`, `ExGrid.Data.Tests`, `ExGrid.Data.Arrow.Tests`, and `ExGrid.DemoApi.Tests` for the demo server), bUnit for the components (`ExGrid.Components`, `ExGrid.MudBlazor.Tests`, `ExSheet.Components`, `ExSheet.MudBlazor.Tests`, `ExPivot.Components`, `ExPivot.MudBlazor.Tests`), and `ExGrid.PackageSmoke`, the packages taken as a Consumer takes them |
 | [`tests/`](tests/) | What judges both platforms: the shared cases (`cases/`), layer 3 in real browsers (`browser/`), and the glyph width records |
 | [`samples/`](samples/) | The React DemoHost and the Docs Site's React Examples |
@@ -125,10 +135,14 @@ The two rules that override convenience (details in [`AGENTS.md`](AGENTS.md)):
 
 1. **Everything committed to this repository is written in English** — documents, code,
    comments, commit messages, test names, UI strings.
-2. **JavaScript is allowlisted, not "minimised"** — used only where Blazor genuinely cannot
-   do the job, or where a recorded measurement shows the Blazor-side approach is too slow;
-   the permitted uses are listed in [`AGENTS.md`](AGENTS.md), and anything else needs a new
-   ADR ([ADR-0021](docs/adr/0021-javascript-is-allowlisted-not-minimised.md)).
+2. **JavaScript is the Script Cores', and the grid still never measures.** Every product is written
+   once, in TypeScript under [`packages/`](packages/), and React and Blazor only mount it
+   ([ADR-0370](docs/adr/0370-the-whole-family-moves-to-typescript-and-blazor-only-adapts-it.md)). What
+   review checks is what [ADR-0350](docs/adr/0350-exgrids-core-moves-to-typescript-and-react-and-blazor-both-take-it.md)
+   section 6 keeps: no layout is read on the way to a paint, nothing per cell is bound to a listener
+   or crosses to .NET, and every listener belongs to one instance. A use that would break one of
+   these needs a new ADR, with the measurement that justifies it. How the TypeScript is written, and
+   what its lint refuses, is in [`packages/CONVENTIONS.md`](packages/CONVENTIONS.md).
 
 Before changing behaviour, read the relevant ADR — the reasons are written down, and
 changing something without knowing the reason usually walks back into an option that was
@@ -142,23 +156,44 @@ watch the trend in `spikes/render-bench/results/` instead):
 
 | Layer | Tool | Covers |
 |---|---|---|
-| 1. Pure logic | xUnit | Selection arithmetic, navigation, paste/copy rules, overflow, widths |
-| 2. Component | bUnit (no browser) | Which rows render; whether row memoisation actually skips |
+| 1. Pure logic | Vitest for the Script Cores, xUnit for the .NET packages; the shared cases under [`tests/cases/`](tests/cases/) | Selection arithmetic, navigation, paste/copy rules, overflow, widths, formulas, aggregation |
+| 2. Component | Vitest with a DOM, bUnit (no browser) | Which rows render; whether row memoisation actually skips; what each adapter hands its Script Core |
 | 3. Browser | Playwright, on the installed Chrome and Edge | Capture-phase keys, clipboard, popovers, scrollbars, multi-instance independence |
+
+```sh
+nix develop .#browser -c bash -c 'npm ci && npm run typecheck && npm run lint && npm run build && npm test'
+nix develop -c bash -c 'cd dotnet && dotnet test ExGrid.slnx'
+```
 
 **CI** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml),
 [ADR-0041](docs/adr/0041-ci-runs-every-layer-and-layer-three-gates-on-linux.md)) runs all
 three on every push to `main` and on every pull request. Layer 3 runs
-on Linux, headed under xvfb, on the runner's installed Chrome and Edge. The soak and ST-1 at
-10⁶ rows run weekly, or on demand from the Actions tab. Coverage counts the shipped
-assemblies only — the family's ten packages — and is reported, never gated: each run's summary
-carries the table per product and in total, and the README's five badges (the total, ExGrid,
-ExSheet, ExPivot and Data, each its line coverage; branches are in the table they link to)
-follow `main` (history in `history.csv` on
-the `badges` branch). Windows (VZ-14)
-and a real IME remain runs by hand. A fourth job packs the family's ten packages
-into the release feed and publishes an application that takes them from the packed files alone
-([`dotnet/tests/ExGrid.PackageSmoke`](dotnet/tests/ExGrid.PackageSmoke/check.sh)).
+on Linux, headed under xvfb, on the runner's installed Chrome and Edge, against the React host and
+both Blazor hosts. The soak and ST-1 at 10⁶ rows run weekly, or on demand from the Actions tab.
+Coverage counts the shipped code only, and is reported, never gated: each run's summary carries the
+table, and the README's two badges, TypeScript's and .NET's, follow `main` (history on the `badges`
+branch). The rows once checked by hand, a Windows desktop at a fractional scale (VZ-14) and a real IME
+(ED-30) among them, run on CI's own Windows and macOS desktops
+([ADR-0450](docs/adr/0450-the-rows-once-checked-by-hand-run-on-ci-s-own-windows-and-macos-desktops.md)).
+The packages are also checked as a Consumer takes them: one job packs every NuGet package into the
+release feed and publishes an application that restores them from the packed files alone
+([`dotnet/tests/ExGrid.PackageSmoke`](dotnet/tests/ExGrid.PackageSmoke/check.sh)), and the Script
+Core's job packs every npm package, installs it outside the workspace, and type-checks, bundles and
+runs an application over it (`tools/npm-package/check.mjs`).
 
 Test names carry the ADR number they enforce, so a failure says which decision was
 violated.
+
+## A pull request
+
+A change is small enough to review when it does one thing. Its description follows
+[the template](.github/pull_request_template.md): what changes, the decisions it follows, what was
+run, pictures of anything a user can see, the Docs Site pages it touches, and its Change Note under
+`docs/releases/unreleased/` ([ADR-0190](docs/adr/0190-release-notes-are-written-with-each-change-and-published-from-the-repository.md)).
+A change of behaviour that no ADR covers starts as an issue, not as code: the decision is made
+first, in writing.
+
+Found a bug, or want something the family does not do?
+[Open an issue](https://github.com/AkiraMisawa/ex-grid/issues/new/choose). A question goes to
+[Discussions](https://github.com/AkiraMisawa/ex-grid/discussions). A vulnerability is
+reported privately, as [SECURITY.md](SECURITY.md) says.

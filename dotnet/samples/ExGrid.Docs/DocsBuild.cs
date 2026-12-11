@@ -12,6 +12,10 @@ internal static partial class DocsBuild
     /// <summary>The repository the site documents.</summary>
     public const string Repository = "https://github.com/AkiraMisawa/ex-grid";
 
+    /// <summary>The address the site is published at (docs.yml), which the README gives: what a page
+    /// written as text names itself and its neighbours by, since a file read alone has no base (ADR-0110).</summary>
+    public const string Site = "https://akiramisawa.github.io/ex-grid/";
+
     /// <summary>The commit's first seven characters, as GitHub shows it.</summary>
     public static string ShortCommit => Commit.Length > 7 ? Commit[..7] : Commit;
 

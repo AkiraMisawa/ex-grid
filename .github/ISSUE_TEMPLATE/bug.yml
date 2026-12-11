@@ -1,0 +1,88 @@
+name: Bug
+description: Something the family does wrongly, or differently from what its documentation says.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time. The fields below are the ones that decide how fast this can be answered.
+        A vulnerability is not reported here: see [SECURITY.md](https://github.com/AkiraMisawa/ex-grid/blob/main/SECURITY.md).
+  - type: dropdown
+    id: product
+    attributes:
+      label: Product
+      multiple: true
+      options:
+        - ExGrid
+        - ExSheet
+        - ExPivot
+        - ExChart
+        - ExBoard
+        - Data (Snapshot, Arrow, .xlsx)
+        - Documentation
+    validations:
+      required: true
+  - type: dropdown
+    id: framework
+    attributes:
+      label: Framework
+      options:
+        - React
+        - Blazor WebAssembly
+        - Blazor Server
+        - No UI (an engine or a data package alone)
+    validations:
+      required: true
+  - type: dropdown
+    id: chrome
+    attributes:
+      label: Chrome
+      description: Which controls draw the menus, panels and editors.
+      options:
+        - Built-in
+        - MudBlazor
+        - Mantine
+        - MUI
+        - My own
+        - Does not apply
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The version of the packages, all at one version. `npm ls @ex-grid/core` or `dotnet list package` says it.
+      placeholder: 0.3.0
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+      description: With the browser's version. Chrome and Edge on a desktop are the browsers the family is verified on.
+      placeholder: Chrome 157 on Windows 11
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      description: The smallest steps that show it, as keys and presses. An Example of the Docs Site that shows it is the best reproduction; otherwise the columns and a few rows.
+      placeholder: |
+        1. On https://akiramisawa.github.io/ex-grid/exgrid/..., select B2:C4
+        2. Press Ctrl+C
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: saw
+    attributes:
+      label: What you saw
+      description: What happened, with anything the browser's console said. A screenshot or a short recording helps.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: And why, where it is not obvious. What Excel does in the same place, or the page of the documentation that says otherwise.
+    validations:
+      required: true

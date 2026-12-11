@@ -9,6 +9,8 @@
     <!-- GitHub Pages serves the site under /ex-grid/; the publish workflow rewrites this. -->
     <base href="/" />
     <link rel="icon" href="data:," />
+    <!-- The site's pages as Markdown, listed (ADR-0110). -->
+    <link rel="alternate" type="text/plain" href="llms.txt" title="Every page of this site as Markdown" />
     <link rel="preload" id="webassembly" />
     <!-- Roboto, served by the site itself (the files the demo pages pin), not by a third party. -->
     <link rel="stylesheet" href="fonts/roboto/roboto.css" />
@@ -21,7 +23,17 @@
 
 <body>
     <div id="app">
-        <div class="docs-loading">Loading…</div>
+        <div class="docs-loading">
+            <p>Loading…</p>
+            <!-- For a reader that runs no script, an AI agent's fetch among them (ADR-0110): the one text the page
+                 holds before the application starts. It stays out of sight for a moment, so a reader whose browser
+                 starts the site at once never sees it. -->
+            <p class="docs-loading-text">
+                This documentation is an application that runs in the browser. Every page is also published as
+                Markdown, for a reader that runs no script: <a href="llms.txt">llms.txt</a> lists them, and a
+                page's own file is its address with <code>.md</code> added.
+            </p>
+        </div>
     </div>
 
     <div id="blazor-error-ui">

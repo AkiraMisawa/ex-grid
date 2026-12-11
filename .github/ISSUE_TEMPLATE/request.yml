@@ -1,0 +1,50 @@
+name: Request
+description: Something the family does not do and you need.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before writing, look at the [Roadmap](https://akiramisawa.github.io/ex-grid/roadmap): what you need may be decided already, left for later with its reason, or refused by a decision the page links. A request against a refusal is still welcome when you can say what the decision missed.
+  - type: dropdown
+    id: product
+    attributes:
+      label: Product
+      multiple: true
+      options:
+        - ExGrid
+        - ExSheet
+        - ExPivot
+        - ExChart
+        - ExBoard
+        - Data (Snapshot, Arrow, .xlsx)
+        - Documentation
+    validations:
+      required: true
+  - type: dropdown
+    id: framework
+    attributes:
+      label: Framework
+      multiple: true
+      options:
+        - React
+        - Blazor WebAssembly
+        - Blazor Server
+        - No UI (an engine or a data package alone)
+  - type: textarea
+    id: need
+    attributes:
+      label: What you are trying to do
+      description: The task, in your application's terms, and what its user would do. The need decides the answer more than the feature's name does.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What you do today
+      description: How you work around it now, or what stops you. What Excel, or another grid you have used, does here.
+  - type: textarea
+    id: shape
+    attributes:
+      label: What it could look like
+      description: Optional. A parameter, a key, a gesture, a picture.
