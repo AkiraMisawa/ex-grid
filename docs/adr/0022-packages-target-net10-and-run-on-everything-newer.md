@@ -64,7 +64,8 @@ Consumer's call throw what the browser or the circuit said and guards only what 
 is the spine's first rule, and sixteen sites say so. It is a decision to revisit with the first .NET 11 host's
 circuit logs. What stays on `net10.0`: the samples, the tools and layer 3's hosts, which take the packages'
 `net10.0` build, so a browser does not yet exercise `lib/net11.0`; that is a gap of this decision, not an
-oversight. A target leaves when its .NET leaves support, and one is added with its CI, as ADR-0560 section 4 says.)*
+oversight. The user's answer to it, 2026-12-11: the samples stay on the LTS .NET, which is 10 until 12 takes
+over, rather than follow every release. A target leaves when its .NET leaves support, and one is added with its CI, as ADR-0560 section 4 says.)*
 
 The shipped NuGet packages (`ExGrid`, the integration packages, later `ExSheet`) target
 **`net10.0`, single-target** *(two targets since 2026-12-11, the note above)*. A `net10.0` Razor class library loads into net10 and every newer
