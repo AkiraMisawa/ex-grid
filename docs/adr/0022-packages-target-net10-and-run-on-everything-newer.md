@@ -104,7 +104,13 @@ Rejected:
   ([ADR-0530](./0530-a-bot-moves-the-pins-a-weekly-watch-tries-what-is-not-pinned-and-a-range-moves-only-by-decision.md))
   moves the tests and the hosts, never the packages, to every .NET above `global.json`'s once a
   week, with that .NET's ASP.NET Core, and runs all three layers there. It gates nothing; what it
-  finds is decided as any defect is. The same ADR states this ADR's floor rule for every range a
+  finds is decided as any defect is. **Its first run found the claim false as this ADR states it.**
+  On .NET 11.0.1 the packages load unchanged and eighteen tests of layers 1 and 2 fail, most because
+  .NET 11 converts a `double` or a `float` to `decimal` correctly rounded where every earlier runtime
+  kept 15 or 7 significant digits, for existing binaries too (ADR-0530 lists them). One target is
+  still enough to load everywhere; it was never enough to behave alike everywhere, and "by
+  construction" said more than a target framework can. What the packages do on .NET 11 is not
+  decided in this note. The same ADR states this ADR's floor rule for every range a
   package declares, npm's peer ranges among them, and puts the bot that moves this repository's
   pins outside `dotnet/src`.)*
 - **The hosts (`samples/`) and `spikes/render-bench` are unaffected.** They are not shipped

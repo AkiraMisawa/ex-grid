@@ -182,22 +182,33 @@ jobs:
         working-directory: dotnet
         run: dotnet test ExGrid.slnx --no-build
 
-      # What each test ran on, read back from what was built, never assumed: its framework, and every ASP.NET
-      # Core package at the runtime's version.
+      # What each test ran on, read back from what was built, never assumed: its framework and its ASP.NET
+      # Core. A project that takes ASP.NET Core as a framework runs the installed runtime's, whatever packages
+      # its references name beside it (ExGrid's floor among them), so there the runtime is what is read. Any
+      # other project runs the packages it restored, so there each one is read.
       - name: Every test ran on the trial's .NET, with its ASP.NET Core
         if: ${{ !cancelled() }}
         working-directory: dotnet
         run: |
           configs=$(find tests -path "*/bin/Debug/*" -name '*.runtimeconfig.json' -not -path '*/ref/*')
           test -n "${configs}" || { echo "::error::No test was built"; exit 1; }
+          shared=0
           for config in ${configs}; do
             tfm=$(jq -r '.runtimeOptions.tfm' "${config}")
             test "${tfm}" = "${FRAMEWORK}" || { echo "::error::${config} runs on ${tfm}, not ${FRAMEWORK}"; exit 1; }
+            if jq -e '.runtimeOptions | [.framework?, .frameworks[]?] | any(.name? == "Microsoft.AspNetCore.App")' "${config}" > /dev/null; then
+              shared=$((shared + 1))
+              continue
+            fi
             deps="${config%.runtimeconfig.json}.deps.json"
-            others=$(jq -r --arg v "${RUNTIME}" '.libraries | keys[] | select(startswith("Microsoft.AspNetCore.")) | select(endswith("/" + $v) | not)' "${deps}")
+            others=$(jq -r --arg v "${RUNTIME}" '.libraries | to_entries[] | select(.value.type == "package") | .key | select(startswith("Microsoft.AspNetCore.")) | select(endswith("/" + $v) | not)' "${deps}")
             test -z "${others}" || { echo "::error::${deps} holds ASP.NET Core at another version than ${RUNTIME}: ${others}"; exit 1; }
           done
-          echo "$(echo "${configs}" | wc -l) test projects on ${FRAMEWORK}, ASP.NET Core ${RUNTIME}" | tee -a "$GITHUB_STEP_SUMMARY"
+          if test "${shared}" -gt 0; then
+            installed=$(dotnet --list-runtimes | awk -v major="${FRAMEWORK#net}" '$1 == "Microsoft.AspNetCore.App" && index($2, major) == 1 { print $2 }')
+            test "${installed}" = "${RUNTIME}" || { echo "::error::The ASP.NET Core runtime a ${FRAMEWORK} test loads is '${installed}', not ${RUNTIME}"; exit 1; }
+          fi
+          echo "$(echo "${configs}" | wc -l) built tests and the hosts they load, on ${FRAMEWORK} with ASP.NET Core ${RUNTIME} (${shared} of them take it from the runtime itself)" | tee -a "$GITHUB_STEP_SUMMARY"
 
   dotnet-browser:
     name: .NET ${{ matrix.trial.channel }}, layer 3 against ${{ matrix.hosting }}, shard ${{ matrix.shard }}/2 (Linux, headed)

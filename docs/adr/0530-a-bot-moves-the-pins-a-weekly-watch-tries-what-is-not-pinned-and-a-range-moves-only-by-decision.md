@@ -126,21 +126,48 @@ here (see below).
 
 ## What the first trials found (2026-12-11)
 
-Run by hand on this ADR's branch before the workflow existed, then by the workflow on its pull request.
+Run by hand on this ADR's branch before the workflow existed, then by the workflow on its own pull request
+(run 48683915866, Chrome 158).
 
 | Trial | Versions | Found |
 |---|---|---|
-| `floor:react` | React 19.0.0 | held |
-| `floor:mantine` | Mantine 9.7.0, React 19.2.0 | held |
-| `floor:mui` | MUI 9.5.0, Emotion 11.14.0, React 19.2.0 | held |
-| `next:mantine` | Mantine 10.0.0-alpha.0 (2026-12-04) | held, layer 3's `mantine.spec.mjs` included |
-| `next:mui` | MUI 10.0.0-alpha.0 (2026-10-12) | held, layer 3's `mui.spec.mjs` included |
+| `floor:react` | React 19.0.0 | held; all 809 tests of the React host in layer 3 |
+| `floor:mantine` | Mantine 9.7.0, React 19.2.0 | held, `mantine.spec.mjs` included |
+| `floor:mui` | MUI 9.5.0, Emotion 11.14.0, React 19.2.0 | held, `mui.spec.mjs` included |
+| `newest:react` | React 19.3.1 | held, layer 3 included |
+| `newest:mantine` | Mantine 9.9.1, React 19.3.1 | held, layer 3 included |
+| `newest:mui` | MUI 9.6.0, Emotion 11.14.1, React 19.3.1 | held, layer 3 included |
+| `next:mantine` | Mantine 10.0.0-alpha.0 (2026-12-04) | held, layer 3 included |
+| `next:mui` | MUI 10.0.0-alpha.0 (2026-10-12) | held, layer 3 included |
 | `next:typescript` | TypeScript 7.1.1-rc | held, every API report unchanged |
-| .NET 11 | see the pull request | see the pull request |
+| .NET 11 | SDK 11.0.101, runtime and ASP.NET Core 11.0.1 | **layers 1 and 2: 18 tests fail in four projects.** Layer 3's Blazor specs held on both hosts |
 
 The research feared for API Extractor under TypeScript 7.1, whose compiler API has a new shape. It did not
 show: API Extractor analyses the declarations the build emits with a TypeScript of its own (5.9.3 in
 7.59.4), so what matters to it is the syntax of the declarations, not the compiler's API.
+
+**.NET 11 is where ADR-0022's "supported by construction" met a measurement, and did not hold.** The
+packages load unchanged, as that ADR says. They do not behave unchanged, because the runtime does not:
+
+- **A `double` or a `float` converted to `decimal` is no longer rounded to 15 or 7 significant digits.**
+  From .NET 11 the conversion is correctly rounded to the nearest `decimal`, existing binaries included,
+  and there is no switch back ([dotnet/docs #55743](https://github.com/dotnet/docs/issues/55743)).
+  [ADR-0023](./0023-filter-and-sort-semantics-of-the-reference-implementation.md)'s code leans on the old rounding.
+  On .NET 11 a `float` column refuses to cross to the Script Core (`0.1f` arrives as
+  `0.100000001490116119384765625`, past the fifteen digits `ScriptValues` allows), `GridSource.From`
+  no longer compares numbers at fifteen significant digits, a sum and an average carry the binary
+  remainder (`10000.000000000000208…` for 10000), and a format code shows it. Fifteen of the eighteen,
+  the DemoApi's three among them.
+- **.NET 11 reads two dates this repository's readers refuse**: `30.1.1999 24:00` under `d.M.yyyy H:mm`
+  (the CSV reader is held to what .NET reads), and a View State's `DateTime` in a form ADR-0207 has
+  refused. Two tests.
+- **A zip entry that inflates past its declared size is refused by the runtime before the reader's own
+  bound**, so one `.xlsx` refusal says "cannot be inflated" where the shared case holds "not well-formed
+  XML": the same refusal, another sentence. One test, of the kind .NET 10.0.16 brought (PR #585).
+
+Layer 3 held because no page of the DemoHost carries a `float` column or sums in C#. A Consumer's can.
+What the packages do about .NET 11 is a change of its own, with ADR-0023's note and a Change Note: it
+is not made here, and until it is, the .NET trial is red every week for this reason.
 
 ## Rejected
 
