@@ -46,6 +46,20 @@
           '';
         };
 
+        # The .NET the two oracles run on (ExPivot.Oracle, ExSheet.Oracle), which the Script Core's differential
+        # tests hold the Script Core's number and date text to. It is the earlier nixpkgs' .NET 10, whose ICU
+        # writes de-CH's grouping as U+2019, the character the Culture Table holds; the later nixpkgs' .NET carries a
+        # newer ICU that writes an apostrophe, and the differentials fail on it. Only to run what another shell
+        # built: global.json asks for SDK 11, which this one has not.
+        oracle = pkgs.mkShell {
+          packages = [ (pkgs.dotnetCorePackages.combinePackages [ pkgs.dotnet-sdk_10 ]) ];
+          shellHook = ''
+            export DOTNET_ROOT=${pkgs.dotnetCorePackages.combinePackages [ pkgs.dotnet-sdk_10 ]}/share/dotnet
+            export DOTNET_CLI_TELEMETRY_OPTOUT=1
+            export DOTNET_NOLOGO=1
+          '';
+        };
+
         # The layer-3 (browser) tests: Node for Playwright, and dotnet because
         # Playwright starts the DemoHost itself.
         #
