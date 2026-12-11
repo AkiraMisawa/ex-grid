@@ -1,5 +1,6 @@
 // Packs the packages npm publishes, at one version, as a Consumer will take them (ADR-0042, ADR-0370 sections 5
-// and 9): every member of packages/ that is not marked private, each with its README.md and the repository's
+// and 9): every member of packages/ that is not marked private (the libraries by packAll, the programs, which a
+// Consumer runs and does not import, by packPrograms), each with its README.md and the repository's
 // LICENSE, its version and every dependency on a package of the family set to exactly that version, and its
 // scripts left out. The workspace's manifests say 0.0.0-dev, as the C# projects do; only a tag writes a version.
 // The Starters under starters/ are packed the same way, after them (ADR-0550).
@@ -24,13 +25,27 @@ const devVersion = '0.0.0-dev';
  */
 const semver = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$/;
 
-/** Every published package of the workspace, `{ dir, manifest }`, each after the family's packages it depends on. */
-export function packOrder() {
+// Every member of packages/ that npm publishes, `{ dir, manifest }`.
+function published() {
     const root = JSON.parse(fs.readFileSync(path.join(workspace, 'package.json'), 'utf8'));
-    const members = root.workspaces
+    return root.workspaces
         .filter(member => member.startsWith('packages/'))
         .map(member => ({ dir: path.join(workspace, member), manifest: JSON.parse(fs.readFileSync(path.join(workspace, member, 'package.json'), 'utf8')) }))
         .filter(({ manifest }) => manifest.private !== true);
+}
+
+/**
+ * The published packages that are programs, `{ dir, manifest }`: a manifest with a `bin`, which a Consumer runs and
+ * does not import (the MCP server, ADR-0540). A program carries what the libraries' job cannot write, so it is
+ * packed and checked by its own check (tools/mcp-package/check.mjs) and published after the libraries.
+ */
+export function programs() {
+    return published().filter(({ manifest }) => manifest.bin !== undefined).toSorted((a, b) => (a.manifest.name < b.manifest.name ? -1 : 1));
+}
+
+/** Every published library of the workspace, `{ dir, manifest }`, each after the family's packages it depends on. */
+export function packOrder() {
+    const members = published().filter(({ manifest }) => manifest.bin === undefined);
     const byName = new Map(members.map(member => [member.manifest.name, member]));
     const ordered = [];
     const placed = new Set();
@@ -116,20 +131,29 @@ export function publishedManifest(manifest, version) {
 }
 
 /**
- * Packs every published package and Starter at `version` into `out`, which is emptied first. Returns the tarballs, in
+ * Packs every published library and Starter at `version` into `out`, which is emptied first. Returns the tarballs, in
  * order, each with its `kind`, `'package'` or `'starter'`. A Starter's `files` may name a directory, its template,
  * which is carried whole.
  */
 export function packAll(version, out) {
+    fs.rmSync(out, { recursive: true, force: true });
+    return packInto(publishOrder(), version, out);
+}
+
+/** Packs the published programs at `version` into `out`, which is left as it is otherwise. Returns the tarballs. */
+export function packPrograms(version, out) {
+    return packInto(programs().map(member => ({ ...member, kind: 'package' })), version, out);
+}
+
+function packInto(members, version, out) {
     if (!semver.test(version)) {
         throw new Error(`'${version}' is not a version as SemVer writes it, without build metadata.`);
     }
-    fs.rmSync(out, { recursive: true, force: true });
     const stages = path.join(out, 'stage');
     fs.mkdirSync(stages, { recursive: true });
     const license = path.join(workspace, 'LICENSE');
     const tarballs = [];
-    for (const { dir, manifest, kind } of publishOrder()) {
+    for (const { dir, manifest, kind } of members) {
         if (manifest.version !== devVersion) {
             throw new Error(`${manifest.name} says version ${manifest.version}, where the workspace writes '${devVersion}' and the pack writes the version.`);
         }

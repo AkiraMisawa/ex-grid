@@ -211,7 +211,7 @@ internal sealed class SiteAsText
     }
 
     // What the text is the documentation of, as the site's frame states it (ADR-0110).
-    private static string AsOf => DocsBuild.Kind switch
+    internal static string AsOf => DocsBuild.Kind switch
     {
         DocsBuildKind.Tag => $"version {DocsBuild.Version}{(DocsBuild.Prerelease ? ", a prerelease" : "")}",
         DocsBuildKind.Branch => $"the branch {DocsBuild.Branch} at {DocsBuild.ShortCommit}, which holds changes that are in no published version yet",

@@ -1,0 +1,26 @@
+# ExGrid
+
+> A small site, written for the cases of the MCP servers: it has the shape of the documentation's text and none of its words.
+
+This file lists the pages as Markdown, as of the cases' site.
+
+- A page's address is its route with `.md` added.
+
+## Getting started
+
+- [Introduction](https://akiramisawa.github.io/ex-grid/index.md)
+
+## ExGrid
+
+- [Clipboard](https://akiramisawa.github.io/ex-grid/exgrid/clipboard.md): Copy and paste behave as a spreadsheet user expects.
+- [Columns](https://akiramisawa.github.io/ex-grid/exgrid/columns.md): A column says how to read a value from a row.
+
+## Showcases
+
+## Reference
+
+- [API reference](https://akiramisawa.github.io/ex-grid/reference/api.md): Every public type.
+
+## Optional
+
+- [Trade blotter](https://akiramisawa.github.io/ex-grid/showcases/blotter): A page that runs a grid and has no text.

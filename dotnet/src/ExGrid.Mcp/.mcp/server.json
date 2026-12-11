@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "io.github.AkiraMisawa/ex-grid",
+  "description": "The documentation of the ExGrid family for a coding agent, answered from the text of the version the package carries. No key, no network.",
+  "version": "0.0.0-dev",
+  "packages": [
+    {
+      "registryType": "nuget",
+      "registryBaseUrl": "https://api.nuget.org",
+      "identifier": "ExGrid.Mcp",
+      "version": "0.0.0-dev",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [],
+      "environmentVariables": []
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/AkiraMisawa/ex-grid",
+    "source": "github"
+  }
+}

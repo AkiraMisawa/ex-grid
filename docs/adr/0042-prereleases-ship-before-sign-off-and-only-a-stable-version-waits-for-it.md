@@ -231,6 +231,11 @@ joined the train: ADR-0283; thirteen until 2026-10-21, when ExBoard joined it: A
 | ExChart | `ExChart.Engine`, `ExChart`, `ExChart.MudBlazor` |
 | ExBoard | `ExBoard` |
 
+*(2026-12-11: [ADR-0540](./0540-a-key-less-mcp-server-serves-the-documentation-to-a-coding-agent-from-npm-and-from-nuget.md)
+adds two packages that are programs and no product's, `ExGrid.Mcp` and `@ex-grid/mcp`, the MCP server of the
+documentation. A tag publishes them at the same version, after the libraries, from a job of their own.
+They are not rows of this table, which stays the libraries a Consumer references.)*
+
 - **One version, not one per product.** Every reference inside the family is exact (`[x]`), as the
   Wrapper's on the core is above. ExSheet and ExPivot draw with ExGrid and depend on exactly the
   ExGrid they were built and tested with. A version per product would let a Consumer combine an

@@ -70,6 +70,11 @@ dotnet/samples/ExGrid.Docs/wwwroot/react/
 dotnet/samples/ExGrid.Docs/wwwroot/**/*.md
 dotnet/samples/ExGrid.Docs/wwwroot/llms.txt
 dotnet/samples/ExGrid.Docs/wwwroot/llms-full.txt
+# The documentation the MCP servers carry (ADR-0540), written by dotnet/samples/ExGrid.Docs.Markdown
+# before either is packed
+packages/mcp/docs.json
+# The MCP servers' check (tools/mcp-package/check.mjs): the two packages it packed and tested
+tools/mcp-package/.packed/
 
 # The React Starter (ADR-0550): its command, bundled when it is packed
 starters/*/dist/

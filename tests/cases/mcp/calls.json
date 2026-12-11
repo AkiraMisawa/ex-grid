@@ -1,0 +1,513 @@
+{
+  "about": "Calls of the MCP servers' three tools and what each answers, character for character (ADR-0540). Both servers read bundle/bundle.json, the documentation of site/ written by dotnet/samples/ExGrid.Docs.Markdown with a bound of 900 characters, so that the small site has pages and sections over it.",
+  "kind": "mcpCalls",
+  "cases": [
+    {
+      "name": "ADR-0540: list_pages answers llms.txt whole, and says how a page is named",
+      "tool": "list_pages",
+      "arguments": {},
+      "refused": false,
+      "text": "# ExGrid\n\n> A small site, written for the cases of the MCP servers: it has the shape of the documentation's text and none of its words.\n\nThis file lists the pages as Markdown, as of the cases' site.\n\n- A page's address is its route with `.md` added.\n\n## Getting started\n\n- [Introduction](https://akiramisawa.github.io/ex-grid/index.md)\n\n## ExGrid\n\n- [Clipboard](https://akiramisawa.github.io/ex-grid/exgrid/clipboard.md): Copy and paste behave as a spreadsheet user expects.\n- [Columns](https://akiramisawa.github.io/ex-grid/exgrid/columns.md): A column says how to read a value from a row.\n\n## Showcases\n\n## Reference\n\n- [API reference](https://akiramisawa.github.io/ex-grid/reference/api.md): Every public type.\n\n## Optional\n\n- [Trade blotter](https://akiramisawa.github.io/ex-grid/showcases/blotter): A page that runs a grid and has no text.\n\nA page's name for read_page is its address after https://akiramisawa.github.io/ex-grid/, without \".md\": exgrid/clipboard. The pages of the .NET types, which reference/api lists, are named the same way.\n"
+    },
+    {
+      "name": "ADR-0540: a call that sends no arguments at all is a call with none",
+      "tool": "list_pages",
+      "refused": false,
+      "text": "# ExGrid\n\n> A small site, written for the cases of the MCP servers: it has the shape of the documentation's text and none of its words.\n\nThis file lists the pages as Markdown, as of the cases' site.\n\n- A page's address is its route with `.md` added.\n\n## Getting started\n\n- [Introduction](https://akiramisawa.github.io/ex-grid/index.md)\n\n## ExGrid\n\n- [Clipboard](https://akiramisawa.github.io/ex-grid/exgrid/clipboard.md): Copy and paste behave as a spreadsheet user expects.\n- [Columns](https://akiramisawa.github.io/ex-grid/exgrid/columns.md): A column says how to read a value from a row.\n\n## Showcases\n\n## Reference\n\n- [API reference](https://akiramisawa.github.io/ex-grid/reference/api.md): Every public type.\n\n## Optional\n\n- [Trade blotter](https://akiramisawa.github.io/ex-grid/showcases/blotter): A page that runs a grid and has no text.\n\nA page's name for read_page is its address after https://akiramisawa.github.io/ex-grid/, without \".md\": exgrid/clipboard. The pages of the .NET types, which reference/api lists, are named the same way.\n"
+    },
+    {
+      "name": "ADR-0540: an argument sent as null is the argument not given",
+      "tool": "list_pages",
+      "arguments": {
+        "product": null
+      },
+      "refused": false,
+      "text": "# ExGrid\n\n> A small site, written for the cases of the MCP servers: it has the shape of the documentation's text and none of its words.\n\nThis file lists the pages as Markdown, as of the cases' site.\n\n- A page's address is its route with `.md` added.\n\n## Getting started\n\n- [Introduction](https://akiramisawa.github.io/ex-grid/index.md)\n\n## ExGrid\n\n- [Clipboard](https://akiramisawa.github.io/ex-grid/exgrid/clipboard.md): Copy and paste behave as a spreadsheet user expects.\n- [Columns](https://akiramisawa.github.io/ex-grid/exgrid/columns.md): A column says how to read a value from a row.\n\n## Showcases\n\n## Reference\n\n- [API reference](https://akiramisawa.github.io/ex-grid/reference/api.md): Every public type.\n\n## Optional\n\n- [Trade blotter](https://akiramisawa.github.io/ex-grid/showcases/blotter): A page that runs a grid and has no text.\n\nA page's name for read_page is its address after https://akiramisawa.github.io/ex-grid/, without \".md\": exgrid/clipboard. The pages of the .NET types, which reference/api lists, are named the same way.\n"
+    },
+    {
+      "name": "ADR-0540: list_pages with a product answers that group's pages, in the order llms.txt lists them",
+      "tool": "list_pages",
+      "arguments": {
+        "product": "ExGrid"
+      },
+      "refused": false,
+      "text": "The documentation of the cases' site.\n\n## ExGrid\n\n- exgrid/clipboard | Clipboard\n- exgrid/columns | Columns\n"
+    },
+    {
+      "name": "ADR-0540: a group is named whatever the case of its letters, and with spaces around it",
+      "tool": "list_pages",
+      "arguments": {
+        "product": "  getting STARTED\n"
+      },
+      "refused": false,
+      "text": "The documentation of the cases' site.\n\n## Getting started\n\n- index | Introduction\n"
+    },
+    {
+      "name": "ADR-0540: the group of the API reference says how many type pages it holds, and does not list them",
+      "tool": "list_pages",
+      "arguments": {
+        "product": "Reference"
+      },
+      "refused": false,
+      "text": "The documentation of the cases' site.\n\n## Reference\n\n- reference/api | API reference\n\n2 pages of .NET types are in this group too. reference/api lists them, and search_docs finds one by its name.\n"
+    },
+    {
+      "name": "ADR-0540: a group whose pages are not written as text says so",
+      "tool": "list_pages",
+      "arguments": {
+        "product": "Showcases"
+      },
+      "refused": false,
+      "text": "The documentation of the cases' site.\n\n## Showcases\n\nNo page of this group is written as text. list_pages without \"product\" says what the group holds.\n"
+    },
+    {
+      "name": "ADR-0540: a product that names no group is refused with the groups there are",
+      "tool": "list_pages",
+      "arguments": {
+        "product": "ExTable"
+      },
+      "refused": true,
+      "text": "No group of pages is named \"ExTable\". The groups are: Getting started, ExGrid, Showcases, Reference, Optional.\n"
+    },
+    {
+      "name": "ADR-0540: an argument a tool does not take is refused, and the refusal says what it takes",
+      "tool": "list_pages",
+      "arguments": {
+        "group": "ExGrid"
+      },
+      "refused": true,
+      "text": "list_pages takes no \"group\": it takes \"product\".\n"
+    },
+    {
+      "name": "ADR-0540: of two arguments a tool does not take, the refusal names the first by its characters whatever the order sent",
+      "tool": "list_pages",
+      "arguments": {
+        "zeta": 1,
+        "alpha": 2,
+        "product": "ExGrid"
+      },
+      "refused": true,
+      "text": "list_pages takes no \"alpha\": it takes \"product\".\n"
+    },
+    {
+      "name": "ADR-0540: an argument that is text and is sent as a number is refused",
+      "tool": "list_pages",
+      "arguments": {
+        "product": 7
+      },
+      "refused": true,
+      "text": "\"product\" is text, written in quotes.\n"
+    },
+    {
+      "name": "ADR-0540: arguments that are not an object are refused",
+      "tool": "list_pages",
+      "arguments": [
+        "ExGrid"
+      ],
+      "refused": true,
+      "text": "The arguments of list_pages are an object: it takes \"product\".\n"
+    },
+    {
+      "name": "ADR-0540: search_docs answers the sections that hold a word, best first, each with its page, its path and its size",
+      "tool": "search_docs",
+      "arguments": {
+        "query": "paste"
+      },
+      "refused": false,
+      "text": "The documentation of the cases' site.\n5 of 5 sections match \"paste\", best first.\n\n1. exgrid/clipboard#why-a-paste-refuses | Clipboard > Paste > Why a paste refuses | 94 characters\n2. exgrid/clipboard#paste | Clipboard > Paste | 254 characters\n3. exgrid/clipboard#why-a-paste-refuses-2 | Clipboard > API > Why a paste refuses | 95 characters\n4. index#where-to-start | Introduction > Where to start | 198 characters\n5. exgrid/clipboard | Clipboard | 273 characters\n\nRead one with read_page: \"page\" is the name before #, and \"section\" the name after it.\n"
+    },
+    {
+      "name": "ADR-0540: a section that holds more of the query's words comes before one that holds fewer with more weight",
+      "tool": "search_docs",
+      "arguments": {
+        "query": "paste refuses width"
+      },
+      "refused": false,
+      "text": "The documentation of the cases' site.\n9 of 9 sections match \"paste refuses width\", best first.\n\n1. exgrid/clipboard#why-a-paste-refuses | Clipboard > Paste > Why a paste refuses | 94 characters\n2. exgrid/clipboard#why-a-paste-refuses-2 | Clipboard > API > Why a paste refuses | 95 characters\n3. exgrid/clipboard#paste | Clipboard > Paste | 254 characters\n4. exgrid/clipboard#why-a-copy-refuses | Clipboard > Copy > Why a copy refuses | 117 characters\n5. exgrid/columns#fixed | Columns > Widths > Fixed | 55 characters\n6. exgrid/columns#widths | Columns > Widths | 981 characters\n7. index | Introduction | 258 characters\n8. index#where-to-start | Introduction > Where to start | 198 characters\n9. exgrid/clipboard | Clipboard | 273 characters\n\nRead one with read_page: \"page\" is the name before #, and \"section\" the name after it.\n"
+    },
+    {
+      "name": "ADR-0540: a name written as code finds its section and its type's page",
+      "tool": "search_docs",
+      "arguments": {
+        "query": "GridColumn"
+      },
+      "refused": false,
+      "text": "The documentation of the cases' site.\n10 of 11 sections match \"GridColumn\", best first.\n\n1. reference/api/exgrid-gridcolumn-1 | GridColumn<TRow> | 447 characters\n2. reference/api#exgrid | API reference > ExGrid | 272 characters\n3. exgrid/columns | Columns | 262 characters\n4. exgrid/clipboard#gridcopyrequest | Clipboard > API > GridCopyRequest | 49 characters\n5. reference/api/exgrid-gridsource | GridSource | 2304 characters\n6. exgrid/columns#overflow | Columns > Overflow | 2052 characters\n7. exgrid/columns#fixed | Columns > Widths > Fixed | 55 characters\n8. index | Introduction | 258 characters\n9. exgrid/clipboard | Clipboard | 273 characters\n10. exgrid/clipboard#why-a-copy-refuses | Clipboard > Copy > Why a copy refuses | 117 characters\n\nRead one with read_page: \"page\" is the name before #, and \"section\" the name after it.\n"
+    },
+    {
+      "name": "ADR-0540: a name of several words is found by its words",
+      "tool": "search_docs",
+      "arguments": {
+        "query": "grid source"
+      },
+      "refused": false,
+      "text": "The documentation of the cases' site.\n9 of 9 sections match \"grid source\", best first.\n\n1. reference/api/exgrid-gridsource | GridSource | 2304 characters\n2. reference/api#exgrid | API reference > ExGrid | 272 characters\n3. exgrid/clipboard#gridcopyrequest | Clipboard > API > GridCopyRequest | 49 characters\n4. reference/api/exgrid-gridcolumn-1 | GridColumn<TRow> | 447 characters\n5. index | Introduction | 258 characters\n6. exgrid/clipboard | Clipboard | 273 characters\n7. exgrid/clipboard#why-a-copy-refuses | Clipboard > Copy > Why a copy refuses | 117 characters\n8. exgrid/clipboard#paste | Clipboard > Paste | 254 characters\n9. exgrid/columns | Columns | 262 characters\n\nRead one with read_page: \"page\" is the name before #, and \"section\" the name after it.\n"
+    },
+    {
+      "name": "ADR-0540: the words of a query are found whatever their case, and a word given twice counts once",
+      "tool": "search_docs",
+      "arguments": {
+        "query": "WIDTH width Width"
+      },
+      "refused": false,
+      "text": "The documentation of the cases' site.\n2 of 2 sections match \"WIDTH width Width\", best first.\n\n1. exgrid/columns#fixed | Columns > Widths > Fixed | 55 characters\n2. exgrid/columns#widths | Columns > Widths | 981 characters\n\nRead one with read_page: \"page\" is the name before #, and \"section\" the name after it.\n"
+    },
+    {
+      "name": "ADR-0540: a word every section holds, which the index leaves out, takes nothing from the answer",
+      "tool": "search_docs",
+      "arguments": {
+        "query": "the width of a column"
+      },
+      "refused": false,
+      "text": "The documentation of the cases' site.\n6 of 6 sections match \"the width of a column\", best first.\n\n1. exgrid/columns#fixed | Columns > Widths > Fixed | 55 characters\n2. reference/api/exgrid-gridcolumn-1 | GridColumn<TRow> | 447 characters\n3. exgrid/columns#overflow | Columns > Overflow | 2052 characters\n4. reference/api#exgrid | API reference > ExGrid | 272 characters\n5. exgrid/columns#widths | Columns > Widths | 981 characters\n6. exgrid/columns | Columns | 262 characters\n\nRead one with read_page: \"page\" is the name before #, and \"section\" the name after it.\n"
+    },
+    {
+      "name": "ADR-0540: search_docs with a product answers that group's sections alone",
+      "tool": "search_docs",
+      "arguments": {
+        "query": "column",
+        "product": "reference"
+      },
+      "refused": false,
+      "text": "The documentation of the cases' site.\n2 of 2 sections match \"column\" in Reference, best first.\n\n1. reference/api/exgrid-gridcolumn-1 | GridColumn<TRow> | 447 characters\n2. reference/api#exgrid | API reference > ExGrid | 272 characters\n\nRead one with read_page: \"page\" is the name before #, and \"section\" the name after it.\n"
+    },
+    {
+      "name": "ADR-0540: limit says how many sections are answered, and the answer says how many match in all",
+      "tool": "search_docs",
+      "arguments": {
+        "query": "column",
+        "limit": 2
+      },
+      "refused": false,
+      "text": "The documentation of the cases' site.\n2 of 5 sections match \"column\", best first.\n\n1. reference/api/exgrid-gridcolumn-1 | GridColumn<TRow> | 447 characters\n2. exgrid/columns#overflow | Columns > Overflow | 2052 characters\n\nRead one with read_page: \"page\" is the name before #, and \"section\" the name after it.\n"
+    },
+    {
+      "name": "ADR-0540: a limit of 50 is taken",
+      "tool": "search_docs",
+      "arguments": {
+        "query": "column",
+        "limit": 50
+      },
+      "refused": false,
+      "text": "The documentation of the cases' site.\n5 of 5 sections match \"column\", best first.\n\n1. reference/api/exgrid-gridcolumn-1 | GridColumn<TRow> | 447 characters\n2. exgrid/columns#overflow | Columns > Overflow | 2052 characters\n3. reference/api#exgrid | API reference > ExGrid | 272 characters\n4. exgrid/columns#fixed | Columns > Widths > Fixed | 55 characters\n5. exgrid/columns | Columns | 262 characters\n\nRead one with read_page: \"page\" is the name before #, and \"section\" the name after it.\n"
+    },
+    {
+      "name": "ADR-0540: a search that matches nothing says so, and is not an error",
+      "tool": "search_docs",
+      "arguments": {
+        "query": "pivot"
+      },
+      "refused": false,
+      "text": "The documentation of the cases' site.\nNo section matches \"pivot\". list_pages lists every page.\n"
+    },
+    {
+      "name": "ADR-0540: a search that matches nothing in a group says so, naming the group",
+      "tool": "search_docs",
+      "arguments": {
+        "query": "paste",
+        "product": "Reference"
+      },
+      "refused": false,
+      "text": "The documentation of the cases' site.\nNo section matches \"paste\" in Reference. list_pages lists every page.\n"
+    },
+    {
+      "name": "ADR-0540: a query with no word or number in it is refused",
+      "tool": "search_docs",
+      "arguments": {
+        "query": "#### --"
+      },
+      "refused": true,
+      "text": "\"#### --\" holds no word or number to search for.\n"
+    },
+    {
+      "name": "ADR-0540: a query that is empty is refused",
+      "tool": "search_docs",
+      "arguments": {
+        "query": ""
+      },
+      "refused": true,
+      "text": "\"\" holds no word or number to search for.\n"
+    },
+    {
+      "name": "ADR-0540: a word of one character is no term",
+      "tool": "search_docs",
+      "arguments": {
+        "query": "a b"
+      },
+      "refused": true,
+      "text": "\"a b\" holds no word or number to search for.\n"
+    },
+    {
+      "name": "ADR-0540: search_docs without a query is refused",
+      "tool": "search_docs",
+      "arguments": {
+        "product": "ExGrid"
+      },
+      "refused": true,
+      "text": "search_docs needs \"query\": it takes \"query\" (needed), \"product\" and \"limit\".\n"
+    },
+    {
+      "name": "ADR-0540: a query sent as null is a query not given",
+      "tool": "search_docs",
+      "arguments": {
+        "query": null
+      },
+      "refused": true,
+      "text": "search_docs needs \"query\": it takes \"query\" (needed), \"product\" and \"limit\".\n"
+    },
+    {
+      "name": "ADR-0540: a query that is not text is refused",
+      "tool": "search_docs",
+      "arguments": {
+        "query": [
+          "paste"
+        ]
+      },
+      "refused": true,
+      "text": "\"query\" is text, written in quotes.\n"
+    },
+    {
+      "name": "ADR-0540: a limit of 0 is refused",
+      "tool": "search_docs",
+      "arguments": {
+        "query": "paste",
+        "limit": 0
+      },
+      "refused": true,
+      "text": "\"limit\" is a whole number from 1 to 50.\n"
+    },
+    {
+      "name": "ADR-0540: a limit over 50 is refused",
+      "tool": "search_docs",
+      "arguments": {
+        "query": "paste",
+        "limit": 51
+      },
+      "refused": true,
+      "text": "\"limit\" is a whole number from 1 to 50.\n"
+    },
+    {
+      "name": "ADR-0540: a limit that is not a whole number is refused",
+      "tool": "search_docs",
+      "arguments": {
+        "query": "paste",
+        "limit": 2.5
+      },
+      "refused": true,
+      "text": "\"limit\" is a whole number from 1 to 50.\n"
+    },
+    {
+      "name": "ADR-0540: a limit written as text is refused",
+      "tool": "search_docs",
+      "arguments": {
+        "query": "paste",
+        "limit": "2"
+      },
+      "refused": true,
+      "text": "\"limit\" is a whole number from 1 to 50.\n"
+    },
+    {
+      "name": "ADR-0540: a product that names no group is refused before the search",
+      "tool": "search_docs",
+      "arguments": {
+        "query": "paste",
+        "product": "Grid"
+      },
+      "refused": true,
+      "text": "No group of pages is named \"Grid\". The groups are: Getting started, ExGrid, Showcases, Reference, Optional.\n"
+    },
+    {
+      "name": "ADR-0540: read_page answers a page no larger than the bound whole",
+      "tool": "read_page",
+      "arguments": {
+        "page": "exgrid/clipboard"
+      },
+      "refused": false,
+      "text": "# Clipboard\n\n> ExGrid · The documentation of the cases' site. [This page in a browser](https://akiramisawa.github.io/ex-grid/exgrid/clipboard). [Every page as Markdown](https://akiramisawa.github.io/ex-grid/llms.txt).\n\nCopy and paste behave as a spreadsheet user expects.\n\n## Copy\n\nSelect cells and press Ctrl+C. Set `CopyAnswer` to answer a copy yourself.\n\n### Why a copy refuses\n\nPast `CopyCellCap` the grid copies nothing. A total of a truncated copy would be too small.\n\n## Paste\n\nA paste whose shape does not fit the selection is refused whole.\n\n```razor\n<ExGrid CopyCellCap=\"2_000\" />\n## not a heading: a line of an Example\n```\n\n### Why a paste refuses\n\nIt never spills past the selection. `OnRefused` carries the reason.\n\n## API\n\n### `GridCopyRequest`\n\nThe ranges being copied.\n\n### Why a paste refuses\n\nA second section of the same heading, as an API table may repeat one.\n"
+    },
+    {
+      "name": "ADR-0540: a page is named by its address too, and by its route",
+      "tool": "read_page",
+      "arguments": {
+        "page": "https://akiramisawa.github.io/ex-grid/exgrid/clipboard.md"
+      },
+      "refused": false,
+      "text": "# Clipboard\n\n> ExGrid · The documentation of the cases' site. [This page in a browser](https://akiramisawa.github.io/ex-grid/exgrid/clipboard). [Every page as Markdown](https://akiramisawa.github.io/ex-grid/llms.txt).\n\nCopy and paste behave as a spreadsheet user expects.\n\n## Copy\n\nSelect cells and press Ctrl+C. Set `CopyAnswer` to answer a copy yourself.\n\n### Why a copy refuses\n\nPast `CopyCellCap` the grid copies nothing. A total of a truncated copy would be too small.\n\n## Paste\n\nA paste whose shape does not fit the selection is refused whole.\n\n```razor\n<ExGrid CopyCellCap=\"2_000\" />\n## not a heading: a line of an Example\n```\n\n### Why a paste refuses\n\nIt never spills past the selection. `OnRefused` carries the reason.\n\n## API\n\n### `GridCopyRequest`\n\nThe ranges being copied.\n\n### Why a paste refuses\n\nA second section of the same heading, as an API table may repeat one.\n"
+    },
+    {
+      "name": "ADR-0540: a page's name may start with a slash and have spaces around it",
+      "tool": "read_page",
+      "arguments": {
+        "page": " /index "
+      },
+      "refused": false,
+      "text": "# Introduction\n\n> The documentation of the cases' site. [This page in a browser](https://akiramisawa.github.io/ex-grid/). [Every page as Markdown](https://akiramisawa.github.io/ex-grid/llms.txt).\n\nA grid for reading numbers. It refuses rather than guesses.\n\n## Where to start\n\nRead [Clipboard](https://akiramisawa.github.io/ex-grid/exgrid/clipboard.md) for copy and paste, and [Columns](https://akiramisawa.github.io/ex-grid/exgrid/columns.md) for widths.\n"
+    },
+    {
+      "name": "ADR-0540: a page over the bound is answered as its lead and its outline, never as its first part",
+      "tool": "read_page",
+      "arguments": {
+        "page": "exgrid/columns"
+      },
+      "refused": false,
+      "text": "# Columns\n\n> ExGrid · The documentation of the cases' site. [This page in a browser](https://akiramisawa.github.io/ex-grid/exgrid/columns). [Every page as Markdown](https://akiramisawa.github.io/ex-grid/llms.txt).\n\nA column says how to read a value from a row.\n\nThis page is 3341 characters, more than is answered at once. Its sections, each read with read_page and \"section\":\n\n- widths | Widths | 981 characters\n  - auto | Auto | 847 characters\n  - fixed | Fixed | 55 characters\n- overflow | Overflow | 2052 characters\n- tones | Tones | 46 characters\n"
+    },
+    {
+      "name": "ADR-0540: a page over the bound that has no sections is answered whole, and says its size first",
+      "tool": "read_page",
+      "arguments": {
+        "page": "reference/api/exgrid-gridsource"
+      },
+      "refused": false,
+      "text": "This page is 2304 characters, and it has no sections to read it by.\n\n# `GridSource`\n\n> Class of the package `ExGrid`, in the namespace `ExGrid`, as of the cases' site. [The API reference](https://akiramisawa.github.io/ex-grid/reference/api.md) lists every public type.\n\nSources of rows.\n\nMethods\n\n| Name | Type | Description |\n| --- | --- | --- |\n| `From1(rows)` | `IGridSource<TRow>` | A source for a list in memory, overload 1 of fourteen, which sorts and filters as the reference does. |\n| `From2(rows)` | `IGridSource<TRow>` | A source for a list in memory, overload 2 of fourteen, which sorts and filters as the reference does. |\n| `From3(rows)` | `IGridSource<TRow>` | A source for a list in memory, overload 3 of fourteen, which sorts and filters as the reference does. |\n| `From4(rows)` | `IGridSource<TRow>` | A source for a list in memory, overload 4 of fourteen, which sorts and filters as the reference does. |\n| `From5(rows)` | `IGridSource<TRow>` | A source for a list in memory, overload 5 of fourteen, which sorts and filters as the reference does. |\n| `From6(rows)` | `IGridSource<TRow>` | A source for a list in memory, overload 6 of fourteen, which sorts and filters as the reference does. |\n| `From7(rows)` | `IGridSource<TRow>` | A source for a list in memory, overload 7 of fourteen, which sorts and filters as the reference does. |\n| `From8(rows)` | `IGridSource<TRow>` | A source for a list in memory, overload 8 of fourteen, which sorts and filters as the reference does. |\n| `From9(rows)` | `IGridSource<TRow>` | A source for a list in memory, overload 9 of fourteen, which sorts and filters as the reference does. |\n| `From10(rows)` | `IGridSource<TRow>` | A source for a list in memory, overload 10 of fourteen, which sorts and filters as the reference does. |\n| `From11(rows)` | `IGridSource<TRow>` | A source for a list in memory, overload 11 of fourteen, which sorts and filters as the reference does. |\n| `From12(rows)` | `IGridSource<TRow>` | A source for a list in memory, overload 12 of fourteen, which sorts and filters as the reference does. |\n| `From13(rows)` | `IGridSource<TRow>` | A source for a list in memory, overload 13 of fourteen, which sorts and filters as the reference does. |\n| `From14(rows)` | `IGridSource<TRow>` | A source for a list in memory, overload 14 of fourteen, which sorts and filters as the reference does. |\n"
+    },
+    {
+      "name": "ADR-0540: a section is answered whole, with the sections under it",
+      "tool": "read_page",
+      "arguments": {
+        "page": "exgrid/clipboard",
+        "section": "paste"
+      },
+      "refused": false,
+      "text": "From exgrid/clipboard (Clipboard), the documentation of the cases' site.\n\n## Paste\n\nA paste whose shape does not fit the selection is refused whole.\n\n```razor\n<ExGrid CopyCellCap=\"2_000\" />\n## not a heading: a line of an Example\n```\n\n### Why a paste refuses\n\nIt never spills past the selection. `OnRefused` carries the reason.\n"
+    },
+    {
+      "name": "ADR-0540: a section is named after # in the page's name too",
+      "tool": "read_page",
+      "arguments": {
+        "page": "exgrid/clipboard#copy"
+      },
+      "refused": false,
+      "text": "From exgrid/clipboard (Clipboard), the documentation of the cases' site.\n\n## Copy\n\nSelect cells and press Ctrl+C. Set `CopyAnswer` to answer a copy yourself.\n\n### Why a copy refuses\n\nPast `CopyCellCap` the grid copies nothing. A total of a truncated copy would be too small.\n"
+    },
+    {
+      "name": "ADR-0540: a section's name may be given with its #",
+      "tool": "read_page",
+      "arguments": {
+        "page": "exgrid/clipboard",
+        "section": "#copy"
+      },
+      "refused": false,
+      "text": "From exgrid/clipboard (Clipboard), the documentation of the cases' site.\n\n## Copy\n\nSelect cells and press Ctrl+C. Set `CopyAnswer` to answer a copy yourself.\n\n### Why a copy refuses\n\nPast `CopyCellCap` the grid copies nothing. A total of a truncated copy would be too small.\n"
+    },
+    {
+      "name": "ADR-0540: the second of two sections with one heading is named with -2",
+      "tool": "read_page",
+      "arguments": {
+        "page": "exgrid/clipboard",
+        "section": "why-a-paste-refuses-2"
+      },
+      "refused": false,
+      "text": "From exgrid/clipboard (Clipboard), the documentation of the cases' site.\n\n### Why a paste refuses\n\nA second section of the same heading, as an API table may repeat one.\n"
+    },
+    {
+      "name": "ADR-0540: a heading written inside an Example's code is no section",
+      "tool": "read_page",
+      "arguments": {
+        "page": "exgrid/clipboard",
+        "section": "not-a-heading"
+      },
+      "refused": true,
+      "text": "The page exgrid/clipboard has no section \"not-a-heading\". Its sections: copy, why-a-copy-refuses, paste, why-a-paste-refuses, api, gridcopyrequest, why-a-paste-refuses-2.\n"
+    },
+    {
+      "name": "ADR-0540: a section over the bound that has sections under it is answered as its own text and their outline",
+      "tool": "read_page",
+      "arguments": {
+        "page": "exgrid/columns",
+        "section": "widths"
+      },
+      "refused": false,
+      "text": "From exgrid/columns (Columns), the documentation of the cases' site.\n\n## Widths\n\nA width is a number of pixels, `Auto`, or a share of what is left.\n\nThis section is 981 characters, more than is answered at once. The sections under it:\n\n- auto | Auto | 847 characters\n- fixed | Fixed | 55 characters\n"
+    },
+    {
+      "name": "ADR-0540: a section under one over the bound is read by its own name",
+      "tool": "read_page",
+      "arguments": {
+        "page": "exgrid/columns",
+        "section": "auto"
+      },
+      "refused": false,
+      "text": "From exgrid/columns (Columns), the documentation of the cases' site.\n\n### Auto\n\nAuto measures the text of the rows it is given, paragraph 1 of nine, and never the browser.\n\nAuto measures the text of the rows it is given, paragraph 2 of nine, and never the browser.\n\nAuto measures the text of the rows it is given, paragraph 3 of nine, and never the browser.\n\nAuto measures the text of the rows it is given, paragraph 4 of nine, and never the browser.\n\nAuto measures the text of the rows it is given, paragraph 5 of nine, and never the browser.\n\nAuto measures the text of the rows it is given, paragraph 6 of nine, and never the browser.\n\nAuto measures the text of the rows it is given, paragraph 7 of nine, and never the browser.\n\nAuto measures the text of the rows it is given, paragraph 8 of nine, and never the browser.\n\nAuto measures the text of the rows it is given, paragraph 9 of nine, and never the browser.\n"
+    },
+    {
+      "name": "ADR-0540: a section over the bound with none under it is answered whole, and says its size first",
+      "tool": "read_page",
+      "arguments": {
+        "page": "exgrid/columns",
+        "section": "overflow"
+      },
+      "refused": false,
+      "text": "From exgrid/columns (Columns), the documentation of the cases' site.\n\nThis section is 2052 characters.\n\n## Overflow\n\nA number too wide for its column is painted as hashes, line 1 of sixteen, because a cut-off amount reads as a smaller amount.\n\nA number too wide for its column is painted as hashes, line 2 of sixteen, because a cut-off amount reads as a smaller amount.\n\nA number too wide for its column is painted as hashes, line 3 of sixteen, because a cut-off amount reads as a smaller amount.\n\nA number too wide for its column is painted as hashes, line 4 of sixteen, because a cut-off amount reads as a smaller amount.\n\nA number too wide for its column is painted as hashes, line 5 of sixteen, because a cut-off amount reads as a smaller amount.\n\nA number too wide for its column is painted as hashes, line 6 of sixteen, because a cut-off amount reads as a smaller amount.\n\nA number too wide for its column is painted as hashes, line 7 of sixteen, because a cut-off amount reads as a smaller amount.\n\nA number too wide for its column is painted as hashes, line 8 of sixteen, because a cut-off amount reads as a smaller amount.\n\nA number too wide for its column is painted as hashes, line 9 of sixteen, because a cut-off amount reads as a smaller amount.\n\nA number too wide for its column is painted as hashes, line 10 of sixteen, because a cut-off amount reads as a smaller amount.\n\nA number too wide for its column is painted as hashes, line 11 of sixteen, because a cut-off amount reads as a smaller amount.\n\nA number too wide for its column is painted as hashes, line 12 of sixteen, because a cut-off amount reads as a smaller amount.\n\nA number too wide for its column is painted as hashes, line 13 of sixteen, because a cut-off amount reads as a smaller amount.\n\nA number too wide for its column is painted as hashes, line 14 of sixteen, because a cut-off amount reads as a smaller amount.\n\nA number too wide for its column is painted as hashes, line 15 of sixteen, because a cut-off amount reads as a smaller amount.\n\nA number too wide for its column is painted as hashes, line 16 of sixteen, because a cut-off amount reads as a smaller amount.\n"
+    },
+    {
+      "name": "ADR-0540: a page that names nothing is refused, and the refusal says how to find the names",
+      "tool": "read_page",
+      "arguments": {
+        "page": "exgrid/clipbord"
+      },
+      "refused": true,
+      "text": "No page is named \"exgrid/clipbord\". list_pages lists every page, and search_docs finds one by what it says.\n"
+    },
+    {
+      "name": "ADR-0540: a page's name is matched whatever the case of its letters, and the answer names it as the documentation does",
+      "tool": "read_page",
+      "arguments": {
+        "page": "ExGrid/Clipboard",
+        "section": "copy"
+      },
+      "refused": false,
+      "text": "From exgrid/clipboard (Clipboard), the documentation of the cases' site.\n\n## Copy\n\nSelect cells and press Ctrl+C. Set `CopyAnswer` to answer a copy yourself.\n\n### Why a copy refuses\n\nPast `CopyCellCap` the grid copies nothing. A total of a truncated copy would be too small.\n"
+    },
+    {
+      "name": "ADR-0540: a section that names nothing is refused with the page's sections",
+      "tool": "read_page",
+      "arguments": {
+        "page": "exgrid/clipboard",
+        "section": "cut"
+      },
+      "refused": true,
+      "text": "The page exgrid/clipboard has no section \"cut\". Its sections: copy, why-a-copy-refuses, paste, why-a-paste-refuses, api, gridcopyrequest, why-a-paste-refuses-2.\n"
+    },
+    {
+      "name": "ADR-0540: a section of a page that has none is refused",
+      "tool": "read_page",
+      "arguments": {
+        "page": "reference/api/exgrid-gridsource",
+        "section": "members"
+      },
+      "refused": true,
+      "text": "The page reference/api/exgrid-gridsource has no sections.\n"
+    },
+    {
+      "name": "ADR-0540: a section given twice is refused",
+      "tool": "read_page",
+      "arguments": {
+        "page": "exgrid/clipboard#copy",
+        "section": "paste"
+      },
+      "refused": true,
+      "text": "Give the section once: after # in \"page\", or as \"section\".\n"
+    },
+    {
+      "name": "ADR-0540: read_page without a page is refused",
+      "tool": "read_page",
+      "arguments": {
+        "section": "copy"
+      },
+      "refused": true,
+      "text": "read_page needs \"page\": it takes \"page\" (needed) and \"section\".\n"
+    },
+    {
+      "name": "ADR-0540: a page that is not text is refused",
+      "tool": "read_page",
+      "arguments": {
+        "page": {
+          "name": "index"
+        }
+      },
+      "refused": true,
+      "text": "\"page\" is text, written in quotes.\n"
+    }
+  ]
+}

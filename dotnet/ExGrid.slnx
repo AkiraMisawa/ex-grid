@@ -11,6 +11,7 @@
   <Project Path="src/ExGrid.Data/ExGrid.Data.csproj" />
   <Project Path="src/ExGrid.Data.Arrow/ExGrid.Data.Arrow.csproj" />
   <Project Path="src/ExGrid.Data.Xlsx/ExGrid.Data.Xlsx.csproj" />
+  <Project Path="src/ExGrid.Mcp/ExGrid.Mcp.csproj" />
   <Project Path="src/ExGrid.MudBlazor/ExGrid.MudBlazor.csproj" />
   <Project Path="src/ExBoard/ExBoard.csproj" />
   <Project Path="src/ExChart.Engine/ExChart.Engine.csproj" />
@@ -30,6 +31,7 @@
   <Project Path="tests/ExGrid.DemoApi.Tests/ExGrid.DemoApi.Tests.csproj" />
   <Project Path="tests/ExGrid.Docs.Generator.Tests/ExGrid.Docs.Generator.Tests.csproj" />
   <Project Path="tests/ExGrid.Docs.Markdown.Tests/ExGrid.Docs.Markdown.Tests.csproj" />
+  <Project Path="tests/ExGrid.Mcp.Tests/ExGrid.Mcp.Tests.csproj" />
   <Project Path="tests/ExGrid.MudBlazor.Tests/ExGrid.MudBlazor.Tests.csproj" />
   <Project Path="tests/ExGrid.Release.Tests/ExGrid.Release.Tests.csproj" />
   <Project Path="tests/ExGrid.Tests/ExGrid.Tests.csproj" />
