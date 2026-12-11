@@ -45,6 +45,9 @@ const types = {
     '.woff2': 'font/woff2',
     '.ttf': 'font/ttf',
     '.map': 'application/json; charset=utf-8',
+    // The pages as text (ADR-0110), as Pages serves them: read in the browser's own tab, never downloaded.
+    '.md': 'text/markdown; charset=utf-8',
+    '.txt': 'text/plain; charset=utf-8',
 };
 
 http.createServer((request, response) => {

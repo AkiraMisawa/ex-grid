@@ -64,3 +64,9 @@ dotnet/src/ExBoard/wwwroot/ex-board.min.js.map
 # The Docs Site's React Examples (ADR-0350 section 12): the frame the Docs project's build writes into the site's
 # static files
 dotnet/samples/ExGrid.Docs/wwwroot/react/
+
+# The Docs Site's pages as text (ADR-0110), where ExGrid.Docs.Markdown is run on the site's own wwwroot to
+# have them beside a local run. docs.yml writes them into the published files; they are never committed.
+dotnet/samples/ExGrid.Docs/wwwroot/**/*.md
+dotnet/samples/ExGrid.Docs/wwwroot/llms.txt
+dotnet/samples/ExGrid.Docs/wwwroot/llms-full.txt

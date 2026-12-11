@@ -1,0 +1,178 @@
+@page "/ai"
+
+@* Using ExGrid with AI tools (ADR-0110, added 2026-12-11): what the site publishes for a coding agent, how a
+   project points its agent at it, and the rules an agent that has not read it gets wrong. *@
+<DocsPage Title="Using ExGrid with AI tools"
+          Lead="A coding agent writes ExGrid well once it has read this documentation, and guesses from other grids until then. Every page of this site is also published as Markdown, with one file that lists them all, and no key or account is asked for.">
+
+    <DocsSection Title="Why an agent has to be pointed here">
+        <p>
+            A model knows best the libraries its training met most often, and ExGrid is not yet one of them. Asked for
+            a grid's option, it answers with the name another grid gives that option, and the code it writes looks
+            right and does not compile, or compiles and does something else.
+        </p>
+        <p>
+            This site cannot correct it on its own. It is an application that runs in the browser, so a tool that
+            fetches <code>@(DocsBuild.Site)exgrid/clipboard</code> receives the page as it is before any script has
+            run, and that page holds no text. So each page is written a second time when the site is built, as a
+            Markdown file an agent can read, and <code>@PageAsText.Index</code> lists those files. An agent reads them
+            when it is told where they are. It does not look for them by itself.
+        </p>
+    </DocsSection>
+
+    <DocsSection Title="What the site publishes">
+        <MudSimpleTable Dense="true" Outlined="true" Class="docs-reference-table">
+            <thead>
+                <tr><th>File</th><th>What it holds</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><a href="@PageAsText.Index" target="_blank"><code>@PageAsText.Index</code></a></td>
+                    <td>
+                        Every page by product, each with a line on what it covers, and what to know before reading
+                        them. It is where an agent starts.
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>&lt;route&gt;.md</code></td>
+                    <td>
+                        One page: its route with <code>.md</code> added, so <code>/exgrid/clipboard</code> is
+                        <a href="@PageAsText.FileOf("exgrid/clipboard")" target="_blank"><code>exgrid/clipboard.md</code></a>,
+                        and the start page is <code>index.md</code>. Each page's rail links its own file as
+                        <em>This page as Markdown</em>.
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>reference/api/&lt;type&gt;.md</code></td>
+                    <td>
+                        One public type of the .NET packages: its parameters, events, properties and methods, each with
+                        its description. <a href="@PageAsText.FileOf(ApiSurface.Route)" target="_blank"><code>reference/api.md</code></a>
+                        links every one.
+                    </td>
+                </tr>
+                <tr>
+                    <td><a href="@PageAsText.Whole" target="_blank"><code>@PageAsText.Whole</code></a></td>
+                    <td>
+                        Every page <code>@PageAsText.Index</code> lists, in one file of a few megabytes. It is for a
+                        tool that indexes a documentation whole. It is larger than an agent can read at once.
+                    </td>
+                </tr>
+            </tbody>
+        </MudSimpleTable>
+        <ul>
+            <li>
+                <strong>A Markdown page is the page as this site draws it</strong>, written by the same components:
+                its prose, its tables and its API tables. Nothing is summarised or left out.
+            </li>
+            <li>
+                <strong>An Example is its code.</strong> Where a page runs an Example, its Markdown holds the file the
+                Example runs, whole, for Blazor and for React, and names the file that runs it under MudBlazor's,
+                Mantine's or MUI's Chrome.
+            </li>
+            <li>
+                <strong>The files describe the version this site describes</strong>, and each says which under its
+                title. That is the newest version published, a prerelease included. For an older version, the
+                <MudLink Href="release-notes">Release notes</MudLink> say what each version changed.
+            </li>
+            <li>
+                <strong>The TypeScript packages' surface is in the packages.</strong> The types an installed package
+                ships, <code>node_modules/@@ex-grid/*/dist/index.d.ts</code>, carry every option with its description,
+                at exactly the version the project has. Tell the agent to read them before it writes an option's name.
+            </li>
+        </ul>
+    </DocsSection>
+
+    <DocsSection Title="Point your agent at it">
+        <p>
+            Put a few lines in the file your agent reads at the start of each task: <code>AGENTS.md</code>,
+            <code>CLAUDE.md</code>, <code>.cursor/rules</code>, <code>.github/copilot-instructions.md</code>, or
+            whatever your tool reads. Name the packages and the version your project has installed, since the agent
+            cannot check a page against a version it does not know.
+        </p>
+        <pre class="docs-code"><code>## ExGrid
+
+This project uses ExGrid: @@ex-grid/react 0.4.0 (replace with your packages and version).
+
+- Before writing or changing code that uses ExGrid, ExSheet, ExPivot, ExChart or ExBoard, read
+  @(DocsBuild.Site)@(PageAsText.Index) and the pages it lists for the feature at hand.
+  They are Markdown. The site's own pages return no text to a fetch.
+- The documentation describes the newest version. Check the Release notes,
+  @(DocsBuild.Site)@(PageAsText.FileOf("release-notes")), before relying on something
+  the installed version may not have.
+- Never take an option's name from another grid library. If the documentation or the package's
+  own types do not show it, it does not exist: say so instead of writing it.
+- The grid holds no rows and does not sort, filter, group or write them. The application does,
+  through the source it hands the grid.
+- A refusal is a result: a copy refused as too large, a paste refused for its shape, a value
+  shown as ####. Do not write code that works around one.</code></pre>
+        <p>
+            In a chat, give the agent the page itself: the address of the page you are reading, with
+            <code>.md</code> added. Asking it to "use ExGrid" with no page leaves it to its training.
+        </p>
+    </DocsSection>
+
+    <DocsSection Title="What an agent gets wrong without it">
+        <p>
+            These are the places where ExGrid differs on purpose from what a model has seen in other grids. Each is a
+            decision, explained on the page it links.
+        </p>
+        <ul>
+            <li>
+                <strong>The grid holds no rows.</strong> It paints the rows a source gives it and asks that source to
+                sort, filter and find. The row list and the per-column sort and filter switches other grids take do
+                not exist here: <code>GridSource.From</code> (<code>GridSource.from</code> in TypeScript) answers for a
+                list in memory, and a source of your own answers for a server.
+                See <MudLink Href="exgrid/data">Data sources</MudLink> and
+                <MudLink Href="exgrid/sorting-filtering">Sorting, filtering and find</MudLink>.
+            </li>
+            <li>
+                <strong>An edit is reported, never applied.</strong> The grid runs the Cell Editor and tells the
+                application what the user committed. The application applies it by handing back a new row. A row is
+                replaced, not changed in place: the grid compares identities, so a row rewritten in place is not
+                painted again. See <MudLink Href="exgrid/editing">Editing</MudLink>.
+            </li>
+            <li>
+                <strong>A copy or a paste that cannot be done whole is not done at all.</strong> A copy past the cell
+                cap copies nothing and leaves the clipboard as it was. A paste whose shape does not fit the selection
+                is refused whole, and never spills past it. Both say so, and <code>OnRefused</code> (<code>onRefused</code>) carries the reason.
+                Code that cuts the range down and tries again produces the short total the refusal exists to prevent.
+                See <MudLink Href="exgrid/clipboard">Clipboard</MudLink>.
+            </li>
+            <li>
+                <strong><code>####</code> is the grid working.</strong> A number or a date too wide for its column is
+                painted as hashes, as Excel paints it, because a cut-off amount reads as a smaller amount. The remedy
+                is a wider column or a shorter format, never a stylesheet rule that clips the text.
+                See <MudLink Href="exgrid/columns">Columns</MudLink>.
+            </li>
+            <li>
+                <strong>A selection is positions, and is dropped when the order changes.</strong> After a sort, a
+                filter or an inserted row the same positions would name other rows, so the grid clears the selection.
+                Code that reads the selection after changing the order reads nothing.
+                See <MudLink Href="exgrid/selection">Selection and keyboard</MudLink>.
+            </li>
+            <li>
+                <strong>Sizes are parameters, colours are CSS.</strong> The row height and the header height are the
+                grid's parameters and a width is its column's, because the virtualisation, the selection and the
+                editor's position are computed from them. A height set in a stylesheet paints rows the arithmetic no
+                longer matches. Colours are CSS custom properties, the Visual Tokens.
+                See <MudLink Href="exgrid/appearance">Appearance</MudLink>.
+            </li>
+            <li>
+                <strong>A test waits for the Settled Mark, not for a time.</strong> The grid's root carries
+                <code>data-ex-settled</code> once it has finished with every input it was given. A script reads the
+                grid then. A fixed wait passes on one machine and fails on the next.
+                See <MudLink Href="exgrid/selection#driving-the-grid-from-a-script">Driving the grid from a script</MudLink>.
+            </li>
+            <li>
+                <strong>Every package of the family is installed at one version.</strong> A Wrapper depends on
+                exactly its own version of the product it wraps, and a product on exactly its own version of the grid.
+                See <MudLink Href="getting-started/packages">Packages</MudLink>.
+            </li>
+        </ul>
+        <p>
+            The reasons behind all of these are on the <MudLink Href="design">Design</MudLink> page, and the words the pages use
+            on purpose, such as Focus, Extent, Consumer and Chrome, are defined in the repository's
+            <MudLink Href="@DocsBuild.BlobUrl("CONTEXT.md")" Target="_blank">glossary</MudLink>.
+        </p>
+    </DocsSection>
+</DocsPage>

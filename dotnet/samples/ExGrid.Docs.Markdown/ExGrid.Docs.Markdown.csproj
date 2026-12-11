@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Writes the Docs Site as text (ADR-0110): every page as a Markdown file beside its route, llms.txt
+         and llms-full.txt, into a folder of the site's files. It draws the pages with the site's own
+         components, outside a browser, so it references the site and nothing references it. Not shipped,
+         like every project under samples/. docs.yml runs it on the published site. -->
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>ExGrid.Docs.Markdown</RootNamespace>
+    <!-- No native apphost, for the reason in dotnet/tests/Directory.Build.targets: it is run as a dll. -->
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Reads the HTML the pages draw. The only package here the site does not already bring. -->
+    <PackageReference Include="AngleSharp" Version="1.11.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ExGrid.Docs\ExGrid.Docs.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ExGrid.Docs.Markdown.Tests" />
+  </ItemGroup>
+
+</Project>

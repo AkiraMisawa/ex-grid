@@ -8,7 +8,8 @@
    static files, and shows its code; one without says so where it would run, and neither the Blazor
    component nor its code is shown. A React Example written for the Wrappers too, Mantine's and MUI's
    beside it (ADR-0390 section 8), runs the one the site's Chrome choice names; where a product has no
-   Wrapper of that design system yet, the built-in Chrome runs and the toolbar says so. *@
+   Wrapper of that design system yet, the built-in Chrome runs and the toolbar says so. Written as text
+   (PageAsText), an Example runs nothing and shows its code under both frameworks. *@
 <div class="docs-example">
     @if (Title is not null)
     {
@@ -18,67 +19,99 @@
     {
         <div class="docs-example-text">@ChildContent</div>
     }
-    <MudPaper Outlined="true" Class="docs-example-frame">
-        @if (State.Framework == DocsFramework.React && CurrentReact is { } react)
-        {
-            @* The frame sets its own height to the Example's, from inside (the frame's page, main.tsx): the site
-               renders no height of its own, so a render never takes it back. *@
-            <iframe class="docs-example-react" src="@FrameAddress(react)" title="@($"{Title ?? react.Name}, running under React")"></iframe>
-            <MudToolBar Dense="true" Class="docs-example-toolbar">
-                @if (_reactWrappers)
+    @if (AsText is not null)
+    {
+        @* Written as text (ADR-0110): nothing runs, so the code is the Example. Blazor's under the built-in
+           Chrome and React's, whole, and where a Wrapper's file is. *@
+        <div class="docs-example-code">
+            <p>In Blazor, under the built-in Chrome:</p>
+            <CodeView Sources="@([ExampleSources.For(Builtin), .. Files.Select(ExampleSources.Get)])" />
+            @if (Mud is not null)
+            {
+                <p>The same Example under MudBlazor's Chrome is <a href="@FileUrl(ExampleSources.For(Mud))">@ExampleSources.For(Mud).FileName</a>.</p>
+            }
+            @if (_react is not null)
+            {
+                <p>In React, under the built-in Chrome:</p>
+                <CodeView Sources="_react.Sources" />
+                @foreach (var chrome in (ReactChrome[])[ReactChrome.Mantine, ReactChrome.Mui])
                 {
-                    <ChromeSwitch />
-                    @if (ReactRunsUnder != State.ReactChrome)
+                    @if (ExampleSources.ReactFor(Builtin, chrome) is { } wrapped)
                     {
-                        <MudText Typo="Typo.caption" Class="docs-muted docs-example-unwrapped">No @State.ReactChrome.DisplayName() Wrapper for this product yet: the built-in Chrome runs</MudText>
+                        <p>The same Example under @(chrome.DisplayName())'s Chrome is <a href="@FileUrl(wrapped.Sources[0])">@wrapped.Sources[0].FileName</a>.</p>
                     }
                 }
-                else
-                {
-                    <MudText Typo="Typo.caption" Class="docs-muted">Built-in Chrome only</MudText>
-                }
-                <MudSpacer />
-                <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Code"
-                           OnClick="@(() => _showCode = !_showCode)" aria-expanded="@(_showCode ? "true" : "false")">
-                    @(_showCode ? "Hide code" : "Show code")
-                </MudButton>
-            </MudToolBar>
-            @if (_showCode)
-            {
-                <CodeView Sources="react.Sources" />
             }
-        }
-        else if (State.Framework == DocsFramework.React)
-        {
-            <NotInReact Product="@_product" Example="true" />
-        }
-        else
-        {
-            <div class="@($"docs-example-live {(_mud ? "docs-example-mud" : "docs-example-builtin")}")">
-                @* Keyed by the type, so switching the Chrome mounts the other Example fresh. *@
-                <DynamicComponent @key="Current" Type="Current" />
-            </div>
-            <MudToolBar Dense="true" Class="docs-example-toolbar">
-                @if (Mud is not null)
-                {
-                    <ChromeSwitch />
-                }
-                else
-                {
-                    <MudText Typo="Typo.caption" Class="docs-muted">Built-in Chrome only</MudText>
-                }
-                <MudSpacer />
-                <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Code"
-                           OnClick="@(() => _showCode = !_showCode)" aria-expanded="@(_showCode ? "true" : "false")">
-                    @(_showCode ? "Hide code" : "Show code")
-                </MudButton>
-            </MudToolBar>
-            @if (_showCode)
+            else
             {
-                <CodeView Sources="Sources" />
+                <NotInReact Product="@_product" Example="true" />
             }
-        }
-    </MudPaper>
+        </div>
+    }
+    else
+    {
+        <MudPaper Outlined="true" Class="docs-example-frame">
+            @if (State.Framework == DocsFramework.React && CurrentReact is { } react)
+            {
+                @* The frame sets its own height to the Example's, from inside (the frame's page, main.tsx): the site
+                   renders no height of its own, so a render never takes it back. *@
+                <iframe class="docs-example-react" src="@FrameAddress(react)" title="@($"{Title ?? react.Name}, running under React")"></iframe>
+                <MudToolBar Dense="true" Class="docs-example-toolbar">
+                    @if (_reactWrappers)
+                    {
+                        <ChromeSwitch />
+                        @if (ReactRunsUnder != State.ReactChrome)
+                        {
+                            <MudText Typo="Typo.caption" Class="docs-muted docs-example-unwrapped">No @State.ReactChrome.DisplayName() Wrapper for this product yet: the built-in Chrome runs</MudText>
+                        }
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.caption" Class="docs-muted">Built-in Chrome only</MudText>
+                    }
+                    <MudSpacer />
+                    <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Code"
+                               OnClick="@(() => _showCode = !_showCode)" aria-expanded="@(_showCode ? "true" : "false")">
+                        @(_showCode ? "Hide code" : "Show code")
+                    </MudButton>
+                </MudToolBar>
+                @if (_showCode)
+                {
+                    <CodeView Sources="react.Sources" />
+                }
+            }
+            else if (State.Framework == DocsFramework.React)
+            {
+                <NotInReact Product="@_product" Example="true" />
+            }
+            else
+            {
+                <div class="@($"docs-example-live {(_mud ? "docs-example-mud" : "docs-example-builtin")}")">
+                    @* Keyed by the type, so switching the Chrome mounts the other Example fresh. *@
+                    <DynamicComponent @key="Current" Type="Current" />
+                </div>
+                <MudToolBar Dense="true" Class="docs-example-toolbar">
+                    @if (Mud is not null)
+                    {
+                        <ChromeSwitch />
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.caption" Class="docs-muted">Built-in Chrome only</MudText>
+                    }
+                    <MudSpacer />
+                    <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Code"
+                               OnClick="@(() => _showCode = !_showCode)" aria-expanded="@(_showCode ? "true" : "false")">
+                        @(_showCode ? "Hide code" : "Show code")
+                    </MudButton>
+                </MudToolBar>
+                @if (_showCode)
+                {
+                    <CodeView Sources="Sources" />
+                }
+            }
+        </MudPaper>
+    }
 </div>
 
 @code {
@@ -101,6 +134,9 @@
     /// <summary>Whether the code is shown before the reader asks.</summary>
     [Parameter] public bool CodeOpen { get; set; }
 
+    /// <summary>Set while the page is written as text (ADR-0110): the Example then shows its code and runs nothing.</summary>
+    [CascadingParameter] public PageAsText? AsText { get; set; }
+
     private bool _showCode;
     private bool _mud;
     private string _product = "";
@@ -114,6 +150,9 @@
     private ReactChrome ReactRunsUnder => _reactWrappers && ExampleSources.ReactFor(Builtin, State.ReactChrome) is not null ? State.ReactChrome : ReactChrome.Builtin;
 
     private ReactExample? CurrentReact => ExampleSources.ReactFor(Builtin, ReactRunsUnder);
+
+    // An Example's file in the repository, at the tag or the commit the site was built from.
+    private static string FileUrl(ExampleSource source) => DocsBuild.BlobUrl("dotnet/samples/ExGrid.Docs/" + source.Path);
 
     private IReadOnlyList<ExampleSource> Sources =>
         [ExampleSources.For(Current), .. Files.Select(ExampleSources.Get)];

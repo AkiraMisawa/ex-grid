@@ -10,6 +10,10 @@ and a Roadmap ([ADR-0191](./0191-the-roadmap-is-read-from-the-tickets-and-the-ad
 an Example's code shown whole; and how the site is published. Each passage that changed says so
 where it changed.)*
 
+*(Added to on 2026-12-11, asked for by the user from the research of 2026-12-10 into what to develop
+next: the site's pages are also published as text, for a reader that runs no script. The passage is
+"The pages as text".)*
+
 A Consumer learns ExGrid today from three places, none of them made for it:
 
 - **The README** says what the products are and gives one snippet.
@@ -130,6 +134,61 @@ changed in each version, what is coming, the whole API, and a search. The frame 
   keys.
 - **A navigation entry appears only with a page behind it.** A planned page is not listed early; an
   entry with nothing behind it would be quietly wrong.
+
+### The pages as text *(added 2026-12-11)*
+
+A WebAssembly site has no text until its script has run. Measured on 2026-12-11, from outside a
+browser: the published start page's body is "Loading…", and a deep link such as `/exgrid` answers 404
+with the same body, because `docs.yml` makes `404.html` a copy of the application. A coding agent that
+fetches a page, a crawler and a reader without JavaScript all receive nothing. The research of
+2026-12-10 found that the libraries a Consumer compares this one with (AG Grid, MUI, Mantine) publish
+their documentation as Markdown with an `llms.txt` that lists it, and that the measured reader of such
+files is the coding agent a developer has pointed at them.
+
+- **Every page the navigation lists is also published as a Markdown file**, at its route with `.md`
+  added: `exgrid/clipboard.md` for `/exgrid/clipboard`, and `index.md` for the start page. Each public
+  type's API table, which the API reference opens on a press, is a file of its own,
+  `reference/api/<type>.md`, which the API reference's text links. The Showcases and the figure pages
+  have no text and no file.
+- **`llms.txt` lists the pages**, in the shape llmstxt.org gives: what the family is, what a reader
+  needs to know before it follows a link (the packages' names, that the text describes one version,
+  how a page's address is formed), then the navigation's groups, each page with its lead.
+  **`llms-full.txt`** holds every listed page in one file, for a tool that indexes a documentation
+  whole.
+- **The text is drawn, never translated.** Each page is drawn by the components that draw it in a
+  browser, outside one (`HtmlRenderer`, which runs no script and no `OnAfterRender`), and what it drew
+  is written as Markdown. A reference page needs no second writer, an API table is the table the site
+  shows, and the text cannot say something the page does not. A value `PageAsText` cascades while a
+  page is drawn this way, and the few parts a reader of text could not use draw themselves otherwise
+  under it.
+- **In text, an Example is its code.** Nothing runs, so where a page runs an Example its text holds
+  the file the Example runs, whole, under Blazor and under React with the built-in Chrome, and names
+  the file that runs it under each Wrapper. A file several Examples of a page read is written whole
+  once and named after that.
+- **What cannot be said refuses the page** (principle 1). A control, an element the writer has no
+  words for, and a link to an address that is no page of the site each fail the writer with the page's
+  name. Nothing is written with a hole where a part stood. What only a screen can use, such as the
+  rail, "previous" and "next" and a filter's chips, carries the class `docs-screen-only` and is left
+  out. A test writes the whole site on every push, so a page that cannot be written fails the push
+  that made it and is not first found by a release's publish.
+- **A link in the text is a whole address**, under the address the site is published at
+  (`DocsBuild.Site`): a file read alone has no base. A link to a page of text names its `.md` file; a
+  link to a Showcase names the Showcase.
+- **The text states what the site states**: the version, or the branch and its commit, under each
+  page's title and in `llms.txt`, from the same three inputs the site's build reads.
+- **A tool writes it, `samples/ExGrid.Docs.Markdown`, run on the published files.** It references the
+  site, as a Consumer of its components, and nothing references it; `docs.yml` runs it after the
+  publish. It is not a step of the site's own build, because it needs the site's compiled assembly and
+  would make the build of one project wait on itself. A local run of the site has the files once the
+  tool has been run on the site's `wwwroot`, where they are ignored by git.
+- **The site says where the text is**, since a reader does not look for it unasked: each page's rail
+  links "This page as Markdown", the footer links `llms.txt`, the page "Using ExGrid with AI tools"
+  says what is published and how a project points its agent at it, and the application's own page says
+  it in the one place a fetch does receive, beside "Loading…".
+
+Not decided here: an MCP server and agent skills over the same text (the user chose on 2026-12-11 that
+an MCP server ships both on npm and on nuget.org, which a record of its own will decide), and a deep
+link that answers 200 with the page's text in it.
 
 ### An Example shows the code it runs
 
@@ -287,6 +346,15 @@ above; the theme and the Chrome still are not.)*
   text first, and neither library tokenises Razor better than a tokenizer of our own would.
 - **A site per product.** The products share a grid, a Chrome and data. One navigation lets a
   reader of ExPivot find the ExGrid page about selection, which is the same selection.
+- *(Added 2026-12-11.)* **The pages' text translated from their source**, each `.razor` read by the
+  generator and written as Markdown. A reference page draws what it shows from data, so each would
+  need a second writer, and the two would drift apart.
+- *(Added 2026-12-11.)* **The pages drawn in a headless browser when the site is published**, and their
+  DOM written as text. It puts a browser, and the timing of an application starting in it, into the
+  last job of a release. The components draw the same HTML without one in a few seconds.
+- *(Added 2026-12-11.)* **A writer that leaves out what it does not know.** A page with a part
+  missing reads as a whole page. The writer refuses instead, and the page says how the part is drawn
+  as text.
 
 ## Consequences
 
@@ -298,6 +366,9 @@ above; the theme and the Chrome still are not.)*
 - **The README links to the site.** The package readmes stay as they are: they go to nuget.org
   and must stand alone.
 - **`CONTEXT.md` gains Docs Site, Example and Showcase.**
+- *(Added 2026-12-11.)* **`samples/` gains `ExGrid.Docs.Markdown`** and `tests/` its test project,
+  both in `ExGrid.slnx`. `docs.yml` gains the step that runs it. The site's project opens its internals
+  to it, and takes no dependency for it: the HTML parser is the tool's.
 - *(Added 2026-10-11.)* **The generator grows**: the site map, the Release Notes and the Roadmap are
   parsed at build time, each by a small hand-written parser with errors that name the file and the line,
   pinned by a test project of its own. The release workflow gains the job that publishes the site, and

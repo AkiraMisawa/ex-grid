@@ -26,11 +26,26 @@ body { font-family: Roboto, Helvetica, Arial, sans-serif; }
 
 .docs-loading {
     display: grid;
-    place-items: center;
+    place-content: center;
+    justify-items: center;
+    gap: 12px;
     height: 100vh;
+    padding: 0 24px;
     font: 500 14px Roboto, sans-serif;
     color: #5f6670;
 }
+.docs-loading p { margin: 0; }
+/* Where the pages are as Markdown, for a reader that runs no script (ADR-0110). Shown once the site has
+   been loading for a while, so that a start in the usual time shows "Loading…" alone, as it did. */
+.docs-loading-text {
+    max-width: 520px;
+    font-weight: 400;
+    text-align: center;
+    visibility: hidden;
+    animation: docs-loading-text 0s linear 4s forwards;
+}
+.docs-loading-text a { color: inherit; text-decoration: underline; }
+@keyframes docs-loading-text { to { visibility: visible; } }
 
 /* A grid's moves bring the cell they reach into the window at the nearest edge (ADR-0204): the dense
    app bar stands over the top of the window, so the browser is told how much it covers, its border
