@@ -1,0 +1,25 @@
+{
+  "name": "ex-grid-app",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@ex-grid/core": "0.0.0-dev",
+    "@ex-grid/react": "0.0.0-dev",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "temporal-polyfill": "1.0.5"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "7.0.2",
+    "vite": "8.3.5"
+  }
+}

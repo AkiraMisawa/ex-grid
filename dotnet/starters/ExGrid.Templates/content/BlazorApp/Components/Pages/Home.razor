@@ -1,0 +1,48 @@
+@page "/"
+@using ExGridApp.Data
+
+<PageTitle>Trades</PageTitle>
+
+@*#if (UseMudBlazor)*@
+<MudText Typo="Typo.h5" HtmlTag="h1">Trades</MudText>
+<MudText Class="my-4">
+    Click a cell and move with the arrow keys, drag or Shift+arrow to select, Ctrl+C to copy, and open a
+    column's ▾ to sort and filter.
+</MudText>
+
+@* The grid on MudBlazor's paper, which follows the theme, and its menus, panels and editor drawn by the Wrapper's
+   Chrome with MudBlazor's controls. What the grid does is the same under either. *@
+<MudExGridPaper Elevation="0" Outlined="true" Hover="true" Striped="true">
+    <ExGrid TRow="Trade" Source="_source" Columns="_columns" Chrome="_chrome"
+            ViewportHeight="480" ViewportWidth="ViewportSize.Stretch" />
+</MudExGridPaper>
+@*#else*@
+<h1>Trades</h1>
+<p>
+    Click a cell and move with the arrow keys, drag or Shift+arrow to select, Ctrl+C to copy, and open a
+    column's ▾ to sort and filter.
+</p>
+
+<ExGrid TRow="Trade" Source="_source" Columns="_columns" ViewportHeight="480" ViewportWidth="ViewportSize.Stretch" />
+@*#endif*@
+
+@code {
+    @*#if (UseMudBlazor)*@
+    private static readonly MudGridChrome _chrome = new();
+
+    @*#endif*@
+    // Kept in fields: a new source or column list on every render would render every row again.
+    private readonly InMemoryGridSource<Trade> _source = GridSource.From(Trade.Sample());
+
+    private readonly GridColumn<Trade>[] _columns =
+    [
+        new("Id", ColumnType.Number, t => t.Id),
+        new("Book", ColumnType.Text, t => t.Book),
+        new("Trader", ColumnType.Text, t => t.Trader),
+        new("Instrument", ColumnType.Text, t => t.Instrument),
+        new("Notional", ColumnType.Number, t => t.Notional, format: v => ((decimal)v).ToString("N0")),
+        new("Price", ColumnType.Number, t => t.Price),
+        new("TradeDate", ColumnType.Date, t => t.TradeDate, header: "Trade date", dateType: DateType.DateOnly),
+        new("Confirmed", ColumnType.Boolean, t => t.Confirmed),
+    ];
+}

@@ -25,6 +25,24 @@
         </ul>
     </DocsSection>
 
+    <DocsSection Title="Start from a Starter">
+        <p>
+            <code>@@ex-grid/create</code> writes a Vite application for React and TypeScript with a grid on its first page,
+            set up as the rest of this page says: the packages at the Starter's own version, the stylesheets imported
+            once, the build's CSS target, and a source and columns made outside the component. Under
+            <code>--chrome mantine</code> or <code>mui</code> it adds that Wrapper and sets the design system up around the
+            page, MUI's theme with the CSS variables the Wrapper reads.
+        </p>
+        <CodeBlock Path="Examples/Setup/starter-react.sh" />
+        <p>
+            The Starter asks nothing and installs nothing: the same line writes the same files for a person, a script or
+            an agent. <code>@@latest</code> takes the latest version without a suffix, and <code>@@next</code> the newest
+            prerelease. The application takes the family at exactly the Starter's version, and React, Vite and the design
+            system at the versions the family was built with, and is built and opened in a browser from the very package
+            before each version is published. To add the family to an application you already have, read on.
+        </p>
+    </DocsSection>
+
     <DocsSection Title="Install">
         <p>
             The family is published to npm under <code>@@ex-grid</code>, at the same version as its NuGet packages. Each
@@ -50,6 +68,13 @@
             module that starts the application:
         </p>
         <CodeBlock Path="Examples/Setup/stylesheets.ts" />
+        <p>
+            Build with a CSS target that keeps them as written. Their default colours are <code>light-dark()</code> pairs,
+            which Chrome and Edge read from version 123; Vite's default target is older, and rewrites each pair into
+            variables that only an ancestor with a light or dark <code>color-scheme</code> sets, so under the page's own
+            scheme the colours would resolve to nothing:
+        </p>
+        <CodeBlock Path="Examples/Setup/vite-config.ts" />
         <p>
             A grid that reads a stylesheet of another version than its script's says so, <b>"This page holds another
             version's stylesheet. Reload the page."</b>, as under Blazor

@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "AkiraMisawa",
+  "classifications": ["Web", "Blazor", "ExGrid"],
+  "identity": "ExGrid.Templates.BlazorApp",
+  "name": "ExGrid Blazor Web App",
+  "description": "A Blazor Web App, interactive on the server, with an ExGrid on its first page, on the version of the family this template was packed with.",
+  "shortName": "exgrid",
+  "sourceName": "ExGridApp",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "symbols": {
+    "chrome": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "builtin",
+      "description": "What draws the grid's menus, panels and editor.",
+      "choices": [
+        {
+          "choice": "builtin",
+          "description": "The grid's own Chrome, with no design system."
+        },
+        {
+          "choice": "mudblazor",
+          "description": "MudBlazor's controls, through ExGrid.MudBlazor, with MudBlazor set up around the page."
+        }
+      ]
+    },
+    "UseMudBlazor": {
+      "type": "computed",
+      "value": "(chrome == \"mudblazor\")"
+    },
+    "FamilyVersion": {
+      "type": "generated",
+      "generator": "constant",
+      "parameters": {
+        "value": "0.0.0-dev"
+      },
+      "replaces": "0.0.0-family"
+    }
+  },
+  "primaryOutputs": [
+    {
+      "path": "ExGridApp.csproj"
+    }
+  ]
+}
