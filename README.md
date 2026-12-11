@@ -278,9 +278,9 @@ depends on exactly the versions of the others it was built with, so upgrade them
 npm install @ex-grid/core@next @ex-grid/react@next react react-dom
 ```
 
-A prerelease is published under npm's `next` tag, so take one by `@next` or by its version. Until the first version
-without a suffix is out, npm's `latest` names the first prerelease, as npm does for any package's first version, so
-a bare `npm install` takes an old beta. React 19 is a peer dependency. Import the grid's stylesheet once, in the module that starts the application, and hand the grid a
+`@next` takes the newest prerelease, which is what this page describes: a beta or a release candidate is published
+under npm's `next` tag. Without it, `npm install @ex-grid/core @ex-grid/react` takes the latest version without a
+suffix, the one that was signed off. React 19 is a peer dependency. Import the grid's stylesheet once, in the module that starts the application, and hand the grid a
 source and its columns, made once outside the component:
 
 ```tsx
@@ -444,8 +444,15 @@ Every decision is recorded with its reasons in [`docs/adr/`](docs/adr/), and the
 was signed off against the [Definition of Done](docs/definition-of-done.md); each version after it
 ships first as betas, `x.y.z-beta.N`, and release candidates, `x.y.z-rc.N`, whose API may change from
 one to the next, and its stable version waits for its own sign-off. Being 0.x, a stable version
-promises the sign-off, not a frozen API. What remains is in
-[`docs/implementation-status.md`](docs/implementation-status.md).
+promises the sign-off, not a frozen API. What each version changed is in its
+[Release notes](https://akiramisawa.github.io/ex-grid/release-notes), and what is decided next, left for later
+or not planned is on the [Roadmap](https://akiramisawa.github.io/ex-grid/roadmap).
+
+## Questions, bugs and security
+
+A bug or a request goes to [an issue](https://github.com/AkiraMisawa/ex-grid/issues/new/choose), whose form asks
+for what makes it quick to answer. A vulnerability is reported privately: [SECURITY.md](SECURITY.md) says how, and
+which versions take a fix.
 
 ## Contributing
 

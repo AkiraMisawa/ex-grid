@@ -1,5 +1,13 @@
 # Implementation status
 
+> **A historical record.** This snapshot was taken while the first Blazor versions were built, and was
+> last extended in October 2026. It describes the C# core, which the family's move to TypeScript
+> ([ADR-0370](adr/0370-the-whole-family-moves-to-typescript-and-blazor-only-adapts-it.md)) has since
+> replaced, and it knows nothing of React, ExChart or ExBoard. For what is finished, read the
+> [Definition of Done](definition-of-done.md) and each version's Release Notes under
+> [`docs/releases/`](releases/); for what is decided next, the Docs Site's
+> [Roadmap](https://akiramisawa.github.io/ex-grid/roadmap).
+
 **A snapshot, not a contract.** `docs/definition-of-done.md` says what finished means; this says
 how far along it is. Taken on **2026-09-01** (end of the core-completion run), branch
 `dev/claude-code`, with:
