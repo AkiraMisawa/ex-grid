@@ -62,7 +62,7 @@ target defaults to, C# 14 on `net10.0`, and the same source builds under both. C
 BL0016 (a JS interop call must sit in a try/catch) is not applied to the `net11.0` build: the family lets a
 Consumer's call throw what the browser or the circuit said and guards only what a closing circuit may fail, which
 is the spine's first rule, and sixteen sites say so. It is a decision to revisit with the first .NET 11 host's
-circuit logs. What stays on `net10.0`: the samples, the tools and layer 3's hosts, which take the packages'
+circuit logs. What stays on `net10.0`: the samples, the tools (`ExGrid.Mcp` among them, a program that rolls forward to the newest runtime, with its tests on both) and layer 3's hosts, which take the packages'
 `net10.0` build, so a browser does not yet exercise `lib/net11.0`; that is a gap of this decision, not an
 oversight. The user's answer to it, 2026-12-11: the samples stay on the LTS .NET, which is 10 until 12 takes
 over, rather than follow every release. A target leaves when its .NET leaves support, and one is added with its CI, as ADR-0560 section 4 says.)*
