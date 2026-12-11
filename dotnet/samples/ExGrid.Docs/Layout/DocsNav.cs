@@ -163,6 +163,7 @@ public static class DocsNav
             new("Roadmap", "roadmap"),
             new("Decision records", "docs/adr/", DocsLinkKind.Repository),
             new("Contributing", "CONTRIBUTING.md", DocsLinkKind.Repository),
+            new("Ask a question", DocsBuild.Repository + "/discussions", DocsLinkKind.External),
             new("Report a problem", DocsBuild.Repository + "/issues/new/choose", DocsLinkKind.External),
             new("Security", "SECURITY.md", DocsLinkKind.Repository),
             new("Licence", "LICENSE", DocsLinkKind.Repository),

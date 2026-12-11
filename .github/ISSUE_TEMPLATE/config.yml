@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Ask a question
+    url: https://github.com/AkiraMisawa/ex-grid/discussions/new/choose
+    about: How to do something with the family, or why it behaves as it does. Questions go to Discussions, where the answer stays findable.
   - name: Documentation and live examples
     url: https://akiramisawa.github.io/ex-grid/
     about: Every feature with an Example that runs, under React and under Blazor.

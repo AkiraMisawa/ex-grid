@@ -194,5 +194,6 @@ A change of behaviour that no ADR covers starts as an issue, not as code: the de
 first, in writing.
 
 Found a bug, or want something the family does not do?
-[Open an issue](https://github.com/AkiraMisawa/ex-grid/issues/new/choose). A vulnerability is
+[Open an issue](https://github.com/AkiraMisawa/ex-grid/issues/new/choose). A question goes to
+[Discussions](https://github.com/AkiraMisawa/ex-grid/discussions). A vulnerability is
 reported privately, as [SECURITY.md](SECURITY.md) says.

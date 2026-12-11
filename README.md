@@ -450,8 +450,10 @@ or not planned is on the [Roadmap](https://akiramisawa.github.io/ex-grid/roadmap
 
 ## Questions, bugs and security
 
-A bug or a request goes to [an issue](https://github.com/AkiraMisawa/ex-grid/issues/new/choose), whose form asks
-for what makes it quick to answer. A vulnerability is reported privately: [SECURITY.md](SECURITY.md) says how, and
+A question, how to do something or why the family behaves as it does, goes to
+[Discussions](https://github.com/AkiraMisawa/ex-grid/discussions). A bug or a request goes to
+[an issue](https://github.com/AkiraMisawa/ex-grid/issues/new/choose), whose form asks for what makes it quick to
+answer. A vulnerability is reported privately: [SECURITY.md](SECURITY.md) says how, and
 which versions take a fix.
 
 ## Contributing
