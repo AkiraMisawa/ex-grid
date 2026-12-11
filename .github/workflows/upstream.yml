@@ -185,12 +185,18 @@ jobs:
       # What each test ran on, read back from what was built, never assumed: its framework and its ASP.NET
       # Core. A project that takes ASP.NET Core as a framework runs the installed runtime's, whatever packages
       # its references name beside it (ExGrid's floor among them), so there the runtime is what is read. Any
-      # other project runs the packages it restored, so there each one is read.
+      # other project runs the packages it restored, so there each one is read. Only a test's own configuration is
+      # read: its folder also holds those of the programs it references, which say what they would run on alone.
       - name: Every test ran on the trial's .NET, with its ASP.NET Core
         if: ${{ !cancelled() }}
         working-directory: dotnet
         run: |
-          configs=$(find tests -path "*/bin/Debug/*" -name '*.runtimeconfig.json' -not -path '*/ref/*')
+          configs=$(for project in tests/*/*.csproj; do
+            built="$(dirname "${project}")/bin/Debug"
+            test -d "${built}" || continue
+            name=$(sed -n 's:.*<AssemblyName>\(.*\)</AssemblyName>.*:\1:p' "${project}")
+            find "${built}" -name "${name:-$(basename "${project}" .csproj)}.runtimeconfig.json" -not -path '*/ref/*'
+          done)
           test -n "${configs}" || { echo "::error::No test was built"; exit 1; }
           shared=0
           for config in ${configs}; do
@@ -208,7 +214,7 @@ jobs:
             installed=$(dotnet --list-runtimes | awk -v major="${FRAMEWORK#net}" '$1 == "Microsoft.AspNetCore.App" && index($2, major) == 1 { print $2 }')
             test "${installed}" = "${RUNTIME}" || { echo "::error::The ASP.NET Core runtime a ${FRAMEWORK} test loads is '${installed}', not ${RUNTIME}"; exit 1; }
           fi
-          echo "$(echo "${configs}" | wc -l) built tests and the hosts they load, on ${FRAMEWORK} with ASP.NET Core ${RUNTIME} (${shared} of them take it from the runtime itself)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "$(echo "${configs}" | wc -l) test projects on ${FRAMEWORK} with ASP.NET Core ${RUNTIME} (${shared} of them take it from the runtime itself)" | tee -a "$GITHUB_STEP_SUMMARY"
 
   dotnet-browser:
     name: .NET ${{ matrix.trial.channel }}, layer 3 against ${{ matrix.hosting }}, shard ${{ matrix.shard }}/2 (Linux, headed)

@@ -100,9 +100,9 @@ and pass.
 **The .NET trials** (`tools/scripts/dotnet-trial.mjs`). Every .NET above `global.json`'s that Microsoft
 supports or previews, read from its release metadata: .NET 11 today, and .NET 12's previews when they
 start. The packages stay `net10.0`, which is the claim under trial. The tests and the hosts move to that
-.NET's target framework and its ASP.NET Core, as a Consumer's application on it resolves them; a component
-test's Blazor is held to it as well, since bUnit would otherwise bring the one its own build was made
-against. Layers 1 and 2, then layer 3's Blazor specs on both Blazor hosts, on Chrome. A newer SDK's new
+.NET's target framework and its ASP.NET Core, as a Consumer's application on it resolves them; a test
+that loads Blazor from packages has it held there as well, since bUnit would otherwise bring the one its
+own build was made against and ExGrid its floor. Layers 1 and 2, then layer 3's Blazor specs on both Blazor hosts, on Chrome. A newer SDK's new
 warnings do not fail a trial: they are about this repository's code, not about the packages on that .NET.
 
 **A trial there is nothing to try for is not run**, and the plan says why: a family whose newest is the

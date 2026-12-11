@@ -8,7 +8,7 @@
 //         SDK and runtime, and the target framework its applications name
 //     node tools/scripts/dotnet-trial.mjs apply 11.0.101 11.0.1
 //         global.json moved to that SDK; every project under dotnet/tests and dotnet/samples moved to that runtime's
-//         target framework, its ASP.NET Core packages to that version, and a component test's Blazor to it too
+//         target framework, its ASP.NET Core packages to that version, and the Blazor a test loads from packages to it too
 //
 // dotnet/src is never touched. What the release metadata or a project file does not say, or says in a form this does
 // not read, refuses the run.
@@ -20,7 +20,8 @@ const workspace = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 const RELEASES = 'https://builds.dotnet.microsoft.com/dotnet/release-metadata/releases-index.json';
 const NUGET = 'https://api.nuget.org/v3-flatcontainer';
 /** The Blazor packages bUnit brings to a component test, which the trial holds to the runtime's version. */
-const BLAZOR = ['Microsoft.AspNetCore.Components.Web', 'Microsoft.AspNetCore.Components.Authorization', 'Microsoft.AspNetCore.Components.WebAssembly', 'Microsoft.AspNetCore.Components.WebAssembly.Authentication'];
+const BLAZOR_ROOT = 'Microsoft.AspNetCore.Components.Web';
+const BLAZOR = [BLAZOR_ROOT, 'Microsoft.AspNetCore.Components.Authorization', 'Microsoft.AspNetCore.Components.WebAssembly', 'Microsoft.AspNetCore.Components.WebAssembly.Authentication'];
 
 /** @param {string} url @returns {Promise<any>} */
 async function read(url) {
@@ -49,6 +50,26 @@ function projects() {
     }
     if (found.length === 0) throw new Error('No project under dotnet/tests or dotnet/samples.');
     return found.toSorted((a, b) => (a < b ? -1 : 1));
+}
+
+/**
+ * The text of every project a project builds with: itself, the projects it references and theirs. A reference
+ * written with an MSBuild property is not followed, since nothing here can resolve it.
+ * @param {string} file @returns {string[]}
+ */
+function closure(file) {
+    /** @type {Map<string, string>} */
+    const seen = new Map();
+    const pending = [path.join(workspace, file)];
+    for (let at = pending.pop(); at !== undefined; at = pending.pop()) {
+        if (seen.has(at)) continue;
+        const text = fs.readFileSync(at, 'utf8');
+        seen.set(at, text);
+        for (const found of text.matchAll(/<ProjectReference Include="([^"$]+)"/g)) {
+            pending.push(path.resolve(path.dirname(at), found[1].replaceAll('\\', '/')));
+        }
+    }
+    return [...seen.values()];
 }
 
 const [command, ...args] = process.argv.slice(2);
@@ -96,12 +117,17 @@ if (command === 'plan' && args.length === 0) {
         if (frameworks[0] !== 'net10.0') throw new Error(`${file} targets '${frameworks[0]}', which this does not read.`);
         text = text.replace('<TargetFramework>net10.0</TargetFramework>', `<TargetFramework>${framework}</TargetFramework>`);
         text = text.replace(/(<PackageReference Include="Microsoft\.AspNetCore\.[^"]*" Version=")[^"]*"/g, `$1${runtime}"`);
-        // bUnit asks for the Blazor its own build for that framework was made against (a preview, for a bUnit older
-        // than the framework), and ExGrid for ADR-0022's floor, so a component test would run a Blazor no application
-        // on that .NET does. A project's own reference wins over a package's, as CI's mudblazor-range job pins MudBlazor.
-        if (file.startsWith('dotnet/tests/') && text.includes('<PackageReference Include="bunit"')) {
-            const pins = BLAZOR.filter(name => !text.includes(`Include="${name}"`)).map(name => `<PackageReference Include="${name}" Version="${runtime}" />`);
-            text = text.replace(/<\/Project>\s*$/, `  <ItemGroup>${pins.join('')}</ItemGroup>\n</Project>\n`);
+        // A test that loads Blazor from packages would run one no application on that .NET does: bUnit asks for
+        // the Blazor its own build for that framework was made against (a preview, for a bUnit older than the
+        // framework), and ExGrid for ADR-0022's floor. A project's own reference wins over a package's, as CI's
+        // mudblazor-range job pins MudBlazor. A test whose host takes ASP.NET Core as a framework loads the
+        // runtime's, and is left alone.
+        if (file.startsWith('dotnet/tests/')) {
+            const reached = closure(file);
+            const hosted = reached.some(project => project.includes('Sdk="Microsoft.NET.Sdk.Web"') || project.includes('<FrameworkReference Include="Microsoft.AspNetCore.App"'));
+            const wanted = text.includes('<PackageReference Include="bunit"') ? BLAZOR : reached.some(project => project.includes(`<PackageReference Include="${BLAZOR_ROOT}"`)) ? [BLAZOR_ROOT] : [];
+            const pins = hosted ? [] : wanted.filter(name => !text.includes(`Include="${name}"`)).map(name => `<PackageReference Include="${name}" Version="${runtime}" />`);
+            if (pins.length > 0) text = text.replace(/<\/Project>\s*$/, `  <ItemGroup>${pins.join('')}</ItemGroup>\n</Project>\n`);
         }
         fs.writeFileSync(at, text);
         console.log(`${file}: ${framework}`);
