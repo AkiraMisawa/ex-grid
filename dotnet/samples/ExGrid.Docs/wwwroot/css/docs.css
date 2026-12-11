@@ -469,6 +469,8 @@ html { scroll-padding-top: calc(var(--mud-appbar-height) - var(--mud-appbar-heig
 .docs-reference-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-weight: 600; margin: 24px 0 8px; }
 .docs-reference-heading-cites { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; font-size: 0.85rem; font-weight: 400; }
 .docs-reference-table { margin-bottom: 12px; }
+/* A cell that holds a name alone: a name is never broken across lines. */
+.docs-reference-name { white-space: nowrap; }
 .docs-reference-small { font-size: 0.8rem; }
 .docs-cite { margin-right: 10px; white-space: nowrap; }
 .docs-matrix-yes { color: light-dark(#2e7d32, #81c784); font-weight: 700; }

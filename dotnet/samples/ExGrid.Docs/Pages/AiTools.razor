@@ -111,6 +111,45 @@ This project uses ExGrid: @@ex-grid/react 0.4.0 (replace with your packages and 
         </p>
     </DocsSection>
 
+    <DocsSection Title="Skills">
+        <p>
+            A skill is a folder of instructions an agent loads by itself when a task matches it. Two are kept in
+            the repository's <MudLink Href="@DocsBuild.TreeUrl("skills")" Target="_blank">skills</MudLink> folder,
+            in the Agent Skills format that Claude Code, Codex, Cursor, Copilot and others read.
+        </p>
+        <MudSimpleTable Dense="true" Outlined="true" Class="docs-reference-table">
+            <thead>
+                <tr><th>Skill</th><th>When the agent uses it</th><th>What it makes the agent do</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="docs-reference-name"><code>exgrid</code></td>
+                    <td>A task adds or changes one of the family's components, or a test that drives one.</td>
+                    <td>
+                        Find the version and the framework the project has, read the page for the feature before
+                        writing, keep to the rules below, and wait for the Settled Mark in a test.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="docs-reference-name"><code>exgrid-upgrade</code></td>
+                    <td>You ask it to move the project to a newer version.</td>
+                    <td>
+                        Read the Release notes between the two versions, move every package at once, make the
+                        edit each breaking change names, and report each behaviour change your users will see.
+                    </td>
+                </tr>
+            </tbody>
+        </MudSimpleTable>
+        <p>Install them into your project by name:</p>
+        <pre class="docs-code"><code>npx skills add AkiraMisawa/ex-grid --skill exgrid exgrid-upgrade</code></pre>
+        <p>
+            That copies each folder to where your agent looks, such as <code>.claude/skills</code>. Copying the
+            folders by hand does the same. A skill holds the procedure and the rules no version changes, and
+            sends the agent to this documentation for everything else, so an installed copy does not go stale
+            with each version.
+        </p>
+    </DocsSection>
+
     <DocsSection Title="What an agent gets wrong without it">
         <p>
             These are the places where ExGrid differs on purpose from what a model has seen in other grids. Each is a
