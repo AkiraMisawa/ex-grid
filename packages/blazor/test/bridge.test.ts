@@ -1602,7 +1602,7 @@ describe('the Consumer\'s popover and its controls (ADR-0441 section 4)', () => 
 describe('a column .NET asks the row of (ADR-0520 section 6)', () => {
     const byRow: WireColumn = { ...book, editableByRow: true };
 
-    it('ED-42: a cell of a row that carries its column among those that take no write opens no editor, and the next row\'s does', async () => {
+    it('ED-42: a cell of a row that carries its column among those that take no write opens no editor, the next row\'s does, and neither key asks .NET anything', async () => {
         const dotnet = new FakeDotNet();
         const { root } = mount({
             options: options({ columns: [byRow, notional], rowHeight: 24, hears: ['edit'] }), state: state(1, [{ ...rates, n: [0] }, credit]),
@@ -1615,6 +1615,10 @@ describe('a column .NET asks the row of (ADR-0520 section 6)', () => {
         press(root, 10, 29);
         type('D');
         expect([editorOf(root)?.value, editorOf(root)?.getAttribute('data-ex-cell')]).toEqual(['D', '1 0']);
+
+        // The answers crossed with the rows, so each key was judged in the browser.
+        await turns();
+        expect(dotnet.calls).toEqual([]);
     });
 
     it('ED-42: the answer crosses with a row\'s values, a row named by its id keeps it, and a column outside those declared is refused', () => {
