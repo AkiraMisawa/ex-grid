@@ -18,6 +18,24 @@ So the floor is raised under a published prerelease, not before any release. The
 version after it needs .NET 10. That leaves a Consumer on .NET 8 or 9 on `0.1.0-beta.1` —
 a prerelease, on a runtime whose support ends six weeks later.)*
 
+*(2026-12-11, decided with the user. **"Every newer runtime" was a prediction, and .NET 11 is where it
+stopped holding.** The assembly loads into a .NET 11 application as the text below says; what it computes
+there is not what it computes on .NET 10. .NET 11 rounds a `double` or a `float` converted to `decimal`
+correctly, where the runtimes before it kept 15 and 7 significant digits ("Decimal and BigInteger
+floating-point conversions are correctly rounded", among .NET 11's breaking changes), and
+[ADR-0023](./0023-filter-and-sort-semantics-of-the-reference-implementation.md)'s number
+line is built on the conversion as it was. The repository's .NET suites, run on 2026-12-11 with the tests and
+the hosts on .NET 11.0.1 and the packages as they ship (the Upstream Watch of pull request #599), failed 18 of
+12,980 tests. Fifteen are about numbers: a `float` column throws as its values cross to the Script Core,
+`GridSource.From` no longer compares at fifteen significant digits, a sum and an average taken in C# carry
+a `double`'s binary noise, and a format code prints a `double` otherwise. Three are not: a CSV time of
+`24:00`, which .NET 11 reads and the reader refuses; a View State's `DateTime` in another form, no longer
+refused; and an `.xlsx` refusal said in other words. The code is 0.3.0's as much as 0.4.0's. So 0.4.0 says
+that .NET 11 is not supported: in its Release Notes' Known limitations, and wherever a document said ".NET 10
+or newer". The floor and the single target stand as decided. Making the packages right on .NET 11 is owed,
+and a runtime no run gates is not supported "by construction": the title is kept as it was written, and
+is wrong as of this note.)*
+
 The shipped NuGet packages (`ExGrid`, the integration packages, later `ExSheet`) target
 **`net10.0`, single-target**. A `net10.0` Razor class library loads into net10 and every newer
 application unchanged — NuGet unifies `Microsoft.AspNetCore.Components.*` to the

@@ -15,7 +15,7 @@ internal static class FeatureMatrixByHand
     /// </summary>
     public static IReadOnlyList<MatrixFact> WhereItRuns { get; } =
     [
-        new(".NET", "The packages target net10.0, and every newer runtime loads them as they are.", ["ADR-0022"]),
+        new(".NET", "The packages target net10.0 and run on .NET 10. .NET 11 is not supported yet.", ["ADR-0022"]),
         new("Browsers", "Chrome and Edge. Safari and Firefox are out of scope.", ["ADR-0017"]),
         new("Devices", "A desktop, with a keyboard and a mouse, on Windows, macOS or Linux. Touch, pen, phones, the iPhone and the iPad are out of scope.",
             ["ADR-0045"]),

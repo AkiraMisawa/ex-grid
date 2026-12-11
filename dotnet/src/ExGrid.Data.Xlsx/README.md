@@ -23,7 +23,7 @@ file layer of the Ex family's `.xlsx` support: ExSheet maps a workbook to its ow
 
 ## Requirements
 
-- **.NET 10 or newer.** The package targets `net10.0`.
+- **.NET 10.** The package targets `net10.0`. .NET 11 is not supported yet: see the Known limitations of the [Release Notes](https://akiramisawa.github.io/ex-grid/release-notes).
 - **`ExGrid.Data`, at exactly this package's version.**
 
 ## Install

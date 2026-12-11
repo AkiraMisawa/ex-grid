@@ -24,7 +24,7 @@ the same result.
 
 ## Requirements
 
-- **.NET 10 or newer.** The package targets `net10.0` and has no dependencies.
+- **.NET 10.** The package targets `net10.0` and has no dependencies. .NET 11 is not supported yet: see the Known limitations of the [Release Notes](https://akiramisawa.github.io/ex-grid/release-notes).
 
 ## Install
 
