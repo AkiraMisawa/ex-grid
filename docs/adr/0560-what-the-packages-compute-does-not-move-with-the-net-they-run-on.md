@@ -1,13 +1,14 @@
 # What the packages compute does not move with the .NET they run on
 
-*Proposed on 2026-12-11, in the project thread "Support .NET 11 in the C# packages". The user asked for .NET 11
-to be supported (the exchange was in Japanese), and was asked on a decision card which results an application
-on .NET 11 is to see: the ones .NET 10 gives, the ones .NET 11's own conversions give, or none, with .NET 11
-left unsupported. This ADR is written for the first, which was the one recommended. Until the card is answered
-it is a proposal; the answer is recorded here. The same day the user also asked for the packages to target
+*Decided with the user on 2026-12-11, in the project thread "Support .NET 11 in the C# packages". The user asked
+for .NET 11 to be supported (the exchange was in Japanese), and was asked on a decision card which results an
+application on .NET 11 is to see: the ones .NET 10 gives, the ones .NET 11's own conversions give, or none, with
+.NET 11 left unsupported. This ADR is written for the first, which was the one recommended. The user asked
+whether the results should not rather differ, was told what that would cost (a filter's answer, a sum and a cell's
+text depending on the runtime, and the Script Core disagreeing with the C# packages on .NET 11), and answered
+in words that the results are to be the same; the card was closed by the thread with that answer, not tapped. The same day the user also asked for the packages to target
 `net11.0` beside `net10.0` ([ADR-0022](./0022-packages-target-net10-and-run-on-everything-newer.md)'s note of that date):
-that decision stands whichever way the card goes for the results, and it does not change this one, since a
-target does not choose what a runtime computes.*
+that decision does not change this one, since a target does not choose what a runtime computes.*
 
 This amends [ADR-0022](./0022-packages-target-net10-and-run-on-everything-newer.md) (what "runs on everything
 newer" rests on, and what it takes to say a .NET is supported),

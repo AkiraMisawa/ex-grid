@@ -36,7 +36,7 @@ or newer". The floor and the single target stand as decided. Making the packages
 and a runtime no run gates is not supported "by construction": the title is kept as it was written, and
 is wrong as of this note.)*
 
-*(Proposed 2026-12-11, with [ADR-0560](./0560-what-the-packages-compute-does-not-move-with-the-net-they-run-on.md).
+*(Decided with the user 2026-12-11, with [ADR-0560](./0560-what-the-packages-compute-does-not-move-with-the-net-they-run-on.md).
 **What was owed is paid there, and "supported" is given a meaning a run holds.** The packages no longer ask
 the runtime for what .NET 11 answers otherwise: a `double` is read as a `decimal` by the family's own steps,
 which give .NET 10's decimal bit for bit, and an hour written 24 is refused as it was. The eighteen tests

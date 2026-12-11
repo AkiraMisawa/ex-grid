@@ -71,7 +71,7 @@ inherit floating-point surprises. A value decimal cannot represent (NaN, infinit
 magnitude beyond decimal's range) is refused with an exception naming the column rather than
 quietly ordered somewhere — this grid displays money and risk numbers.
 
-*(Proposed 2026-12-11, [ADR-0560](./0560-what-the-packages-compute-does-not-move-with-the-net-they-run-on.md).
+*(Decided with the user 2026-12-11, [ADR-0560](./0560-what-the-packages-compute-does-not-move-with-the-net-they-run-on.md).
 "Normalised to decimal" was written when .NET had one way to do it. A `double` is read as the decimal of its
 fifteen significant digits and a `float` as the decimal of its seven, by the family's own steps: the ones
 .NET's conversion took up to .NET 10, and the Script Core's. .NET 11's conversion keeps every binary digit,
