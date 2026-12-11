@@ -28,7 +28,9 @@
                 copy puts on the clipboard as text, what the filter's value list offers and what the editor opens with.
                 Your delegate owns the culture; the grid takes no view on separators. Without one, a <code>double</code>
                 shows at most 15 significant digits, as Excel's General does, so <code>0.1 + 0.2</code> shows
-                <code>0.3</code>, as sorting and filtering already compared it. The value itself is not rounded: the copy a
+                <code>0.3</code>, as sorting and filtering already compared it, on .NET 10 and on .NET 11 alike: the grid reads a
+                <code>double</code> at fifteen significant digits itself and does not ask the runtime, whose own conversion
+                changed in .NET 11. The value itself is not rounded: the copy a
                 spreadsheet reads back carries it whole, and the editor opens on it whole, so an edit committed
                 unchanged writes back the same number. A date shows one ISO form by its type.
                 A <code>decimal</code> crosses to the browser as the number that holds it exactly, up to 15 significant

@@ -1,5 +1,6 @@
 // A Number column's values on one number line (ADR-0023). C#'s reference implementation holds every number
-// as a decimal, so a double is read as .NET's conversion to decimal reads it: scaled by a power of ten to
+// as a decimal, so a double is read as .NET's conversion to decimal read it up to .NET 10, and as C#'s
+// DecimalReading reads it on every .NET since (ADR-0560): scaled by a power of ten to
 // fifteen significant digits, at most 28 decimal places, the scaling done in double arithmetic and the last
 // digit rounded half to even. The Script Core reads a `number` by the same steps, so 0.1 + 0.2 equals 0.3
 // here as it does there, and a value lands on the digit C# lands it on. A `bigint` is kept exact, as C#

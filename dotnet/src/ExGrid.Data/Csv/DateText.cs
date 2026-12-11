@@ -3,8 +3,8 @@ using System.Globalization;
 namespace ExGrid.Data.Csv;
 
 /// <summary>
-/// One declared date format, read as .NET's <see cref="DateTime.TryParseExact(ReadOnlySpan{char}, ReadOnlySpan{char}, IFormatProvider?, DateTimeStyles, out DateTime)"/>
-/// reads it. A format made only of digit fields and ASCII literals — <c>yyyy-MM-dd</c>,
+/// One declared date format, read as .NET's <c>DateTime.TryParseExact</c> reads it, with an hour written 24
+/// refused on every runtime (ADR-0560). A format made only of digit fields and ASCII literals — <c>yyyy-MM-dd</c>,
 /// <c>dd.MM.yyyy HH:mm:ss</c>, <c>yyyy/M/d</c> — is also compiled into a reader of the field's bytes,
 /// which gives the same answers without decoding them; any other is read from the decoded text. A
 /// format with an offset is read as a <see cref="DateTimeOffset"/>, and held as the clock it shows.
@@ -99,13 +99,13 @@ internal sealed class DateFormat
     {
         if (offset)
         {
-            if (DateTimeOffset.TryParseExact(s, format, culture, DateTimeStyles.AssumeUniversal, out var clock))
+            if (DateReading.TryExact(s, format, culture, DateTimeStyles.AssumeUniversal, out DateTimeOffset clock))
             {
                 ticks = clock.Ticks;
                 return true;
             }
         }
-        else if (DateTime.TryParseExact(s, format, culture, DateTimeStyles.NoCurrentDateDefault | DateTimeStyles.AdjustToUniversal, out var date))
+        else if (DateReading.TryExact(s, format, culture, DateTimeStyles.NoCurrentDateDefault | DateTimeStyles.AdjustToUniversal, out DateTime date))
         {
             ticks = date.Ticks;
             return true;

@@ -106,6 +106,11 @@ nix develop .#browser -c npx playwright test   # layer 3, from tests/browser
   [ADR-0022](docs/adr/0022-packages-target-net10-and-run-on-everything-newer.md)). The **SDK**
   is .NET 10 too — SDK version and target framework are independent, and coincide today. The
   code is therefore C# 14; do not raise `LangVersion`
+- **In `dotnet/src`, the runtime never converts a `double` or a `float` to `decimal`, and never parses a date.**
+  .NET 11 answers both differently from .NET 10, with no switch back, so the packages read them themselves:
+  `DecimalReading.Of` and `DateReading` ([ADR-0560](docs/adr/0560-what-the-packages-compute-does-not-move-with-the-net-they-run-on.md)).
+  The build refuses the runtime's members there (RS0030, `dotnet/src/BannedSymbols.txt`). Nothing refuses them in a
+  test or a sample, where a cast is the same trap: CI's `tests-next` job runs every test assembly on .NET 11
 - **Building ExGrid builds TypeScript.** `dotnet/src/ExGrid` bundles the Script Core's module for
   `ExGrid.Components.ExGrid` from `packages/` as it builds (ADR-0350 section 7, ADR-0123's note of 2026-10-26),
   so the default shell carries Node, and the first build runs `npm ci` at the repository's root. The bundle

@@ -395,7 +395,7 @@ needs no Node. Each package's own readme takes it from there:
 - **Chrome or Edge**, under either framework. Safari and Firefox are out of scope.
 - **React:** React 19 (the Wrappers 19.2 or later), and a bundler that imports a package's stylesheet, as Vite
   does. The Wrappers take Mantine 9.7 or a later 9.x, or MUI 9.5 or a later 9.x.
-- **Blazor:** .NET 10, and an interactive render mode; .NET 11 is not supported yet (the Release Notes' Known limitations). ExGrid is verified under WebAssembly; every browser
+- **Blazor:** .NET 10 or .NET 11, and an interactive render mode. ExGrid is verified under WebAssembly; every browser
   test also runs under Blazor Server.
 
 ## See it running

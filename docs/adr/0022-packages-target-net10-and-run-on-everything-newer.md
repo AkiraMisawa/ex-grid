@@ -36,6 +36,14 @@ or newer". The floor and the single target stand as decided. Making the packages
 and a runtime no run gates is not supported "by construction": the title is kept as it was written, and
 is wrong as of this note.)*
 
+*(Proposed 2026-12-11, with [ADR-0560](./0560-what-the-packages-compute-does-not-move-with-the-net-they-run-on.md).
+**What was owed is paid there, and "supported" is given a meaning a run holds.** The packages no longer ask
+the runtime for what .NET 11 answers otherwise: a `double` is read as a `decimal` by the family's own steps,
+which give .NET 10's decimal bit for bit, and an hour written 24 is refused as it was. The eighteen tests
+pass on .NET 10 and on .NET 11, with one refusal's words the runtime's own (ADR-0560 section 3). A .NET is
+supported when CI runs layers 1 and 2 on it on every push, the packages as they ship; that is true of .NET 10
+and of .NET 11, and the documents say those two, not "or newer". The floor and the single target stand.)*
+
 The shipped NuGet packages (`ExGrid`, the integration packages, later `ExSheet`) target
 **`net10.0`, single-target**. A `net10.0` Razor class library loads into net10 and every newer
 application unchanged — NuGet unifies `Microsoft.AspNetCore.Components.*` to the

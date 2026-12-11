@@ -26,7 +26,7 @@ A Snapshot is data, not a query engine: it does not sort, filter, group or aggre
 
 ## Requirements
 
-- **.NET 10.** The package targets `net10.0` and has no dependencies. .NET 11 is not supported yet: see the Known limitations of the [Release Notes](https://akiramisawa.github.io/ex-grid/release-notes).
+- **.NET 10 or .NET 11.** The package targets `net10.0` and has no dependencies. It gives the same results on both.
 
 ## From objects
 

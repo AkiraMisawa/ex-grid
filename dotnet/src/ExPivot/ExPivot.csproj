@@ -83,4 +83,10 @@
     <Compile Include="..\ExGrid\Components\ScriptJson.cs" Link="Components\ScriptJson.cs" />
   </ItemGroup>
 
+  <!-- What the family reads a double and a date text as, held where a newer .NET reads them otherwise
+       (ADR-0560): compiled into each package that reads one. -->
+  <ItemGroup>
+    <Compile Include="..\Shared\Readings\*.cs" LinkBase="Readings" />
+    <Using Include="ExGrid.Readings" />
+  </ItemGroup>
 </Project>

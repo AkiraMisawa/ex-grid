@@ -176,6 +176,77 @@ jobs:
           path: dotnet/coverage/
           retention-days: 30
 
+  # The .NET after the one the packages target (ADR-0560 section 4): the packages as they ship, built for
+  # net10.0, and every test assembly run on .NET 11's runtime, which is how an application on .NET 11 runs
+  # them. A .NET the documents call supported is one this job gates on. What .NET 11 answers otherwise
+  # than .NET 10 (a double converted to a decimal, an hour written 24) failed eighteen tests here before
+  # the packages stopped asking the runtime for it.
+  tests-next:
+    name: Layers 1 and 2 on .NET 11
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NEXT: '11.0'
+    defaults:
+      run:
+        working-directory: dotnet
+    steps:
+      - uses: actions/checkout@v7
+
+      # The SDK the other jobs build with. No fallback to the runner's own: the runtimes below are
+      # installed beside this one.
+      - uses: ./.github/actions/dotnet
+        with:
+          fallback: 'false'
+
+      # By their exact versions, read from the CDN's own latest.version, as the SDK's is
+      # (.github/actions/dotnet says why): .NET's runtime, and ASP.NET Core's for the test whose host
+      # takes it as a framework.
+      - name: The .NET 11 runtimes, beside the SDK
+        run: |
+          set -euo pipefail
+          feed=https://builds.dotnet.microsoft.com/dotnet
+          script="$RUNNER_TEMP/dotnet-install.sh"
+          curl -fsSL --retry 3 -o "$script" "$feed/scripts/v1/dotnet-install.sh"
+          for runtime in dotnet aspnetcore; do
+            if [[ "$runtime" == dotnet ]]; then path=Runtime; else path=aspnetcore/Runtime; fi
+            version=$(curl -fsSL --retry 3 "$feed/$path/$NEXT/latest.version" | tail -n 1 | tr -d '\r')
+            [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$feed/$path/$NEXT/latest.version names no version: '$version'"; exit 1; }
+            bash "$script" --runtime "$runtime" --version "$version" --install-dir "$DOTNET_ROOT"
+          done
+          dotnet --list-runtimes
+
+      - name: Build, for net10.0
+        run: dotnet build ExGrid.slnx -p:DocsVersion=dev
+
+      # A test project is its own executable (xunit.v3), so each is run as an application is: by the
+      # host, rolled forward to the newest runtime installed. The runner's first line names the runtime
+      # it runs on, and is read back, never assumed.
+      - name: Layers 1 and 2, each test assembly run on .NET 11
+        run: |
+          set -euo pipefail
+          failed=()
+          ran=0
+          for project in tests/*/*.csproj; do
+            grep -q '<PackageReference Include="xunit.v3"' "$project" || continue
+            name=$(sed -n 's:.*<AssemblyName>\(.*\)</AssemblyName>.*:\1:p' "$project")
+            name=${name:-$(basename "$project" .csproj)}
+            assembly="$(dirname "$project")/bin/Debug/net10.0/$name.dll"
+            [[ -f "$assembly" ]] || { echo "::error::$project built no $assembly"; exit 1; }
+            echo "::group::$name"
+            log="$RUNNER_TEMP/$name.log"
+            DOTNET_ROLL_FORWARD=LatestMajor dotnet "$assembly" 2>&1 | tee "$log" || failed+=("$name")
+            echo "::endgroup::"
+            head -n 1 "$log" | grep -Eq "\(64-bit \.NET ${NEXT%.*}\." || { echo "::error::$name did not run on .NET $NEXT: $(head -n 1 "$log")"; exit 1; }
+            ran=$((ran + 1))
+          done
+          echo "$ran test assemblies ran on .NET $NEXT"
+          [[ "$ran" -gt 0 ]] || { echo "::error::No test assembly was found"; exit 1; }
+          if [[ ${#failed[@]} -gt 0 ]]; then
+            echo "::error::Failed on .NET $NEXT: ${failed[*]}"
+            exit 1
+          fi
+
   # The npm workspace at the repository's root (ADR-0350, section 13, ADR-0370 section 9): its packages' sources and
   # tests type-checked, each
   # package built with its public surface held to its report (API Extractor, the counterpart of

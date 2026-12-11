@@ -51,4 +51,17 @@
          with nullable annotations off, which no source here writes. -->
     <NoWarn>$(NoWarn);RS0026;RS0027;RS0041</NoWarn>
   </PropertyGroup>
+
+  <!-- What a newer .NET answers otherwise is not asked of the runtime (ADR-0560): a double or a float
+       converted to a decimal, and a date text parsed. BannedSymbols.txt names each such member, the
+       build fails on a use of one (RS0030), and src/Shared/Readings, which holds the family's own
+       reading of both, is the one place that may ask. The analyzer is a private asset, as the public
+       surface's is. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.3.0" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
+  </ItemGroup>
+  <PropertyGroup>
+    <WarningsAsErrors>$(WarningsAsErrors);RS0030</WarningsAsErrors>
+  </PropertyGroup>
 </Project>

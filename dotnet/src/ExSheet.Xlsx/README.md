@@ -38,7 +38,7 @@ is read and written by `ExGrid.Data.Xlsx`.
 
 ## Requirements
 
-- **.NET 10.** The package targets `net10.0`. .NET 11 is not supported yet: see the Known limitations of the [Release Notes](https://akiramisawa.github.io/ex-grid/release-notes).
+- **.NET 10 or .NET 11.** The package targets `net10.0`. It reads and writes the same on both, but for one answer that is the runtime's: .NET 11 checks a zip entry's checksum as it is read, so a file with a part that does not match its checksum is refused there, where .NET 10 reads it.
 - **`ExSheet.Engine` and `ExGrid.Data.Xlsx`, at exactly this package's version.**
 
 ## Install

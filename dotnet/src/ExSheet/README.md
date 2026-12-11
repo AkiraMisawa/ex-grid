@@ -12,7 +12,7 @@ computes, ExGrid paints, selects, navigates and reports.
 
 ## Requirements
 
-- **.NET 10.** The package targets `net10.0`. .NET 11 is not supported yet: see the Known limitations of the [Release Notes](https://akiramisawa.github.io/ex-grid/release-notes).
+- **.NET 10 or .NET 11.** The package targets `net10.0`. It gives the same results on both.
 - ExGrid's stylesheet, as for any ExGrid, and ExSheet's own, which paints the Paper and the Ink and
   draws the built-in Format Cells. Each is a component placed in the head, at the address of the
   file the package was built with: `<ExGridStylesheet />` and `<ExSheetStylesheet />` in `App.razor`'s

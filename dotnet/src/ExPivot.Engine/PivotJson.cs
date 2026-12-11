@@ -283,7 +283,7 @@ public static class PivotJson
     // writes it: a year a double holds is the same year.
     private static object? DatePartValue(PivotField field, object? value)
         => field.DatePart is not null && value is double number && double.IsInteger(number) && Math.Abs(number) <= 9007199254740991
-            ? (decimal)number
+            ? DecimalReading.Of(number)
             : value;
 
     /// <summary>Each field's count of Items (ADR-0370 section 3), as JSON: <c>counts</c> holds a member
@@ -1086,7 +1086,7 @@ public static class PivotJson
     }
 
     private static DateTime ParseDate(string text)
-        => DateTime.TryParseExact(text, PivotItemKey.DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+        => DateReading.TryExact(text, PivotItemKey.DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime date)
             ? date
             : throw new FormatException($"'{text}' is not an ISO date ({PivotItemKey.DateFormat}).");
 
