@@ -98,8 +98,11 @@ The packages cannot read a zip entry on .NET 11 without the runtime's check. So 
 .NET 10 and `@ex-grid/data-xlsx` read it. The shared case that shows it (a part that declares fewer bytes
 than it inflates to) is refused on both, for the same reason and the same part; its words differ, and the
 case writes both. The Docs Site says so where it says what is refused. Checking the checksum on every runtime
-and in the Script Core would make this one answer too; it is a refusal no version has made, and is left for
-its own decision.
+and in the Script Core would make this one answer too; it is a refusal no version has made. *(Decided with the
+user, 2026-12-11, on a decision card: leave it as it is. A file Excel wrote always matches its checksum, so
+what differs is only how a damaged file is met, and refusing on .NET 10 what it has always opened was not
+worth a new refusal in a patch of this size. The difference stays said on the Docs Site, in the Change Note
+and here; a future ADR may make the check the family's own.)*
 
 ### 4. A .NET is supported when the suites run on it
 
