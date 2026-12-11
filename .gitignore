@@ -70,3 +70,6 @@ dotnet/samples/ExGrid.Docs/wwwroot/react/
 dotnet/samples/ExGrid.Docs/wwwroot/**/*.md
 dotnet/samples/ExGrid.Docs/wwwroot/llms.txt
 dotnet/samples/ExGrid.Docs/wwwroot/llms-full.txt
+
+# The React Starter (ADR-0550): its command, bundled when it is packed
+starters/*/dist/

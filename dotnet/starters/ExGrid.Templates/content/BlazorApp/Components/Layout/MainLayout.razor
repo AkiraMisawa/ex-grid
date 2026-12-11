@@ -1,0 +1,23 @@
+@inherits LayoutComponentBase
+
+@*#if (UseMudBlazor)*@
+@* MudBlazor's providers: the theme, and what the Wrapper's menus, selects and dialogs open through. *@
+<MudThemeProvider />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="py-6">
+    @Body
+</MudContainer>
+@*#else*@
+<main>
+    @Body
+</main>
+@*#endif*@
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>

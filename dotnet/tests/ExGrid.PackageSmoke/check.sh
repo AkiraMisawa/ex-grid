@@ -14,6 +14,10 @@
 #
 #   tests/ExGrid.PackageSmoke/check.sh [version]      (from dotnet/; it runs there wherever it is called from)
 #
+# The Starter for Blazor, ExGrid.Templates (ADR-0550), is packed into the same feed at the same version, read back by
+# its own rules, installed into a template store of its own, and each application it writes is restored from the feed,
+# published with warnings as errors, started and opened in Chrome (tools/starters/probe.mjs).
+#
 # The version defaults to a throwaway 0.0.0-smoke.<time>; CI passes its own, and the release
 # workflow the tag's. The packages are left in dotnet/tests/ExGrid.PackageSmoke/.feed, which is what
 # the release publishes: the files this script tested.
@@ -37,6 +41,11 @@ echo "== pack $version"
 packages="ExGrid ExGrid.MudBlazor ExSheet.Engine ExSheet ExSheet.MudBlazor ExSheet.Xlsx ExGrid.Data ExGrid.Data.Arrow ExGrid.Data.Xlsx ExPivot.Engine ExPivot ExPivot.MudBlazor ExChart.Engine ExChart ExChart.MudBlazor ExBoard"
 for project in $packages; do
   dotnet pack "$root/src/$project" -c Release -o "$feed" -p:Version="$version" --nologo
+done
+# The Starter is no library: it is packed from dotnet/starters/, and carries no assembly and no symbols (ADR-0550).
+starters="ExGrid.Templates"
+for project in $starters; do
+  dotnet pack "$root/starters/$project" -c Release -o "$feed" -p:Version="$version" --nologo
 done
 
 echo "== what the packages declare"
@@ -183,10 +192,30 @@ boardassets=$(grep -E '^staticwebassets/' <<<"$(entries ExBoard)" | sort)
 [ "$boardassets" = "$(printf '%s\n' staticwebassets/ex-board.min.js staticwebassets/ex-board.min.js.map)" ] \
   || fail "ExBoard's static assets are not exactly its Script Core module and its source map: $boardassets"
 
-# The release publishes .feed as it is, so it holds the sixteen packages and their symbol packages, and
-# nothing else (ADR-0042).
-expected=$(for id in $packages; do printf '%s\n' "$id.$version.nupkg" "$id.$version.snupkg"; done | sort)
-[ "$(ls "$feed" | sort)" = "$expected" ] || fail "the release feed $feed does not hold exactly the sixteen packages: $(ls "$feed" | tr '\n' ' ')"
+# The Starter (ADR-0550): a template package, MIT, with its readme and the commit it was packed from; no
+# dependency, no assembly, no symbols; and a template whose manifest says this version, which the application it
+# writes takes the family at, and no longer the working tree's 0.0.0-dev.
+for id in $starters; do
+  spec=$(nuspec "$id")
+  grep -q '<packageType name="Template" />' <<<"$spec" || fail "$id is not a template package"
+  grep -q '<license type="expression">MIT</license>' <<<"$spec" || fail "$id does not declare MIT"
+  grep -q '<readme>README.md</readme>' <<<"$spec" || fail "$id has no readme"
+  grep -qE '<repository type="git" url="https://github.com/AkiraMisawa/ex-grid"[^>]* commit="[0-9a-f]{40}"' <<<"$spec" \
+    || fail "$id does not name its repository and commit"
+  if grep -q '<dependency ' <<<"$spec"; then fail "$id declares a dependency"; fi
+  files=$(entries "$id")
+  if grep -qE '^lib/|\.dll$|\.pdb$' <<<"$files"; then fail "$id carries an assembly"; fi
+  if grep -qE '/(bin|obj)/' <<<"$files"; then fail "$id carries a template's build output"; fi
+  manifest=$(unzip -p "$(nupkg "$id")" content/BlazorApp/.template.config/template.json)
+  grep -qF "\"value\": \"$version\"" <<<"$manifest" || fail "$id's template does not write the family at $version"
+  if grep -qF '0.0.0-dev' <<<"$manifest"; then fail "$id's template still names 0.0.0-dev"; fi
+done
+
+# The release publishes .feed as it is, so it holds the sixteen packages and their symbol packages, and the
+# Starter, and nothing else (ADR-0042, ADR-0550).
+expected=$( (for id in $packages; do printf '%s\n' "$id.$version.nupkg" "$id.$version.snupkg"; done
+             for id in $starters; do printf '%s\n' "$id.$version.nupkg"; done) | sort)
+[ "$(ls "$feed" | sort)" = "$expected" ] || fail "the release feed $feed does not hold exactly the sixteen packages and the Starter: $(ls "$feed" | tr '\n' ' ')"
 
 echo "== an application that takes them"
 dotnet publish "$here" -c Release -o "$out" --nologo \
@@ -235,5 +264,54 @@ for id in exgrid.data exgrid.data.arrow exgrid.data.xlsx exsheet.xlsx expivot.en
 done
 dotnet "$out/roundtrip/PackageSmoke.RoundTrip.dll" \
   || fail "a packed data, workbook or report protocol round trip changed its result"
+
+echo "== the applications the Starter writes"
+# Outside the repository, as a Consumer's are: no Directory.Build.props, no global.json, no nuget.config of ours
+# reaches them. The template store is the check's own, so an ExGrid.Templates installed on the machine is not the
+# one that writes them; and the family comes from the feed, everything else from nuget.org.
+apps=$(mktemp -d "${TMPDIR:-/tmp}/ex-grid-starter-XXXXXX")
+trap 'if [ -z "${EXGRID_KEEP_STARTERS:-}" ]; then rm -rf "$apps"; else echo "   the applications are kept at $apps"; fi' EXIT
+hive="$apps/.templates"
+DOTNET_CLI_HOME="$hive" dotnet new install "$feed/ExGrid.Templates.$version.nupkg" >/dev/null \
+  || fail "dotnet new could not install ExGrid.Templates $version"
+probe_port=5361
+for pair in builtin: mudblazor:div.mud-ex-grid; do
+  chrome=${pair%%:*}; surface=${pair#*:}
+  app="$apps/StarterApp${chrome^}"
+  (cd "$apps" && DOTNET_CLI_HOME="$hive" dotnet new exgrid -o "$(basename "$app")" --chrome "$chrome" >/dev/null) \
+    || fail "dotnet new exgrid --chrome $chrome failed"
+  project="$app/$(basename "$app").csproj"
+  refs=$(grep -o '<PackageReference Include="ExGrid[^"]*" Version="[^"]*"' "$project" | sort)
+  wanted='<PackageReference Include="ExGrid" Version="'"$version"'"'
+  if [ "$chrome" = mudblazor ]; then
+    wanted=$(printf '%s\n' "$wanted" '<PackageReference Include="ExGrid.MudBlazor" Version="'"$version"'"' | sort)
+  fi
+  [ "$refs" = "$wanted" ] || fail "the $chrome application takes the family as $refs, where it takes exactly $wanted"
+  if [ "$chrome" = builtin ] && grep -rqi mudblazor "$app" --include='*.razor' --include='*.cs' --include='*.csproj'; then
+    fail "the builtin application still names MudBlazor"
+  fi
+  if grep -rqE '#if|#else|#endif' "$app" --include='*.razor' --include='*.cs' --include='*.csproj' --include='*.css'; then
+    fail "the $chrome application still holds the template's conditions"
+  fi
+  sed "s|value=\".feed\"|value=\"$feed\"|" "$here/nuget.config" > "$app/nuget.config"
+  dotnet publish "$project" -c Release -o "$app/.publish" --nologo -warnaserror -p:RestorePackagesPath="$cache" \
+    || fail "the $chrome application did not publish with warnings as errors"
+  grep -qF "$feed" "$cache/exgrid/$version/.nupkg.metadata" || fail "the $chrome application took ExGrid $version from somewhere other than $feed"
+  port=$((probe_port++))
+  (cd "$app/.publish" && ASPNETCORE_ENVIRONMENT=Production exec dotnet "$(basename "$app").dll" --urls "http://127.0.0.1:$port") > "$app/host.log" 2>&1 &
+  host=$!
+  for _ in $(seq 1 120); do curl -fs -o /dev/null "http://127.0.0.1:$port/" && break; kill -0 "$host" 2>/dev/null || break; sleep 0.5; done
+  picture=()
+  [ -n "${EXGRID_STARTER_PICTURES:-}" ] && picture=(--picture "$EXGRID_STARTER_PICTURES/blazor-$chrome.png")
+  surfaced=()
+  [ -n "$surface" ] && surfaced=(--surface "$surface")
+  probed=0
+  (cd "$root/.." && node tools/starters/probe.mjs "http://127.0.0.1:$port/" "${surfaced[@]}" "${picture[@]}") || probed=$?
+  kill "$host" 2>/dev/null; wait "$host" 2>/dev/null || true
+  # The host's own log: anything it reports as failing is a failure, as a console error is in the browser.
+  if grep -E '^(fail|crit):' "$app/host.log"; then fail "the $chrome application's host reported a failure"; fi
+  [ "$probed" -eq 0 ] || fail "the $chrome application does not stand in Chrome (above)"
+  echo "   $chrome: written, published and opened in Chrome"
+done
 
 echo "package check: $version passed"

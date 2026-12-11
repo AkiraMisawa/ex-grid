@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <link rel="icon" href="data:," />
+    <ResourcePreloader />
+    @*#if (UseMudBlazor)*@
+    <link rel="stylesheet" href="@Assets["_content/MudBlazor/MudBlazor.min.css"]" />
+    @*#endif*@
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["ExGridApp.styles.css"]" />
+    @* The grid's stylesheet, linked by its component and never by a path of your own: the address changes whenever
+       the file does, so a new version's stylesheet arrives with its script. Each product you add brings one more. *@
+    <ExGridStylesheet />
+    @*#if (UseMudBlazor)*@
+    @* The Wrapper's stylesheet, after the grid's: it maps the grid's colours onto MudBlazor's theme. *@
+    <MudExGridStylesheet />
+    @*#endif*@
+    <ImportMap />
+    <HeadOutlet @rendermode="InteractiveServer" />
+</head>
+
+<body>
+    <Routes @rendermode="InteractiveServer" />
+    <ReconnectModal />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    @*#if (UseMudBlazor)*@
+    <script src="@Assets["_content/MudBlazor/MudBlazor.min.js"]"></script>
+    @*#endif*@
+</body>
+
+</html>
