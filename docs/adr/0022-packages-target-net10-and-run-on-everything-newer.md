@@ -99,5 +99,13 @@ Rejected:
   published.)*
 - **The gating tests execute on the target runtime.** They target `net10.0`, the same runtime
   the SDK carries, so the dev shell no longer needs a second runtime alongside the SDK.
+  *(2026-12-11. **"Every newer runtime" is now tried, not only argued.** Until this day no test had
+  run on a runtime above the target. The Upstream Watch
+  ([ADR-0530](./0530-a-bot-moves-the-pins-a-weekly-watch-tries-what-is-not-pinned-and-a-range-moves-only-by-decision.md))
+  moves the tests and the hosts, never the packages, to every .NET above `global.json`'s once a
+  week, with that .NET's ASP.NET Core, and runs all three layers there. It gates nothing; what it
+  finds is decided as any defect is. The same ADR states this ADR's floor rule for every range a
+  package declares, npm's peer ranges among them, and puts the bot that moves this repository's
+  pins outside `dotnet/src`.)*
 - **The hosts (`samples/`) and `spikes/render-bench` are unaffected.** They are not shipped
   and target whatever the SDK provides, which today is the same `net10.0`.

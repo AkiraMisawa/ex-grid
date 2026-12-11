@@ -115,6 +115,16 @@ nix develop .#browser -c npx playwright test   # layer 3, from tests/browser
   together, and the `engines` ranges with them, when the next security release lands. Its npm runs a
   dependency's install script only when `allowScripts` in the root `package.json` names the exact version
   (esbuild's two, today): a bumped esbuild warns until `npm install-scripts approve esbuild` is run again
+- **A pin, a declared range and what comes next are three things** ([ADR-0530](docs/adr/0530-a-bot-moves-the-pins-a-weekly-watch-tries-what-is-not-pinned-and-a-range-moves-only-by-decision.md)).
+  A pin is the exact version the repository builds and tests with, and Dependabot moves it
+  (`.github/dependabot.yml`). A declared range is what a shipped package asks of its Consumer's
+  application: ADR-0022's floor, the Wrappers' MudBlazor range, the npm packages' peer ranges. **Never
+  move a range to make a build, an install or a bot's pull request pass**: it moves by a decision, with
+  its ADR note and Change Note, and `check.sh` and `tools/npm-package/check.mjs` refuse it otherwise.
+  The Upstream Watch (`.github/workflows/upstream.yml`) tries each range's floor and newest and each
+  upstream's next major once a week and gates nothing: its red is news about an upstream, not a red of
+  CI. One trial runs locally with `node tools/scripts/upstream.mjs apply next:mantine`, then `judge`;
+  restore `package.json`, the lock and the samples' manifests afterwards and run `npm ci`
 - **Flakes only see git-tracked files.** A new file must be `git add`-ed before the build can
   see it (committing is not required)
 - **Do not commit or push unless asked**
