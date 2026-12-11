@@ -54,35 +54,41 @@ for id in $packages; do
   grep -qE '<repository type="git" url="https://github.com/AkiraMisawa/ex-grid"[^>]* commit="[0-9a-f]{40}"' <<<"$spec" \
     || fail "$id does not name its repository and commit"
   files=$(entries "$id")
-  for f in README.md "lib/net10.0/$id.dll" "lib/net10.0/$id.xml"; do
+  for f in README.md "lib/net10.0/$id.dll" "lib/net10.0/$id.xml" "lib/net11.0/$id.dll" "lib/net11.0/$id.xml"; do
     grep -qxF "$f" <<<"$files" || fail "$id is missing $f"
   done
 done
+# What each target declares. A package that targets two frameworks declares its dependencies once per
+# target, and the core's Blazor is each target's own lowest (ADR-0022's note of 2026-12-11): 10.0.0 for
+# net10.0 and 11.0.0 for net11.0. Every other list is the same under both.
+group() { nuspec "$1" | sed -n "/<group targetFramework=\"$tfm\"/,/<\/group>/p"; }
+for tfm in net10.0 net11.0; do
+case "$tfm" in net10.0) blazor=10.0.0 ;; net11.0) blazor=11.0.0 ;; esac
 # The core's dependencies: Blazor at the floor ADR-0022 fixes, and exactly the ExGrid.Data it was
 # built with, for the Aggregations' one definition (ADR-0130, DA-1).
-coredeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(nuspec ExGrid)" | sort)
-[ "$coredeps" = "$(printf '%s\n' '<dependency id="Microsoft.AspNetCore.Components.Web" version="10.0.0"' "<dependency id=\"ExGrid.Data\" version=\"[$version]\"" | sort)" ] \
-  || fail "ExGrid's dependencies are not exactly Microsoft.AspNetCore.Components.Web 10.0.0 and ExGrid.Data $version: $coredeps"
+coredeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(group ExGrid)" | sort)
+[ "$coredeps" = "$(printf '%s\n' "<dependency id=\"Microsoft.AspNetCore.Components.Web\" version=\"$blazor\"" "<dependency id=\"ExGrid.Data\" version=\"[$version]\"" | sort)" ] \
+  || fail "ExGrid's $tfm dependencies are not exactly Microsoft.AspNetCore.Components.Web $blazor and ExGrid.Data $version: $coredeps"
 # The Wrapper takes exactly this core (ADR-0042) and MudBlazor 9, from its floor, 9.6.0, and not
 # 10: a Consumer on an earlier 9.x or on MudBlazor 10 is told at restore (ADR-0205). Each Wrapper
 # declares that one range.
 mudblazor='<dependency id="MudBlazor" version="[9.6.0, 10.0.0)"'
 # Nothing else: what PRE-3 names for it, read as the other packages' lists are.
-gridmuddeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(nuspec ExGrid.MudBlazor)" | sort)
+gridmuddeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(group ExGrid.MudBlazor)" | sort)
 [ "$gridmuddeps" = "$(printf '%s\n' "<dependency id=\"ExGrid\" version=\"[$version]\"" "$mudblazor" | sort)" ] \
   || fail "ExGrid.MudBlazor's dependencies are not exactly ExGrid $version and MudBlazor [9.6.0, 10.0.0): $gridmuddeps"
 # The engine depends on nothing at all: a server computes a Sheet with it alone (ADR-0047, SH-1).
-if grep -q '<dependency ' <<<"$(nuspec ExSheet.Engine)"; then fail "ExSheet.Engine declares a dependency"; fi
+if grep -q '<dependency ' <<<"$(group ExSheet.Engine)"; then fail "ExSheet.Engine declares a dependency"; fi
 # ExSheet depends on exactly the core and the engine it was built with, and on nothing else: the
 # one direction there is (ADR-0046, SH-1). Anything more comes to it through ExGrid.
-sheetdeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(nuspec ExSheet)" | sort)
+sheetdeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(group ExSheet)" | sort)
 [ "$sheetdeps" = "$(printf '%s\n' "<dependency id=\"ExGrid\" version=\"[$version]\"" "<dependency id=\"ExSheet.Engine\" version=\"[$version]\"" | sort)" ] \
   || fail "ExSheet's dependencies are not exactly ExGrid $version and ExSheet.Engine $version: $sheetdeps"
 
 # ExSheet.MudBlazor depends on exactly the ExSheet and the Wrapper it was built with, and on
 # MudBlazor in the Wrapper's range; nothing else (SH-47, ADR-0205). And it ships no script of its own: its
 # one static asset is its stylesheet (ADR-0021).
-mudsheetdeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(nuspec ExSheet.MudBlazor)" | sort)
+mudsheetdeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(group ExSheet.MudBlazor)" | sort)
 [ "$mudsheetdeps" = "$(printf '%s\n' "<dependency id=\"ExGrid.MudBlazor\" version=\"[$version]\"" "<dependency id=\"ExSheet\" version=\"[$version]\"" "$mudblazor" | sort)" ] \
   || fail "ExSheet.MudBlazor's dependencies are not exactly ExGrid.MudBlazor $version, ExSheet $version and MudBlazor [9.6.0, 10.0.0): $mudsheetdeps"
 if grep -qiE '\.(js|mjs|cjs)$' <<<"$(entries ExSheet.MudBlazor)"; then fail "ExSheet.MudBlazor ships a script"; fi
@@ -113,62 +119,62 @@ grep -qxF 'staticwebassets/ex-chart-core.min.js' <<<"$(entries ExChart)" || fail
 grep -qxF 'staticwebassets/ex-chart-core.min.js.map' <<<"$(entries ExChart)" || fail "ExChart ships no source map for its Script Core module"
 
 # The Wrapper still takes no ExSheet package: the direction is one-way (SH-47).
-if grep -q '<dependency id="ExSheet' <<<"$(nuspec ExGrid.MudBlazor)"; then fail "ExGrid.MudBlazor depends on an ExSheet package"; fi
+if grep -q '<dependency id="ExSheet' <<<"$(group ExGrid.MudBlazor)"; then fail "ExGrid.MudBlazor depends on an ExSheet package"; fi
 
 # The family's data package depends on nothing at all, not even on the grid (ADR-0064, DA-1).
-if grep -q '<dependency ' <<<"$(nuspec ExGrid.Data)"; then fail "ExGrid.Data declares a dependency"; fi
+if grep -q '<dependency ' <<<"$(group ExGrid.Data)"; then fail "ExGrid.Data declares a dependency"; fi
 # Its Arrow package depends on exactly the ExGrid.Data it was built with, and on Apache.Arrow
 # within the major version it was built and tested with, and on nothing else (ADR-0065, DA-1).
-arrowdeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(nuspec ExGrid.Data.Arrow)" | sort)
+arrowdeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(group ExGrid.Data.Arrow)" | sort)
 [ "$arrowdeps" = "$(printf '%s\n' "<dependency id=\"Apache.Arrow\" version=\"[23.0.0, 24.0.0)\"" "<dependency id=\"ExGrid.Data\" version=\"[$version]\"" | sort)" ] \
   || fail "ExGrid.Data.Arrow's dependencies are not exactly ExGrid.Data $version and Apache.Arrow [23.0.0, 24.0.0): $arrowdeps"
 # Its xlsx package depends on exactly the ExGrid.Data it was built with, and on nothing else: the
 # file layer is the platform's zip and XML (ADR-0330).
-xlsxdeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(nuspec ExGrid.Data.Xlsx)" | sort)
+xlsxdeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(group ExGrid.Data.Xlsx)" | sort)
 [ "$xlsxdeps" = "<dependency id=\"ExGrid.Data\" version=\"[$version]\"" ] \
   || fail "ExGrid.Data.Xlsx's dependencies are not exactly ExGrid.Data $version: $xlsxdeps"
 # ExSheet's xlsx package depends on exactly the file layer and the engine it was built with, and on
 # nothing else: no component, so a server converts files with no Blazor (ADR-0330 §2).
-sheetxlsxdeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(nuspec ExSheet.Xlsx)" | sort)
+sheetxlsxdeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(group ExSheet.Xlsx)" | sort)
 [ "$sheetxlsxdeps" = "$(printf '%s\n' "<dependency id=\"ExGrid.Data.Xlsx\" version=\"[$version]\"" "<dependency id=\"ExSheet.Engine\" version=\"[$version]\"" | sort)" ] \
   || fail "ExSheet.Xlsx's dependencies are not exactly ExGrid.Data.Xlsx $version and ExSheet.Engine $version: $sheetxlsxdeps"
 # ExPivot's engine depends on exactly the ExGrid.Data it was built with, and on nothing else: it
 # aggregates a Snapshot (ADR-0064, PV-1).
-enginedeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(nuspec ExPivot.Engine)" | sort)
+enginedeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(group ExPivot.Engine)" | sort)
 [ "$enginedeps" = "<dependency id=\"ExGrid.Data\" version=\"[$version]\"" ] \
   || fail "ExPivot.Engine's dependencies are not exactly ExGrid.Data $version: $enginedeps"
 # Nothing else the family packs references a data package directly (DA-1), but for ExChart.Engine, held
 # to ExGrid.Data alone below (ADR-0420), and ExBoard, whose Script adapter sends Snapshots as Arrow
 # (ADR-0065's note of 2026-10-28), held to its exact list below; and nothing but the
 # Arrow and xlsx packages themselves reference ExGrid.Data.Arrow or ExGrid.Data.Xlsx.
-if grep -qE '<dependency id="ExGrid\.Data\.(Arrow|Xlsx)"' <<<"$(nuspec ExGrid)"; then fail "ExGrid references ExGrid.Data.Arrow or ExGrid.Data.Xlsx"; fi
-if grep -q '<dependency id="ExGrid.Data.Arrow"' <<<"$(nuspec ExGrid.Data.Xlsx)"; then fail "ExGrid.Data.Xlsx references ExGrid.Data.Arrow"; fi
-if grep -q '<dependency id="ExGrid.Data.Xlsx"' <<<"$(nuspec ExGrid.Data.Arrow)"; then fail "ExGrid.Data.Arrow references ExGrid.Data.Xlsx"; fi
+if grep -qE '<dependency id="ExGrid\.Data\.(Arrow|Xlsx)"' <<<"$(group ExGrid)"; then fail "ExGrid references ExGrid.Data.Arrow or ExGrid.Data.Xlsx"; fi
+if grep -q '<dependency id="ExGrid.Data.Arrow"' <<<"$(group ExGrid.Data.Xlsx)"; then fail "ExGrid.Data.Xlsx references ExGrid.Data.Arrow"; fi
+if grep -q '<dependency id="ExGrid.Data.Xlsx"' <<<"$(group ExGrid.Data.Arrow)"; then fail "ExGrid.Data.Arrow references ExGrid.Data.Xlsx"; fi
 for id in ExGrid.MudBlazor ExSheet.Engine ExSheet ExSheet.MudBlazor ExPivot ExPivot.MudBlazor ExChart ExChart.MudBlazor; do
-  if grep -qE '<dependency id="ExGrid\.Data(\.Arrow|\.Xlsx)?"' <<<"$(nuspec "$id")"; then fail "$id references a data package"; fi
+  if grep -qE '<dependency id="ExGrid\.Data(\.Arrow|\.Xlsx)?"' <<<"$(group "$id")"; then fail "$id references a data package"; fi
 done
 # ExPivot depends on exactly the core and the engine it was built with, and on nothing else.
-pivotdeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(nuspec ExPivot)" | sort)
+pivotdeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(group ExPivot)" | sort)
 [ "$pivotdeps" = "$(printf '%s\n' "<dependency id=\"ExGrid\" version=\"[$version]\"" "<dependency id=\"ExPivot.Engine\" version=\"[$version]\"" | sort)" ] \
   || fail "ExPivot's dependencies are not exactly ExGrid $version and ExPivot.Engine $version: $pivotdeps"
 # Its Wrapper depends on exactly ExPivot and the grid's Wrapper it was built with, and on MudBlazor
 # in the range the grid's Wrapper takes (ADR-0062, ADR-0205).
-muddeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(nuspec ExPivot.MudBlazor)" | sort)
+muddeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(group ExPivot.MudBlazor)" | sort)
 [ "$muddeps" = "$(printf '%s\n' "<dependency id=\"ExGrid.MudBlazor\" version=\"[$version]\"" "<dependency id=\"ExPivot\" version=\"[$version]\"" "$mudblazor" | sort)" ] \
   || fail "ExPivot.MudBlazor's dependencies are not exactly ExPivot and ExGrid.MudBlazor $version and MudBlazor [9.6.0, 10.0.0): $muddeps"
 
 # ExChart's engine depends on the family's data alone, which holds the format-code reader, and on no grid:
 # a chart without a grid (ADR-0250, ADR-0420, CH-13).
-enginedeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(nuspec ExChart.Engine)" | sort)
+enginedeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(group ExChart.Engine)" | sort)
 [ "$enginedeps" = "<dependency id=\"ExGrid.Data\" version=\"[$version]\"" ] \
   || fail "ExChart.Engine's dependencies are not exactly ExGrid.Data $version: $enginedeps"
 # ExChart depends on exactly the core and the engine it was built with, and on nothing else (CH-13).
-chartdeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(nuspec ExChart)" | sort)
+chartdeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(group ExChart)" | sort)
 [ "$chartdeps" = "$(printf '%s\n' "<dependency id=\"ExChart.Engine\" version=\"[$version]\"" "<dependency id=\"ExGrid\" version=\"[$version]\"" | sort)" ] \
   || fail "ExChart's dependencies are not exactly ExGrid $version and ExChart.Engine $version: $chartdeps"
 # Its Wrapper depends on exactly ExChart and the grid's Wrapper it was built with, and on MudBlazor
 # in the range the grid's Wrapper takes (ADR-0281, ADR-0205); it ships no script of its own.
-mudchartdeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(nuspec ExChart.MudBlazor)" | sort)
+mudchartdeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(group ExChart.MudBlazor)" | sort)
 [ "$mudchartdeps" = "$(printf '%s\n' "<dependency id=\"ExChart\" version=\"[$version]\"" "<dependency id=\"ExGrid.MudBlazor\" version=\"[$version]\"" "$mudblazor" | sort)" ] \
   || fail "ExChart.MudBlazor's dependencies are not exactly ExChart and ExGrid.MudBlazor $version and MudBlazor [9.6.0, 10.0.0): $mudchartdeps"
 if grep -qiE '\.(js|mjs|cjs)$' <<<"$(entries ExChart.MudBlazor)"; then fail "ExChart.MudBlazor ships a script"; fi
@@ -176,9 +182,10 @@ if grep -qiE '\.(js|mjs|cjs)$' <<<"$(entries ExChart.MudBlazor)"; then fail "ExC
 # ExBoard depends on exactly the three products it lays out, of the version it was built with, and on the
 # Arrow form its Script adapter sends each input's Snapshot in (ADR-0065's note of 2026-10-28), and on nothing
 # else: no engine references it (ADR-0340). The one file it serves is its Script Core's module (ADR-0370 section 1).
-boarddeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(nuspec ExBoard)" | sort)
+boarddeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(group ExBoard)" | sort)
 [ "$boarddeps" = "$(printf '%s\n' "<dependency id=\"ExChart\" version=\"[$version]\"" "<dependency id=\"ExGrid\" version=\"[$version]\"" "<dependency id=\"ExGrid.Data.Arrow\" version=\"[$version]\"" "<dependency id=\"ExPivot\" version=\"[$version]\"" | sort)" ] \
   || fail "ExBoard's dependencies are not exactly ExGrid, ExGrid.Data.Arrow, ExPivot and ExChart $version: $boarddeps"
+done
 boardassets=$(grep -E '^staticwebassets/' <<<"$(entries ExBoard)" | sort)
 [ "$boardassets" = "$(printf '%s\n' staticwebassets/ex-board.min.js staticwebassets/ex-board.min.js.map)" ] \
   || fail "ExBoard's static assets are not exactly its Script Core module and its source map: $boardassets"
@@ -188,9 +195,11 @@ boardassets=$(grep -E '^staticwebassets/' <<<"$(entries ExBoard)" | sort)
 expected=$(for id in $packages; do printf '%s\n' "$id.$version.nupkg" "$id.$version.snupkg"; done | sort)
 [ "$(ls "$feed" | sort)" = "$expected" ] || fail "the release feed $feed does not hold exactly the sixteen packages: $(ls "$feed" | tr '\n' ' ')"
 
-echo "== an application that takes them"
-dotnet publish "$here" -c Release -o "$out" --nologo \
-  -p:ExGridVersion="$version" -p:RestorePackagesPath="$cache"
+echo "== an application that takes them, on each target"
+for tfm in net10.0 net11.0; do
+app="$out/$tfm"
+dotnet publish "$here" -c Release -o "$app" --nologo \
+  -p:ConsumerFramework="$tfm" -p:ExGridVersion="$version" -p:RestorePackagesPath="$cache"
 
 # Restored from the packed files, not from anywhere else.
 for id in $packages; do
@@ -206,7 +215,7 @@ done
 # with. So each packed assembly must carry the version of the file packed beside it, and the
 # stamp that file names; and the application must serve that same file at that path. The
 # application links nothing itself: its eight stylesheets are the packages' components.
-if grep -q '_content/Ex' "$out/wwwroot/index.html"; then fail "the application's index.html still links a package's file itself"; fi
+if grep -q '_content/Ex' "$app/wwwroot/index.html"; then fail "the application's index.html still links a package's file itself"; fi
 utf16() { LC_ALL=C tr -d '\000'; }
 for pair in ExGrid:ex-grid.min.css ExGrid:ex-grid-core.min.js ExGrid.MudBlazor:mud-ex-grid.min.css \
             ExSheet:ex-sheet.min.css ExSheet.MudBlazor:mud-ex-sheet.min.css \
@@ -214,15 +223,16 @@ for pair in ExGrid:ex-grid.min.css ExGrid:ex-grid-core.min.js ExGrid.MudBlazor:m
             ExChart:ex-chart.min.css ExChart.MudBlazor:mud-ex-chart.min.css; do
   id=${pair%%:*}; f=${pair#*:}
   packed=$(unzip -p "$feed/$id.$version.nupkg" "staticwebassets/$f" | sha256sum | cut -c1-64)
-  served="$out/wwwroot/_content/$id/$f"
+  served="$app/wwwroot/_content/$id/$f"
   [ -f "$served" ] || fail "the published application has no _content/$id/$f"
   [ "$(sha256sum < "$served" | cut -c1-64)" = "$packed" ] || fail "_content/$id/$f is not the file $id packed"
   shipped=$(unzip -p "$feed/$id.$version.nupkg" "staticwebassets/$f")
   stamp=$(grep -m1 -oE 'sha256:[0-9a-f]{64}' <<<"${shipped:0:300}" | cut -c8- || true)
   [ -n "$stamp" ] || fail "$id's $f names no source hash"
-  assembly=$(unzip -p "$feed/$id.$version.nupkg" "lib/net10.0/$id.dll" | utf16)
+  assembly=$(unzip -p "$feed/$id.$version.nupkg" "lib/$tfm/$id.dll" | utf16)
   grep -qF "${packed:0:12}" <<<"$assembly" || fail "$id.dll does not carry the version of the $f it packs (${packed:0:12}): run tools/assets/minify.mjs"
   grep -qF "$stamp" <<<"$assembly" || fail "$id.dll does not carry the stamp of the $f it packs ($stamp)"
+done
 done
 
 echo "== trimmed packed Consumer: Arrow, xlsx and report protocol round trips"
@@ -233,7 +243,9 @@ dotnet publish "$here/RoundTrip" -c Release --nologo -o "$out/roundtrip" --self-
 for id in exgrid.data exgrid.data.arrow exgrid.data.xlsx exsheet.xlsx expivot.engine; do
   grep -qF "$feed" "$cache/$id/$version/.nupkg.metadata" || fail "the round trip took $id $version from somewhere other than $feed"
 done
-dotnet "$out/roundtrip/PackageSmoke.RoundTrip.dll" \
+# Its own executable: a self-contained application carries the runtime it was published with, and the
+# muxer of the SDK on the PATH (11's) aborts on a net10.0 runtime beside it.
+"$out/roundtrip/PackageSmoke.RoundTrip" \
   || fail "a packed data, workbook or report protocol round trip changed its result"
 
 echo "package check: $version passed"

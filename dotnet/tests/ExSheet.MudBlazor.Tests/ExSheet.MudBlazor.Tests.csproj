@@ -5,7 +5,7 @@
          Microsoft.Testing.Platform, no apphost (dotnet/tests/Directory.Build.targets says why). It runs
          ExSheet.MudBlazor on MudBlazor's floor, 9.6.0, as the Wrapper's tests do (ADR-0022,
          ADR-0205): NuGet resolves the lowest version the Wrapper's range allows. -->
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>

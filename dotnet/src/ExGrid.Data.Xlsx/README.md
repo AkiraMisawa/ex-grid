@@ -23,7 +23,7 @@ file layer of the Ex family's `.xlsx` support: ExSheet maps a workbook to its ow
 
 ## Requirements
 
-- **.NET 10 or .NET 11.** The package targets `net10.0`. It reads and writes the same on both, but for one answer that is the runtime's: .NET 11 checks a zip entry's checksum as it is read, so a file with a part that does not match its checksum is refused there, where .NET 10 reads it.
+- **.NET 10 or .NET 11.** The package targets `net10.0` and `net11.0`. It reads and writes the same on both, but for one answer that is the runtime's: .NET 11 checks a zip entry's checksum as it is read, so a file with a part that does not match its checksum is refused there, where .NET 10 reads it.
 - **`ExGrid.Data`, at exactly this package's version.**
 
 ## Install

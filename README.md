@@ -412,7 +412,7 @@ built-in Chrome or a design system's: Mantine's or MUI's under React, MudBlazor'
 [a binomial lattice](https://akiramisawa.github.io/ex-grid/showcase/binomial-lattice)
 (all of them on [the Showcases page](https://akiramisawa.github.io/ex-grid/showcases)).
 
-To run the site locally, clone the repository (it needs the .NET 10 SDK and Node, whose packages the
+To run the site locally, clone the repository (it needs the .NET 11 SDK, the .NET 10 runtime and Node, whose packages the
 first build installs with `npm ci`; see [CONTRIBUTING](CONTRIBUTING.md) for Nix) and open <http://localhost:5310>:
 
 ```sh

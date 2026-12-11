@@ -43,6 +43,13 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.3.0" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
   </ItemGroup>
+  <!-- Components.Web 11 brings an analyzer, BL0016, that asks every JS interop call to sit in a try/catch. The
+       family's rule is the reverse where a call is a Consumer's: it throws what the browser or the circuit
+       said, and only the calls a closing circuit may fail, which go through Sent and ClosingCircuit, are
+       guarded (the spine's first rule; ADR-0022's note of 2026-12-11). The analyzer is not in the net10.0 build. -->
+  <PropertyGroup Condition=" '$(TargetFramework)' == 'net11.0' ">
+    <NoWarn>$(NoWarn);BL0016</NoWarn>
+  </PropertyGroup>
   <PropertyGroup>
     <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017</WarningsAsErrors>
     <!-- The analyzer's other rules are not this baseline's. RS0026 and RS0027 ask that a member

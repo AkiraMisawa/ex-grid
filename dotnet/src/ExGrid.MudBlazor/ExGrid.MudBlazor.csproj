@@ -3,7 +3,7 @@
   <PropertyGroup>
     <!-- Single-target net10.0, like every shipped package (ADR-0022). MudBlazor 9
          carries a net10.0 build, so the Wrapper keeps the core's floor. -->
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <RootNamespace>ExGrid.MudBlazor</RootNamespace>
     <Description>MudBlazor for ExGrid: a paper, a Chrome and a stylesheet that put the grid inside a MudBlazor application, with MudBlazor's own controls in the grid's menus, filter panel and editor. Ships at the same version as ExGrid and depends on exactly that version.</Description>
     <PackageTags>$(PackageTags);mudblazor;material</PackageTags>

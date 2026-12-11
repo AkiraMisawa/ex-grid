@@ -20,12 +20,14 @@
       devShells = forAllSystems (system: pkgs:
         let
           nodejs = (import nixpkgs-node { inherit system; }).nodejs_26;
-          # SDK 10, whose bundled runtime is also the shipped packages' target
-          # (ADR-0022), so the gating tests execute on it without a second
-          # runtime alongside. (Until 2026-09-25 the target was net8.0 and the
-          # net8 runtime was combined in here.)
-          dotnet = pkgs.dotnetCorePackages.combinePackages [
-            pkgs.dotnet-sdk_10
+          # SDK 11 builds both targets the packages ship, net10.0 and net11.0 (ADR-0022's note of
+          # 2026-12-11), and SDK 10 comes with the runtime the net10.0 tests execute on: SDK 11
+          # bundles runtime 11 only. Both from the later nixpkgs, which has SDK 11 (a release
+          # candidate there; global.json takes a release over it).
+          later = import nixpkgs-node { inherit system; };
+          dotnet = later.dotnetCorePackages.combinePackages [
+            later.dotnet-sdk_11
+            later.dotnet-sdk_10
           ];
         in
         {

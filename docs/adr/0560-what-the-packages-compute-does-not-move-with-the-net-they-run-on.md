@@ -4,7 +4,10 @@
 to be supported (the exchange was in Japanese), and was asked on a decision card which results an application
 on .NET 11 is to see: the ones .NET 10 gives, the ones .NET 11's own conversions give, or none, with .NET 11
 left unsupported. This ADR is written for the first, which was the one recommended. Until the card is answered
-it is a proposal; the answer is recorded here.*
+it is a proposal; the answer is recorded here. The same day the user also asked for the packages to target
+`net11.0` beside `net10.0` ([ADR-0022](./0022-packages-target-net10-and-run-on-everything-newer.md)'s note of that date):
+that decision stands whichever way the card goes for the results, and it does not change this one, since a
+target does not choose what a runtime computes.*
 
 This amends [ADR-0022](./0022-packages-target-net10-and-run-on-everything-newer.md) (what "runs on everything
 newer" rests on, and what it takes to say a .NET is supported),
@@ -101,9 +104,10 @@ its own decision.
 ### 4. A .NET is supported when the suites run on it
 
 ADR-0022's "by construction" covered loading. **A .NET is said to be supported when CI runs layers 1 and 2 on
-it on every push**, with the packages as they ship: built for `net10.0`, their test assemblies run on that
-runtime. That is CI's `tests-next` job for .NET 11, beside the job that runs them on .NET 10, and it gates as
-that one does. The documents say ".NET 10 or .NET 11", not "or newer": .NET 12 is added when its job is. The
+it on every push**, with the packages as they ship: each target built, and its test assemblies run on that
+target's own runtime, with no roll-forward. That is CI's `tests` job, which builds `net10.0` and `net11.0`, runs
+each test assembly on the runtime of its target, and reads back from each runner's first line which runtime it
+was. The documents say ".NET 10 or .NET 11", not "or newer": .NET 12 is added with its target. The
 Upstream Watch of pull request #599, once it is in, tries the previews and the hosts each week and gates
 nothing; it is how the next such change is met before the release that carries it.
 
@@ -117,8 +121,9 @@ nothing; it is how the next such change is met before the release that carries i
   change note suggests). Close, and not the same: of 10 million mixed values 140,598 read otherwise than on
   .NET 10, each a double whose sixteenth digit is near a half. It would change results on .NET 10 for no one's
   benefit and part C# from the Script Core.
-- **A second target, `net11.0`, with the conversion chosen by `#if`.** ADR-0022's rejection of a matrix
-  stands, and the same source would then answer differently by target.
+- **A second target, `net11.0`, with the conversion chosen by `#if`.** The target is added (ADR-0022's note of
+  2026-12-11), and the conversion is not chosen by it: the same source would otherwise answer differently by
+  target, and the readings are the same code under both.
 - **Leave .NET 11 unsupported.** It is the current release of .NET; a Consumer's application moves to it.
 
 ## Consequences
