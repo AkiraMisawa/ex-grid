@@ -29,7 +29,7 @@
         @(" ")<a href="@Roadmap.TicketsOnMain" target="_blank" rel="noopener">The tickets on main</a> may be newer.
     </p>
 
-    <div class="docs-notes-filters" role="group" aria-label="Show the Roadmap of">
+    <div class="docs-notes-filters docs-screen-only" role="group" aria-label="Show the Roadmap of">
         <MudChipSet T="string" SelectionMode="SelectionMode.SingleSelection" SelectedValue="@(Product ?? Every)"
                     SelectedValueChanged="Choose" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary"
                     CheckMark="true">

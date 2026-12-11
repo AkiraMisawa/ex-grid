@@ -13,7 +13,7 @@
     </ReferenceAsOf>
 
     <div class="docs-functions-filter">
-        <MudTextField T="string" @bind-Value="_filter" Immediate="true" Label="Filter" Placeholder="SUM, text, date…"
+        <MudTextField T="string" @bind-Value="_filter" Immediate="true" Label="Filter" Placeholder="SUM, text, date…" Class="docs-screen-only"
                       Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Adornment="Adornment.Start"
                       AdornmentIcon="@Icons.Material.Filled.FilterList" aria-label="Filter the functions" />
         <MudText Typo="Typo.body2" Class="docs-muted docs-functions-count">@CountText</MudText>

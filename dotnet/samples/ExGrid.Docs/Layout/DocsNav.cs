@@ -87,6 +87,7 @@ public static class DocsNav
             new("Packages", "getting-started/packages"),
             new("Feature matrix", "features"),
             new("Design", "design"),
+            new("With AI tools", "ai"),
         ]),
         new("ExGrid", DocsNavSection.Docs,
         [
