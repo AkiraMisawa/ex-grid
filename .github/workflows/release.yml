@@ -6,6 +6,10 @@
 # From the same tag, at the same version, it publishes to npm every member of packages/ not marked private,
 # twenty-three of them (ADR-0370 sections 5 and 9), and then the Starter for React, @ex-grid/create (ADR-0550): the
 # tarballs ci.yml's script-core job packed and took as a Consumer takes them (tools/npm-package/check.mjs).
+# With them, at the same version, go the two packages that are programs, the MCP server of the documentation
+# (ADR-0540): ExGrid.Mcp to nuget.org and @ex-grid/mcp to npm, the two files ci.yml's mcp job packed, started and
+# compared (tools/mcp-package/check.mjs). They are no product's and are not among the sixteen and the
+# twenty-three; each is pushed after the libraries of its registry.
 #
 #   git tag v0.1.0-rc.1 <a commit on main or a release/* branch> && git push origin v0.1.0-rc.1
 #
@@ -209,6 +213,21 @@ jobs:
           [ -f "nupkg/ExGrid.Templates.$VERSION.nupkg" ] || { echo "::error::nupkg/ExGrid.Templates.$VERSION.nupkg is missing"; exit 1; }
           [ "$(ls nupkg | wc -l)" -eq 33 ] || { echo "::error::the artifact holds more than the thirty-three expected files"; exit 1; }
 
+      # The MCP server (ADR-0540): the .nupkg ci.yml's mcp job packed, started and compared with npm's. A tool has
+      # no symbol package. It joins the folder the push below reads, after the check of the sixteen above.
+      - uses: actions/download-artifact@v8
+        with:
+          name: mcp-packages
+          path: mcp
+
+      - name: Exactly the MCP server the mcp job tested
+        run: |
+          set -euo pipefail
+          ls -l mcp
+          [ -f "mcp/ExGrid.Mcp.$VERSION.nupkg" ] || { echo "::error::mcp/ExGrid.Mcp.$VERSION.nupkg is missing"; exit 1; }
+          [ "$(ls mcp | wc -l)" -eq 2 ] || { echo "::error::the artifact holds more than the two expected files"; exit 1; }
+          cp "mcp/ExGrid.Mcp.$VERSION.nupkg" nupkg/
+
       - uses: ./.github/actions/dotnet
         with:
           fallback: false
@@ -382,6 +401,30 @@ jobs:
           done < npm-tarballs/publish-order.txt
           [ "$(ls npm-tarballs | wc -l)" -eq "$(( $(wc -l < npm-tarballs/publish-order.txt) + 1 ))" ] \
             || { echo "::error::the artifact holds a file publish-order.txt does not name"; exit 1; }
+
+      # The MCP server (ADR-0540): the tarball ci.yml's mcp job packed, started and compared with NuGet's. It
+      # depends on nothing, and is published last, after the libraries its documentation describes.
+      - uses: actions/download-artifact@v8
+        with:
+          name: mcp-packages
+          path: mcp
+
+      - name: Exactly the MCP server the mcp job tested
+        run: |
+          set -euo pipefail
+          ls -l mcp
+          node --input-type=module -e "
+            import { programs, tarballName } from './tools/npm-package/pack.mjs';
+            for (const { manifest } of programs()) console.log(tarballName(manifest.name, process.env.VERSION));
+          " > "$RUNNER_TEMP/programs.txt"
+          [ -s "$RUNNER_TEMP/programs.txt" ] || { echo "::error::pack.mjs names no program npm publishes."; exit 1; }
+          while IFS= read -r tarball; do
+            [ -f "mcp/$tarball" ] || { echo "::error::mcp/$tarball is missing"; exit 1; }
+            cp "mcp/$tarball" npm-tarballs/
+          done < "$RUNNER_TEMP/programs.txt"
+          [ "$(ls mcp | wc -l)" -eq "$(( $(wc -l < "$RUNNER_TEMP/programs.txt") + 1 ))" ] \
+            || { echo "::error::the artifact holds a file that is neither a program npm publishes nor the one .nupkg"; exit 1; }
+          cat "$RUNNER_TEMP/programs.txt" >> npm-tarballs/publish-order.txt
 
       # Trusted Publishing asks npm 11.5.1 or later; the Node .node-version names brings it.
       - name: npm takes Trusted Publishing

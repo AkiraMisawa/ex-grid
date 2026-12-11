@@ -23,6 +23,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\samples\ExGrid.Docs.Markdown\ExGrid.Docs.Markdown.csproj" />
+    <!-- The MCP server's reader (ADR-0540): the documentation as the tool bundles it is read by the server
+         that will carry it, every page and every section of it. -->
+    <ProjectReference Include="..\..\src\ExGrid.Mcp\ExGrid.Mcp.csproj" />
   </ItemGroup>
 
 </Project>

@@ -150,6 +150,106 @@ This project uses ExGrid: @@ex-grid/react 0.4.0 (replace with your packages and 
         </p>
     </DocsSection>
 
+    <DocsSection Title="The MCP server">
+        <p>
+            For an agent whose client speaks the Model Context Protocol, the same documentation comes as a server the
+            client starts on your machine. It is one server in two packages, <code>@@ex-grid/mcp</code> on npm and
+            <code>ExGrid.Mcp</code> on NuGet. The package carries the text of its own version, so the server
+            asks for no key and opens no connection, and it answers for the version you name when you start it:
+            the one your project has installed, where this site describes only the newest.
+        </p>
+        <MudSimpleTable Dense="true" Outlined="true" Class="docs-reference-table">
+            <thead>
+                <tr><th>Tool</th><th>What it answers</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="docs-reference-name"><code>list_pages</code></td>
+                    <td>
+                        Every page by product with what it covers, which is <code>@PageAsText.Index</code>, or the
+                        pages of one product.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="docs-reference-name"><code>search_docs</code></td>
+                    <td>
+                        The sections that say most about a query, best first, each with its page, its heading and
+                        its size. A name from code finds its section and its type, and so do plain words.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="docs-reference-name"><code>read_page</code></td>
+                    <td>
+                        A page as the Markdown above, or one section of it, with every Example's code. The pages
+                        of the .NET types are read the same way.
+                    </td>
+                </tr>
+            </tbody>
+        </MudSimpleTable>
+        <p>Start it with the package your machine can run, and name your version in place of <code>@Version</code>:</p>
+        <MudSimpleTable Dense="true" Outlined="true" Class="docs-reference-table">
+            <thead>
+                <tr><th>With</th><th>The command a client runs</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Node 20 or later</td>
+                    <td><code>npx -y @@ex-grid/mcp@@@Version</code></td>
+                </tr>
+                <tr>
+                    <td>The .NET SDK, 10 or later</td>
+                    <td><code>dnx ExGrid.Mcp@@@Version --yes</code></td>
+                </tr>
+            </tbody>
+        </MudSimpleTable>
+        <p>
+            A client reads the command from its configuration. Claude Code reads <code>.mcp.json</code> at the
+            project's root and Cursor reads <code>.cursor/mcp.json</code>, both in this shape:
+        </p>
+        <pre class="docs-code"><code>{
+  "mcpServers": {
+    "exgrid": {
+      "command": "npx",
+      "args": ["-y", "@@ex-grid/mcp@@@Version"]
+    }
+  }
+}</code></pre>
+        <p>
+            VS Code reads <code>.vscode/mcp.json</code>, and Visual Studio <code>.mcp.json</code>, in this one,
+            shown here with the NuGet package:
+        </p>
+        <pre class="docs-code"><code>{
+  "servers": {
+    "exgrid": {
+      "type": "stdio",
+      "command": "dnx",
+      "args": ["ExGrid.Mcp@@@Version", "--yes"]
+    }
+  }
+}</code></pre>
+        <ul>
+            <li>
+                <strong>Nothing is cut.</strong> A page too large to answer at once is answered as its lead and the
+                list of its sections, each with its size, and the agent reads the section it needs by name. An agent
+                is never handed the first part of a page as if it were the page.
+            </li>
+            <li>
+                <strong>Nothing is guessed.</strong> A page or a section that names nothing is refused, and the
+                refusal says how to find the names. A search that matches nothing says so.
+            </li>
+            <li>
+                <strong>The two packages answer alike.</strong> Each release starts both from their packed files and
+                calls every tool over every page and every section; one character of difference between the two
+                answers stops the release. Choose by what your machine has installed.
+            </li>
+            <li>
+                <strong>The lines in your agent's file still matter.</strong> A server offers tools, and the agent
+                decides when to call them. Keep the section above in the file it reads, and say there that the
+                documentation is the <code>exgrid</code> server's.
+            </li>
+        </ul>
+    </DocsSection>
+
     <DocsSection Title="What an agent gets wrong without it">
         <p>
             These are the places where ExGrid differs on purpose from what a model has seen in other grids. Each is a
@@ -215,3 +315,9 @@ This project uses ExGrid: @@ex-grid/react 0.4.0 (replace with your packages and 
         </p>
     </DocsSection>
 </DocsPage>
+
+@code {
+    // The version a command names: this site's own where it describes a published one, and otherwise a
+    // placeholder, since a branch's packages are on no registry.
+    private static string Version => DocsBuild.Kind == DocsBuildKind.Tag ? DocsBuild.Version : "<version>";
+}

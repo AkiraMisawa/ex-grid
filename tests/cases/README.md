@@ -40,7 +40,7 @@ One directory per area, one file per group of cases. Each file is an object:
 | Key | Meaning |
 |---|---|
 | `about` | What the file covers, and where its cases came from |
-| `kind` | Which runner reads it: `selection`, `scriptSelection`, `range`, `edgeBand`, `held`, `calls`, `clipboard`, `query`, `source`, `fetch`, `displayText`, `operand`, `find`, `replace`, `summary`, `arrowRead`, `arrowShape`, `arrowWrite`, `changeBatch`, `csvRead`, `csvSuggest`, `listSeparator`, `heldCultures`, `xlsxRead`, `xlsxWrite`, `xlsxReference`, `xlsxEscape`, `xlsxColor`, `sheetXlsx`, `sheetXlsxCall`, `boardInput`, `boardSpec`, `boardDiff`, `chart`, `wireValue`, `documentChanges`, ExPivot's (`pivot/`), `scriptCalls`, read as `calls` by the Script Core's runner alone (a behaviour new to the Script Core), `sheetKeys`, no runner's: the keys ExSheet takes, which `@ex-grid/sheet` and the Docs Site's Keyboard page are both held to (`sheet/sheet-keys.json`), and `keyboardReference`, no runner's either: the keys the Script Core's table takes and answers, which the Docs Site's Keyboard page is held to (`keys/keyboard-reference.json`) |
+| `kind` | Which runner reads it: `selection`, `scriptSelection`, `range`, `edgeBand`, `held`, `calls`, `clipboard`, `query`, `source`, `fetch`, `displayText`, `operand`, `find`, `replace`, `summary`, `arrowRead`, `arrowShape`, `arrowWrite`, `changeBatch`, `csvRead`, `csvSuggest`, `listSeparator`, `heldCultures`, `xlsxRead`, `xlsxWrite`, `xlsxReference`, `xlsxEscape`, `xlsxColor`, `sheetXlsx`, `sheetXlsxCall`, `boardInput`, `boardSpec`, `boardDiff`, `chart`, `wireValue`, `documentChanges`, `mcpCalls` and `mcpTools` (the MCP servers', below), ExPivot's (`pivot/`), `scriptCalls`, read as `calls` by the Script Core's runner alone (a behaviour new to the Script Core), `sheetKeys`, no runner's: the keys ExSheet takes, which `@ex-grid/sheet` and the Docs Site's Keyboard page are both held to (`sheet/sheet-keys.json`), and `keyboardReference`, no runner's either: the keys the Script Core's table takes and answers, which the Docs Site's Keyboard page is held to (`keys/keyboard-reference.json`) |
 | `extent` | `[rows, columns]`, the grid every case of the file runs against unless it names its own |
 | `cases` | The cases. Each has a `name`, which starts with the ADR it holds to (CLAUDE.md, "Put the ADR number in the test name") |
 
@@ -1050,3 +1050,34 @@ its invariant text); `wire`, the JSON it crosses as; `reads`, what the bridge re
 compares it with `wire`; Vitest reads `wire` and compares it with `reads`. `refused` is what is refused instead:
 `notSupported` where .NET refuses to send the value (`NotSupportedException`), `argument` where the bridge
 refuses to read the JSON (`TypeError`).
+
+## `mcpCalls` and `mcpTools`
+
+The MCP servers of the documentation ([ADR-0540](../../docs/adr/0540-a-key-less-mcp-server-serves-the-documentation-to-a-coding-agent-from-npm-and-from-nuget.md),
+section 5), run by Vitest against `@ex-grid/mcp` (`packages/mcp/test/`) and by xUnit against `ExGrid.Mcp`
+(`dotnet/tests/ExGrid.Mcp.Tests/`). Both servers answer from `mcp/bundle/bundle.json`, the documentation of the small
+site in `mcp/site/`, which has the shape of the Docs Site's text and none of its words. The Docs tool writes
+the bundle, with a bound of 900 characters so that the site has pages and sections over the bound, and
+`DocsBundleTests` fails when the committed file is not what it writes:
+
+```sh
+cd dotnet && dotnet run --project samples/ExGrid.Docs.Markdown -- --bundle-of ../tests/cases/mcp/site "the cases' site" 900 ../tests/cases/mcp/bundle/bundle.json
+```
+
+`mcp/calls.json` (`mcpCalls`): a case is a call and its answer.
+
+| Key | Meaning |
+|---|---|
+| `tool` | The tool called: `list_pages`, `search_docs` or `read_page` |
+| `arguments` | What a client sent as the call's arguments, as JSON; left out for a call that sent none |
+| `refused` | Whether the answer refuses the call, which a client is told as an error |
+| `text` | The answer, character for character |
+
+`EXGRID_WRITE_MCP_CASES=1 npx vitest run test/calls.test.ts` in `packages/mcp` writes each case's `refused` and
+`text` from the TypeScript server, for a new case or a sentence that changed; read the diff, and the C# server
+must then give the same.
+
+`mcp/tools.json` (`mcpTools`): `instructions`, what a server tells a client it is for, and `tools`, the list
+`tools/list` answers, each with its name, title, description, the JSON Schema of its arguments and its
+annotations. Both servers are held to it whatever the order of an object's keys.
+

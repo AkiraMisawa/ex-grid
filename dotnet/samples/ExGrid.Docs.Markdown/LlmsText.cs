@@ -29,6 +29,9 @@ internal static class LlmsText
             "- A page's address is its route with `.md` added: `exgrid/clipboard.md` for `/exgrid/clipboard`, and `index.md` for the start page. " +
             "The API reference links a page for every public type of the .NET packages. For the TypeScript packages, the types an " +
             "installed package ships (`node_modules/@ex-grid/*/dist/index.d.ts`) are the surface.\n" +
+            "- The same text is served to a client of the Model Context Protocol by `@ex-grid/mcp` on npm and `ExGrid.Mcp` on NuGet, " +
+            "one server in two packages that carries the text of its own version and opens no connection: " +
+            $"{DocsBuild.Site}{PageAsText.FileOf("ai")} says how a client starts it.\n" +
             "- The words the pages use on purpose (Focus, Extent, Consumer, Chrome, Wrapper, Overlay, Window) are defined in the glossary, " +
             $"{DocsBuild.Repository}/blob/main/CONTEXT.md.";
     }

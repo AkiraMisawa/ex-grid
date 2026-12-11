@@ -23,7 +23,9 @@ export default defineConfig({
             provider: 'v8',
             // What ships: each package's src/. Never its tests, a differential's harness, or a sample.
             include: ['packages/*/src/**/*.{ts,tsx}'],
-            exclude: ['**/*.d.ts', '**/*.test.{ts,tsx}'],
+            // The MCP server (packages/mcp, ADR-0540) is a program and no product's, and the table per product has
+            // no row for it (summary.mjs): its tests gate in `npm test`, and its coverage is not counted here.
+            exclude: ['**/*.d.ts', '**/*.test.{ts,tsx}', 'packages/mcp/**'],
             // HTML for a person reading it locally; CI reads only the summary, and skips the pages.
             reporter: ['json-summary', 'text-summary', ...(process.env.CI === undefined ? ['html'] : [])],
             reportsDirectory: 'coverage/ts',

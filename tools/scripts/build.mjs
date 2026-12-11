@@ -37,6 +37,25 @@ if (stylesheet !== undefined) {
     }
 }
 
+// A package that is a program (its manifest has a `bin`) is one file Node runs, with every module it
+// uses bundled into it, the ones of other packages included: it declares no dependency, so installing it
+// resolves nothing and runs no install script (ADR-0540 section 6). It exports nothing, so it has no
+// declarations and no report of a public surface; `npm run typecheck` is what checks its types.
+if (manifest.bin !== undefined) {
+    await build({
+        entryPoints: [path.join(packageDir, 'src/index.ts')],
+        outfile: path.join(packageDir, 'dist/index.js'),
+        bundle: true,
+        format: 'esm',
+        platform: 'node',
+        target: 'node20',
+        banner: { js: '#!/usr/bin/env node' },
+        legalComments: 'none',
+        logLevel: 'warning',
+    });
+    process.exit(0);
+}
+
 const tsc = path.join(path.dirname(require.resolve('typescript/package.json')), 'bin/tsc');
 execFileSync(process.execPath, [tsc, '-p', 'tsconfig.build.json'], {
     cwd: packageDir,

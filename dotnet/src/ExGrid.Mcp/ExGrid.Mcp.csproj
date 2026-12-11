@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- The documentation for a coding agent, as a Model Context Protocol server `dnx ExGrid.Mcp` starts
+         (ADR-0540). A .NET tool, not a library: nothing references it and it references no product. -->
+    <OutputType>Exe</OutputType>
+    <!-- Single-target net10.0, and run on a newer runtime where that is the one installed (ADR-0022):
+         `dnx` comes with the SDK, so a runtime is there, and one package serves every platform. -->
+    <TargetFramework>net10.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>exgrid-mcp</ToolCommandName>
+    <!-- What nuget.org lists as an MCP server, and reads .mcp/server.json of to show how it is started. -->
+    <PackageType>McpServer</PackageType>
+    <Description>The documentation of the ExGrid family for a coding agent: a Model Context Protocol server that answers from its version's text, which it carries, over standard input and output. No key and no network.</Description>
+    <PackageTags>mcp;mcp-server;documentation;ai;agent;blazor;grid;excel</PackageTags>
+    <!-- A program has no symbols a Consumer debugs into; the other packages' symbol packages are libraries'. -->
+    <IncludeSymbols>false</IncludeSymbols>
+    <!-- The invariant culture is all the server reads: its answers are the same on every machine. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Where the Docs tool writes the documentation both servers carry (git-ignored); the refusal below
+         gives the command. -->
+    <DocsBundle>$(MSBuildThisFileDirectory)..\..\..\packages\mcp\docs.json</DocsBundle>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The official SDK's core: the protocol and its standard input and output, without the hosting. -->
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.4.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ExGrid.Mcp.Tests" />
+    <!-- The tests of the tool that writes the documentation read all of it through this server's reader. -->
+    <InternalsVisibleTo Include="ExGrid.Docs.Markdown.Tests" />
+  </ItemGroup>
+
+  <!-- The documentation, embedded where it has been written. A build without it serves the tests, which
+       read the cases' own; a pack without it is refused below, because the package would answer nothing. -->
+  <ItemGroup Condition="Exists('$(DocsBundle)')">
+    <EmbeddedResource Include="$(DocsBundle)" LogicalName="docs.json" />
+  </ItemGroup>
+
+  <Target Name="RefusePackWithoutDocs" BeforeTargets="GenerateNuspec;_PackAsToolValidation" Condition="!Exists('$(DocsBundle)')">
+    <Error Text="ExGrid.Mcp carries the documentation, and $(DocsBundle) is not written. From dotnet/: dotnet run --project samples/ExGrid.Docs.Markdown -- --bundle ../packages/mcp/docs.json" />
+  </Target>
+
+  <!-- .mcp/server.json names the package's version twice, and only a tag writes a version (ADR-0042):
+       the file is packed with this pack's version in place of the one the repository says. -->
+  <ItemGroup>
+    <None Include="$(BaseIntermediateOutputPath).mcp/server.json" Pack="true" PackagePath="/.mcp/" Visible="false" />
+  </ItemGroup>
+  <Target Name="WriteServerJson" BeforeTargets="_GetPackageFiles;GenerateNuspec" DependsOnTargets="RefusePackWithoutDocs">
+    <PropertyGroup>
+      <ServerJson>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory).mcp/server.json').Replace('0.0.0-dev', '$(PackageVersion)'))</ServerJson>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(BaseIntermediateOutputPath).mcp/server.json" Lines="$(ServerJson)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+
+</Project>
