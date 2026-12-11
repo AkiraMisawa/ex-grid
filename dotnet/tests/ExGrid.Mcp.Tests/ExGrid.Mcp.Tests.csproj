@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- The MCP server of the NuGet package (ADR-0540), held to the cases @ex-grid/mcp is held to. Mirrors
+         dotnet/tests/ExGrid.Data.Tests: net10.0 (ADR-0022), xunit v3 on Microsoft.Testing.Platform, and no
+         native apphost (dotnet/tests/Directory.Build.targets has the account). -->
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <!-- A failed test's name and message in `dotnet test`'s output, where CI's log shows them;
+         the summary alone names only the assembly. -->
+    <TestingPlatformShowTestsFailure>true</TestingPlatformShowTestsFailure>
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="2.0.3" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="17.14.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ExGrid.Mcp\ExGrid.Mcp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The shared calls and the tools' definitions (ADR-0540 section 5): written once as data, run here
+         against ExGrid.Mcp and by Vitest against @ex-grid/mcp. tests/cases/README.md says what a file holds. -->
+    <None Include="..\..\..\tests\cases\mcp\*.json" Link="cases\mcp\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\tests\cases\mcp\site\index.md" Link="cases\mcp\site\index.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

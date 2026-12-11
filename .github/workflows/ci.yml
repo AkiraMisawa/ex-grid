@@ -1044,6 +1044,44 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  # The two packages that are programs, @ex-grid/mcp and ExGrid.Mcp (ADR-0540): the documentation both carry is
+  # written, both are packed at the version, and each is started from its packed file as a client starts it and
+  # spoken to in the protocol's current revision and in the handshake before it. Every tool is called over all
+  # of the documentation, and any difference between the two servers' answers fails the job
+  # (tools/mcp-package/check.mjs). A job of its own because it needs both toolchains: the Docs tool writes the
+  # text, which the script-core job cannot, and npm packs one of the two, which the package job does not.
+  mcp:
+    name: The MCP servers, packed and compared
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # A release's packages are the ones this job packs: built only with the SDK it installs.
+      - uses: ./.github/actions/dotnet
+        with:
+          fallback: ${{ !inputs.version }}
+
+      # A release's text says the tag's version, as the site published after it does (ADR-0110).
+      - name: Pack both, start each, and compare their answers
+        env:
+          EXGRID_DOCS_REF: ${{ inputs.version && format('v{0}', inputs.version) || '' }}
+        run: |
+          set -euo pipefail
+          [[ -n "$EXGRID_DOCS_REF" ]] || unset EXGRID_DOCS_REF
+          node tools/mcp-package/check.mjs "${{ inputs.version || format('0.0.0-ci.{0}', github.run_number) }}"
+
+      # What the release publishes: these two files, not a rebuild. Kept only for the release, which alone
+      # reads them. The directory is a dot directory, which upload-artifact skips unless told otherwise.
+      - if: inputs.version
+        uses: actions/upload-artifact@v7
+        with:
+          name: mcp-packages
+          path: tools/mcp-package/.packed/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+
   badges:
     name: Publish the coverage badges
     needs: [tests, script-coverage]

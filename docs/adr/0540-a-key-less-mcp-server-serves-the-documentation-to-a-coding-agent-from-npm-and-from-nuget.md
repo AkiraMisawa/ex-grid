@@ -11,7 +11,8 @@ inside that frame.*
 
 This continues [ADR-0110](./0110-the-docs-site-is-a-webassembly-app-on-github-pages-and-its-examples-show-the-code-they-run.md),
 whose passage "The pages as text" left an MCP server to a record of its own, and adds two packages to
-[ADR-0019](./0019-one-repository-many-packages.md)'s list.
+the repository of [ADR-0019](./0019-one-repository-many-packages.md): `packages/mcp` and
+`dotnet/src/ExGrid.Mcp`.
 
 ## Context
 
@@ -118,23 +119,44 @@ Two implementations of a search drift. So the part that could drift exists once.
 
 - **The index is written once, by the tool that writes the text.** For each section it holds the
   heading's path, the anchor, where the section starts and ends in its file, and for each term of the
-  section a whole-number weight: more for a term in the page's title or a heading, then for one in
-  code, then for one in prose. A type page is indexed by its type's and its members' names.
+  section a whole-number weight: most for a term in the section's own heading, then for one in a
+  heading above it or in the page's title, then for a name written as code, then for one in prose. In
+  prose a term counts three times at most, and for less in a section longer than 6,000 characters, so
+  that a long section does not come first for its length. The weight is multiplied by how rare the term
+  is among the sections, from 1 to 6. Words nearly every section holds (`the`, `of`) are left out. A
+  type page is indexed by its type's and its members' names.
 - **A server only splits the query into terms, adds the weights, and sorts.** A term is a run of ASCII
   letters and digits, lowercased; an identifier also gives its parts at each capital, so `CopyAnswer`
-  is found by `copy answer`. Sections are ordered by their sum, larger first, and equal sums by their
-  place in `llms.txt` and then on the page. There is no floating-point arithmetic and no culture in it.
+  is found by `copy answer`. Sections are ordered by how many of the query's terms they hold, more
+  first, then by their sum, larger first, and equal sums by their place in `llms.txt` and then on the
+  page. There is no floating-point arithmetic and no culture in it: a letter's case is changed and a
+  space is trimmed by rules written here, for ASCII alone, in both languages.
+- **A call's arguments are read by the server, not by its SDK.** Each SDK is told the arguments' schema,
+  for the client, and checks nothing against it. An argument a tool does not take, one of the wrong
+  kind and a needed one that is missing are refused in the server's own sentences, which are therefore
+  the same from both. A JSON `null` is an argument not given.
 - **Shared cases judge both.** `tests/cases/mcp/` holds calls and their expected answers as JSON,
   run by Vitest against the TypeScript server and by xUnit against the C# one, as layer 1's cases are
-  (ADR-0350 section 5).
-- **The packed packages are compared.** The package check (ADR-0042) starts each server from its packed
-  file, as a client would, sends both the same calls and fails on any difference between the two
-  answers. It speaks to each in the current revision and in the handshake of the one before.
+  (ADR-0350 section 5), over the documentation of a small site kept beside them, bundled with a bound
+  of 900 characters so that it has pages and sections over the bound. The same folder holds what a
+  server lists as its tools, which both are held to.
+- **The packed packages are compared.** A check of their own (`tools/mcp-package/check.mjs`, CI's `mcp`
+  job), beside the libraries' (ADR-0042), writes the text, packs both, and starts each from its packed
+  file as a client would: the installed tarball's `exgrid-mcp`, and `dnx ExGrid.Mcp@<version>`. It
+  speaks to each in the revision of 2026-07-28 through the official client, and in the handshake of
+  2025-06-18 and of 2024-11-05 in JSON lines of its own. It calls every tool over all of the
+  documentation (every group, every page, every section, a search for every page's title) and fails on
+  any difference between the two answers, in what each says it is, or in the tools each lists. What an
+  SDK says of its own capabilities is not compared: one says its list of tools may change and the other
+  offers logging, and this server does neither.
 
 ### 6. The protocol is the official SDKs'
 
 Each server is written on the official SDK of its language, in its 2.x line, and speaks over standard
-input and output only. Following a revision of the protocol is an update of the SDK, not work here.
+input and output only. Following a revision of the protocol is an update of the SDK, not work here. The
+C# server takes the SDK's core package, `ModelContextProtocol.Core`, which is the protocol without the
+hosting an application server needs. A call for a tool neither has is the protocol's error, which each
+SDK raises; the C# server words it as the TypeScript SDK does.
 
 - `@ex-grid/mcp` is one bundled file with its text beside it and **declares no dependency**: the SDK is
   bundled at build from the workspace's lockfile, so installing the package runs no one else's install
@@ -149,8 +171,12 @@ input and output only. Following a revision of the protocol is an update of the 
 ### 7. Version and release
 
 Both carry the family's one version and are published by `release.yml` with the other packages
-(ADR-0042, ADR-0205). The text they carry is written for the tag before they are packed, with the tag's
-version, by the same tool run the site's publish makes after it. Neither has a public surface: the npm
+(ADR-0042, ADR-0205), each after the libraries of its registry. They are no product's. ADR-0042's table
+of the family's packages by product, which the Docs Site's Packages page and its API reference read,
+does not list them, and a version's `Packages:` line (ADR-0190) does not name them. The text they carry
+is written for the tag before they are packed, with the tag's version, by the same tool run the site's
+publish makes after it. One line differs from the site's: the day the version reached nuget.org, which
+the Release notes state only once the push has happened, and the packages are packed before it. Neither has a public surface: the npm
 package exports nothing and the tool's types are internal. A change to a tool's name, its arguments or
 the shape of its answer is a change a Consumer's agent sees, and takes a Change Note (ADR-0190).
 
@@ -195,8 +221,9 @@ package's readme says the same in a few lines.
 ## Consequences
 
 - `packages/mcp` and `dotnet/src/ExGrid.Mcp` are added, with their tests and `tests/cases/mcp/`.
-  `samples/ExGrid.Docs.Markdown` also writes the index. `release.yml` writes the text before it packs,
-  and the package check gains section 5's comparison.
+  `samples/ExGrid.Docs.Markdown` also writes the index. CI gains a job, `mcp`, which writes the text,
+  packs the two and runs section 5's comparison, and `release.yml` publishes the two files that job
+  tested. The Definition of Done gains section 35, MCP-1 to MCP-8.
 - Two dependencies enter the repository, the two SDKs, for these two packages alone. ADR-0530's bot and
   its weekly watch cover them.
 - npm sets a Trusted Publisher only on a package that exists, so `@ex-grid/mcp`'s first publish goes
@@ -204,5 +231,7 @@ package's readme says the same in a few lines.
 - Every version is also a release of the documentation to agents. A page corrected between versions is
   right on the site and wrong in the server of the version before, which is the same as the packages
   themselves.
-- The Docs Site's Packages page, the Feature matrix and ADR-0019's list name the two packages.
+- The page "Using ExGrid with AI tools" and `llms.txt` name the two packages, and each has a readme.
+  The Packages page and the API reference do not: they list ADR-0042's table, and a program has no
+  public surface to list.
 - The first version that carries them is the one after 0.4.0.

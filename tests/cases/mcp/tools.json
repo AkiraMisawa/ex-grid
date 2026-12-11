@@ -1,0 +1,91 @@
+{
+  "about": "What an MCP server of the family says of itself and the tools it lists, as tools/list carries them (ADR-0540 sections 4 and 6). @ex-grid/mcp and ExGrid.Mcp are both held to this file, over the documentation of bundle.json.",
+  "kind": "mcpTools",
+  "instructions": "The documentation of the ExGrid family (ExGrid, ExSheet, ExPivot, ExChart and ExBoard: Excel-like components for React and for Blazor), as of the cases' site. Before writing code that uses these packages, find the page with search_docs or list_pages and read it with read_page: the family differs from other grids in ways its pages say and a guess does not. The text is carried in this package and no call leaves this machine. It is of one version: if the project has another installed, start this server at that version.",
+  "tools": [
+    {
+      "name": "list_pages",
+      "title": "List the pages of the ExGrid documentation",
+      "description": "Lists every page of the documentation of the ExGrid family (ExGrid, ExSheet, ExPivot, ExChart and ExBoard: Excel-like components for React and for Blazor) with what each page covers, after a few lines on what to know before reading. The text is of the one version this server was started at, and it is carried in the package: nothing is fetched. Start here when you do not know which page holds an answer.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string",
+            "description": "A group of pages, as list_pages heads it: \"ExGrid\", \"ExSheet\", \"ExPivot\", \"Reference\". Only that group is answered."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search_docs",
+      "title": "Search the ExGrid documentation",
+      "description": "Finds the sections of the ExGrid family's documentation that say most about the words of a query, best first: each with its page, its heading and its size. A name from code finds its section and its type (\"GridColumn\", \"onCellEdit\", \"CopyAnswer\"), and so do plain words (\"paste refuses\", \"pinned columns\"). It answers where to read, not the text: read a section with read_page.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Words or names to find, in English. A section that holds more of them comes first."
+          },
+          "product": {
+            "type": "string",
+            "description": "A group of pages, as list_pages heads it: \"ExGrid\", \"ExSheet\", \"ExPivot\", \"Reference\". Only that group is answered."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "How many sections to answer, from 1 to 50. 10 unless said."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "read_page",
+      "title": "Read a page of the ExGrid documentation",
+      "description": "Answers a page of the ExGrid family's documentation as Markdown, or one section of it: the prose, every Example's code under Blazor and under React, and the tables of parameters. Nothing is cut: a page too large to answer at once is answered as its lead and the list of its sections, each of which is then read by its name.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "string",
+            "description": "The page's name as list_pages and search_docs give it: \"exgrid/clipboard\", or a .NET type's, \"reference/api/exgrid-gridcolumn-1\". A name with \"#\" and a section after it reads that section."
+          },
+          "section": {
+            "type": "string",
+            "description": "A section of the page, by the name search_docs gives after \"#\" and a page's list of sections gives first: \"copy\". It is answered with the sections under it."
+          }
+        },
+        "required": [
+          "page"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}
