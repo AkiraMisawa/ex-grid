@@ -110,7 +110,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The SDK's own runtime is the one the gating tests execute on: net10.0 (ADR-0022).
+      # SDK 11 builds both targets, and each test assembly executes on its own runtime: net11.0 on the SDK's, net10.0
+      # on the 10.0 the action installs beside it (ADR-0022's note of 2026-12-11, ADR-0560).
       - uses: ./.github/actions/dotnet
 
       - name: Restore tools
@@ -129,6 +130,28 @@ jobs:
           dotnet test ExGrid.slnx --no-build
           -p:TestingPlatformCommandLineArguments="--coverage --coverage-output-format cobertura
           --coverage-output coverage.cobertura.xml --coverage-settings ${{ github.workspace }}/dotnet/tests/coverage.settings.xml"
+
+      # `dotnet test` ran each target on a runtime that exists, and this reads back which: the runner's first line
+      # names it, so a roll-forward left in the environment cannot make a net11.0 assembly pass on .NET 10 (ADR-0560).
+      - name: Each target ran on its own runtime
+        run: |
+          set -euo pipefail
+          ran=0
+          for project in tests/*/*.csproj; do
+            grep -q '<PackageReference Include="xunit.v3"' "$project" || continue
+            name=$(sed -n 's:.*<AssemblyName>\(.*\)</AssemblyName>.*:\1:p' "$project")
+            name=${name:-$(basename "$project" .csproj)}
+            for tfm in net10.0 net11.0; do
+              assembly="$(dirname "$project")/bin/Debug/$tfm/$name.dll"
+              [[ -f "$assembly" ]] || { echo "::error::$project built no $assembly"; exit 1; }
+              # Read whole, never piped to head: the runner exits 2 on --help, and under pipefail so would the pipe.
+              output=$(dotnet "$assembly" --help 2>&1 || true)
+              first=${output%%$'\n'*}
+              grep -Eq "\(64-bit \.NET ${tfm#net}\." <<<"$first" || { echo "::error::$name's $tfm ran as: $first"; exit 1; }
+              ran=$((ran + 1))
+            done
+          done
+          echo "$ran test assemblies, each on its own runtime"
 
       - name: Merge coverage
         run: >
@@ -235,17 +258,18 @@ jobs:
       # ExPivot's engine held to the C# engine on random inputs (ADR-0370, section 2): dotnet/tools/pivot-oracle
       # answers what .NET and ExPivot.Engine give. The seed is fixed, so the gate answers alike on every
       # run; another seed is drawn by hand with EXGRID_PIVOT_SEED (packages/pivot-engine/differential/README.md).
-      # The oracle runs on the flake's .NET, whose ICU is the one the Script Core's tables were written from.
+      # The oracle is built by the flake's SDK 11 and runs on the flake's `oracle` shell's .NET 10, whose ICU is the one
+      # the Script Core's tables were written from (the later nixpkgs' .NET carries a newer ICU; flake.nix says how).
       # A Held Culture's conventions no longer depend on it, since the C# engine reads the Culture Table
       # (ADR-0510); how text is ordered and cased is still the machine's ICU's.
       - uses: cachix/install-nix-action@v31
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build the pivot oracle on the flake's .NET
+      - name: Build the pivot oracle with the flake's SDK
         run: |
           nix develop -c bash -c 'cd dotnet && dotnet build tools/pivot-oracle -c Release'
-          echo "PIVOT_DOTNET=$(nix develop -c bash -c 'command -v dotnet' | tail -n 1)" >> "$GITHUB_ENV"
+          echo "PIVOT_DOTNET=$(nix develop .#oracle -c bash -c 'command -v dotnet' | tail -n 1)" >> "$GITHUB_ENV"
 
       - name: ExPivot's engine against the C# engine (differential)
         working-directory: packages/pivot-engine
@@ -254,9 +278,9 @@ jobs:
         run: EXGRID_PIVOT_ORACLE="$PIVOT_DOTNET ${{ github.workspace }}/dotnet/tools/pivot-oracle/bin/Release/net10.0/ExPivot.Oracle.dll serve" npm run differential
 
       # ExSheet's formula engine held to the C# engine on random Sheets the same way (ADR-0370, section 2):
-      # dotnet/tools/sheet-oracle answers what ExSheet.Engine gives, on the same flake .NET, under a fixed seed
+      # dotnet/tools/sheet-oracle answers what ExSheet.Engine gives, on the same oracle .NET, under a fixed seed
       # (packages/sheet-engine/differential/README.md).
-      - name: Build the sheet oracle on the flake's .NET
+      - name: Build the sheet oracle with the flake's SDK
         run: nix develop -c bash -c 'cd dotnet && dotnet build tools/sheet-oracle -c Release'
 
       - name: ExSheet's engine against the C# engine (differential)

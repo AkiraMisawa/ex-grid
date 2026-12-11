@@ -287,7 +287,7 @@ public sealed class BoardInput
                 return v =>
                 {
                     if (v.ValueKind != JsonValueKind.String
-                        || !DateTime.TryParseExact(v.GetString(), DateForms, invariant, DateTimeStyles.None, out var clock))
+                        || !DateReading.TryExact(v.GetString(), DateForms, invariant, DateTimeStyles.None, out var clock))
                         return false;
                     date.Append(clock);
                     return true;

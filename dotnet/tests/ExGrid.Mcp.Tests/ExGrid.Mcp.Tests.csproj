@@ -2,9 +2,9 @@
 
   <PropertyGroup>
     <!-- The MCP server of the NuGet package (ADR-0540), held to the cases @ex-grid/mcp is held to. Mirrors
-         dotnet/tests/ExGrid.Data.Tests: net10.0 (ADR-0022), xunit v3 on Microsoft.Testing.Platform, and no
+         dotnet/tests/ExGrid.Data.Tests: net10.0 and net11.0 (ADR-0022's note of 2026-12-11; the server itself stays net10.0 and rolls forward, as a program does), xunit v3 on Microsoft.Testing.Platform, and no
          native apphost (dotnet/tests/Directory.Build.targets has the account). -->
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>

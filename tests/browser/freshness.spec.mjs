@@ -45,7 +45,8 @@ const beforeMapComment = (file, text) => {
  */
 function publish(work, mark) {
     const root = path.join(work, mark);
-    for (const file of ['dotnet/Directory.Build.props', 'dotnet/global.json', 'dotnet/src/Directory.Build.props']) {
+    // BannedSymbols.txt is what dotnet/src's Directory.Build.props hands the analyzer of every project there (ADR-0560).
+    for (const file of ['dotnet/Directory.Build.props', 'dotnet/global.json', 'dotnet/src/Directory.Build.props', 'dotnet/src/BannedSymbols.txt']) {
         fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
         fs.copyFileSync(path.join(repository, file), path.join(root, file));
     }

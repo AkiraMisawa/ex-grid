@@ -528,7 +528,7 @@ public static class GridViewStateJson
             "Byte" => byte.TryParse(text, NumberStyles.None, Invariant, out var number) ? number : null,
             "DateTime" => ReadDateTime(text, operand.Kind, where),
             "DateOnly" => DateOnly.TryParseExact(text, DateOnlyFormat, Invariant, DateTimeStyles.None, out var date) ? date : null,
-            "DateTimeOffset" => DateTimeOffset.TryParseExact(text, DateTimeOffsetFormat, Invariant, DateTimeStyles.None, out var date) ? date : null,
+            "DateTimeOffset" => DateReading.TryExact(text, DateTimeOffsetFormat, Invariant, DateTimeStyles.None, out DateTimeOffset date) ? date : null,
             _ => throw Refused(
                 $"{Capital(where)}: '{operand.Type}' is not an operand type this reader knows; it reads String, Boolean, Decimal, "
                 + "Double, Single, Int64, Int32, Int16, SByte, UInt64, UInt32, UInt16, Byte, DateTime, DateOnly and DateTimeOffset (ADR-0207)."),
@@ -558,7 +558,7 @@ public static class GridViewStateJson
         };
         // Read as the wall clock it was written as, then given its kind: a DateTime compares by its
         // wall-clock ticks (ADR-0023), so a Local one read on a machine in another zone is the same value.
-        return DateTime.TryParseExact(text, DateTimeFormat, Invariant, DateTimeStyles.None, out var date)
+        return DateReading.TryExact(text, DateTimeFormat, Invariant, DateTimeStyles.None, out DateTime date)
             ? DateTime.SpecifyKind(date, readKind)
             : null;
     }

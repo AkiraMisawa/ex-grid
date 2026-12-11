@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <!-- Single-target net10.0, like every shipped package (ADR-0022). -->
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <RootNamespace>ExBoard</RootNamespace>
     <Description>ExBoard: a Board, JSON an AI composes once and a workflow runs without AI, laid out as rows of ExGrid, ExPivot and ExChart views over typed Board Inputs, each checked against its source's shape before anything is drawn.</Description>
     <PackageTags>$(PackageTags);board;ai;workflow</PackageTags>
@@ -90,4 +90,10 @@
     </ItemGroup>
   </Target>
 
+  <!-- What the family reads a double and a date text as, held where a newer .NET reads them otherwise
+       (ADR-0560): compiled into each package that reads one. -->
+  <ItemGroup>
+    <Compile Include="..\Shared\Readings\*.cs" LinkBase="Readings" />
+    <Using Include="ExGrid.Readings" />
+  </ItemGroup>
 </Project>

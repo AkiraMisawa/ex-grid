@@ -190,18 +190,17 @@ internal static class TradeValues
     /// <summary>
     /// The whole number of cents whose amount is the number Item <paramref name="number"/>, as the
     /// engine reads an amount — <c>(double)decimal</c> — or null when no amount of whole cents is
-    /// that Item. The decimal nearest the double is found, and kept only when it converts back to
-    /// the same double; two amounts of whole cents never share a double below 2⁵³ cents.
+    /// that Item. The whole cents nearest the double are found, and kept only when their amount
+    /// converts to the same double; two amounts of whole cents never share a double below 2⁵³ cents.
+    /// The double is never converted to a decimal: .NET 11 reads every binary digit of one into the
+    /// decimal, where the runtimes before it kept fifteen, so 1234.56 would be whole cents on one
+    /// runtime and not on the next.
     /// </summary>
     public static long? CentsOf(double number)
     {
         if (!double.IsFinite(number) || Math.Abs(number) >= 9e13)
             return null;
-        var amount = (decimal)number;
-        var cents = amount * 100;
-        if (cents != decimal.Truncate(cents))
-            return null;
-        var whole = (long)cents;
+        var whole = (long)Math.Round(number * 100);
         return (double)Cents.ToDecimal(whole) == number ? whole : null;
     }
 }

@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <!-- Single-target net10.0, like every shipped package (ADR-0022). -->
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <RootNamespace>ExPivot</RootNamespace>
     <Description>ExPivot: Excel's PivotTable for Blazor, drawn by ExGrid as that grid's Consumer. The user builds a report from the application's own records in the PivotTable Fields pane — Filters, Columns, Rows, Values, drag and drop — and reads it with ExGrid's selection, keyboard and clipboard; the application persists the layout.</Description>
     <PackageTags>$(PackageTags);pivot;pivottable;report</PackageTags>
@@ -83,4 +83,10 @@
     <Compile Include="..\ExGrid\Components\ScriptJson.cs" Link="Components\ScriptJson.cs" />
   </ItemGroup>
 
+  <!-- What the family reads a double and a date text as, held where a newer .NET reads them otherwise
+       (ADR-0560): compiled into each package that reads one. -->
+  <ItemGroup>
+    <Compile Include="..\Shared\Readings\*.cs" LinkBase="Readings" />
+    <Using Include="ExGrid.Readings" />
+  </ItemGroup>
 </Project>

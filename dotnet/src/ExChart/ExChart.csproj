@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <!-- Single-target net10.0, like every shipped package (ADR-0022). -->
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <RootNamespace>ExChart</RootNamespace>
     <Description>ExChart: charts of the data an application shows in ExGrid, drawn as SVG elements Blazor diffs. Line, point and step charts on dates, numbers and categories, each series drawn as its Series Kind says, with a tooltip of every series at the pointer's position, a legend that hides a series, a drag that narrows the range, and an accessible summary and table; the application keeps what the user changed.</Description>
     <PackageTags>$(PackageTags);chart;svg;finance;steps</PackageTags>

@@ -1,0 +1,48 @@
+M:System.Decimal.op_Explicit(System.Double)~System.Decimal;A newer .NET converts otherwise (ADR-0560). Read the value with DecimalReading.Of.
+M:System.Decimal.op_Explicit(System.Single)~System.Decimal;A newer .NET converts otherwise (ADR-0560). Read the value with DecimalReading.Of.
+M:System.Decimal.#ctor(System.Double);A newer .NET converts otherwise (ADR-0560). Read the value with DecimalReading.Of.
+M:System.Decimal.#ctor(System.Single);A newer .NET converts otherwise (ADR-0560). Read the value with DecimalReading.Of.
+M:System.Convert.ToDecimal(System.Double);A newer .NET converts otherwise (ADR-0560). Read the value with DecimalReading.Of.
+M:System.Convert.ToDecimal(System.Single);A newer .NET converts otherwise (ADR-0560). Read the value with DecimalReading.Of.
+M:System.Convert.ToDecimal(System.Object);A double or a float in the object would be converted as the runtime converts it (ADR-0560). Convert the type it holds.
+M:System.Convert.ToDecimal(System.Object,System.IFormatProvider);A double or a float in the object would be converted as the runtime converts it (ADR-0560). Convert the type it holds.
+M:System.DateTime.Parse(System.String);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTime.Parse(System.String,System.IFormatProvider);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTime.Parse(System.String,System.IFormatProvider,System.Globalization.DateTimeStyles);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTime.Parse(System.ReadOnlySpan{System.Char},System.IFormatProvider);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTime.Parse(System.ReadOnlySpan{System.Char},System.IFormatProvider,System.Globalization.DateTimeStyles);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTime.TryParse(System.String,System.DateTime@);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTime.TryParse(System.String,System.IFormatProvider,System.DateTime@);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTime.TryParse(System.String,System.IFormatProvider,System.Globalization.DateTimeStyles,System.DateTime@);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTime.TryParse(System.ReadOnlySpan{System.Char},System.DateTime@);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTime.TryParse(System.ReadOnlySpan{System.Char},System.IFormatProvider,System.DateTime@);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTime.TryParse(System.ReadOnlySpan{System.Char},System.IFormatProvider,System.Globalization.DateTimeStyles,System.DateTime@);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTime.ParseExact(System.String,System.String,System.IFormatProvider);A newer .NET reads an hour written 24 (ADR-0560). Read it with DateReading.Exact.
+M:System.DateTime.ParseExact(System.String,System.String,System.IFormatProvider,System.Globalization.DateTimeStyles);A newer .NET reads an hour written 24 (ADR-0560). Read it with DateReading.
+M:System.DateTime.ParseExact(System.String,System.String[],System.IFormatProvider,System.Globalization.DateTimeStyles);A newer .NET reads an hour written 24 (ADR-0560). Read it with DateReading.
+M:System.DateTime.ParseExact(System.ReadOnlySpan{System.Char},System.ReadOnlySpan{System.Char},System.IFormatProvider,System.Globalization.DateTimeStyles);A newer .NET reads an hour written 24 (ADR-0560). Read it with DateReading.
+M:System.DateTime.ParseExact(System.ReadOnlySpan{System.Char},System.String[],System.IFormatProvider,System.Globalization.DateTimeStyles);A newer .NET reads an hour written 24 (ADR-0560). Read it with DateReading.
+M:System.DateTime.TryParseExact(System.String,System.String,System.IFormatProvider,System.Globalization.DateTimeStyles,System.DateTime@);A newer .NET reads an hour written 24 (ADR-0560). Read it with DateReading.TryExact.
+M:System.DateTime.TryParseExact(System.String,System.String[],System.IFormatProvider,System.Globalization.DateTimeStyles,System.DateTime@);A newer .NET reads an hour written 24 (ADR-0560). Read it with DateReading.TryExact.
+M:System.DateTime.TryParseExact(System.ReadOnlySpan{System.Char},System.ReadOnlySpan{System.Char},System.IFormatProvider,System.Globalization.DateTimeStyles,System.DateTime@);A newer .NET reads an hour written 24 (ADR-0560). Read it with DateReading.TryExact.
+M:System.DateTime.TryParseExact(System.ReadOnlySpan{System.Char},System.String[],System.IFormatProvider,System.Globalization.DateTimeStyles,System.DateTime@);A newer .NET reads an hour written 24 (ADR-0560). Read it with DateReading.TryExact.
+M:System.DateTimeOffset.Parse(System.String);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTimeOffset.Parse(System.String,System.IFormatProvider);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTimeOffset.Parse(System.String,System.IFormatProvider,System.Globalization.DateTimeStyles);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTimeOffset.Parse(System.ReadOnlySpan{System.Char},System.IFormatProvider);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTimeOffset.Parse(System.ReadOnlySpan{System.Char},System.IFormatProvider,System.Globalization.DateTimeStyles);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTimeOffset.TryParse(System.String,System.DateTimeOffset@);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTimeOffset.TryParse(System.String,System.IFormatProvider,System.DateTimeOffset@);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTimeOffset.TryParse(System.String,System.IFormatProvider,System.Globalization.DateTimeStyles,System.DateTimeOffset@);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTimeOffset.TryParse(System.ReadOnlySpan{System.Char},System.DateTimeOffset@);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTimeOffset.TryParse(System.ReadOnlySpan{System.Char},System.IFormatProvider,System.DateTimeOffset@);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTimeOffset.TryParse(System.ReadOnlySpan{System.Char},System.IFormatProvider,System.Globalization.DateTimeStyles,System.DateTimeOffset@);A newer .NET reads an hour written 24 (ADR-0560). Read an exact format with DateReading.
+M:System.DateTimeOffset.ParseExact(System.String,System.String,System.IFormatProvider);A newer .NET reads an hour written 24 (ADR-0560). Read it with DateReading.
+M:System.DateTimeOffset.ParseExact(System.String,System.String,System.IFormatProvider,System.Globalization.DateTimeStyles);A newer .NET reads an hour written 24 (ADR-0560). Read it with DateReading.
+M:System.DateTimeOffset.ParseExact(System.String,System.String[],System.IFormatProvider,System.Globalization.DateTimeStyles);A newer .NET reads an hour written 24 (ADR-0560). Read it with DateReading.
+M:System.DateTimeOffset.ParseExact(System.ReadOnlySpan{System.Char},System.ReadOnlySpan{System.Char},System.IFormatProvider,System.Globalization.DateTimeStyles);A newer .NET reads an hour written 24 (ADR-0560). Read it with DateReading.
+M:System.DateTimeOffset.ParseExact(System.ReadOnlySpan{System.Char},System.String[],System.IFormatProvider,System.Globalization.DateTimeStyles);A newer .NET reads an hour written 24 (ADR-0560). Read it with DateReading.
+M:System.DateTimeOffset.TryParseExact(System.String,System.String,System.IFormatProvider,System.Globalization.DateTimeStyles,System.DateTimeOffset@);A newer .NET reads an hour written 24 (ADR-0560). Read it with DateReading.TryExact.
+M:System.DateTimeOffset.TryParseExact(System.String,System.String[],System.IFormatProvider,System.Globalization.DateTimeStyles,System.DateTimeOffset@);A newer .NET reads an hour written 24 (ADR-0560). Read it with DateReading.TryExact.
+M:System.DateTimeOffset.TryParseExact(System.ReadOnlySpan{System.Char},System.ReadOnlySpan{System.Char},System.IFormatProvider,System.Globalization.DateTimeStyles,System.DateTimeOffset@);A newer .NET reads an hour written 24 (ADR-0560). Read it with DateReading.TryExact.
+M:System.DateTimeOffset.TryParseExact(System.ReadOnlySpan{System.Char},System.String[],System.IFormatProvider,System.Globalization.DateTimeStyles,System.DateTimeOffset@);A newer .NET reads an hour written 24 (ADR-0560). Read it with DateReading.TryExact.

@@ -11,13 +11,13 @@ is useful reading for humans too.
 
 ## Building the repository
 
-The toolchain is the **.NET 10 SDK** (version pinned via [`dotnet/global.json`](dotnet/global.json))
+The toolchain is the **.NET 11 SDK** with the .NET 10 runtime beside it (the SDK pinned via [`dotnet/global.json`](dotnet/global.json))
 and **Node** (the version [`.node-version`](.node-version) names), which builds the TypeScript every
 product is written in. You can get both through Nix or install them yourself — both are supported.
 
-The **shipped packages target `net10.0`**, so consuming applications need .NET 10 (.NET 11 is not supported yet, ADR-0022's note of 2026-12-11)
-([ADR-0022](docs/adr/0022-packages-target-net10-and-run-on-everything-newer.md)); the SDK and
-the target are the same .NET 10 today.
+The **shipped packages target `net10.0` and `net11.0`**, so consuming applications need .NET 10 or .NET 11, the two
+CI runs the suites on, each on its own runtime ([ADR-0022](docs/adr/0022-packages-target-net10-and-run-on-everything-newer.md)'s
+note of 2026-12-11, ADR-0560). The SDK builds both; the samples, the tools and layer 3's hosts stay `net10.0`.
 
 ### Option A — Nix (reproducible toolchain)
 
@@ -81,8 +81,9 @@ nix develop -c bash -c 'cd dotnet && dotnet run --project samples/ExGrid.DemoApi
 
 ### Option B — without Nix
 
-Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and Node (the version
-`.node-version` names) yourself; `dotnet/global.json` accepts any 10.0.x SDK at feature band 100 or later.
+Install the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0), the [.NET 10 runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
+(the .NET 10 SDK carries it, and the ASP.NET Core one the Server host runs on) and Node (the version
+`.node-version` names) yourself; `dotnet/global.json` accepts any 11.0.x SDK at feature band 100 or later.
 Building ExGrid bundles the Script Core from `packages/`, so its first build runs `npm ci` at the repository's
 root. Then the usual, in `dotnet/`:
 

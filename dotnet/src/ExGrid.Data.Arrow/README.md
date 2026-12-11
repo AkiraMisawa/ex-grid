@@ -24,7 +24,7 @@ pipeline produced as it is.
 
 ## Requirements
 
-- **.NET 10.** The package targets `net10.0`. .NET 11 is not supported yet: see the Known limitations of the [Release Notes](https://akiramisawa.github.io/ex-grid/release-notes).
+- **.NET 10 or .NET 11.** The package targets `net10.0` and `net11.0`. It gives the same results on both.
 - **`ExGrid.Data`, at exactly this package's version.**
 - **`Apache.Arrow` 23.x** — the range this package was built and tested with. Arrow's format is
   stable, but its .NET library's API moves with each major version, so a newer major is taken up

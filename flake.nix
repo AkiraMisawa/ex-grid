@@ -20,12 +20,14 @@
       devShells = forAllSystems (system: pkgs:
         let
           nodejs = (import nixpkgs-node { inherit system; }).nodejs_26;
-          # SDK 10, whose bundled runtime is also the shipped packages' target
-          # (ADR-0022), so the gating tests execute on it without a second
-          # runtime alongside. (Until 2026-09-25 the target was net8.0 and the
-          # net8 runtime was combined in here.)
-          dotnet = pkgs.dotnetCorePackages.combinePackages [
-            pkgs.dotnet-sdk_10
+          # SDK 11 builds both targets the packages ship, net10.0 and net11.0 (ADR-0022's note of
+          # 2026-12-11), and SDK 10 comes with the runtime the net10.0 tests execute on: SDK 11
+          # bundles runtime 11 only. Both from the later nixpkgs, which has SDK 11 (a release
+          # candidate there; global.json takes a release over it).
+          later = import nixpkgs-node { inherit system; };
+          dotnet = later.dotnetCorePackages.combinePackages [
+            later.dotnet-sdk_11
+            later.dotnet-sdk_10
           ];
         in
         {
@@ -41,6 +43,20 @@
             export DOTNET_CLI_TELEMETRY_OPTOUT=1
             export DOTNET_NOLOGO=1
             echo "dotnet $(dotnet --version) (nix-managed)"
+          '';
+        };
+
+        # The .NET the two oracles run on (ExPivot.Oracle, ExSheet.Oracle), which the Script Core's differential
+        # tests hold the Script Core's number and date text to. It is the earlier nixpkgs' .NET 10, whose ICU
+        # writes de-CH's grouping as U+2019, the character the Culture Table holds; the later nixpkgs' .NET carries a
+        # newer ICU that writes an apostrophe, and the differentials fail on it. Only to run what another shell
+        # built: global.json asks for SDK 11, which this one has not.
+        oracle = pkgs.mkShell {
+          packages = [ (pkgs.dotnetCorePackages.combinePackages [ pkgs.dotnet-sdk_10 ]) ];
+          shellHook = ''
+            export DOTNET_ROOT=${pkgs.dotnetCorePackages.combinePackages [ pkgs.dotnet-sdk_10 ]}/share/dotnet
+            export DOTNET_CLI_TELEMETRY_OPTOUT=1
+            export DOTNET_NOLOGO=1
           '';
         };
 

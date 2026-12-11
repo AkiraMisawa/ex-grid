@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <!-- Single-target net10.0; newer runtimes load it as-is (ADR-0022). -->
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <Description>The Ex family's immutable data: a Snapshot of tabular data held column by column — text as a dictionary, money as exact scaled integers — built from objects, a CSV read under a declared Schema, a DbDataReader or columns, and moved on by Change Batches keyed by a Record Key. No dependency.</Description>
     <PackageTags>snapshot;columnar;immutable;change-batch;pivot;excel</PackageTags>
     <!-- Trimmable (DA-8): a browser application is trimmed member by member, so one that never asks
@@ -26,4 +26,10 @@
     <Using Include="ExGrid.Cultures" />
   </ItemGroup>
 
+  <!-- What the family reads a double and a date text as, held where a newer .NET reads them otherwise
+       (ADR-0560): compiled into each package that reads one. -->
+  <ItemGroup>
+    <Compile Include="..\Shared\Readings\*.cs" LinkBase="Readings" />
+    <Using Include="ExGrid.Readings" />
+  </ItemGroup>
 </Project>

@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <!-- Single-target net10.0; newer runtimes load it as-is (ADR-0022). -->
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <Description>The pivot engine of ExPivot: a Snapshot's columns aggregated under a serialisable Pivot Layout into a Pivot Report, with Excel's PivotTable semantics — Items, Hidden Items, Sum to Varp with money summed exactly, subtotals, grand totals, the three report forms and Show Values As — and the bundled Pivot Source, which folds live Change Batches in. No UI: a server computes the same report the screen shows.</Description>
     <PackageTags>pivot;pivottable;excel;aggregation;report</PackageTags>
   </PropertyGroup>
@@ -33,4 +33,10 @@
     </ItemGroup>
   </Target>
 
+  <!-- What the family reads a double and a date text as, held where a newer .NET reads them otherwise
+       (ADR-0560): compiled into each package that reads one. -->
+  <ItemGroup>
+    <Compile Include="..\Shared\Readings\*.cs" LinkBase="Readings" />
+    <Using Include="ExGrid.Readings" />
+  </ItemGroup>
 </Project>

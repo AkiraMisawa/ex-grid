@@ -140,7 +140,7 @@ internal static class PivotSourceCrossing
     {
         PivotItemKind.Text => item.Value,
         PivotItemKind.Number => double.Parse(item.Value!, NumberStyles.Float, CultureInfo.InvariantCulture),
-        PivotItemKind.Date => DateTime.ParseExact(item.Value!, ItemDateFormat, CultureInfo.InvariantCulture),
+        PivotItemKind.Date => DateReading.Exact(item.Value!, ItemDateFormat, CultureInfo.InvariantCulture),
         PivotItemKind.Boolean => item.Value == "TRUE",
         _ => null,
     };
@@ -218,8 +218,15 @@ internal static class PivotSourceCrossing
     // order, an enum by its underlying value. Null for any other type.
     private static BigInteger? WholeOf(object key) => key switch
     {
-        sbyte or byte or short or ushort or int or uint or long or ulong or char
-            => new BigInteger(Convert.ToDecimal(key is char c ? (int)c : key, CultureInfo.InvariantCulture)),
+        sbyte whole => whole,
+        byte whole => whole,
+        short whole => whole,
+        ushort whole => whole,
+        int whole => whole,
+        uint whole => whole,
+        long whole => whole,
+        ulong whole => whole,
+        char letter => (int)letter,
         Int128 whole => (BigInteger)whole,
         UInt128 whole => (BigInteger)whole,
         BigInteger whole => whole,
@@ -230,7 +237,9 @@ internal static class PivotSourceCrossing
         TimeOnly time => time.Ticks,
         TimeSpan span => span.Ticks,
         Guid guid => new BigInteger(guid.ToByteArray(bigEndian: true), isUnsigned: true, isBigEndian: true),
-        Enum value => new BigInteger(Convert.ToDecimal(value, CultureInfo.InvariantCulture)),
+        Enum value => value.GetTypeCode() == TypeCode.UInt64
+            ? Convert.ToUInt64(value, CultureInfo.InvariantCulture)
+            : Convert.ToInt64(value, CultureInfo.InvariantCulture),
         _ => null,
     };
 

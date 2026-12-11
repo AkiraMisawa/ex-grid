@@ -407,7 +407,7 @@ needs no Node. Each package's own readme takes it from there:
 - **Chrome or Edge**, under either framework. Safari and Firefox are out of scope.
 - **React:** React 19 (the Wrappers 19.2 or later), and a bundler that imports a package's stylesheet, as Vite
   does. The Wrappers take Mantine 9.7 or a later 9.x, or MUI 9.5 or a later 9.x.
-- **Blazor:** .NET 10, and an interactive render mode; .NET 11 is not supported yet (the Release Notes' Known limitations). ExGrid is verified under WebAssembly; every browser
+- **Blazor:** .NET 10 or .NET 11, and an interactive render mode. ExGrid is verified under WebAssembly; every browser
   test also runs under Blazor Server.
 
 ## See it running
@@ -424,7 +424,7 @@ built-in Chrome or a design system's: Mantine's or MUI's under React, MudBlazor'
 [a binomial lattice](https://akiramisawa.github.io/ex-grid/showcase/binomial-lattice)
 (all of them on [the Showcases page](https://akiramisawa.github.io/ex-grid/showcases)).
 
-To run the site locally, clone the repository (it needs the .NET 10 SDK and Node, whose packages the
+To run the site locally, clone the repository (it needs the .NET 11 SDK, the .NET 10 runtime and Node, whose packages the
 first build installs with `npm ci`; see [CONTRIBUTING](CONTRIBUTING.md) for Nix) and open <http://localhost:5310>:
 
 ```sh

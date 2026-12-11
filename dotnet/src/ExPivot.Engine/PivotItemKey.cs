@@ -39,8 +39,8 @@ public sealed record PivotItemKey
                     throw new ArgumentException($"'{value}' is not the invariant text of a finite number.", nameof(value));
                 break;
             case PivotItemKind.Date:
-                if (value is null || !DateTime.TryParseExact(value, DateFormat, CultureInfo.InvariantCulture,
-                        DateTimeStyles.None, out _))
+                if (value is null || !DateReading.TryExact(value, DateFormat, CultureInfo.InvariantCulture,
+                        DateTimeStyles.None, out DateTime _))
                     throw new ArgumentException($"'{value}' is not an ISO date ({DateFormat}).", nameof(value));
                 break;
             case PivotItemKind.Boolean:
@@ -114,5 +114,5 @@ public sealed record PivotItemKey
     /// <summary><c>Text:East</c>, <c>Number:1234.5</c>, <c>Blank</c> — for messages and logs.</summary>
     public override string ToString() => Value is null ? Kind.ToString() : Kind + ":" + Value;
 
-    internal DateTime DateValue => DateTime.ParseExact(Value!, DateFormat, CultureInfo.InvariantCulture);
+    internal DateTime DateValue => DateReading.Exact(Value!, DateFormat, CultureInfo.InvariantCulture);
 }

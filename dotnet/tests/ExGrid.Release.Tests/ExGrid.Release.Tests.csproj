@@ -6,7 +6,7 @@
          held to the Definition of Done's table. Part of layer 1. Mirrors dotnet/tests/ExGrid.DemoApi.Tests:
          net10.0 (ADR-0022), xunit v3 on Microsoft.Testing.Platform, and no native apphost
          (dotnet/tests/Directory.Build.targets has the account). Needs git on the PATH. -->
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
