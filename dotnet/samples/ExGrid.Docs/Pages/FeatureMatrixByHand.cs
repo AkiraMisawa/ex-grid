@@ -15,9 +15,12 @@ internal static class FeatureMatrixByHand
     /// </summary>
     public static IReadOnlyList<MatrixFact> WhereItRuns { get; } =
     [
-        new(".NET", "The packages target net10.0 and run on .NET 10. .NET 11 is not supported yet.", ["ADR-0022"]),
-        new("Browsers", "Chrome and Edge. Safari and Firefox are out of scope.", ["ADR-0017"]),
-        new("Devices", "A desktop, with a keyboard and a mouse, on Windows, macOS or Linux. Touch, pen, phones, the iPhone and the iPad are out of scope.",
+        new("React", "Every product runs under React 19, from the npm packages under @ex-grid, with Wrappers for Mantine and for MUI. The same Script Core draws the grid under React and under Blazor, so the keys, the refusals and the stylesheet are the same. The tables below this one are read from the Blazor packages.",
+            ["ADR-0370", "ADR-0390"]),
+        new(".NET", "The NuGet packages target net10.0 and run on .NET 10. .NET 11 is not supported yet.", ["ADR-0022"]),
+        new("Browsers", "Chrome and Edge on a desktop, both verified. Safari and Firefox on a desktop are out of scope. Chrome on Android and Safari on the iPhone and the iPad are in the target, and are not yet verified.",
+            ["ADR-0017"]),
+        new("Devices", "A desktop, with a keyboard and a mouse, on Windows, macOS or Linux. Touch and phones are in the target: ordinary work, editing included, completed by touch alone. That is decided and not yet built: today the grid follows its box as it narrows, and its touch gestures are not complete or verified on a device. A pen is outside the first delivery.",
             ["ADR-0045"]),
         new("Direction", "Left to right. Right-to-left text in a cell is shown as Excel shows it on a left-to-right sheet; the columns never flow from the right.",
             ["ADR-0031"]),
@@ -31,12 +34,14 @@ internal static class FeatureMatrixByHand
     /// <summary>
     /// The Wrappers whose Chrome the matrix reads, each for its own interface's seams, with the records that
     /// decide what it draws. ExSheet.MudBlazor's grid seams are ExGrid.MudBlazor's, which its Chrome hands them to.
+    /// ExBoard has no Wrapper of its own: its views are the other products', each under the Chrome it is given.
     /// </summary>
     public static IReadOnlyList<MatrixWrapper> Wrappers { get; } =
     [
         new("ExGrid.MudBlazor", "ExGrid.MudBlazor.MudGridChrome", "ExGrid.Chrome.IGridChrome", ["ADR-0030", "DoD §23"]),
         new("ExSheet.MudBlazor", "ExSheet.MudBlazor.MudSheetChrome", "ExSheet.ISheetChrome", ["ADR-0071"]),
         new("ExPivot.MudBlazor", "ExPivot.MudBlazor.MudPivotChrome", "ExPivot.Chrome.IPivotChrome", ["ADR-0062"]),
+        new("ExChart.MudBlazor", "ExChart.MudBlazor.MudChartChrome", "ExChart.Chrome.IChartChrome", ["ADR-0281"]),
     ];
 
     /// <summary>What a reader calls each seam, and the decision that made it.</summary>
@@ -72,5 +77,8 @@ internal static class FeatureMatrixByHand
         new("IPivotChrome.StaleReport", "The Stale Report's notice", ["ADR-0067"]),
         new("IPivotChrome.Stylesheets", "The notice that the page holds another version of the Wrapper's stylesheet", ["ADR-0123"]),
         new("IPivotChrome.ScriptSlots", "The parts the Wrapper draws when the TypeScript core draws the pivot", ["ADR-0410"]),
+        new("IChartChrome.Toolbar", "The chart's toolbar: Chart Filters' range, the axis switch, the reset and the download menu", ["ADR-0281"]),
+        new("IChartChrome.Menu", "The chart's context menu", ["ADR-0281"]),
+        new("IChartChrome.ScriptSlots", "The parts the Wrapper draws when the TypeScript core draws the chart", ["ADR-0410"]),
     ];
 }
