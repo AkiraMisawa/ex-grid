@@ -53,6 +53,10 @@ const cellAt = (root: HTMLElement, row: number, column: number): HTMLElement => 
 const buttonsAt = (root: HTMLElement, row: number, column: number): HTMLButtonElement[] =>
     [...cellAt(root, row, column).querySelectorAll('button')];
 
+/** A cell's buttons and places, each by its classes and the id it carries when chosen. */
+const shown = (root: HTMLElement, row: number, column: number): string[] => buttonsAt(root, row, column)
+    .map(button => `${button.className}${button.id === '' ? '' : ` #${button.id}`}`);
+
 function heard(): {
     readonly actions: string[]; readonly refusals: GridRefusal<Trade>[];
     readonly onAction: (event: GridActionEvent<Trade>) => void; readonly onRefused: (refusal: GridRefusal<Trade>) => void;
@@ -306,6 +310,184 @@ describe('Action Columns', () => {
         await painted();
         expect(listener.actions).toEqual([]);
         expect(listener.refusals).toEqual([{ kind: 'action', reason: 'orderMoved', row: undefined, column: 'Review', action: 'query' }]);
+    });
+});
+
+describe('An action a row withholds (ADR-0020\'s note of 2026-12-10)', () => {
+    // Book-3 has nothing to open. Review: Book-2 withholds the first action, Book-4 the middle one, Book-5 every one,
+    // and Book-6 all but the last.
+    const withheld: Readonly<Record<string, readonly string[]>> = {
+        'Book-2': ['approve'], 'Book-4': ['query'], 'Book-5': ['approve', 'query', 'escalate'], 'Book-6': ['approve', 'query'],
+    };
+    const openSome = actionColumn<Trade>('Open', [{ name: 'open', label: 'Open' }], { width: 80, actionAvailable: trade => trade.book !== 'Book-3' });
+    const reviewSome = actionColumn<Trade>('Review', [
+        { name: 'approve', label: 'Approve' }, { name: 'query', label: 'Query' }, { name: 'escalate', label: 'Escalate', className: 'icon-flag' },
+    ], { width: 200, actionAvailable: (trade, action) => withheld[trade.book]?.includes(action.name) !== true });
+
+    it('actionAvailable is a function an Action Column declares, and it answers true or false', () => {
+        expect(() => actionColumn<Trade>('Bad', [{ name: 'a', label: 'A' }], { actionAvailable: true as never })).toThrow(/actionAvailable is a function/);
+        expect(() => resolveColumns<Trade>([{ name: 'Book', type: 'text', value: trade => trade.book, actionAvailable: () => true }]))
+            .toThrow(/declares actionAvailable and no actions/);
+        const [plain] = resolveColumns<Trade>([open]);
+        const [some, unsure] = resolveColumns<Trade>([openSome, actionColumn<Trade>('Unsure', [{ name: 'a', label: 'A' }], { actionAvailable: () => undefined as never })]);
+        const [row] = trades(1);
+        expect(defined(plain, 'Open').withholds).toBe(false);
+        expect(defined(plain, 'Open').offers(defined(row, 'a row'), { name: 'open', label: 'Open' })).toBe(true);
+        expect(defined(some, 'Open').withholds).toBe(true);
+        // Neither painted as carried nor quietly taken away.
+        expect(() => defined(unsure, 'Unsure').offers(defined(row, 'a row'), { name: 'a', label: 'A' })).toThrow(/answered undefined for action 'a'/);
+    });
+
+    it('a withheld action paints no button; a cell that carries none is empty, and one that carries some keeps each withheld place', async () => {
+        const { root } = mount({ columns: [...columns, openSome, reviewSome], rows: trades(50), rowHeight: 24, viewportHeight: 480 });
+        await painted();
+        expect(cellAt(root, 3, 2).innerHTML).toBe('');
+        expect(cellAt(root, 5, 3).innerHTML).toBe('');
+        expect(buttonsAt(root, 1, 2).map(button => button.outerHTML)).toEqual(['<button type="button" data-ex-claims="click" class="ex-action" tabindex="-1" title="Open">Open</button>']);
+        // The place is the button's box and nothing else of it: no name, no title, nothing to claim a press, hidden
+        // from the accessibility tree as the stylesheet hides it from the eye.
+        expect(buttonsAt(root, 2, 3).map(button => button.outerHTML)).toEqual([
+            '<button type="button" class="ex-action ex-action-withheld" tabindex="-1" disabled="" aria-hidden="true">Approve</button>',
+            '<button type="button" data-ex-claims="click" class="ex-action" tabindex="-1" title="Query">Query</button>',
+            '<button type="button" data-ex-claims="click" class="ex-action icon-flag" tabindex="-1" title="Escalate" aria-label="Escalate"></button>',
+        ]);
+        expect(shown(root, 4, 3)).toEqual(['ex-action', 'ex-action ex-action-withheld', 'ex-action icon-flag']);
+        expect(defined(buttonsAt(root, 6, 3)[2], 'Escalate on row 6').className).toBe('ex-action icon-flag');
+        expect(defined(buttonsAt(root, 4, 3)[1], 'the place of Query').outerHTML)
+            .toBe('<button type="button" class="ex-action ex-action-withheld" tabindex="-1" disabled="" aria-hidden="true">Query</button>');
+        // An icon's place is laid out by its class, and carries no name.
+        const all = actionColumn<Trade>('Flag', [{ name: 'see', label: 'See' }, { name: 'flag', label: 'Flag', className: 'icon-flag' }],
+            { width: 120, actionAvailable: (_, action) => action.name === 'see' });
+        const other = mount({ columns: [...columns, all], rows: trades(5), rowHeight: 24, viewportHeight: 480 });
+        await painted();
+        expect(defined(buttonsAt(other.root, 0, 2)[1], 'the place of Flag').outerHTML)
+            .toBe('<button type="button" class="ex-action ex-action-withheld icon-flag" tabindex="-1" disabled="" aria-hidden="true"></button>');
+    });
+
+    it('Space on a one-action cell whose row withholds the action fires nothing and refuses nothing, and neither does a click made on a place', async () => {
+        const listener = heard();
+        const { root } = mount({ columns: [...columns, openSome, reviewSome], rows: trades(50), rowHeight: 24, viewportHeight: 480, ...listener });
+        await painted();
+        press(root, x.open, 3);
+        await painted();
+        // Taken all the same, so the page does not scroll by it.
+        expect(key(root, ' ').defaultPrevented).toBe(true);
+        await painted();
+        expect(listener.actions).toEqual([]);
+        expect(listener.refusals).toEqual([]);
+        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r3c2`);
+        key(root, 'ArrowDown');
+        key(root, ' ');
+        await painted();
+        expect(listener.actions).toEqual(['Open.open on Book-4']);
+        // A place stands for no action: a click a script makes on it presses nothing, and its press is not the grid's.
+        const place = defined(buttonsAt(root, 2, 3)[0], 'the place of Approve');
+        expect(click(place).defaultPrevented).toBe(false);
+        await painted();
+        expect(listener.actions).toEqual(['Open.open on Book-4']);
+        expect(listener.refusals).toEqual([]);
+    });
+
+    it('Space enters a cell with several actions on the first its row carries; the arrows, Home and End step over what it withholds', async () => {
+        const listener = heard();
+        const { root } = mount({ columns: [...columns, openSome, reviewSome], rows: trades(50), rowHeight: 24, viewportHeight: 480, ...listener });
+        await painted();
+        const active = (): string | null => root.getAttribute('aria-activedescendant');
+        const cell = (row: number): string => `${prefix(root)}r${row}c3`;
+        // The first action withheld: entered on the second, which Home and a left arrow keep.
+        press(root, x.review, 2);
+        key(root, ' ');
+        await painted();
+        expect(shown(root, 2, 3)).toEqual(['ex-action ex-action-withheld', `ex-action ex-action-chosen #${cell(2)}a1`, 'ex-action icon-flag']);
+        expect(active()).toBe(`${cell(2)}a1`);
+        key(root, 'ArrowLeft');
+        key(root, 'Home');
+        await painted();
+        expect(active()).toBe(`${cell(2)}a1`);
+        key(root, 'End');
+        await painted();
+        expect(active()).toBe(`${cell(2)}a2`);
+        key(root, 'Escape');
+        // The middle one withheld: the arrows pass over its place, both ways.
+        press(root, x.review, 4);
+        key(root, ' ');
+        await painted();
+        expect(active()).toBe(`${cell(4)}a0`);
+        key(root, 'ArrowRight');
+        await painted();
+        expect(active()).toBe(`${cell(4)}a2`);
+        key(root, 'ArrowRight');
+        key(root, 'ArrowLeft');
+        await painted();
+        expect(active()).toBe(`${cell(4)}a0`);
+        expect(listener.actions).toEqual([]);
+    });
+
+    it('a cell of several is entered by the count declared: one action left is chosen, not fired, and a cell that carries none is not entered', async () => {
+        const listener = heard();
+        const { root } = mount({ columns: [...columns, openSome, reviewSome], rows: trades(50), rowHeight: 24, viewportHeight: 480, ...listener });
+        await painted();
+        press(root, x.review, 6);
+        key(root, ' ');
+        await painted();
+        expect(listener.actions).toEqual([]);
+        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r6c3a2`);
+        key(root, 'Home');
+        key(root, 'ArrowLeft');
+        key(root, ' ');
+        await painted();
+        expect(listener.actions).toEqual(['Review.escalate on Book-6']);
+        press(root, x.review, 5);
+        key(root, ' ');
+        await painted();
+        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r5c3`);
+        // Not Interactive: the next Escape is the way out of the grid.
+        expect(q(root, '[data-ex-answered]').hasAttribute('data-ex-escape-leaves')).toBe(true);
+        key(root, ' ');
+        await painted();
+        expect(listener.actions).toEqual(['Review.escalate on Book-6']);
+        expect(listener.refusals).toEqual([]);
+    });
+
+    it('ADR-0142: a press on a button a new version of its row withholds is refused on that row, and said in its own words', async () => {
+        const listener = heard();
+        const rows = trades(50);
+        const source = GridSource.from(rows);
+        const { root, told } = mount({ columns: [...columns, openSome], source, rowHeight: 24, viewportHeight: 480, ...listener });
+        await painted();
+        const pressed = defined(buttonsAt(root, 7, 2)[0], 'Open on row 7');
+        mouse(pressed, 'mousedown');
+        const emptied = { book: 'Book-3', notional: 7 };
+        source.replaceRow(defined(rows[7], 'row 7'), emptied);
+        mouse(pressed, 'mouseup');
+        mouse(pressed, 'click');
+        expect(listener.actions).toEqual([]);
+        expect(listener.refusals).toEqual([{ kind: 'action', reason: 'actionWithheld', row: emptied, column: 'Open', action: 'open' }]);
+        told.frame();
+        expect(q(root, '.ex-announce').textContent).toBe('Nothing was done: the row no longer offers that action.');
+        await painted();
+        expect(cellAt(root, 7, 2).innerHTML).toBe('');
+    });
+
+    it('ADR-0037: a chosen action a new version of its row withholds is no longer chosen, and Space chooses again without firing', async () => {
+        const listener = heard();
+        const rows = trades(50);
+        const source = GridSource.from(rows);
+        const { root } = mount({ columns: [...columns, openSome, reviewSome], source, rowHeight: 24, viewportHeight: 480, ...listener });
+        await painted();
+        press(root, x.review, 8);
+        key(root, ' ');
+        await painted();
+        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r8c3a0`);
+        // The row becomes one that withholds the action chosen.
+        source.replaceRow(defined(rows[8], 'row 8'), { book: 'Book-2', notional: 8 });
+        await painted();
+        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r8c3`);
+        expect(shown(root, 8, 3)).toEqual(['ex-action ex-action-withheld', 'ex-action', 'ex-action icon-flag']);
+        key(root, ' ');
+        await painted();
+        expect(listener.actions).toEqual([]);
+        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r8c3a1`);
     });
 });
 

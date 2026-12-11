@@ -2302,6 +2302,16 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
             {
                 var action = new GridActionEventArgs<TRow>(
                     _rows.RowOf(payload.GetProperty("row").GetInt64()), Text(payload, "column"), Text(payload, "action"));
+                // Asked again of the column as it is declared now (ADR-0020's note of 2026-12-10): the browser judged
+                // the press by what crossed with the row, and a rule handed over since, whose rows had not reached it
+                // when the press was made, withholds the action whenever the press arrives (principle 6).
+                if (Declared(action.ColumnName) is { ActionAvailable: { } available } declared
+                    && declared.Actions.FirstOrDefault(each => each.Name == action.ActionName) is { } pressed
+                    && !available(action.Row, pressed))
+                {
+                    var refusal = new GridRefusal<TRow>.Action(ActionRefusalReason.ActionWithheld, action.Row, action.ColumnName, action.ActionName);
+                    return () => OnRefused.InvokeAsync(refusal);
+                }
                 return () => OnAction.InvokeAsync(action);
             }
             case "nameBoxEntered":

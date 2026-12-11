@@ -142,6 +142,16 @@ export interface GridColumn<Row> extends QueryColumn<Row> {
     /** The actions its cells carry, in order, painted as the grid's own buttons (ADR-0020). Made by
      * {@link actionColumn}, which declares the column's other half: no value, so no sort, filter or copy. */
     readonly actions?: readonly GridAction[];
+    /**
+     * Whether a row carries one of the column's actions (ADR-0020's note of 2026-12-10); every row carries every
+     * action unless given. An action a row withholds paints no button, takes no press and no Space, and is not
+     * announced: a row with nothing to open has no button whose one outcome is a refusal. Asked of every row the
+     * column paints, a group or a total row among them, once per declared action as the row is painted, and again
+     * as a press is acted on, so it stays a comparison. It answers from the row alone: a row is painted again
+     * when a new version of it arrives (ADR-0003), and a rule that reads anything else is handed over as a new
+     * column. Only an Action Column declares it, through {@link actionColumn}.
+     */
+    readonly actionAvailable?: (row: Row, action: GridAction) => boolean;
     /** What its cells paint in place of their value's text (ADR-0020). The value is still read for sorting,
      * filtering, Find and copy, never the template; and `####` is not the template's business. */
     readonly template?: GridTemplate<Row>;
@@ -170,6 +180,12 @@ export interface ResolvedColumn<Row> {
     readonly filterUi: FilterUi;
     /** The actions its cells carry; none for every column but an Action Column (ADR-0020). */
     readonly actions: readonly GridAction[];
+    /** Whether its rows may withhold an action: whether it declares `actionAvailable` (ADR-0020's note of
+     * 2026-12-10). */
+    readonly withholds: boolean;
+    /** Whether `row` carries `action`, one of `actions`: what the column's `actionAvailable` answers, checked,
+     * and true where it declares none. */
+    readonly offers: (row: Row, action: GridAction) => boolean;
     /** What its cells paint, for a Template Column (ADR-0020). */
     readonly template: GridTemplate<Row> | undefined;
     /** Whether it is the grid's Mark Column (ADR-0043). */
@@ -190,9 +206,9 @@ export function resolveColumns<Row>(columns: readonly GridColumn<Row>[]): readon
     let marking: string | undefined;
     return Object.freeze(columns.map((column, index) => {
         // Checked as an untyped caller may hand it, where it arrives (CONVENTIONS.md).
-        const { name, value, align, headerAlign, header, type, editable, validate, filterUi, actions, template, queryable, mark, tone }: {
+        const { name, value, align, headerAlign, header, type, editable, validate, filterUi, actions, actionAvailable, template, queryable, mark, tone }: {
             readonly name: unknown; readonly value: unknown; readonly align?: unknown; readonly headerAlign?: unknown; readonly header?: unknown; readonly type: unknown;
-            readonly editable?: unknown; readonly validate?: unknown; readonly filterUi?: unknown; readonly actions?: unknown;
+            readonly editable?: unknown; readonly validate?: unknown; readonly filterUi?: unknown; readonly actions?: unknown; readonly actionAvailable?: unknown;
             readonly template?: unknown; readonly queryable?: unknown; readonly mark?: unknown; readonly tone?: unknown;
         } = column;
         if (typeof name !== 'string' || name === '') {
@@ -239,6 +255,12 @@ export function resolveColumns<Row>(columns: readonly GridColumn<Row>[]): readon
             throw new TypeError(`Column '${name}' carries actions and ${template === undefined ? 'a value to sort and filter by' : 'a template'}: `
                 + 'an Action Column carries no value and paints only its buttons, so it is made by actionColumn (ADR-0020).');
         }
+        if (actionAvailable !== undefined && typeof actionAvailable !== 'function') {
+            throw new TypeError(`Column '${name}': actionAvailable is a function of the row and the action, answering whether the row carries it (ADR-0020).`);
+        }
+        if (actionAvailable !== undefined && actions === undefined) {
+            throw new TypeError(`Column '${name}' declares actionAvailable and no actions: only an Action Column has actions for a row to withhold (ADR-0020).`);
+        }
         if (mark !== undefined && typeof mark !== 'boolean') {
             throw new TypeError(`Column '${name}': mark is true or false (ADR-0043).`);
         }
@@ -267,11 +289,25 @@ export function resolveColumns<Row>(columns: readonly GridColumn<Row>[]): readon
             editableOf: rowAnswerOf(name, column.editable),
             filterUi: column.filterUi ?? 'condition', // oxlint-disable-line ex-grid/no-stand-in-default -- ADR-0009: the condition form is the safe default, which never enumerates
             actions: declaredActions,
+            withholds: actionAvailable !== undefined,
+            offers: offersOf(column),
             template: column.template,
             mark: mark === true,
             paintsValue: actions === undefined && template === undefined && mark !== true,
         });
     }));
+}
+
+/** What an Action Column declares beside its actions (ADR-0020). */
+export interface ActionColumnOptions<Row> {
+    /** The header's text; empty unless given. */
+    readonly header?: string;
+    /** The declared width; Auto, measured from the labels, unless given. */
+    readonly width?: GridColumnWidth;
+    /** Whether a row carries an action (ADR-0020's note of 2026-12-10): every row carries every action unless
+     * given. What it is asked, and when, is {@link GridColumn.actionAvailable}'s. Hold the column in a field: a
+     * new function is a new column, and every row paints again (ADR-0003). */
+    readonly actionAvailable?: (row: Row, action: GridAction) => boolean;
 }
 
 // The row's answer to a column's `editable`, where it asks the row (ADR-0520). An answer that is neither `true`
@@ -290,15 +326,20 @@ function rowAnswerOf<Row>(name: string, editable: boolean | ((row: Row) => boole
 /**
  * An Action Column (ADR-0020): cells that carry `actions` and no value, painted as the grid's own buttons. It
  * is unsortable and unfilterable, and copies as an empty cell, rather than order every row by nothing. Its
- * header is empty unless given, and an Auto width is measured from the labels.
+ * header is empty unless given, and an Auto width is measured from the labels, of every action, whatever a row
+ * withholds.
  */
-export function actionColumn<Row>(name: string, actions: readonly GridAction[],
-    options: { readonly header?: string; readonly width?: GridColumnWidth } = {}): GridColumn<Row> {
-    const { header = '', width } = options;
+export function actionColumn<Row>(name: string, actions: readonly GridAction[], options: ActionColumnOptions<Row> = {}): GridColumn<Row> {
+    const { header = '', width, actionAvailable } = options;
     const checked = checkedActions(name, actions);
+    const available: unknown = actionAvailable;
+    if (available !== undefined && typeof available !== 'function') {
+        throw new TypeError(`Action Column '${name}': actionAvailable is a function of the row and the action, answering whether the row carries it (ADR-0020).`);
+    }
     return Object.freeze({
         name, type: 'text', value: () => undefined, queryable: false, header, actions: checked,
         ...(width === undefined ? {} : { width }),
+        ...(actionAvailable === undefined ? {} : { actionAvailable }),
     });
 }
 
@@ -344,6 +385,23 @@ function checkedActions(column: unknown, actions: unknown): readonly GridAction[
         }
         return Object.freeze(className === undefined ? { name, label } : { name, label, className });
     }));
+}
+
+const offersEvery = (): boolean => true;
+
+// Whether a row carries an action, as the column's rule answers it (ADR-0020's note of 2026-12-10). An answer
+// that is not true or false is refused by name: read as either, it would paint a button nobody declared, or take
+// one away without a word.
+function offersOf<Row>(column: GridColumn<Row>): (row: Row, action: GridAction) => boolean {
+    const { actionAvailable, name } = column;
+    if (actionAvailable === undefined) return offersEvery;
+    return (row, action) => {
+        const answer: unknown = actionAvailable(row, action);
+        if (typeof answer !== 'boolean') {
+            throw new TypeError(`Column '${name}': actionAvailable answered ${String(answer)} for action '${action.name}'. It answers true, the row carries the action, or false (ADR-0020).`);
+        }
+        return answer;
+    };
 }
 
 function specOf<Row>(column: GridColumn<Row>): ColumnWidthSpec {

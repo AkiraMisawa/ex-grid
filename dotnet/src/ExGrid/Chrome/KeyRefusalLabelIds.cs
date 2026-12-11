@@ -24,6 +24,11 @@ public static class KeyRefusalLabelIds
 
     /// <summary>A queued row command lost its target from the current Window (ADR-0160).</summary>
     public const string RowCommandTargetLeft = "key-refusal-row-command-target-left";
+
+    /// <summary>A press on an action its row, as it is now, withholds: its button stood when it was
+    /// pressed, and a new version of the row has taken it away since (ADR-0020's note of 2026-12-10).</summary>
+    public const string ActionWithheld = "key-refusal-action-withheld";
+
     /// <summary>Input made while the Blazor Server circuit was down — a key, a press, a paste — that
     /// never reached the grid: refused once the circuit is back and the next input finds it missing,
     /// never replayed against whatever stands then (ADR-0240 section 11).</summary>

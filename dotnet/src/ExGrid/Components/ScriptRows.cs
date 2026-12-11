@@ -101,7 +101,8 @@ internal sealed class ScriptRows<TRow>
     /// <summary>Writes <paramref name="row"/> into the message being written (<see cref="Sending{T}"/>): its id,
     /// its Row Key where the source has one, each column's value, each formatted column's text of it, and, for a row
     /// the grid paints, what <paramref name="paint"/> answers of it: each cell's state where one is other than Normal
-    /// (ADR-0006), its tone, its Row Kind, whether it is marked, each cell's appearance and when it changed. For a grid
+    /// (ADR-0006), its tone, its Row Kind, whether it is marked, each cell's appearance and when it changed, and which
+    /// actions of each Action Column the row withholds (ADR-0020's note of 2026-12-10). For a grid
     /// of a Pointing Scope, the row read as the table's row by <paramref name="tableRow"/> (ADR-0430). In a state, a row
     /// whose values the bridge holds, read by what the state's rows are read by, is written without them.</summary>
     internal void Write(
@@ -168,6 +169,7 @@ internal sealed class ScriptRows<TRow>
         {
             if (paint.CellState is { } cellState)
                 WriteStates(json, row, columns, cellState);
+            WriteWithheld(json, row, columns);
             paint.WriteRow(json, row, columns);
         }
         if (tableRow is not null)
@@ -214,6 +216,42 @@ internal sealed class ScriptRows<TRow>
         json.WriteStartArray("s");
         foreach (var state in states)
             json.WriteStringValue(ScriptJson.Camel(state));
+        json.WriteEndArray();
+    }
+
+    // For each column, the positions among its actions of those the row withholds, null where it withholds none
+    // (ADR-0020's note of 2026-12-10). Left out where the row withholds nothing, as most rows of most grids do.
+    private static void WriteWithheld(Utf8JsonWriter json, TRow row, IReadOnlyList<GridColumn<TRow>> columns)
+    {
+        List<int>?[]? withheld = null;
+        for (var c = 0; c < columns.Count; c++)
+        {
+            if (columns[c].ActionAvailable is not { } available)
+                continue;
+            var actions = columns[c].Actions;
+            for (var a = 0; a < actions.Count; a++)
+            {
+                if (available(row, actions[a]))
+                    continue;
+                withheld ??= new List<int>?[columns.Count];
+                (withheld[c] ??= []).Add(a);
+            }
+        }
+        if (withheld is null)
+            return;
+        json.WriteStartArray("w");
+        foreach (var positions in withheld)
+        {
+            if (positions is null)
+            {
+                json.WriteNullValue();
+                continue;
+            }
+            json.WriteStartArray();
+            foreach (var position in positions)
+                json.WriteNumberValue(position);
+            json.WriteEndArray();
+        }
         json.WriteEndArray();
     }
 

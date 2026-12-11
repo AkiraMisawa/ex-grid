@@ -50,6 +50,10 @@ The editable row was in ADR-0020's table from the start and was never wired: Spa
 | every other key the grid claims | leaves, and keeps its own meaning |
 | a pointer press anywhere | leaves |
 
+*(Note of 2026-12-10: where a row withholds some of a column's actions, the keys above choose among
+those it carries, and Space enters on the first of them;
+[ADR-0020](./0020-action-and-template-columns.md)'s note of that date decides it.)*
+
 **Firing leaves**, because an action is the kind of thing that changes the row under it — it opens a
 view, or deletes the row. Staying inside a cell whose row may have just slid away would put the
 chosen action over *the next row*, one Space from firing on something the user never chose. That is

@@ -13,10 +13,12 @@ export type FindRefusalReason = 'unavailable' | 'notFound' | 'orderChanged' | 's
 
 /**
  * Why an action press raised nothing (ADR-0142, LV-12): the Window no longer holds the row it was pressed on;
- * nothing but a position under an order that has moved since names that row; or it was made on what a source
- * since replaced painted, whatever the new source holds there.
+ * nothing but a position under an order that has moved since names that row; it was made on what a source
+ * since replaced painted, whatever the new source holds there; or the row, as it is now, withholds the action
+ * the press was made on (`actionAvailable`, ADR-0020's note of 2026-12-10): its button stood when it was
+ * pressed, and a new version of the row has taken it away since.
  */
-export type ActionRefusalReason = 'rowLeftTheWindow' | 'orderMoved' | 'sourceChanged';
+export type ActionRefusalReason = 'rowLeftTheWindow' | 'orderMoved' | 'sourceChanged' | 'actionWithheld';
 
 /**
  * Why a Consumer's placement of the Selection placed nothing (ADR-0050 item 4, ADR-0011): it was asked under
@@ -43,7 +45,8 @@ export type GridRefusal<Row = unknown> =
      * ADR-0332): the find panel says why where it stands. */
     | { readonly kind: 'find'; readonly reason: FindRefusalReason }
     /** An action press that raised nothing (ADR-0020, ADR-0142): the action named, in the column named, on
-     * `row` while the Window still holds it and `undefined` where it does not (ADR-0160). */
+     * `row` while the Window still holds it and `undefined` where it does not (ADR-0160). An action its row
+     * withholds now is refused on that row, as it is now. */
     | {
         readonly kind: 'action'; readonly reason: ActionRefusalReason; readonly row: Row | undefined; readonly column: string;
         readonly action: string;

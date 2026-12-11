@@ -119,6 +119,11 @@ and its cost is paid on one column only. The button carries `ex-interactive` and
 and takes DOM focus when the core's `FocusRequest` asks
 ([ADR-0037](./0037-entering-a-cell-never-reaches-into-content-the-core-did-not-render.md)).
 
+*(Note of 2026-12-10: an Action Column may now say which of its actions a row carries
+([ADR-0020](./0020-action-and-template-columns.md)'s note of that date), which answers "nothing on an
+innermost Item" and the choice between `+` and `−`. It does not move this decision: the button stands
+indented beside the label, inside the cell that paints the label, which only a Template says.)*
+
 **What is deliberately not wired:**
 
 - **ExGrid's sort and filter.** They reorder a view of rows the Consumer owns. In a PivotTable, the
