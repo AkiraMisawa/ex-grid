@@ -1610,6 +1610,15 @@ notes added
 ([ADR-0205](./docs/adr/0205-0-1-0-is-grown-on-a-release-branch-rehearsed-by-release-candidates-and-signed-off-before-its-tag.md)).
 _Avoid_: beta (a beta runs none of the stable path's checks); "release" alone for it
 
+**Upstream Watch**:
+The weekly run that tries the repository against versions it does not pin: each declared range at its
+floor and at its newest, and each upstream's next major while it is a prerelease, a .NET above the
+one the hosts run among them. It gates nothing; a red is news about an upstream, read by a person
+([ADR-0530](./docs/adr/0530-a-bot-moves-the-pins-a-weekly-watch-tries-what-is-not-pinned-and-a-range-moves-only-by-decision.md)).
+Distinct from a pin, the one version the repository builds and tests with, which a bot moves, and from
+a declared range, what a package asks of its Consumer's application, which only a decision moves.
+_Avoid_: canary, nightly, compatibility matrix
+
 **Roadmap**:
 The Docs Site's page of what is decided next, what is left for later and what the family will not do,
 by the state of each decision and never by date, read at build time from the tickets and the ADRs,
