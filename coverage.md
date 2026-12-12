@@ -21,7 +21,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 | `packages/react` | ExGrid | 88.8% | 83.6% | 198 |
 | `packages/mantine` | ExGrid | 83.1% | 71.1% | 95 |
 | `packages/mui` | ExGrid | 85.5% | 73.4% | 104 |
-| `packages/blazor` | ExGrid | 84.1% | 67.3% | 1516 |
+| `packages/blazor` | ExGrid | 84.1% | 67.4% | 1516 |
 | `packages/sheet` | ExSheet | 88.9% | 78% | 4095 |
 | `packages/sheet-engine` | ExSheet | 96.6% | 89.7% | 9271 |
 | `packages/sheet-xlsx` | ExSheet | 95.4% | 86.8% | 1348 |
@@ -53,7 +53,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 |||
 |:---|:---|
-| Generated on: | 12/11/2026 - 20:43:10 |
+| Generated on: | 12/12/2026 - 00:49:35 |
 | Parser: | MultiReport (42x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1153 |
@@ -63,8 +63,8 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 | Uncovered lines: | 9489 |
 | Coverable lines: | 72022 |
 | Total lines: | 108358 |
-| **Branch coverage:** | 82.4% (36834 of 44678) |
-| Covered branches: | 36834 |
+| **Branch coverage:** | 82.4% (36833 of 44678) |
+| Covered branches: | 36833 |
 | Total branches: | 44678 |
 | **Method coverage:** | [Feature is only available for sponsors](https://reportgenerator.io/pro) |
 
@@ -1232,7 +1232,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExSheet.Engine.RangeEdgeLines|100%||
 |ExSheet.Engine.ReferenceCycle|100%||
 |ExSheet.Engine.RepeatedKeyException|100%|88.8%|
-|ExSheet.Engine.Sheet|98.5%|95.2%|
+|ExSheet.Engine.Sheet|98.5%|95.1%|
 |ExSheet.Engine.Sheet.Cell|100%|100%|
 |ExSheet.Engine.Sheet.CellFormatOutcome|100%||
 |ExSheet.Engine.Sheet.CellFormatsOutcome|100%||
