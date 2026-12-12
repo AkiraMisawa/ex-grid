@@ -150,5 +150,20 @@ Rejected:
   published.)*
 - **The gating tests execute on the target runtime.** They target `net10.0`, the same runtime
   the SDK carries, so the dev shell no longer needs a second runtime alongside the SDK.
+  *(2026-12-11. **"Every newer runtime" is now tried, not only argued.** Until this day no test had
+  run on a runtime above the target. The Upstream Watch
+  ([ADR-0530](./0530-a-bot-moves-the-pins-a-weekly-watch-tries-what-is-not-pinned-and-a-range-moves-only-by-decision.md))
+  moves the tests and the hosts, never the packages, to every .NET above the one the hosts run once a
+  week, with that .NET's ASP.NET Core, and runs all three layers there. It gates nothing; what it
+  finds is decided as any defect is. **Its first run found the claim false as this ADR states it.**
+  On .NET 11.0.1 the packages load unchanged and eighteen tests of layers 1 and 2 fail, most because
+  .NET 11 converts a `double` or a `float` to `decimal` correctly rounded where every earlier runtime
+  kept 15 or 7 significant digits, for existing binaries too (ADR-0530 lists them). One target is
+  still enough to load everywhere; it was never enough to behave alike everywhere, and "by
+  construction" said more than a target framework can. What the packages do on .NET 11 is decided
+  by [ADR-0560](./0560-what-the-packages-compute-does-not-move-with-the-net-they-run-on.md) and this
+  ADR's note of the same day above. The same ADR states this ADR's floor rule for every range a
+  package declares, npm's peer ranges among them, and puts the bot that moves this repository's
+  pins outside `dotnet/src`.)*
 - **The hosts (`samples/`) and `spikes/render-bench` are unaffected.** They are not shipped
   and target whatever the SDK provides, which today is the same `net10.0`.

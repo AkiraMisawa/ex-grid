@@ -1,0 +1,306 @@
+# The Upstream Watch (ADR-0530): once a week, the repository as it stands tried against what it does
+# not pin. Gates nothing: no pull request waits on it, it is not a required check, and release.yml
+# does not call it. A red here is news about an upstream, read by a person, who decides what follows.
+#
+# - The npm trials (tools/scripts/upstream.mjs). Every family of packages that declares a peer, the
+#   React adapters, the Mantine Wrappers and the MUI Wrappers, at the floor of the ranges it declares
+#   and at the newest version within them; and each upstream ahead of what is declared, on the
+#   prerelease it tags for its next version, with TypeScript's next among them. Each trial type-checks
+#   and builds the workspace, holds every public surface to its report, runs the tests of the packages
+#   it is about, and then layer 3 on the React host built at those versions: the specs under that
+#   design system, or every spec of the host for React itself.
+# - The .NET trials (tools/scripts/dotnet-trial.mjs). Every .NET above the one the hosts run (the LTS)
+#   that Microsoft supports or previews: the packages as they ship (ADR-0022, ADR-0560), the tests and
+#   the hosts moved to that .NET with its ASP.NET Core, as an application on it takes the packages.
+#   Layers 1 and 2, then layer 3's Blazor specs on both Blazor hosts. On a .NET the packages target,
+#   CI already runs layers 1 and 2 on every push, and what is new here is the hosts; on a .NET above
+#   every target, a preview, all of it is.
+#
+# A trial there is nothing to try for is not run, and the plan's summary says why: a family whose
+# newest is what the workspace pins already, an upstream that tags nothing ahead.
+#
+# Layer 3 runs on Chrome alone. The full run's second browser and its display scale are about the
+# grid; a trial is about the upstream.
+#
+# A pull request that changes this workflow, or the scripts it runs through, runs it, so the trials
+# are seen to work before they are trusted to watch.
+name: Upstream watch
+
+on:
+  schedule:
+    # Weekly, Monday 05:47 UTC: after the long run (ci.yml, 03:17) and the hunt (hunt.yml, 04:23).
+    - cron: '47 5 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/upstream.yml
+      - tools/scripts/upstream.mjs
+      - tools/scripts/dotnet-trial.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  DOTNET_FEED: https://builds.dotnet.microsoft.com/dotnet
+
+jobs:
+  plan:
+    name: The trials there are today
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      npm: ${{ steps.npm.outputs.trials }}
+      dotnet: ${{ steps.dotnet.outputs.trials }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      # Read from the registry and from the packages' own manifests on the day of the run.
+      - name: The npm trials
+        id: npm
+        run: |
+          trials=$(node tools/scripts/upstream.mjs plan)
+          echo "trials=${trials}" >> "$GITHUB_OUTPUT"
+
+      - name: The .NET trials
+        id: dotnet
+        run: |
+          trials=$(node tools/scripts/dotnet-trial.mjs plan)
+          echo "${trials}"
+          echo "trials=${trials}" >> "$GITHUB_OUTPUT"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "${trials}" | jq -r '"| .NET | SDK | Runtime | Phase | The packages target it |", "|---|---|---|---|---|", (.[] | "| \(.channel) | \(.sdk) | \(.runtime) | \(.phase) | \(if .target then "yes" else "no" end) |")' >> "$GITHUB_STEP_SUMMARY"
+
+  npm:
+    name: ${{ matrix.trial.id }} (${{ matrix.trial.versions }})
+    needs: plan
+    if: needs.plan.outputs.npm != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        trial: ${{ fromJSON(needs.plan.outputs.npm) }}
+    env:
+      TRIAL: ${{ matrix.trial.id }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Node and the workspace as it is pinned; and .NET, for the demo API server the React host's pages ask.
+      - uses: ./.github/actions/dotnet
+
+      # Every manifest of the workspace pinned to the trial's versions and installed, and the versions read back.
+      - name: The workspace at the trial's versions
+        id: apply
+        run: node tools/scripts/upstream.mjs apply "$TRIAL"
+
+      - name: Type-check, build, public surfaces and tests
+        run: node tools/scripts/upstream.mjs judge "$TRIAL"
+
+      # Layer 3 runs whatever the step above found: a design system's major shows in a browser what no test in
+      # happy-dom sees.
+      - name: The React DemoHost at those versions, and the demo API server
+        if: ${{ !cancelled() && steps.apply.outcome == 'success' && matrix.trial.layer3 }}
+        id: hosts
+        run: |
+          mkdir hosts
+          (cd samples/ExGrid.DemoHost.React && npm run typecheck && npm run build && cp -r dist ../../hosts/react)
+          (cd dotnet && dotnet publish samples/ExGrid.DemoApi -c Release -o ../hosts/api)
+          google-chrome --version
+
+      - name: Layer 3 on the React host, headed under xvfb
+        if: ${{ !cancelled() && steps.hosts.outcome == 'success' }}
+        working-directory: tests/browser
+        env:
+          EXGRID_HOSTS: ${{ github.workspace }}/hosts
+          EXGRID_HOSTING: react
+          SPECS: ${{ matrix.trial.specs }}
+        run: >
+          xvfb-run --auto-servernum --server-args="-screen 0 2560x1600x24"
+          npx playwright test ${SPECS} --project=chrome
+
+      - name: Keep the run's records
+        if: ${{ !cancelled() && steps.hosts.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: upstream-records-${{ strategy.job-index }}
+          path: |
+            verification/
+            tests/browser/test-results/
+          if-no-files-found: ignore
+          retention-days: 30
+
+  dotnet:
+    name: .NET ${{ matrix.trial.channel }} (${{ matrix.trial.phase }}), layers 1 and 2 on ${{ matrix.trial.runtime }}
+    needs: plan
+    if: needs.plan.outputs.dotnet != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        trial: ${{ fromJSON(needs.plan.outputs.dotnet) }}
+    env:
+      SDK: ${{ matrix.trial.sdk }}
+      RUNTIME: ${{ matrix.trial.runtime }}
+      FRAMEWORK: ${{ matrix.trial.framework }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/dotnet
+
+      # By its exact version, as .github/actions/dotnet installs the repository's own, and beside it.
+      - name: The trial's SDK
+        run: |
+          script="$RUNNER_TEMP/dotnet-install.sh"
+          curl -fsSL --retry 3 -o "$script" "$DOTNET_FEED/scripts/v1/dotnet-install.sh"
+          bash "$script" --version "$SDK" --install-dir "$HOME/.dotnet"
+          echo "DOTNET_ROOT=$HOME/.dotnet" >> "$GITHUB_ENV"
+          echo "$HOME/.dotnet" >> "$GITHUB_PATH"
+
+      - name: The tests and the hosts moved to the trial's .NET
+        run: |
+          node tools/scripts/dotnet-trial.mjs apply "$SDK" "$RUNTIME"
+          git diff --stat
+          resolved=$(cd dotnet && dotnet --version)
+          test "${resolved}" = "${SDK}" || { echo "::error::global.json resolves ${resolved}, not ${SDK}"; exit 1; }
+
+      # A newer SDK's new warnings are about this repository's code, not about the packages on that .NET, so
+      # they do not fail the trial as they fail CI.
+      - name: Build
+        working-directory: dotnet
+        run: dotnet build ExGrid.slnx -p:TreatWarningsAsErrors=false -p:DocsVersion=dev
+
+      - name: Layers 1 and 2
+        working-directory: dotnet
+        run: dotnet test ExGrid.slnx --no-build
+
+      # What each test ran on, read back from what was built, never assumed: its framework and its ASP.NET
+      # Core. A project that takes ASP.NET Core as a framework runs the installed runtime's, whatever packages
+      # its references name beside it (ExGrid's floor among them), so there the runtime is what is read. Any
+      # other project runs the packages it restored, so there each one is read. Only a test's own configuration is
+      # read: its folder also holds those of the programs it references, which say what they would run on alone.
+      - name: Every test ran on the trial's .NET, with its ASP.NET Core
+        if: ${{ !cancelled() }}
+        working-directory: dotnet
+        run: |
+          configs=$(for project in tests/*/*.csproj; do
+            built="$(dirname "${project}")/bin/Debug"
+            test -d "${built}" || continue
+            name=$(sed -n 's:.*<AssemblyName>\(.*\)</AssemblyName>.*:\1:p' "${project}")
+            find "${built}" -name "${name:-$(basename "${project}" .csproj)}.runtimeconfig.json" -not -path '*/ref/*'
+          done)
+          test -n "${configs}" || { echo "::error::No test was built"; exit 1; }
+          shared=0
+          for config in ${configs}; do
+            tfm=$(jq -r '.runtimeOptions.tfm' "${config}")
+            test "${tfm}" = "${FRAMEWORK}" || { echo "::error::${config} runs on ${tfm}, not ${FRAMEWORK}"; exit 1; }
+            if jq -e '.runtimeOptions | [.framework?, .frameworks[]?] | any(.name? == "Microsoft.AspNetCore.App")' "${config}" > /dev/null; then
+              shared=$((shared + 1))
+              continue
+            fi
+            deps="${config%.runtimeconfig.json}.deps.json"
+            others=$(jq -r --arg v "${RUNTIME}" '.libraries | to_entries[] | select(.value.type == "package") | .key | select(startswith("Microsoft.AspNetCore.")) | select(endswith("/" + $v) | not)' "${deps}")
+            test -z "${others}" || { echo "::error::${deps} holds ASP.NET Core at another version than ${RUNTIME}: ${others}"; exit 1; }
+          done
+          if test "${shared}" -gt 0; then
+            installed=$(dotnet --list-runtimes | awk -v major="${FRAMEWORK#net}" '$1 == "Microsoft.AspNetCore.App" && index($2, major) == 1 { print $2 }')
+            test "${installed}" = "${RUNTIME}" || { echo "::error::The ASP.NET Core runtime a ${FRAMEWORK} test loads is '${installed}', not ${RUNTIME}"; exit 1; }
+          fi
+          echo "$(echo "${configs}" | wc -l) test projects on ${FRAMEWORK} with ASP.NET Core ${RUNTIME} (${shared} of them take it from the runtime itself)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  dotnet-browser:
+    name: .NET ${{ matrix.trial.channel }}, layer 3 against ${{ matrix.hosting }}, shard ${{ matrix.shard }}/2 (Linux, headed)
+    needs: plan
+    if: needs.plan.outputs.dotnet != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        trial: ${{ fromJSON(needs.plan.outputs.dotnet) }}
+        hosting: [wasm, server]
+        shard: [1, 2]
+    env:
+      SDK: ${{ matrix.trial.sdk }}
+      RUNTIME: ${{ matrix.trial.runtime }}
+      FRAMEWORK: ${{ matrix.trial.framework }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/dotnet
+
+      - name: The trial's SDK
+        run: |
+          script="$RUNNER_TEMP/dotnet-install.sh"
+          curl -fsSL --retry 3 -o "$script" "$DOTNET_FEED/scripts/v1/dotnet-install.sh"
+          bash "$script" --version "$SDK" --install-dir "$HOME/.dotnet"
+          echo "DOTNET_ROOT=$HOME/.dotnet" >> "$GITHUB_ENV"
+          echo "$HOME/.dotnet" >> "$GITHUB_PATH"
+
+      - name: The tests and the hosts moved to the trial's .NET
+        run: |
+          node tools/scripts/dotnet-trial.mjs apply "$SDK" "$RUNTIME"
+          resolved=$(cd dotnet && dotnet --version)
+          test "${resolved}" = "${SDK}" || { echo "::error::global.json resolves ${resolved}, not ${SDK}"; exit 1; }
+
+      # Published here, on the runner that drives them: the Server host and the demo API server need the
+      # trial's runtime where they run.
+      - name: Publish the host and the demo API server
+        working-directory: dotnet
+        env:
+          HOST: ${{ matrix.hosting == 'wasm' && 'ExGrid.DemoHost' || 'ExGrid.DemoHost.Server' }}
+          HOSTING: ${{ matrix.hosting }}
+        run: |
+          dotnet publish "samples/${HOST}" -c Release -o "../hosts/${HOSTING}" -p:TreatWarningsAsErrors=false
+          dotnet publish samples/ExGrid.DemoApi -c Release -o ../hosts/api -p:TreatWarningsAsErrors=false
+
+      # The Blazor the host will load, read back from the files it serves, never assumed.
+      - name: The host loads the trial's Blazor
+        env:
+          HOSTING: ${{ matrix.hosting }}
+        run: |
+          if [ "${HOSTING}" = wasm ]; then
+            file=$(find hosts/wasm -name 'Microsoft.AspNetCore.Components.Web.*.wasm' | head -1)
+            test -n "${file}" || { echo "::error::The WebAssembly host serves no Microsoft.AspNetCore.Components.Web"; exit 1; }
+            v=$(strings -el "${file}" | grep -A1 '^ProductVersion$' | tail -1)
+            echo "${file}: ${v}"
+            case "${v}" in "${RUNTIME}"+*|"${RUNTIME}") ;; *) echo "::error::${file} is ${v}, not ${RUNTIME}"; exit 1 ;; esac
+          else
+            tfm=$(jq -r '.runtimeOptions.tfm' hosts/server/ExGrid.DemoHost.Server.runtimeconfig.json)
+            echo "hosts/server: ${tfm}"
+            test "${tfm}" = "${FRAMEWORK}" || { echo "::error::The Server host runs on ${tfm}, not ${FRAMEWORK}"; exit 1; }
+            dotnet --list-runtimes | grep -F "Microsoft.AspNetCore.App ${RUNTIME} " || { echo "::error::No ASP.NET Core ${RUNTIME} for the Server host to run on"; exit 1; }
+          fi
+
+      - name: The installed browser the suite resolves by channel
+        run: google-chrome --version
+
+      - name: Layer 3, headed under xvfb
+        working-directory: tests/browser
+        env:
+          EXGRID_HOSTS: ${{ github.workspace }}/hosts
+          EXGRID_HOSTING: ${{ matrix.hosting }}
+        run: >
+          xvfb-run --auto-servernum --server-args="-screen 0 2560x1600x24"
+          npx playwright test --project=chrome --shard=${{ matrix.shard }}/2
+
+      - name: Keep the run's records
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: upstream-records-dotnet-${{ matrix.trial.channel }}-${{ matrix.hosting }}-${{ matrix.shard }}
+          path: |
+            verification/
+            tests/browser/test-results/
+          if-no-files-found: ignore
+          retention-days: 30

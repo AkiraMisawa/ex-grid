@@ -1,0 +1,127 @@
+# The versions this repository pins, moved by a bot (ADR-0530). A pin is what the repository builds and
+# tests with: the root package.json's exact versions and the samples', the test projects' and the
+# samples' packages, the tool manifest, the Actions. What a package declares to its Consumer is not a
+# pin and is not the bot's: the floor of ADR-0022, the Wrappers' MudBlazor range, the peer ranges of
+# the npm packages. Those move by a decision, and CI refuses a pull request that moves them
+# (dotnet/tests/ExGrid.PackageSmoke/check.sh, tools/npm-package/check.mjs).
+#
+# - A version is proposed a week after it was published, never on its first day.
+# - Minor and patch updates of one ecosystem arrive as one pull request a week. A major arrives alone.
+# - What a Starter's application names (ADR-0550) moves in the Starter's templates in the same pull
+#   request as in the workspace, or the Starter's tests fail: those dependencies arrive one pull request
+#   each, across the root and the templates.
+# - The major of something a package declares a range of is not proposed: the Upstream Watch
+#   (.github/workflows/upstream.yml) tries it, and a person widens the range.
+# - Not here, each moved by hand under its own rule: Node (.node-version, the flake and the engines
+#   ranges move together, AGENTS.md), the flake's inputs (the SDK input carries the runtime and the
+#   ICU the differential oracles run on), global.json (it names a feature band's first SDK and rolls
+#   forward).
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    # The root holds the workspace and its lock. The Starter's templates are not workspace members and have no
+    # lock: each names exactly the workspace's versions (starters/create/test/scaffold.test.ts).
+    directories:
+      - /
+      - /starters/create/template
+      - /starters/create/template-mantine
+      - /starters/create/template-mui
+    schedule:
+      interval: weekly
+      day: tuesday
+    cooldown:
+      default-days: 7
+    # An exact pin that a new version does not satisfy is moved; a range it satisfies is left as written.
+    # The default would rewrite a peer range's floor to the new version.
+    versioning-strategy: increase-if-necessary
+    open-pull-requests-limit: 5
+    groups:
+      # A group's updates across several directories arrive one dependency to a pull request, which is what keeps
+      # a template at the workspace's version. The first group a dependency matches is its group.
+      starter:
+        patterns:
+          - react
+          - react-dom
+          - '@types/react'
+          - '@types/react-dom'
+          - '@mantine/*'
+          - '@mui/*'
+          - '@emotion/*'
+          - typescript
+          - vite
+          - '@vitejs/plugin-react'
+          - temporal-polyfill
+        group-by: dependency-name
+      npm:
+        patterns: ['*']
+        # esbuild's install script runs only for the exact versions allowScripts names (AGENTS.md): its pull
+        # request arrives alone, and a person approves the new version on it.
+        exclude-patterns: [esbuild]
+        update-types: [minor, patch]
+    ignore:
+      # The family's own packages are the workspace's, at 0.0.0-dev until a tag writes a version.
+      - dependency-name: '@ex-grid/*'
+      # What the packages declare as peers, and their types: a major is the Upstream Watch's to try.
+      - dependency-name: react
+        update-types: ['version-update:semver-major']
+      - dependency-name: react-dom
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/react'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/react-dom'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@mantine/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@mui/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@emotion/*'
+        update-types: ['version-update:semver-major']
+      # Node's own types follow .node-version's major, which moves by hand.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: nuget
+    directory: /dotnet
+    # dotnet/src is what ships: its references are floors and ranges (ADR-0022), never pins.
+    exclude-paths:
+      - dotnet/src/**
+    schedule:
+      interval: weekly
+      day: tuesday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      nuget:
+        patterns: ['*']
+        update-types: [minor, patch]
+    ignore:
+      # The tests target the .NETs the packages target, and the hosts the LTS (ADR-0560); ASP.NET Core's packages
+      # of the next .NET target that .NET alone, and the Upstream Watch tries it.
+      - dependency-name: 'Microsoft.AspNetCore.*'
+        update-types: ['version-update:semver-major']
+      # A source generator's Roslyn is the oldest compiler that must load it, the first SDK global.json accepts,
+      # not the newest there is.
+      - dependency-name: 'Microsoft.CodeAnalysis*'
+      # What a shipped package declares a range of: the samples and the tests stay within it.
+      - dependency-name: MudBlazor
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'Apache.Arrow*'
+        update-types: ['version-update:semver-major']
+      # The family's own packages, which the Blazor Starter's template names at a version its pack writes.
+      - dependency-name: ExGrid
+      - dependency-name: 'ExGrid.*'
+
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/dotnet
+    schedule:
+      interval: weekly
+      day: tuesday
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
