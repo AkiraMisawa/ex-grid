@@ -189,12 +189,16 @@ read its channels from `global.json`, whose SDK is now 11's, and would have foun
 12's previews; the hosts, which stay on .NET 10, would never have been run on .NET 11. It now reads the
 .NET the hosts run, from the Server DemoHost's project. Run again on this ADR's branch with #601 merged:
 the 21 test projects on `net11.0` with ASP.NET Core 11.0.1, every test passing; layer 3 on the WebAssembly host
-with Blazor 11.0.1 (680 tests) and on the Server host on `net11.0` (731 passed, 1 failed). The one failure is a
-race of the Board's own, not of .NET 11 or of this ADR: RI-3 opens every page of the Server host in turn, and
-once a Board's question to its C# source (`Shape`) was answered with an exception the browser did not catch
-("There was an exception invoking 'Shape'"). It did not happen again in three runs of RI-3 or in 125 loads of
-the Board pages on the same build. A red that passes on a re-run is a defect (AGENTS.md), and it is left to a
-change of its own: the watch said what it is for, the hosts on a .NET CI does not run them on.
+with Blazor 11.0.1 (680 tests) and on the Server host on `net11.0` (731 passed, 1 failed). The one failure:
+RI-3 opens every page of the Server host in turn, and once a Board's question to its C# source (`Shape`) was
+answered with an exception the browser did not catch ("There was an exception invoking 'Shape'"). It did not
+happen again in three runs of RI-3, in 125 loads of the Board pages on the same build, or in the watch's next
+run. This ADR first read nothing in it that pointed to .NET 11, and called it a race of the Board's own; that
+was wrong. [ADR-0451](./0451-layer-three-reds-are-fixed-by-their-cause-and-the-cause-is-guarded.md)'s section
+"The Upstream Watch's run of 2026-12-12" found the cause (pull request #606): a Board disposed as it attached
+refused its questions before its browser half was told to stop, and only .NET 11 answers a refusal by
+cancellation to the browser, where .NET 10 left it unanswered. The watch found what it is for: a .NET's change
+seen on the hosts, which CI does not run on it.
 
 ## Rejected
 
