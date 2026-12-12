@@ -35,7 +35,9 @@ repository does not have, and MudBlazor's fetch is a server call.
   - `Published: 2026-10-04`, the UTC day the release workflow pushed the packages to nuget.org, or
     `Published: pending` (below);
   - `Packages:` the package IDs it published;
-  - `Target:` the target framework, `net10.0` today.
+  - `Target:` the target framework, `net10.0` today. *(2026-12-12: since 0.4.0 the packages target `net10.0` and
+    `net11.0` (ADR-0022, ADR-0560), and the line names both, `net10.0, net11.0`, in that order; its Supported line
+    names each, as it names the one today.)*
 - **Then fixed headings, in this order, every one present.** A heading with nothing under it says
   "None.", as ag-grid's upgrade pages do, so that a reader can tell "nothing" from "not written".
   1. **Highlights** — at most five lines, each linking the Docs Site page that shows it.
