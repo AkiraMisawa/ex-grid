@@ -122,6 +122,8 @@ behind theirs (qube, Chromium 153; here, Chrome 158, on `/sheet`).
 - **What the browser brings in is what it was asked for.** A field scrolled into view (a focus, a
   `scrollIntoView()`, a move in the document) is brought in whole. A key typed reveals the caret alone, as in
   any text field, so the editor may still stand partly under a Pinned Column with its caret clear of it.
+  *(No longer so for a key typed in the Cell Editor or on the Focus: the grid reveals the cell first, the
+  section of 2026-12-12 below.)*
 - **Where the Pinned Columns are wider than the Viewport, nothing is clamped.** The browser then puts the
   field just past them, out of the Viewport, which is where the grid's own reveal puts the cell.
 - **A reveal the browser makes this way is not the grid's.** It moves the scroller and no more, as a wheel
@@ -131,10 +133,45 @@ behind theirs (qube, Chromium 153; here, Chrome 158, on `/sheet`).
 element with no edit open, are still brought in at the scroller's edge. The padding that would clear them is
 the one refused above. Nor whether a key typed in an editor that was scrolled out of view should bring its
 cell back whole, as the grid's reveal would: today the browser brings the caret in, and the grid adds nothing.
+*(That question is decided by the section of 2026-12-12 below: it does.)*
 
 Rejected: **the padding at all times**, which is what the issue proposed (the measurements above); and
 **putting the scroll back in script** when the browser has moved it, as qube does around its own move, since
 the grid cannot tell the browser's scroll from the user's.
+
+### Typing brings its cell clear of the header and the Pinned Columns *(decided with the user, 2026-12-12)*
+
+The question the section above left open. After the wheel or the scrollbar left the Focus, or the cell an edit
+stands on, partly under the header band or the Pinned Columns, a key typed there showed only the caret: the
+character opened the editor where the cell stood, 30px of it under column A, and a key typed in an open editor
+had the browser bring in the caret's line and no more (measured on `/sheet`, Chrome 158: 15px still under column
+A and 4px under the band after a key). The user asked for the whole cell.
+
+- **Opening the Cell Editor on its cell reveals that cell**, by the grid's own arithmetic (ADR-0012): brought
+  whole into the Viewport at the nearest edge, clear of the band and the Pinned Columns, and then followed by the
+  page as the section above says of an editor opening. A character, F2, Backspace, a composition's text and a
+  double click open it so; a cell wholly in view moves nothing. Excel scrolls to the active cell when typing
+  begins, which ADR-0080 already followed for a composition on a Focus scrolled away; it now does so for a Focus
+  partly covered as well.
+- **A key typed in the Cell Editor reveals its cell the same way**, before the input is made: the grid hears the
+  field's `beforeinput`, owes the reveal, and its pass writes the offset in the same task, before the browser
+  reveals the caret, which then finds it in view. Whatever the key types, a deletion and a composition's text
+  included. A caret moved by an arrow, which types nothing, is still the browser's to reveal.
+- **Over a Pinned Column only the rows move.** A Pinned Column never needs revealing sideways (ADR-0012), so a
+  key typed in its editor scrolls no column, as the section above requires.
+- **An editor away from the rows painted is not chased.** One whose row a scroll took out of the rows painted, or
+  an order move took elsewhere, is typed in unseen as before (ADR-0011's section of 2026-10-07): the grid does not
+  move the view after a row, and a key typed is no move. Only an editor standing over its own cell, however
+  little of it shows, has its cell revealed.
+- **A Formula Bar edit moves nothing**, for the same reason the page does not follow it: it is typed where the
+  user already is.
+
+This widens ADR-0012's scope of a reveal ("a rule about the moves the grid makes") by two inputs that are not
+moves, an edit opening and a key typed in it, and nothing else: the box changing is still not chased, and a
+wheel the user turns stands until they type.
+
+Rejected: **leaving it to the browser with a wider padding**, which brings the caret alone whatever is declared
+(the section above).
 
 ## Considered options
 
@@ -156,5 +193,7 @@ the grid cannot tell the browser's scroll from the user's.
 - *(2026-12-10)* ADR-0021's refusal of `scrollIntoView()` carries a note pointing at the section on a scroll
   the browser makes by itself, the Definition of Done gains KB-45b, and the Docs Site says it beside the
   page's follow.
+- *(2026-12-12)* ADR-0012's "always visible" bullet carries a note pointing at the section of that date, the Definition of Done gains KB-45c, and the Docs Site's paragraph on a scroll the browser makes
+  by itself says that typing brings the cell in whole.
 - The Docs Site's keyboard pages say the page follows, and what a page with a fixed bar sets. The
   Template Example and the DemoHost's `NoteInput` move to `HandKeyboardToAsync`.

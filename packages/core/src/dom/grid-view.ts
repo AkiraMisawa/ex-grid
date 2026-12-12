@@ -5018,12 +5018,17 @@ export class GridView<Row> {
         // message, which the editor's own outranks from here on (ADR-0034).
         this.#copied = undefined;
         this.#closeMessage();
-        // Opening the editor is followed as reaching its cell is (ADR-0204): the page brings it into the window at
-        // the nearest edge once it is painted, while the keyboard is still this grid's.
-        // Only the cell's own editor, painted: a Formula Bar edit is typed where the user already is, and an editor
-        // opened away from a row scrolled out of the Viewport has no cell in the page to bring in.
+        // The cell's own editor opens over its cell brought whole into the Viewport, clear of the header band and the
+        // Pinned Columns, as Excel scrolls to the active cell when typing begins (ADR-0204's section of 2026-12-12): a
+        // wheel or the scrollbar may have left the Focus under them, or away. Then it is followed as reaching its cell
+        // is: the page brings it into the window at the nearest edge once it is painted, while the keyboard is still
+        // this grid's. A Formula Bar edit is typed where the user already is, and moves nothing.
         const focus = this.#held.selection.focus;
-        if (surface === 'cell' && focus !== undefined && sameCell(focus, at) && this.#cellIsPainted(at)) this.#followArmed = { focus, target: at };
+        if (surface === 'cell' && focus !== undefined && sameCell(focus, at)) {
+            this.#revealOwed = { target: at, extending: undefined, rowStart: false, stepRows: 0 };
+            this.#revealHeaderOwed = undefined;
+            this.#followArmed = { focus, target: at };
+        }
         const doc = this.#root.ownerDocument;
         const declared = this.#chrome?.cellEditor;
         const column = itemAt(this.#columns, at.column).column;
@@ -6529,13 +6534,30 @@ export class GridView<Row> {
         if (edit !== undefined && (this.#inEditor(edit, event.target) || event.target === this.#bar.text)) edit.history.compositionEnded();
     };
 
-    // An input about to be made in the cell's editor: an undo or a redo there is the edit's history's.
+    // An input about to be made in the cell's editor: an undo or a redo there is the edit's history's. Whatever it
+    // types, its cell is brought clear first (#revealEditedCell).
     readonly #onEditorInputAsked = (event: Event): void => {
         const edit = this.#edit;
-        if (!isA(event, 'InputEvent') || !isHistoryInput(event.inputType) || edit === undefined || !this.#inEditor(edit, event.target)) return;
+        if (edit === undefined || !this.#inEditor(edit, event.target)) return;
+        this.#revealEditedCell(edit);
+        if (!isA(event, 'InputEvent') || !isHistoryInput(event.inputType)) return;
         event.preventDefault();
         this.#walkHistory(edit, event.inputType === 'historyRedo');
     };
+
+    // A key typed in the Cell Editor after a wheel or the scrollbar left its cell partly under the header band or the
+    // Pinned Columns brings the cell whole into the Viewport, clear of both, by the grid's own reveal (ADR-0204's section
+    // of 2026-12-12). Asked before the input is made, so the pass writes the offset before the browser reveals the
+    // caret, which then finds it in view: left to the browser, the caret alone came out. An editor whose row is not
+    // among the rows painted, scrolled out or followed out by an order move, is not chased (ADR-0011): it is typed in
+    // unseen, as before.
+    #revealEditedCell(edit: OpenEdit<Row>): void {
+        const visible = this.#visible;
+        if (visible === undefined || this.#editorAway(edit.cell, visible)) return;
+        this.#revealOwed = { target: edit.cell, extending: undefined, rowStart: false, stepRows: 0 };
+        this.#revealHeaderOwed = undefined;
+        this.#invalidate();
+    }
 
     // Whether what Point wrote stands, its outline over this grid's cells or text written from outside, the
     // editor's text is still the text it was written into, and the caret still stands after it.
@@ -10462,9 +10484,12 @@ export class GridView<Row> {
         if (this.#edit !== undefined) return;
         this.#reconcileSelection();
         this.#composedAim = { drops: this.#drops, dropped: this.#droppedAim };
+        // Whole, clear of the header band and the Pinned Columns, where a scroll left it partly under them too
+        // (ADR-0204's section of 2026-12-12). A Focus wholly in view moves nothing.
         const focus = this.#held.selection.focus;
-        if (focus !== undefined && !this.#cellIsPainted(focus)) {
+        if (focus !== undefined) {
             this.#revealOwed = { target: focus, extending: undefined, rowStart: false, stepRows: 0 };
+            this.#revealHeaderOwed = undefined;
         }
         // A Selection the reconcile just dropped is painted gone while the composition lasts.
         this.#invalidate();
