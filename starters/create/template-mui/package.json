@@ -15,12 +15,12 @@
     "@ex-grid/mui": "0.0.0-dev",
     "@ex-grid/react": "0.0.0-dev",
     "@mui/material": "9.5.0",
-    "react": "19.2.8",
+    "react": "19.3.1",
     "react-dom": "19.2.8",
     "temporal-polyfill": "1.0.5"
   },
   "devDependencies": {
-    "@types/react": "19.2.18",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.3.1",
     "typescript": "7.0.2",
