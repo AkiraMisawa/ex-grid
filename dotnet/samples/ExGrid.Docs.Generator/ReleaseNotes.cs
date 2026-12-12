@@ -206,7 +206,7 @@ public static class ReleaseNotes
 
     private static readonly Regex Slug = new(@"^[a-z0-9][a-z0-9-]*\.md$", RegexOptions.CultureInvariant);
 
-    private static readonly Regex Target = new(@"^net[0-9]+\.[0-9]+$", RegexOptions.CultureInvariant);
+    private static readonly Regex Target = new(@"^net[0-9]+\.[0-9]+(, net[0-9]+\.[0-9]+)*$", RegexOptions.CultureInvariant);
 
     private static readonly Regex AdrNumber = new(@"^[0-9]{4}$", RegexOptions.CultureInvariant);
 
@@ -778,7 +778,7 @@ public static class ReleaseNotes
                         if (!Target.IsMatch(value))
                         {
                             problems.Add(new NotesProblem(NotesProblemKind.Shape, valueStart, Math.Max(1, value.Length),
-                                $"Target: is the packages' target framework, as net10.0 (ADR-0022); '{value}' is not one."));
+                                $"Target: is the packages' target framework, as net10.0, or their frameworks in a list when they target more than one, as net10.0, net11.0 (ADR-0022); '{value}' is not one."));
                         }
                         break;
                 }
@@ -1173,10 +1173,11 @@ public static class ReleaseNotes
                         }
                         break;
                     case ("Supported", "Target framework"):
-                        if (header.Target is { } target && !Regex.IsMatch(plain, @"(?<![0-9A-Za-z.])" + Regex.Escape(target) + @"(?![0-9A-Za-z])"))
+                        if (header.Target is { } target
+                            && target.Split([", "], StringSplitOptions.None).FirstOrDefault(each => !Regex.IsMatch(plain, @"(?<![0-9A-Za-z.])" + Regex.Escape(each) + @"(?![0-9A-Za-z])")) is { } unnamed)
                         {
                             problems.Add(new NotesProblem(NotesProblemKind.Shape, valueStart, Math.Max(1, value.TrimEnd().Length),
-                                $"**Target framework:** names {target}, as the Target: line does; the two cannot say different things (ADR-0205)."));
+                                $"**Target framework:** names {unnamed}, as the Target: line does ({target}); the two cannot say different things (ADR-0205)."));
                         }
                         break;
                     case ("Supported", "Packages"):

@@ -1012,6 +1012,21 @@ public class ReleaseNotesTests
         Assert.Contains(message, error.GetMessage());
     }
 
+    [Fact] // ADR-0190 (2026-12-12): a version whose packages target two frameworks names both, and Supported names both
+    public void A_target_line_may_name_two_frameworks_and_supported_must_name_each()
+    {
+        const string both = "- **Target framework:** `net10.0` and `net11.0`.";
+        var text = Release(replace: ("Supported", Supported.Replace("- **Target framework:** `net10.0`, which every newer runtime loads.", both)))
+            .Replace("Target: net10.0\n", "Target: net10.0, net11.0\n");
+        Assert.Empty(Notices(RunRelease(text)));
+
+        var one = text.Replace(both, "- **Target framework:** `net10.0`.");
+        Assert.Contains("**Target framework:** names net11.0, as the Target: line does (net10.0, net11.0)", One(RunRelease(one), "EXDOCS008").GetMessage());
+
+        var odd = text.Replace("Target: net10.0, net11.0\n", "Target: net10.0 net11.0\n");
+        Assert.Contains("Target: is the packages' target framework", One(RunRelease(odd), "EXDOCS008").GetMessage());
+    }
+
     [Theory] // ADR-0202: each known limitation names its products in bold and links the page of the site that says it in full
     [InlineData("- Find All and Replace are not offered ([Bulk changes](exgrid/selection#bulk-changes--delete-and-undo)).", "EXDOCS008", "begins with the products it reaches in bold")]
     [InlineData("- **ExGrid:** Find All and Replace are not offered.", "EXDOCS008", "links the page of the site that says it in full")]
