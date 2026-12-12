@@ -5,7 +5,7 @@
    and kept for the next visit where the browser allows it. *@
 <MudTooltip Text="@Tip">
     <MudToggleGroup T="DocsFramework" Value="State.Framework" ValueChanged="State.SetFramework" Size="Size.Small"
-                    Outlined="true" Delimiters="true" Color="Color.Primary" Class="@Class" aria-label="Framework">
+                    Outlined="true" Delimiters="true" Color="Color.Primary" Class="@($"docs-switch {Class}")" aria-label="Framework">
         <MudToggleItem Value="DocsFramework.Blazor" Text="Blazor" />
         <MudToggleItem Value="DocsFramework.React" Text="React" />
     </MudToggleGroup>

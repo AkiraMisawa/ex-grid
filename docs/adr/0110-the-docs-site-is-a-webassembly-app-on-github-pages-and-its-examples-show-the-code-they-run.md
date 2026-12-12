@@ -91,6 +91,14 @@ changed in each version, what is coming, the whole API, and a search. The frame 
   Data, and the Feature matrix), Showcases, Release notes, Roadmap, and a search box. The Chrome
   switch, the light/dark switch and the GitHub link stay where they are. Below the large breakpoint
   the text links fold into the drawer; the site stays desktop-first, as the grid is (ADR-0045).
+  *(Added 2026-12-12: the bar did not fit a laptop. At 1280 to 1512px, a MacBook's widths, the
+  links wrapped onto two lines and the switches' labels lost their room; on a phone the switches, the
+  scheme and GitHub fell off the bar. Nothing in it wraps now: where the bar has no room for both
+  switches, below 1600px, they stand behind one button in the bar that names both choices ("Blazor ·
+  MudBlazor") and opens them; where it has no room for the search box beside the links (1280 to
+  1439px) or beside the rest (below 900px), a button stands for the box and opens it across the bar;
+  below 600px the version chip is left to the footer and the button shows its icon alone. The switches
+  read in their words' own case, in the bar and beneath each Example.)*
 - **The drawer's groups collapse**, as mudblazor.com's do, and only the current one opens.
   `DocsNav` stays the one ordered list. A group belongs to the Docs, Showcases, Reference or Project
   section, and "previous / next" walks only the Docs groups.

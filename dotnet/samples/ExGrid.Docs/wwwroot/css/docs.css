@@ -67,18 +67,90 @@ html { scroll-padding-top: calc(var(--mud-appbar-height) - var(--mud-appbar-heig
     color: var(--mud-palette-primary);
 }
 .docs-version { margin-left: 12px; opacity: 0.8; }
-.docs-appbar-switch { margin-right: 8px; }
 .docs-drawer { border-right: 1px solid var(--mud-palette-lines-default); }
 .docs-nav { padding: 8px 0 24px; }
 
 .docs-content { padding-top: 32px; padding-bottom: 32px; }
 
 /* The app bar's sections (ADR-0110). Below the large breakpoint they are hidden (d-lg-flex), and
-   the drawer lists every page they lead to. */
-.docs-appbar-links { align-items: center; gap: 2px; margin-left: 20px; }
-.docs-appbar-links .mud-button-root { text-transform: none; font-weight: 500; font-size: 0.95rem; }
-.docs-appbar-search { margin-left: 16px; width: 280px; max-width: 30vw; flex: 0 1 auto; }
+   the drawer lists every page they lead to. A label never wraps: a bar that has no room for a part
+   folds it, below, rather than set it on two lines. */
+.docs-appbar-links { flex: none; align-items: center; gap: 0; margin-left: 16px; }
+.docs-appbar-links .mud-button-root {
+    padding: 6px 10px;
+    white-space: nowrap;
+    text-transform: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+.docs-appbar-links .mud-button-root .mud-button-icon-end { margin-left: 2px; }
+
+/* The right of the bar: the search, the two switches, the scheme and GitHub. The search is a box
+   where the bar has room for it, and otherwise a button that opens the box across the bar; the two
+   switches are a pair of toggles where there is room for both, and otherwise one button that names
+   the choices and opens them. */
+.docs-appbar-search-slot { display: flex; align-items: center; gap: 4px; margin-right: 12px; }
+.docs-appbar-search { width: 240px; flex: 0 1 auto; }
 .docs-appbar-search .mud-input-outlined-border { border-color: var(--mud-palette-lines-default); }
+/* The box, the switches and the menu's button stand 36px tall, side by side. */
+.docs-appbar-search .mud-input > input.mud-input-root-outlined.mud-input-root-margin-dense { padding-top: 8.5px; padding-bottom: 8.5px; }
+.docs-appbar-search-open, .docs-appbar-search-close { display: none !important; }
+.docs-appbar-switches { display: flex; align-items: center; gap: 8px; margin-right: 8px; }
+.docs-appbar-switch-menu { display: none !important; margin-right: 4px; }
+
+/* A switch's toggles, in the bar, in its menu and beneath each Example, read as the bar's links do:
+   in the words' own case, with room inside the border. (MudBlazor's own padding is three classes
+   deep.) */
+.docs-switch.mud-toggle-group { height: 32px; }
+.docs-appbar-switches .docs-switch.mud-toggle-group, .docs-switch-menu .docs-switch.mud-toggle-group { height: 36px; }
+.docs-switch.mud-toggle-group .mud-toggle-item.mud-toggle-item-size-small {
+    padding: 0 12px;
+    min-width: 0;
+    white-space: nowrap;
+    text-transform: none;
+    font-weight: 500;
+    font-size: 0.875rem;
+    letter-spacing: normal;
+}
+.docs-switch-menu-button.mud-button-outlined.mud-button-outlined-size-small {
+    height: 36px;
+    padding: 0 8px 0 10px;
+    white-space: nowrap;
+    text-transform: none;
+    font-weight: 500;
+    font-size: 0.875rem;
+    border-color: var(--mud-palette-lines-default);
+}
+.docs-switch-menu-button .mud-button-icon-start { margin-right: 6px; }
+.docs-switch-menu-button .mud-button-icon-end { margin-left: 2px; }
+.docs-switch-menu-body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 8px 16px 14px; }
+.docs-switch-menu-heading { margin-top: 6px; font-size: 0.78rem; font-weight: 500; color: var(--docs-muted); }
+
+@media (max-width: 1599.98px) {
+    .docs-appbar-switches { display: none; }
+    .docs-appbar-switch-menu { display: inline-flex !important; }
+}
+/* The box needs about 200px more than the button. Beside the links it has them from 1440px; below
+   1280px the links have folded into the drawer, and it has them again from 900px. */
+@media (max-width: 899.98px), (min-width: 1280px) and (max-width: 1439.98px) {
+    .docs-appbar-search-slot { display: none; }
+    .docs-appbar-search-open { display: inline-flex !important; }
+    .docs-appbar-searching .docs-appbar-search-slot {
+        display: flex;
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        margin: 0;
+        padding: 0 8px 0 16px;
+        background: var(--mud-palette-appbar-background);
+    }
+    .docs-appbar-searching .docs-appbar-search { flex: 1 1 auto; width: auto; max-width: 720px; margin: 0 auto; }
+    .docs-appbar-searching .docs-appbar-search-close { display: inline-flex !important; }
+}
+@media (max-width: 599.98px) {
+    .docs-version { display: none !important; }
+    .docs-switch-menu-label { display: none; }
+}
 .docs-products .mud-menu-item { align-items: flex-start; }
 .docs-product-title { font-weight: 600; }
 .docs-product-caption { max-width: 300px; white-space: normal; font-size: 0.8rem; line-height: 1.35; color: var(--docs-muted); }
