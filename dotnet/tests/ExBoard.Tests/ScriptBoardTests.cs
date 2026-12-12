@@ -289,6 +289,34 @@ public sealed class ScriptBoardTests : BunitContext
         Assert.Equal([3L, 3m], asked.Select(query => Assert.Single(Assert.Single(query.Narrowing).Values)[0]));
     }
 
+    // An attach the browser answers only when the test says, which bUnit's own setup of a module does not allow.
+    private sealed class LateAttach() : JSRuntimeInvocationHandlerBase<IJSObjectReference>(invocation => invocation.Identifier == "attach", isCatchAllHandler: false)
+    {
+        public void SetResult(IJSObjectReference view) => SetResultBase(view);
+    }
+
+    // The browser's Board as a test hands it back from a late attach: what it was told, and what had been answered by then.
+    private sealed class StoppedView(Func<(bool Shape, bool Fetch)> answered) : IJSObjectReference
+    {
+        public List<(string Identifier, bool Shape, bool Fetch)> Invoked { get; } = [];
+
+        // BL0016 (net11.0) reads this fake's own answer as a JS interop call to guard: there is no browser here.
+#pragma warning disable BL0016
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => Told<TValue>(identifier);
+
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args) => Told<TValue>(identifier);
+#pragma warning restore BL0016
+
+        private ValueTask<TValue> Told<TValue>(string identifier)
+        {
+            var (shape, fetch) = answered();
+            Invoked.Add((identifier, shape, fetch));
+            return ValueTask.FromResult(default(TValue)!);
+        }
+
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
     // A held call's arguments as the browser hands .NET them, uncompressed, as a browser without CompressionStream does.
     private sealed class TextStream(string text) : IJSStreamReference
     {
@@ -338,6 +366,39 @@ public sealed class ScriptBoardTests : BunitContext
 
         await cancelled.Task;
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => fetching);
+    }
+
+    [Fact] // ADR-0451, spine rule 6: a Board disposed as it attached refuses what the browser's Board asks only once that Board was told to stop
+    public async Task ADR0451_a_Board_disposed_as_it_attached_refuses_its_questions_only_after_the_stop()
+    {
+        // The Upstream Watch's red of 2026-12-12: a page left while its Board attached raised "There was an exception
+        // invoking 'Shape'", the refusal having reached a Board not yet told it was stopped, which said its sources failed.
+        var attaching = new LateAttach();
+        _module.AddInvocationHandler(attaching);
+        var cancelled = false;
+        var source = new BoardSource(_ => ValueTask.FromResult(Held.Input("trades")!.Shape), async (_, token) =>
+        {
+            token.Register(() => cancelled = true);
+            await Task.Delay(Timeout.Infinite, token);
+            throw new InvalidOperationException("Never answered.");
+        });
+        DrawHeld(new Dictionary<string, BoardSource> { ["trades"] = source });
+        var bridge = Bridge();
+        // One question asked before the page was left, and one after.
+        var fetching = bridge.Value.Fetch(1, 1, """{"view":"blotter","grid":""" + JsonSerializer.Serialize("""{"version":1,"range":{"start":0,"count":50},"sorts":[]}""") + ""","narrowing":[]}""");
+
+        await DisposeComponentsAsync();
+        var shape = bridge.Value.Shape(1, 2);
+
+        Assert.False(shape.IsCompleted);
+        Assert.False(cancelled);
+        var view = new StoppedView(() => (shape.IsCompleted, cancelled));
+        attaching.SetResult(view);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => shape);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => fetching);
+        // The browser's Board was told to stop while neither had been answered.
+        Assert.Equal([("dispose", false, false)], view.Invoked);
+        Assert.False(Renderer.UnhandledException.IsCompleted);
     }
 
     [Fact] // ADR-0005 (as amended 2026-10-28), spine rule 6: an output too large for a circuit's message is taken in its turn, read against its Snapshot before the release the browser sent after it
