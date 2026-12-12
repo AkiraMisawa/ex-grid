@@ -437,6 +437,56 @@ public class ScriptPivotTests : BunitContext
         Assert.Equal("Wide", crossed[12].GetProperty("text").GetString());
     }
 
+    [Fact] // ADR-0451, spine rule 6: a pivot disposed as it attached refuses what the browser's pivot asks only once that pivot was told to stop
+    public async Task ADR0451_a_pivot_disposed_as_it_attached_refuses_its_questions_only_after_the_stop()
+    {
+        // As ExBoard's Shape did in the Upstream Watch's red of 2026-12-12: a refusal that reaches a pivot not yet told
+        // it was stopped is its source failing, said on the page and raised there.
+        var attaching = new LateAttach();
+        _module.AddInvocationHandler(attaching);
+        Pivot(SalesData.Bundled());
+        var bridge = Bridge();
+
+        await DisposeComponentsAsync();
+        var asked = bridge.Value.Aggregate(1, 1, PivotJson.Write(new PivotQuery(rows: [new PivotQueryField("Region")])));
+
+        Assert.False(asked.IsCompleted);
+        var pivot = new StoppedPivot(() => asked.IsCompleted);
+        attaching.SetResult(pivot);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => asked);
+        // The browser's pivot was told to stop before the question was answered.
+        Assert.Equal([("dispose", false)], pivot.Invoked);
+        Assert.False(Renderer.UnhandledException.IsCompleted);
+    }
+
+    // An attach the browser answers only when the test says, which bUnit's own setup of a module does not allow.
+    private sealed class LateAttach() : JSRuntimeInvocationHandlerBase<IJSObjectReference>(invocation => invocation.Identifier == "attach", isCatchAllHandler: false)
+    {
+        public void SetResult(IJSObjectReference pivot) => SetResultBase(pivot);
+    }
+
+    // The browser's pivot as a test hands it back from a late attach: what it was told, and whether the question had
+    // been answered by then.
+    private sealed class StoppedPivot(Func<bool> answered) : IJSObjectReference
+    {
+        public List<(string Identifier, bool Answered)> Invoked { get; } = [];
+
+        // BL0016 (net11.0) reads this fake's own answer as a JS interop call to guard: there is no browser here.
+#pragma warning disable BL0016
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => Told<TValue>(identifier);
+
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args) => Told<TValue>(identifier);
+#pragma warning restore BL0016
+
+        private ValueTask<TValue> Told<TValue>(string identifier)
+        {
+            Invoked.Add((identifier, answered()));
+            return ValueTask.FromResult(default(TValue)!);
+        }
+
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
     [Fact] // ADR-0511: the pivot tells its Script Core the culture by the name that carries a Consumer's own conventions
     public void ADR0511_the_locale_carries_the_cultures_own_conventions()
     {

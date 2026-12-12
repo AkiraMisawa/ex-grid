@@ -337,6 +337,44 @@ and the night between ran green. One cause:
 The traces were kept on CI and not read: the session that fixed this could not reach the artifact store, so the cause
 was decided by holding the frames, not seen in the nights' own records.
 
+## The Upstream Watch's run of 2026-12-12
+
+One run of one test failed, once: RI-3 (`navigation.spec.mjs`), on the Server host on .NET 11 in the first runs of the
+Upstream Watch (ADR-0530, run 48909534761), with the uncaught page error "There was an exception invoking 'Shape'". It
+did not fail again there, nor in three local runs. The thread that recorded it read nothing in it that pointed to .NET
+11; that was wrong. One cause, met by ExBoard and ExPivot alike, which only .NET 11 lets the browser see:
+
+1. **A question refused before the browser's half had heard it was stopped.** RI-3 opens each page in turn in one
+   document and leaves it as soon as it has drawn its frame, so a Board can be disposed while its attach is on its way.
+   The browser's Board asks its sources' shapes as it draws, before its attach returns; .NET, disposed meanwhile,
+   refused them at once (`OperationCanceledException`) and called off the questions already out, and only then, once
+   the attach came back, told the browser's Board to stop. The refusal reached a Board still waiting for its shapes,
+   which said its sources had failed and threw it on, as it does for any failure but a refusal. A stopped Board reads
+   no answer, so the outcome depended on which crossed first: the attach's return and the navigation pass each other
+   on the wire, and behind any round trip the window is wide. ExPivot refused its pivot's first question the same way.
+
+   **Why only on .NET 11.** A `[JSInvokable]` method whose task ends cancelled, as a refusal by
+   `OperationCanceledException` does, is never answered by `Microsoft.JSInterop` 10.0 (its task's result is read, which
+   throws, and the browser's promise is left waiting) nor by 11.0.0-rc.1, and is answered as a failure by 11.0.0
+   (measured 2026-12-12 with `DotNetDispatcher` on both, and in the Server host on each). On .NET 10 the refusal was the
+   unanswered question the Board was built to expect; on .NET 11 it is a rejection. The order was made exact in a
+   browser by leaving `/board-server` as the Board's attach arrived, the module's own attach then run once .NET had
+   taken the Board off the page: on the Server host self-contained on .NET 11.0.1, CI's runtime, `Shape` was refused
+   in 10 rounds of 10 and the page raised the red's error, uncaught, in one to three of them; with the change, none.
+
+   A question asked of a disposed ExBoard or ExPivot is now refused only once the browser's half has been told to stop,
+   or there is none left to tell, and the questions still out, the held calls not yet taken and the Pivot Sources heard
+   are called off at that moment too, never before. The refusal then reaches a Board or a pivot that reads no answer,
+   whichever way the messages cross. Layer 2 holds the order with an attach answered late
+   (`ScriptBoardTests.ADR0451_a_Board_disposed_as_it_attached_refuses_its_questions_only_after_the_stop`,
+   `ScriptPivotTests.ADR0451_a_pivot_disposed_as_it_attached_refuses_its_questions_only_after_the_stop`): each failed
+   before the change, the question refused before the stop.
+
+*Option rejected: the browser swallows a refusal from .NET.* Blazor hands the browser a refusal without its reason
+unless `DetailedErrors` is on, so the browser cannot tell a stopped Board's refusal from a source that failed, and
+dropping both is the first rule broken. ExGrid's and ExSheet's questions to .NET follow a user's gesture (a copy, a
+find, a filter's values, a file opened), never their attach, and ExChart asks none, so they were left as they are.
+
 ## Still open
 
 - **Cause 4**, the edit opened on a row its predecessor's write replaced, did not reproduce in 25 local runs
@@ -347,5 +385,9 @@ was decided by holding the frames, not seen in the nights' own records.
 
 - **The third widened night's cause 3**, the WebAssembly runtime's `memory access out of bounds`: one run, not
   reproduced, its cause not known.
+- **Every other refusal by cancellation now reaches the browser on .NET 11** (the Upstream Watch's run of 2026-12-12):
+  a question the browser called off, and one asked of a source the Consumer replaced, are answered as failures there
+  where .NET 10 left them unanswered. Each lands where the browser no longer waits, by the order the family keeps, but
+  that was read from the code, not run on .NET 11 path by path.
 - **The fourth widened night's cause 2**, a lost row Action that was not said: one run, not reproduced. Its test now
   makes its input on one path only, and the input journal names its numbers next time.
