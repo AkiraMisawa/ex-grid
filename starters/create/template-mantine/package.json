@@ -13,7 +13,7 @@
     "@ex-grid/mantine": "0.0.0-dev",
     "@ex-grid/react": "0.0.0-dev",
     "@mantine/core": "9.7.4",
-    "@mantine/hooks": "9.7.4",
+    "@mantine/hooks": "9.9.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "temporal-polyfill": "1.0.5"
