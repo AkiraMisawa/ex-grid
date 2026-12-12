@@ -66,7 +66,10 @@ block on `main` before it uses the first number.
 | 0510–0519 | `claude/project-thread-8o4p9u` | The Culture Table: a Held Culture's conventions read from a table the family holds, by the C# engines too, and not from the machine's ICU (ADR-0510, decided with the user 2026-12-07), and a Consumer's own conventions for a Held Culture, carried in its name (ADR-0511, decided with the user 2026-12-08). Reserved in the branch's own pull request, since a session cannot push to `main` |
 | 0520–0529 | `claude/project-thread-mq15ll` | A column's Editable asked of the row, and every write judged on the cells it covers, for issue #573 (ADR-0520, decided with the user 2026-12-10). Reserved in the branch's own pull request: a session cannot push to `main` |
 | 0530–0539 | `claude/project-thread-kix2xm` | Keeping up with upstream: a bot for the pins, the weekly Upstream Watch for what is not pinned, and a declared range moved only by decision (ADR-0530, asked for by the user 2026-12-11, who chose Dependabot the same day). Reserved in the branch's own pull request: a session cannot push to `main` |
-| 0540– | free | reserve a block of ten |
+| 0540–0549 | `claude/project-thread-y4rqvy` | What the family gives a coding agent beyond the site's text: skills for a Consumer's agent, kept in `skills/` (ADR-0541, asked for by the user 2026-12-11), and a key-less MCP server on npm and on nuget.org (ADR-0540, of which the user chose both forms 2026-12-11; it follows in its own pull request). Reserved in the branch's own pull request: a session cannot push to `main` |
+| 0550–0559 | `claude/project-thread-byac09` | The Starters: `dotnet new exgrid` and `npm create @ex-grid` write a first application and ship on the train (ADR-0550, the user chose a Starter for React beside the Blazor one on 2026-12-11). Reserved in the branch's own pull request: a session cannot push to `main`. |
+| 0560–0569 | `claude/project-thread-243fcz` | What the packages compute does not move with the .NET they run on: the family's own reading of a double as a decimal, an hour written 24 refused, and what it takes to say a .NET is supported (ADR-0560, asked for by the user 2026-12-11). Reserved in the branch's own pull request: a session cannot push to `main` |
+| 0570– | free | reserve a block of ten |
 
 ## ExSheet tickets (`docs/specs/exsheet/issues/`)
 

@@ -3,7 +3,10 @@
 *(Proposed 2026-12-11. The user asked for keeping up with upstream to be automated, from the research of
 2026-12-10 into what to develop next, which found no dependency bot and nothing that runs the family against
 the next major of Mantine, MUI, TypeScript or .NET. The user chose Dependabot for the bot the same day, over
-Renovate and over no bot. The rest is this ADR's proposal, decided by its pull request.)*
+Renovate and over no bot. The rest is this ADR's proposal, decided by its pull request. Revised 2026-12-12,
+before it merged, for [ADR-0560](./0560-what-the-packages-compute-does-not-move-with-the-net-they-run-on.md),
+which made .NET 11 a target: the .NET trials now start above the .NET the hosts run, see (3) and the end of
+"What the first trials found".)*
 
 ## Three kinds of version
 
@@ -14,14 +17,14 @@ them honest.
   the samples', the packages of the test projects and the samples, the tool manifest, the Actions.
   Nothing a Consumer installs carries one.
 - **A declared range** is what a shipped package asks of its Consumer's application:
-  `Microsoft.AspNetCore.Components.Web` at 10.0.0
+  `Microsoft.AspNetCore.Components.Web` at 10.0.0 for `net10.0` and 11.0.0 for `net11.0`
   ([ADR-0022](./0022-packages-target-net10-and-run-on-everything-newer.md)), MudBlazor in `[9.6.0,10.0.0)`,
   Apache Arrow in `[23.0.0,24.0.0)`, and on npm React `^19.0.0` for the adapters, React `^19.2.0` with
   Mantine `^9.7.0` or MUI `^9.5.0` for the Wrappers
   ([ADR-0390](./0390-react-takes-two-design-system-wrappers-mantine-first-and-mui-over-the-same-chrome-slots.md)).
   Its floor is the Consumer's floor, and its ceiling is a major nothing here has run.
 - **What comes next** is outside both: the prerelease of an upstream's next major, a .NET above the one the
-  packages target.
+  packages target or the hosts run.
 
 On 2026-12-11:
 
@@ -52,7 +55,13 @@ the Actions, once a week.
   `dotnet/src`, which holds only floors and ranges, is outside what it reads.
 - **It does not propose the major of anything a package declares a range of**: React, Mantine, MUI,
   Emotion, MudBlazor, Apache Arrow, nor ASP.NET Core's packages of the next .NET for the tests and the
-  hosts, which target the SDK's .NET. The Upstream Watch tries those (3), and a person widens the range (2).
+  hosts, which target the .NET the repository runs them on. The Upstream Watch tries those (3), and a person widens the range (2).
+- **What a Starter's application names moves in its templates in the same pull request**
+  ([ADR-0550](./0550-a-starter-writes-a-first-application-and-ships-on-the-train.md), added 2026-12-12 when the
+  Starters merged): the npm templates are directories of the bot's beside the root, and those dependencies
+  arrive one to a pull request across all of them (`group-by: dependency-name`), since a grouped pull request
+  is made per directory. The family's own packages, which the Blazor template names at a version its pack
+  writes, are not proposed.
 - **Not the bot's, each moved by hand under a rule of its own:** Node (`.node-version`, the flake and the
   `engines` ranges move together on a security release), the flake's inputs (the SDK input carries the
   runtime and the ICU the differential oracles run on), `global.json` (it names a feature band's first SDK
@@ -97,13 +106,18 @@ of the host for React itself. Every manifest of the workspace is pinned to the t
 a host that kept its own pin would be served its own copy, and layer 3 would look at the pinned version
 and pass.
 
-**The .NET trials** (`tools/scripts/dotnet-trial.mjs`). Every .NET above `global.json`'s that Microsoft
-supports or previews, read from its release metadata: .NET 11 today, and .NET 12's previews when they
-start. The packages stay `net10.0`, which is the claim under trial. The tests and the hosts move to that
-.NET's target framework and its ASP.NET Core, as a Consumer's application on it resolves them; a test
-that loads Blazor from packages has it held there as well, since bUnit would otherwise bring the one its
-own build was made against and ExGrid its floor. Layers 1 and 2, then layer 3's Blazor specs on both Blazor hosts, on Chrome. A newer SDK's new
-warnings do not fail a trial: they are about this repository's code, not about the packages on that .NET.
+**The .NET trials** (`tools/scripts/dotnet-trial.mjs`). Every .NET above the one the hosts run that
+Microsoft supports or previews, read from its release metadata: the hosts run the LTS, .NET 10, so .NET 11
+today, and .NET 12's previews when they start. The packages stay as they ship, which is the claim under
+trial. The tests and the hosts move to that .NET's target framework and its ASP.NET Core, as a Consumer's
+application on it resolves them; a test that loads Blazor from packages has it held there as well, since
+bUnit would otherwise bring the one its own build was made against and ExGrid its floor. Layers 1 and 2,
+then layer 3's Blazor specs on both Blazor hosts, on Chrome. On a .NET the packages target, CI runs layers 1
+and 2 on every push ([ADR-0560](./0560-what-the-packages-compute-does-not-move-with-the-net-they-run-on.md)
+section 4), so what the trial adds is the hosts, which stay on the LTS; on a .NET above every target, it
+is the claim that an application there takes the newest target and computes what the others compute. A newer
+SDK's new warnings do not fail a trial: they are about this repository's code, not about the packages on
+that .NET.
 
 **A trial there is nothing to try for is not run**, and the plan says why: a family whose newest is the
 pin already, an upstream that tags nothing ahead of its latest.
@@ -166,8 +180,15 @@ packages load unchanged, as that ADR says. They do not behave unchanged, because
   XML": the same refusal, another sentence. One test, of the kind .NET 10.0.16 brought (PR #585).
 
 Layer 3 held because no page of the DemoHost carries a `float` column or sums in C#. A Consumer's can.
-What the packages do about .NET 11 is a change of its own, with ADR-0023's note and a Change Note: it
-is not made here, and until it is, the .NET trial is red every week for this reason.
+What the packages do about .NET 11 was a change of its own, not made here.
+
+**It was made the same day**, in [ADR-0560](./0560-what-the-packages-compute-does-not-move-with-the-net-they-run-on.md)
+(pull request #601): the packages read a `double` and a date as .NET 10 does on every .NET, they target
+`net10.0` and `net11.0`, and CI runs layers 1 and 2 on both on every push. That moved the .NET trial. It
+read its channels from `global.json`, whose SDK is now 11's, and would have found nothing to try until .NET
+12's previews; the hosts, which stay on .NET 10, would never have been run on .NET 11. It now reads the
+.NET the hosts run, from the Server DemoHost's project. Run again on this ADR's branch with #601 merged:
+DOTNET_RERUN
 
 ## Rejected
 
@@ -193,17 +214,21 @@ is not made here, and until it is, the .NET trial is red every week for this rea
   first trial that stays red by decision (an alpha waited for) is when this is decided.
 - **MudBlazor's next major.** nuget.org lists no MudBlazor 10 prerelease; a trial for it is added when
   one is listed.
-- **A sentence on the Docs Site that the packages are verified on .NET 11.** It follows the first weeks of
-  green .NET trials, as a change of its own with its page.
+- **A sentence on the Docs Site that the packages are verified on .NET 11** was left here, and was settled
+  by ADR-0560 section 4: a .NET is said to be supported when CI runs layers 1 and 2 on it on every push.
 
 ## Consequences
 
 - `.github/dependabot.yml`, `.github/workflows/upstream.yml`, `tools/scripts/upstream.mjs`,
   `tools/scripts/dotnet-trial.mjs`; `tools/npm-package/check.mjs` holds the peer ranges.
-- Dependabot runs only from the default branch, so what it first proposes is seen once this merges. Its
+- Dependabot runs only from the default branch, so what it first proposes is seen once this merges, and
+  three things are read then, not before: whether it updates a template's `package.json`, which has no lock,
+  whether its NuGet updater reaches the Blazor template's project under `dotnet/starters` (whose MudBlazor
+  moves with the samples'), and how it reads the solution from `/dotnet`. Its
   alerts and security updates are switched on in the repository's settings, not by the file.
 - A new family of npm packages with a peer of its own (a third design system) adds its upstream to
   `upstream.mjs` and its ranges to `check.mjs`; a package that declares a peer no upstream there names
   refuses the package check.
-- When the SDK moves to the next LTS (ADR-0022), `global.json` moves, and the .NET trials follow it without
-  a change: they read the channel from that file.
+- When the hosts move to the next LTS, the .NET trials follow without a change: they read the hosts' .NET
+  from `dotnet/samples/ExGrid.DemoHost.Server`'s project. A trial says on its plan whether the packages
+  target its .NET.

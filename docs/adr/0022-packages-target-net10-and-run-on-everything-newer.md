@@ -18,8 +18,57 @@ So the floor is raised under a published prerelease, not before any release. The
 version after it needs .NET 10. That leaves a Consumer on .NET 8 or 9 on `0.1.0-beta.1` —
 a prerelease, on a runtime whose support ends six weeks later.)*
 
+*(2026-12-11, decided with the user. **"Every newer runtime" was a prediction, and .NET 11 is where it
+stopped holding.** The assembly loads into a .NET 11 application as the text below says; what it computes
+there is not what it computes on .NET 10. .NET 11 rounds a `double` or a `float` converted to `decimal`
+correctly, where the runtimes before it kept 15 and 7 significant digits ("Decimal and BigInteger
+floating-point conversions are correctly rounded", among .NET 11's breaking changes), and
+[ADR-0023](./0023-filter-and-sort-semantics-of-the-reference-implementation.md)'s number
+line is built on the conversion as it was. The repository's .NET suites, run on 2026-12-11 with the tests and
+the hosts on .NET 11.0.1 and the packages as they ship (the Upstream Watch of pull request #599), failed 18 of
+12,980 tests. Fifteen are about numbers: a `float` column throws as its values cross to the Script Core,
+`GridSource.From` no longer compares at fifteen significant digits, a sum and an average taken in C# carry
+a `double`'s binary noise, and a format code prints a `double` otherwise. Three are not: a CSV time of
+`24:00`, which .NET 11 reads and the reader refuses; a View State's `DateTime` in another form, no longer
+refused; and an `.xlsx` refusal said in other words. The code is 0.3.0's as much as 0.4.0's. So 0.4.0 says
+that .NET 11 is not supported: in its Release Notes' Known limitations, and wherever a document said ".NET 10
+or newer". The floor and the single target stand as decided. Making the packages right on .NET 11 is owed,
+and a runtime no run gates is not supported "by construction": the title is kept as it was written, and
+is wrong as of this note.)*
+
+*(Decided with the user 2026-12-11, with [ADR-0560](./0560-what-the-packages-compute-does-not-move-with-the-net-they-run-on.md).
+**What was owed is paid there, and "supported" is given a meaning a run holds.** The packages no longer ask
+the runtime for what .NET 11 answers otherwise: a `double` is read as a `decimal` by the family's own steps,
+which give .NET 10's decimal bit for bit, and an hour written 24 is refused as it was. The eighteen tests
+pass on .NET 10 and on .NET 11, with one refusal's words the runtime's own (ADR-0560 section 3). A .NET is
+supported when CI runs layers 1 and 2 on it on every push, the packages as they ship; that is true of .NET 10
+and of .NET 11, and the documents say those two, not "or newer". The floor stands; the single target did not, as the note below says.)*
+
+*(2026-12-11, decided with the user, the same day. **Two targets, `net10.0` and `net11.0`.** The user asked how
+packages usually support more than one runtime, was told the two ways (one low target that newer runtimes load,
+or one target per runtime, as MudBlazor ships `net8.0` to `net11.0`), and chose the second. What a `net11.0`
+target is for: an application on .NET 11 takes `lib/net11.0`, whose Blazor floor is
+`Microsoft.AspNetCore.Components.Web` 11.0.0 beside the application's own .NET 11, not the 10.0.0 that
+GHSA-rqwp-67g9-2w53 names; the next .NET 11-only API can be used behind its target; and a target is something CI
+can build and test, which "loads as-is" never was. What it is not for: it does not choose what the packages
+compute. The target is no `#if` on a number or a date, and ADR-0560's readings are the same code under both. The
+floor rule holds per target: each target's `Components.Web` is the lowest of its own major, 10.0.0 and 11.0.0.
+What it costs, all of it paid in the same pull request: the SDK that builds is 11's (`global.json` names
+`11.0.100-rc.1` with prereleases allowed, so a release SDK of 11.0 satisfies it, and the flake carries SDK 11
+with SDK 10 for the runtime the `net10.0` tests execute on); CI installs the 10.0 runtime beside the SDK; every
+test project targets both and each assembly runs on its own runtime, with no roll-forward; the package check
+reads each target's dependency group and publishes an application for each target; the language stays what each
+target defaults to, C# 14 on `net10.0`, and the same source builds under both. Components.Web 11's analyzer
+BL0016 (a JS interop call must sit in a try/catch) is not applied to the `net11.0` build: the family lets a
+Consumer's call throw what the browser or the circuit said and guards only what a closing circuit may fail, which
+is the spine's first rule, and sixteen sites say so. It is a decision to revisit with the first .NET 11 host's
+circuit logs. What stays on `net10.0`: the samples, the tools (`ExGrid.Mcp` among them, a program that rolls forward to the newest runtime, with its tests on both) and layer 3's hosts, which take the packages'
+`net10.0` build, so a browser does not yet exercise `lib/net11.0`; that is a gap of this decision, not an
+oversight. The user's answer to it, 2026-12-11: the samples stay on the LTS .NET, which is 10 until 12 takes
+over, rather than follow every release. A target leaves when its .NET leaves support, and one is added with its CI, as ADR-0560 section 4 says.)*
+
 The shipped NuGet packages (`ExGrid`, the integration packages, later `ExSheet`) target
-**`net10.0`, single-target**. A `net10.0` Razor class library loads into net10 and every newer
+**`net10.0`, single-target** *(two targets since 2026-12-11, the note above)*. A `net10.0` Razor class library loads into net10 and every newer
 application unchanged — NuGet unifies `Microsoft.AspNetCore.Components.*` to the
 application's own version. So "support .NET 10 and everything above it" is satisfied by
 **one** target, not a list of them.
@@ -49,6 +98,8 @@ Rejected:
 
 - **Multi-target `net8.0;net9.0;net10.0`** — pays the cost now (a matrix, `#if` seams,
   per-TFM package references) for runtimes that leave support within weeks of this decision.
+  *(2026-12-11: two targets are taken, `net10.0;net11.0`, for runtimes that are both in support, with no `#if` seam
+  and one per-target package reference; the note above.)*
 - **Keep `net8.0`** — the original decision. Its requirement was real while net8 was
   supported; after 2026-11-10 it would be a floor under an unsupported runtime.
 
@@ -102,15 +153,16 @@ Rejected:
   *(2026-12-11. **"Every newer runtime" is now tried, not only argued.** Until this day no test had
   run on a runtime above the target. The Upstream Watch
   ([ADR-0530](./0530-a-bot-moves-the-pins-a-weekly-watch-tries-what-is-not-pinned-and-a-range-moves-only-by-decision.md))
-  moves the tests and the hosts, never the packages, to every .NET above `global.json`'s once a
+  moves the tests and the hosts, never the packages, to every .NET above the one the hosts run once a
   week, with that .NET's ASP.NET Core, and runs all three layers there. It gates nothing; what it
   finds is decided as any defect is. **Its first run found the claim false as this ADR states it.**
   On .NET 11.0.1 the packages load unchanged and eighteen tests of layers 1 and 2 fail, most because
   .NET 11 converts a `double` or a `float` to `decimal` correctly rounded where every earlier runtime
   kept 15 or 7 significant digits, for existing binaries too (ADR-0530 lists them). One target is
   still enough to load everywhere; it was never enough to behave alike everywhere, and "by
-  construction" said more than a target framework can. What the packages do on .NET 11 is not
-  decided in this note. The same ADR states this ADR's floor rule for every range a
+  construction" said more than a target framework can. What the packages do on .NET 11 is decided
+  by [ADR-0560](./0560-what-the-packages-compute-does-not-move-with-the-net-they-run-on.md) and this
+  ADR's note of the same day above. The same ADR states this ADR's floor rule for every range a
   package declares, npm's peer ranges among them, and puts the bot that moves this repository's
   pins outside `dotnet/src`.)*
 - **The hosts (`samples/`) and `spikes/render-bench` are unaffected.** They are not shipped

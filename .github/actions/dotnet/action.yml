@@ -13,6 +13,12 @@ description: >-
 # step. An exact version never goes through aka.ms, so the version is read from the CDN's own
 # latest.version, which is the file the script falls back to.
 inputs:
+  runtimes:
+    description: >-
+      The channels of the runtimes to install beside the SDK, each by its newest version, .NET's and ASP.NET
+      Core's: the packages target net10.0 and net11.0, the SDK is 11's and carries runtime 11 only, so the
+      net10.0 tests and hosts execute on the 10.0 installed here (ADR-0022's note of 2026-12-11).
+    default: '10.0'
   fallback:
     description: >-
       Whether a job may run on the runner's own SDK when the newest cannot be installed. A job whose
@@ -77,6 +83,31 @@ runs:
         # The compiler's errors and warnings as annotations on the lines they name, as
         # actions/setup-dotnet registered them (its csc.json).
         echo "::add-matcher::$GITHUB_ACTION_PATH/csc.json"
+
+    # The net10.0 target's runtime. An SDK carries its own major's runtime only, and this one is 11's, so the
+    # tests of the net10.0 target and the hosts built for it (the samples stay net10.0) have none unless it is
+    # installed. By the exact version the CDN's latest.version names, as the SDK is. Not under the fallback: a
+    # job on the runner's own SDK has no .NET 11 to build the net11.0 target with.
+    - name: The runtimes beside the SDK
+      shell: bash
+      env:
+        RUNTIMES: ${{ inputs.runtimes }}
+        INSTALLED: ${{ steps.install.outputs.version }}
+      run: |
+        set -euo pipefail
+        [[ -n "$INSTALLED" ]] || exit 0
+        feed=https://builds.dotnet.microsoft.com/dotnet
+        script="$RUNNER_TEMP/dotnet-install-runtimes.sh"
+        curl -fsSL --retry 3 -o "$script" "$feed/scripts/v1/dotnet-install.sh"
+        for channel in $RUNTIMES; do
+          for runtime in dotnet aspnetcore; do
+            if [[ "$runtime" == dotnet ]]; then path=Runtime; else path=aspnetcore/Runtime; fi
+            version=$(curl -fsSL --retry 3 "$feed/$path/$channel/latest.version" | tail -n 1 | tr -d '\r')
+            [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$feed/$path/$channel/latest.version names no version: '$version'"; exit 1; }
+            bash "$script" --runtime "$runtime" --version "$version" --install-dir "$HOME/.dotnet"
+          done
+        done
+        "$HOME/.dotnet/dotnet" --list-runtimes
 
     # ExGrid's build bundles the Script Core's module from packages/ (ADR-0350 section 7), so every job
     # that builds .NET builds TypeScript too: Node, and the dependencies of the npm workspace at the

@@ -357,6 +357,11 @@
    own box, because the cell clips anything that reaches past its edge: its width and inward
    offset are the Focus outline's, set with it in the selection's rules below. */
 .ex-action-chosen { outline-style: solid; outline-color: var(--ex-focus-outline, CanvasText); }
+/* The place of an action its row withholds, in a cell that carries another (ADR-0020's note
+   of 2026-12-10): the button's own box, laid out from the same label and class, and nothing
+   of it painted, so an action stands at one place down the column. Hidden, it takes no
+   press, and a press there reaches the cell as on any empty part of it. */
+.ex-action-withheld { visibility: hidden; }
 /* Borders (ADR-0050 item 15; ADR-0071, "What the measurement chose"): each cell draws its own share
    of Excel's centred line — the upper (left) cell the gridline's pixel and what lies above (left
    of) it, the lower (right) cell the pixel a thick or double line reaches past it — so nothing is

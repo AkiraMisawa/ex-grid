@@ -476,6 +476,7 @@
         }
       },
       "saying": "Sheet 'Sheet1': The part is not well-formed XML: ",
+      "sayingFromNet11": "Sheet 'Sheet1': The part's compressed bytes cannot be inflated: ",
       "expect": {
         "refused": {
           "reason": "malformed",

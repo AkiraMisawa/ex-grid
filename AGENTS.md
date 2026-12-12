@@ -102,10 +102,17 @@ nix develop .#browser -c npx playwright test   # layer 3, from tests/browser
   `tools/` the workspace's tooling. **Every dotnet command runs in `dotnet/`**, where the SDK finds
   `global.json` and the tool manifest: a command run from the root takes whichever SDK is installed
 
-- **Shipped packages target `net10.0`** (single-target; newer runtimes load it as-is —
-  [ADR-0022](docs/adr/0022-packages-target-net10-and-run-on-everything-newer.md)). The **SDK**
-  is .NET 10 too — SDK version and target framework are independent, and coincide today. The
-  code is therefore C# 14; do not raise `LangVersion`
+- **Shipped packages target `net10.0` and `net11.0`** (one target per runtime they are tested on;
+  [ADR-0022](docs/adr/0022-packages-target-net10-and-run-on-everything-newer.md)'s note of 2026-12-11). The **SDK**
+  is .NET 11's, which builds both (`global.json`); SDK 10 and the 10.0 runtime sit beside it for the `net10.0`
+  tests and for the samples, tools and layer 3's hosts, which stay `net10.0`. The code is C# 14 under `net10.0`
+  and the same source builds under `net11.0`; do not raise `LangVersion`. A test project targets both and each
+  assembly runs on its own runtime: `dotnet test` runs both, `-f net10.0` one
+- **In `dotnet/src`, the runtime never converts a `double` or a `float` to `decimal`, and never parses a date.**
+  .NET 11 answers both differently from .NET 10, with no switch back, so the packages read them themselves:
+  `DecimalReading.Of` and `DateReading` ([ADR-0560](docs/adr/0560-what-the-packages-compute-does-not-move-with-the-net-they-run-on.md)).
+  The build refuses the runtime's members there (RS0030, `dotnet/src/BannedSymbols.txt`). Nothing refuses them in a
+  test or a sample, where a cast is the same trap: CI's `tests` job runs every test assembly on .NET 11 as well
 - **Building ExGrid builds TypeScript.** `dotnet/src/ExGrid` bundles the Script Core's module for
   `ExGrid.Components.ExGrid` from `packages/` as it builds (ADR-0350 section 7, ADR-0123's note of 2026-10-26),
   so the default shell carries Node, and the first build runs `npm ci` at the repository's root. The bundle

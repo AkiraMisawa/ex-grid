@@ -1,15 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
-    <!-- Single-target net10.0; newer runtimes load it as-is (ADR-0022). -->
-    <TargetFramework>net10.0</TargetFramework>
+    <!-- Two targets, one per runtime the packages are tested on: net10.0 and net11.0 (ADR-0022, ADR-0560). -->
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <Description>An Excel-like grid for Blazor: virtualised on both axes, with pinned columns, rectangular selection, the keyboard and the clipboard as a spreadsheet user expects them. The Consumer owns the data, sorting and filtering; the grid displays and notifies.</Description>
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The lowest 10.0.x: the consumer's application resolves it upward, and a higher
+    <!-- The lowest of each target's own major: the consumer's application resolves it upward, and a higher
          version here would silently raise the real floor (ADR-0022). -->
-    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.0" Condition=" '$(TargetFramework)' == 'net10.0' " />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.0" Condition=" '$(TargetFramework)' == 'net11.0' " />
     <!-- The family's data package, for the Aggregations' one definition, which the Selection
          Summary shares with ExPivot (ADR-0130). Not the Snapshot: ExGrid has not adopted it
          (ADR-0064). No other dependency (ADR-0019). -->
@@ -98,4 +99,10 @@
     <Compile Include="..\Shared\Components\ScriptFunctionJson.cs" Link="Components\ScriptFunctionJson.cs" />
   </ItemGroup>
 
+  <!-- What the family reads a double and a date text as, held where a newer .NET reads them otherwise
+       (ADR-0560): compiled into each package that reads one. -->
+  <ItemGroup>
+    <Compile Include="..\Shared\Readings\*.cs" LinkBase="Readings" />
+    <Using Include="ExGrid.Readings" />
+  </ItemGroup>
 </Project>

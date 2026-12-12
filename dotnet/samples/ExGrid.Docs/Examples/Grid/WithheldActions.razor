@@ -1,0 +1,72 @@
+@using global::ExGrid.Chrome
+@using global::ExGrid.Cells
+@using global::ExGrid.Columns
+
+<ExGrid TRow="OrderLine" Source="_source" Columns="Columns" ViewportWidth="ViewportSize.Stretch" ViewportHeight="300"
+        Chrome="Chrome" OnAction="Act" OnRefused="Refused" />
+<p role="status" style="margin: 12px 0 0; font-size: 14px">@_said</p>
+
+@code {
+    [Parameter] public IGridChrome? Chrome { get; set; }
+
+    /// <summary>A line of the blotter: an order, or a blank line below the orders, kept for the next one.</summary>
+    public sealed record OrderLine(int Line, string? Instrument = null, int? Quantity = null, string? Status = null)
+    {
+        public bool IsBlank => Status is null;
+    }
+
+    // Held in a field: a column made again on every render is a new column, and every row would be sent again.
+    private static readonly GridColumn<OrderLine>[] Columns =
+    [
+        new("Line", ColumnType.Number, o => o.Line, width: new(ColumnWidth.Fixed(70)), align: CellAlign.Left),
+        new("Instrument", ColumnType.Text, o => o.Instrument, width: new(ColumnWidth.Fixed(160))),
+        new("Quantity", ColumnType.Number, o => o.Quantity, width: new(ColumnWidth.Fixed(110))),
+        new("Status", ColumnType.Text, o => o.Status, width: new(ColumnWidth.Fixed(120))),
+        // A blank line has nothing to open, so it carries no Open button at all.
+        GridColumn<OrderLine>.ActionColumn("Open", [new GridAction("open", "Open")]) with { ActionAvailable = (order, _) => !order.IsBlank },
+        // A new order can be approved or cancelled; an approved one only cancelled, and Cancel keeps its place.
+        GridColumn<OrderLine>.ActionColumn("Review", [new GridAction("approve", "Approve"), new GridAction("cancel", "Cancel")], header: "Review") with
+        {
+            ActionAvailable = (order, action) => order.Status == "New" || (order.Status == "Approved" && action.Name == "cancel"),
+        },
+    ];
+
+    private static readonly Func<OrderLine, object> Key = order => order.Line;
+
+    private static OrderLine[] Lines() =>
+    [
+        new(1, "UST 10Y", 2_500, "New"), new(2, "Bund 5Y", 1_200, "Approved"), new(3, "Gilt 30Y", 800, "New"),
+        new(4, "JGB 10Y", 4_000, "Cancelled"), new(5, "CDX IG", 1_500, "New"), new(6, "SPX Dec", 300, "Approved"),
+        new(7), new(8), new(9), new(10),
+    ];
+
+    // Keyed by its line, so an order approved is the same row in a new version, and only that row is sent again.
+    private readonly InMemoryGridSource<OrderLine> _source = GridSource.From(Lines(), Key);
+    private string _said = "Approve or cancel an order: the buttons its new state does not allow go, and the others stay where they were.";
+
+    private void Act(GridActionEventArgs<OrderLine> press)
+    {
+        var order = press.Row;
+        switch (press.ActionName)
+        {
+            case "approve":
+                _source.ReplaceRow(order, order with { Status = "Approved" });
+                _said = $"Order {order.Line} ({order.Instrument}) approved: it can still be cancelled.";
+                break;
+            case "cancel":
+                _source.ReplaceRow(order, order with { Status = "Cancelled" });
+                _said = $"Order {order.Line} ({order.Instrument}) cancelled: nothing is left to review.";
+                break;
+            default:
+                _said = $"Opened order {order.Line} ({order.Instrument}, {order.Status}).";
+                break;
+        }
+    }
+
+    // A press that arrives for an action the row no longer offers does nothing, and says so.
+    private void Refused(GridRefusal<OrderLine> refusal)
+    {
+        if (refusal is GridRefusal<OrderLine>.Action { Reason: ActionRefusalReason.ActionWithheld } action)
+            _said = $"Nothing was done: line {action.Row?.Line} no longer offers {action.ActionName}.";
+    }
+}

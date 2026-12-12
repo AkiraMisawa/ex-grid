@@ -449,8 +449,14 @@ public static class GridQueryEngine
                 return value switch
                 {
                     decimal d => d,
-                    byte or sbyte or short or ushort or int or uint or long or ulong
-                        => Convert.ToDecimal(value),
+                    int whole => (decimal)whole,
+                    long whole => (decimal)whole,
+                    short whole => (decimal)whole,
+                    byte whole => (decimal)whole,
+                    sbyte whole => (decimal)whole,
+                    ushort whole => (decimal)whole,
+                    uint whole => (decimal)whole,
+                    ulong whole => (decimal)whole,
                     float f when !float.IsFinite(f) => throw Mismatch(column, value, isOperand, "is not a finite number"),
                     double f when !double.IsFinite(f) => throw Mismatch(column, value, isOperand, "is not a finite number"),
                     float f => ToDecimalChecked(column, f, isOperand),
@@ -474,7 +480,7 @@ public static class GridQueryEngine
     {
         try
         {
-            var converted = (decimal)value;
+            var converted = DecimalReading.Of(value);
             // "Beyond decimal's range" includes the small direction (ADR-0023): a
             // non-zero value that converts to 0m would silently pass Equals 0 and tie
             // with true zeros — quietly flattened, on a grid that displays risk numbers.
@@ -494,7 +500,7 @@ public static class GridQueryEngine
         // ((decimal)(double)0.1f is 0.100000001490116) that break equality and ordering.
         try
         {
-            var converted = (decimal)value;
+            var converted = DecimalReading.Of(value);
             if (converted == 0m && value != 0)
                 throw Mismatch(column, value, isOperand, "is too small in magnitude for a Number to represent");
             return converted;

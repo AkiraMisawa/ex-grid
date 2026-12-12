@@ -1,5 +1,6 @@
 @* The footer (ADR-0110): the navigation's links once more, from DocsNav, and the line that says
-   what the site was built from, its licence, and that nothing on it counts its readers. *@
+   what the site was built from, its licence, that nothing on it counts its readers, and the file that
+   lists its pages as Markdown. *@
 <footer class="docs-footer">
     <div class="docs-footer-columns">
         <nav class="docs-footer-column" aria-label="Docs">
@@ -39,6 +40,7 @@
                 break;
         }
         · MIT licence · No analytics ·
-        <a href="@DocsBuild.Repository" target="_blank" rel="noopener">GitHub</a>
+        <a href="@DocsBuild.Repository" target="_blank" rel="noopener">GitHub</a> ·
+        <a href="@PageAsText.Index" target="_blank">@PageAsText.Index</a>
     </MudText>
 </footer>

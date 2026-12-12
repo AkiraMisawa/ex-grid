@@ -146,7 +146,7 @@ internal static class ScriptValues
         decimal converted;
         try
         {
-            converted = (decimal)number;
+            converted = DecimalReading.Of(number);
         }
         catch (OverflowException)
         {

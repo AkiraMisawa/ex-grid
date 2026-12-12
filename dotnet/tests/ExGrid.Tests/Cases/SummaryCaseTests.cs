@@ -82,7 +82,7 @@ public class SummaryCaseTests
         // A double no decimal holds, too large or so small it would read as 0, stays a double.
         if (Math.Abs(number) >= 7.9228162514264337593543950335e28)
             return number;
-        var exact = (decimal)number;
+        var exact = ExGrid.Readings.DecimalReading.Of(number);
         return exact == 0 && number != 0 ? number : exact;
     }
 

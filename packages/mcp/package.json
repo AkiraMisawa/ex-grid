@@ -1,0 +1,29 @@
+{
+  "name": "@ex-grid/mcp",
+  "version": "0.0.0-dev",
+  "description": "The documentation of the ExGrid family for a coding agent: a Model Context Protocol server that answers from its version's text, which it carries, over standard input and output.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AkiraMisawa/ex-grid.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://akiramisawa.github.io/ex-grid/ai",
+  "type": "module",
+  "bin": {
+    "exgrid-mcp": "dist/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist/index.js",
+    "docs.json"
+  ],
+  "scripts": {
+    "build": "node ../../tools/scripts/build.mjs",
+    "api": "node ../../tools/scripts/build.mjs --local",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  }
+}

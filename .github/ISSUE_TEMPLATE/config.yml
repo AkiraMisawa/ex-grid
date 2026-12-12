@@ -1,0 +1,14 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ask a question
+    url: https://github.com/AkiraMisawa/ex-grid/discussions/new/choose
+    about: How to do something with the family, or why it behaves as it does. Questions go to Discussions, where the answer stays findable.
+  - name: Documentation and live examples
+    url: https://akiramisawa.github.io/ex-grid/
+    about: Every feature with an Example that runs, under React and under Blazor.
+  - name: Roadmap, and what is not planned
+    url: https://akiramisawa.github.io/ex-grid/roadmap
+    about: What is decided next, what is left for later, and what the family will not do, each with the decision behind it.
+  - name: Report a vulnerability
+    url: https://github.com/AkiraMisawa/ex-grid/security/advisories/new
+    about: Privately, never in a public issue. SECURITY.md says which versions take a fix.

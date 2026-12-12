@@ -3,7 +3,12 @@
 @if (_first is not null)
 {
     <div class="docs-api-text">@((MarkupString)_first)</div>
-    @if (_rest is not null)
+    @if (_rest is not null && AsText is not null)
+    {
+        @* Written as text, there is nothing to open: the rest follows. *@
+        <div class="docs-api-text">@((MarkupString)_rest)</div>
+    }
+    else if (_rest is not null)
     {
         <details class="docs-api-more">
             <summary>More</summary>
@@ -15,6 +20,9 @@
 @code {
     /// <summary>The summary's HTML, as the build wrote it, or null.</summary>
     [Parameter] public string? Html { get; set; }
+
+    /// <summary>Set while the page is written as text (ADR-0110).</summary>
+    [CascadingParameter] public PageAsText? AsText { get; set; }
 
     private string? _first;
     private string? _rest;

@@ -81,6 +81,10 @@ internal static class ScriptColumns
                     json.WriteEndObject();
                 }
                 json.WriteEndArray();
+                // Each row carries which of the actions it withholds, as it carries a cell's state (ADR-0020's note of
+                // 2026-12-10).
+                if (column.ActionAvailable is not null)
+                    json.WriteBoolean("withholds", true);
             }
             json.WriteEndObject();
         }

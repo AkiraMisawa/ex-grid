@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <!-- Single-target net10.0, like every shipped package (ADR-0022). -->
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <RootNamespace>ExSheet</RootNamespace>
     <Description>ExSheet: a general-purpose sheet for Blazor, drawn by ExGrid as that grid's Consumer. It holds a Sheet of Entries computed by ExSheet.Engine, shows Excel's extent with Headings, a Formula Bar and a Name Box, and hands the application a Sheet Document to persist.</Description>
     <PackageTags>$(PackageTags);spreadsheet;sheet;formula</PackageTags>

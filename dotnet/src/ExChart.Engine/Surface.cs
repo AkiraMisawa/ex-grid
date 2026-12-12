@@ -631,7 +631,7 @@ public sealed record SurfaceDefinition
     // A value a fraction w of the way from a to b, kept a decimal where both are.
     private static ChartValue Mix(ChartValue a, ChartValue b, double w) =>
         a.IsDecimal && b.IsDecimal
-            ? ChartValue.Of((decimal)a.Value + (decimal)w * ((decimal)b.Value - (decimal)a.Value))
+            ? ChartValue.Of((decimal)a.Value + DecimalReading.Of(w) * ((decimal)b.Value - (decimal)a.Value))
             : ChartValue.Of(a.ToDouble() + w * (b.ToDouble() - a.ToDouble()));
 
     // An axis, or a surface's values, given a code where the factory was handed one.

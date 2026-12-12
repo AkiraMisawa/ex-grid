@@ -1,0 +1,30 @@
+{
+  "name": "@ex-grid/create",
+  "version": "0.0.0-dev",
+  "description": "The Starter for React: `npm create @ex-grid` writes a Vite application with an ExGrid on its first page, under the built-in Chrome, Mantine or MUI, on the versions this Starter was built and checked with.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AkiraMisawa/ex-grid.git",
+    "directory": "starters/create"
+  },
+  "homepage": "https://akiramisawa.github.io/ex-grid/",
+  "type": "module",
+  "bin": {
+    "create-ex-grid": "dist/index.js"
+  },
+  "files": [
+    "dist/index.js",
+    "template",
+    "template-mantine",
+    "template-mui"
+  ],
+  "engines": {
+    "node": ">=22.23.4 <23 || >=24.22.1 <25 || >=26.12.1"
+  },
+  "scripts": {
+    "build": "node ../../tools/starters/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  }
+}

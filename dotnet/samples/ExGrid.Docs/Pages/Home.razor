@@ -49,6 +49,14 @@
         </MudText>
         <MudLink Href="exchart">Read the ExChart docs →</MudLink>
     </MudPaper>
+    <MudPaper Outlined="true" Class="docs-card">
+        <MudText Typo="Typo.h6" HtmlTag="h2">ExBoard</MudText>
+        <MudText Typo="Typo.body2" Class="docs-muted mt-1 mb-3">
+            A Board: grids, pivots and charts laid out over typed inputs, composed once as JSON, by an AI
+            say, checked before it is drawn, and run again without it.
+        </MudText>
+        <MudLink Href="exboard">Read the ExBoard docs →</MudLink>
+    </MudPaper>
 </div>
 
 <DocsSection Title="Try it">
@@ -60,9 +68,10 @@
     </p>
     <p>
         The Blazor / React switch beside it chooses the framework the whole site is read for, and this
-        browser remembers it. The React packages are on npm as prereleases from <code>0.2.0-beta.3</code>. Read for React, an Example that has
-        been written for React runs it in a frame of its own, with its React code beneath it, and the others
-        say so where they would run. ExSheet's Examples came first; ExGrid's follow, starting with the grid below.
+        browser remembers it. Read for React, an Example runs in a frame of its own, with its React code
+        beneath it, and one that has not been written for React says so where it would run. In a window
+        narrower than a wide desktop's, the two switches stand behind one button that names both choices,
+        such as <em>Blazor · Built-in</em>, and opens them.
     </p>
     <DocsExample Builtin="typeof(ExGrid.Docs.Examples.Grid.FirstGrid)" Mud="typeof(ExGrid.Docs.Examples.Grid.FirstGridMud)" Files="@(["Examples/Data/Trade.cs"])" />
 </DocsSection>

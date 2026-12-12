@@ -47,7 +47,9 @@
                 <b>Refused by name, and nothing opens</b>: anything that would change a Value or the number a cell
                 shows — a Formula the engine cannot read, a defined name, another workbook, an Excel Table, a legacy
                 array formula, a Number Format the engine does not read, a file that is not a plain
-                <code>.xlsx</code>. The <code>XlsxOpenException</code> names the Sheet, the cell and what it held.
+                <code>.xlsx</code>. The <code>XlsxOpenException</code> names the Sheet, the cell and what it held. One refusal
+                is the runtime's: .NET 11 checks each zip entry's checksum as it is read, so a file with a part that
+                does not match its checksum is refused there as a part that cannot be inflated, where .NET 10 reads it.
             </li>
             <li>
                 <b>The Open Report</b> lists what was not carried — merged cells, conditional formatting, notes,

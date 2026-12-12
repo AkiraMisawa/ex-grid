@@ -48,7 +48,10 @@ Chrome's `SelectionSummary`.)* They may be renamed, merged or removed by any com
 band's contract is its token (`--ex-focus-row-fill`) and the parameter that turns it on, never
 the element, and the Focus column band's is likewise its token (`--ex-focus-column-fill`) and its
 parameter, never its element `ex-focus-column` (added by
-[ADR-0008](./0008-selection-is-painted-by-an-overlay.md) on 2026-11-03, internal as `ex-focus-row` is); the pager and status line are the minimal built-in chrome
+[ADR-0008](./0008-selection-is-painted-by-an-overlay.md) on 2026-11-03, internal as `ex-focus-row` is); so is
+`ex-action-withheld`, the hidden place of an action its row withholds (added 2026-12-10 by
+[ADR-0020](./0020-action-and-template-columns.md)'s note of that date: it paints nothing, and a style that
+showed it would paint a button that does nothing); the pager and status line are the minimal built-in chrome
 ([ADR-0015](./0015-paging-is-another-driver-for-range-requests.md)), replaceable when the Chrome
 seams land ([ADR-0010](./0010-chrome-seams-column-menu-editor-loading.md)).
 

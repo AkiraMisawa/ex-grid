@@ -18,10 +18,18 @@
                 var open = _open.Contains(type.Id);
                 <tr id="@type.Anchor">
                     <td class="docs-api-name">
-                        <button type="button" class="docs-api-toggle" aria-expanded="@(open ? "true" : "false")"
-                                title="@(open ? "Close its table" : "Open its table")" @onclick="() => Toggle(type)">
-                            <code>@type.Name</code>
-                        </button>
+                        @if (AsText is not null)
+                        {
+                            @* Written as text, the table a press would open is a page of its own. *@
+                            <a href="@PageAsText.ApiRoute(type)"><code>@type.Name</code></a>
+                        }
+                        else
+                        {
+                            <button type="button" class="docs-api-toggle" aria-expanded="@(open ? "true" : "false")"
+                                    title="@(open ? "Close its table" : "Open its table")" @onclick="() => Toggle(type)">
+                                <code>@type.Name</code>
+                            </button>
+                        }
                         @if (ApiSurface.ShownOn(type) is { } shown)
                         {
                             <div><a href="@shown.Href" class="docs-reference-small">On @shown.Title</a></div>
@@ -47,6 +55,9 @@
 
     /// <summary>Whether to list its contract, or what is public and not the contract.</summary>
     [Parameter] public bool Contract { get; set; } = true;
+
+    /// <summary>Set while the page is written as text (ADR-0110): a type's name then leads to its own page.</summary>
+    [CascadingParameter] public PageAsText? AsText { get; set; }
 
     private List<ApiType> _types = [];
     private readonly HashSet<string> _open = new(StringComparer.Ordinal);

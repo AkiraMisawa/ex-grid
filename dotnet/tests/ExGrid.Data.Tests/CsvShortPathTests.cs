@@ -66,8 +66,9 @@ public class CsvShortPathTests
             if (random.Next(10) == 0)
                 text = text.Remove(random.Next(text.Length), 1);
 
-            var expected = DateTime.TryParseExact(text, format, culture,
-                System.Globalization.DateTimeStyles.NoCurrentDateDefault | System.Globalization.DateTimeStyles.AdjustToUniversal, out var date);
+            // As .NET reads it, with an hour written 24 refused on every runtime (ADR-0560): .NET 11 reads one.
+            var expected = ExGrid.Readings.DateReading.TryExact(text, format, culture,
+                System.Globalization.DateTimeStyles.NoCurrentDateDefault | System.Globalization.DateTimeStyles.AdjustToUniversal, out DateTime date);
             var read = reader.TryRead(System.Text.Encoding.ASCII.GetBytes(text), out var ticks);
 
             Assert.True(expected == read, $"'{text}' under '{format}': .NET {expected}, the reader {read}");

@@ -26,7 +26,7 @@ clipboard. The application persists the **Pivot Layout**.
 
 ## Requirements
 
-- **.NET 10 or newer**, Blazor WebAssembly or Server, on a Chromium browser (as ExGrid).
+- **.NET 10 or .NET 11**, Blazor WebAssembly or Server, on a Chromium browser (as ExGrid).
 
 ## Install
 

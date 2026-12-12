@@ -25,7 +25,7 @@ truncated, and a number that does not fit shows `####`.
 
 ## Requirements
 
-- **.NET 10 or newer.** The package targets `net10.0` and loads unchanged in newer applications.
+- **.NET 10 or .NET 11.** The package targets `net10.0` and `net11.0`. It gives the same results on both.
 - **Chrome or Edge.** They are the supported browsers; Safari and Firefox are out of scope.
 - **An interactive render mode.** The grid handles keys, the pointer and the clipboard. It is
   verified under WebAssembly. Under Blazor Server every browser test also runs, against a

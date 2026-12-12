@@ -34,7 +34,7 @@
                         </text>
                         break;
                 }
-                @(" ")<text>By product and kind, the same changes are the Release notes'</text>
+                @(" ")By product and kind, the same changes are the Release notes'
                 <a href="@($"{ReleaseNotes.Route}#{ReleaseNotes.UnreleasedAnchor}")">Unreleased</a> section.
             </p>
             var notes = ReleaseNotes.ChangeNotes.Where(n => Roadmap.Shows([n.Product], Product)).ToList();

@@ -24,7 +24,7 @@ the same result.
 
 ## Requirements
 
-- **.NET 10 or newer.** The package targets `net10.0` and has no dependencies.
+- **.NET 10 or .NET 11.** The package targets `net10.0` and `net11.0` and has no dependencies. It gives the same results on both.
 
 ## Install
 

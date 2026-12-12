@@ -7,20 +7,23 @@
        assets, the dependency ranges, the READMEs' examples compiling at all — is exercised here
        as a package delivers it.
 
-       net10.0, the floor a Consumer may sit on (ADR-0022). The root namespace is not under
-       ExGrid, as no Consumer's is.
+       Published once for each target the packages ship, net10.0 and net11.0 (ADR-0022's note of
+       2026-12-11): check.sh passes ConsumerFramework, and each build restores that target's own
+       assets and dependencies. The root namespace is not under ExGrid, as no Consumer's is.
 
        RoundTrip/ is an application of its own, which runs a Snapshot through an Arrow stream and
        back (DA-16); this one compiles the same code for a browser, and leaves that folder alone. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <ConsumerFramework Condition=" '$(ConsumerFramework)' == '' ">net10.0</ConsumerFramework>
+    <TargetFramework>$(ConsumerFramework)</TargetFramework>
     <RootNamespace>PackageSmoke</RootNamespace>
     <AssemblyName>PackageSmoke</AssemblyName>
     <DefaultItemExcludes>$(DefaultItemExcludes);RoundTrip/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.7" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.7" Condition=" '$(ConsumerFramework)' == 'net10.0' " />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.1" Condition=" '$(ConsumerFramework)' == 'net11.0' " />
     <PackageReference Include="ExGrid" Version="$(ExGridVersion)" />
     <PackageReference Include="ExGrid.MudBlazor" Version="$(ExGridVersion)" />
     <PackageReference Include="ExSheet.Engine" Version="$(ExGridVersion)" />

@@ -74,7 +74,15 @@ public partial class XlsxCaseTests
             MaxUncompressedBytes = given["maxUncompressedBytes"] is { } bytes ? (long)bytes : XlsxReadOptions.DefaultMaxUncompressedBytes,
             MaxCells = given["maxCells"] is { } cells ? (long)cells : XlsxReadOptions.DefaultMaxCells,
         };
-        return await Answer(FileOf(Must(entry, "file").AsObject()), Holds(entry["holds"]), options, (string?)entry["saying"]);
+        // From .NET 11 the runtime checks a zip entry's checksum as it reads the entry's last byte, and refuses in its
+        // own words a part this reader would have refused in the XML reader's (ADR-0560): the one case it changes
+        // writes both.
+        var written = (string?)entry["saying"];
+        var saying = (Environment.Version.Major >= 11 ? (string?)entry["sayingFromNet11"] : null) ?? written;
+        var answer = await Answer(FileOf(Must(entry, "file").AsObject()), Holds(entry["holds"]), options, saying);
+        if (saying != written && answer["refused"] is JsonObject refused)
+            refused["message"] = written;
+        return answer;
     }
 
     // ---- xlsxWrite ----------------------------------------------------------------------------------

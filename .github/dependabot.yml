@@ -7,6 +7,9 @@
 #
 # - A version is proposed a week after it was published, never on its first day.
 # - Minor and patch updates of one ecosystem arrive as one pull request a week. A major arrives alone.
+# - What a Starter's application names (ADR-0550) moves in the Starter's templates in the same pull
+#   request as in the workspace, or the Starter's tests fail: those dependencies arrive one pull request
+#   each, across the root and the templates.
 # - The major of something a package declares a range of is not proposed: the Upstream Watch
 #   (.github/workflows/upstream.yml) tries it, and a person widens the range.
 # - Not here, each moved by hand under its own rule: Node (.node-version, the flake and the engines
@@ -17,7 +20,13 @@ version: 2
 
 updates:
   - package-ecosystem: npm
-    directory: /
+    # The root holds the workspace and its lock. The Starter's templates are not workspace members and have no
+    # lock: each names exactly the workspace's versions (starters/create/test/scaffold.test.ts).
+    directories:
+      - /
+      - /starters/create/template
+      - /starters/create/template-mantine
+      - /starters/create/template-mui
     schedule:
       interval: weekly
       day: tuesday
@@ -28,6 +37,22 @@ updates:
     versioning-strategy: increase-if-necessary
     open-pull-requests-limit: 5
     groups:
+      # A group's updates across several directories arrive one dependency to a pull request, which is what keeps
+      # a template at the workspace's version. The first group a dependency matches is its group.
+      starter:
+        patterns:
+          - react
+          - react-dom
+          - '@types/react'
+          - '@types/react-dom'
+          - '@mantine/*'
+          - '@mui/*'
+          - '@emotion/*'
+          - typescript
+          - vite
+          - '@vitejs/plugin-react'
+          - temporal-polyfill
+        group-by: dependency-name
       npm:
         patterns: ['*']
         # esbuild's install script runs only for the exact versions allowScripts names (AGENTS.md): its pull
@@ -72,8 +97,8 @@ updates:
         patterns: ['*']
         update-types: [minor, patch]
     ignore:
-      # The tests and the hosts target the SDK's .NET (ADR-0022), and ASP.NET Core's packages of the next .NET
-      # target that .NET alone.
+      # The tests target the .NETs the packages target, and the hosts the LTS (ADR-0560); ASP.NET Core's packages
+      # of the next .NET target that .NET alone, and the Upstream Watch tries it.
       - dependency-name: 'Microsoft.AspNetCore.*'
         update-types: ['version-update:semver-major']
       # A source generator's Roslyn is the oldest compiler that must load it, the first SDK global.json accepts,
@@ -84,6 +109,9 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: 'Apache.Arrow*'
         update-types: ['version-update:semver-major']
+      # The family's own packages, which the Blazor Starter's template names at a version its pack writes.
+      - dependency-name: ExGrid
+      - dependency-name: 'ExGrid.*'
 
   - package-ecosystem: github-actions
     directories:

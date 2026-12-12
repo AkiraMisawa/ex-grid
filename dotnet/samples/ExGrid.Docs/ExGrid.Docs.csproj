@@ -26,6 +26,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- What writes the site's pages as Markdown (ADR-0110) draws them from this assembly, and reads the site map
+         and the navigation as the site's own frame does. -->
+    <InternalsVisibleTo Include="ExGrid.Docs.Markdown" />
+    <InternalsVisibleTo Include="ExGrid.Docs.Markdown.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <TrimmerRootAssembly Include="ExGrid;ExGrid.MudBlazor;ExSheet;ExSheet.Engine;ExSheet.MudBlazor;ExSheet.Xlsx;ExPivot;ExPivot.Engine;ExPivot.MudBlazor;ExChart;ExChart.Engine;ExChart.MudBlazor;ExBoard;ExGrid.Data;ExGrid.Data.Arrow;ExGrid.Data.Xlsx" />
   </ItemGroup>
 

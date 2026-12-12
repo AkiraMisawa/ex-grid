@@ -9,10 +9,12 @@
 #   and builds the workspace, holds every public surface to its report, runs the tests of the packages
 #   it is about, and then layer 3 on the React host built at those versions: the specs under that
 #   design system, or every spec of the host for React itself.
-# - The .NET trials (tools/scripts/dotnet-trial.mjs). Every .NET above global.json's that Microsoft
-#   supports or previews: the packages still net10.0 (ADR-0022), the tests and the hosts moved to that
-#   .NET with its ASP.NET Core, as an application on it takes the packages. Layers 1 and 2, then
-#   layer 3's Blazor specs on both Blazor hosts.
+# - The .NET trials (tools/scripts/dotnet-trial.mjs). Every .NET above the one the hosts run (the LTS)
+#   that Microsoft supports or previews: the packages as they ship (ADR-0022, ADR-0560), the tests and
+#   the hosts moved to that .NET with its ASP.NET Core, as an application on it takes the packages.
+#   Layers 1 and 2, then layer 3's Blazor specs on both Blazor hosts. On a .NET the packages target,
+#   CI already runs layers 1 and 2 on every push, and what is new here is the hosts; on a .NET above
+#   every target, a preview, all of it is.
 #
 # A trial there is nothing to try for is not run, and the plan's summary says why: a family whose
 # newest is what the workspace pins already, an upstream that tags nothing ahead.
@@ -76,7 +78,7 @@ jobs:
           echo "${trials}"
           echo "trials=${trials}" >> "$GITHUB_OUTPUT"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "${trials}" | jq -r '"| .NET | SDK | Runtime | Phase |", "|---|---|---|---|", (.[] | "| \(.channel) | \(.sdk) | \(.runtime) | \(.phase) |")' >> "$GITHUB_STEP_SUMMARY"
+          echo "${trials}" | jq -r '"| .NET | SDK | Runtime | Phase | The packages target it |", "|---|---|---|---|---|", (.[] | "| \(.channel) | \(.sdk) | \(.runtime) | \(.phase) | \(if .target then "yes" else "no" end) |")' >> "$GITHUB_STEP_SUMMARY"
 
   npm:
     name: ${{ matrix.trial.id }} (${{ matrix.trial.versions }})

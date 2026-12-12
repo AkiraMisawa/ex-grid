@@ -43,6 +43,13 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.3.0" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
   </ItemGroup>
+  <!-- Components.Web 11 brings an analyzer, BL0016, that asks every JS interop call to sit in a try/catch. The
+       family's rule is the reverse where a call is a Consumer's: it throws what the browser or the circuit
+       said, and only the calls a closing circuit may fail, which go through Sent and ClosingCircuit, are
+       guarded (the spine's first rule; ADR-0022's note of 2026-12-11). The analyzer is not in the net10.0 build. -->
+  <PropertyGroup Condition=" '$(TargetFramework)' == 'net11.0' ">
+    <NoWarn>$(NoWarn);BL0016</NoWarn>
+  </PropertyGroup>
   <PropertyGroup>
     <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017</WarningsAsErrors>
     <!-- The analyzer's other rules are not this baseline's. RS0026 and RS0027 ask that a member
@@ -50,5 +57,18 @@
          review before 1.0 reads them. RS0041 reports the BuildRenderTree that Razor generates
          with nullable annotations off, which no source here writes. -->
     <NoWarn>$(NoWarn);RS0026;RS0027;RS0041</NoWarn>
+  </PropertyGroup>
+
+  <!-- What a newer .NET answers otherwise is not asked of the runtime (ADR-0560): a double or a float
+       converted to a decimal, and a date text parsed. BannedSymbols.txt names each such member, the
+       build fails on a use of one (RS0030), and src/Shared/Readings, which holds the family's own
+       reading of both, is the one place that may ask. The analyzer is a private asset, as the public
+       surface's is. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.3.0" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
+  </ItemGroup>
+  <PropertyGroup>
+    <WarningsAsErrors>$(WarningsAsErrors);RS0030</WarningsAsErrors>
   </PropertyGroup>
 </Project>

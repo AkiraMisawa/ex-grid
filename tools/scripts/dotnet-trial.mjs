@@ -1,11 +1,13 @@
 // The Upstream Watch's .NET trial (ADR-0530): the repository's tests and hosts moved onto a .NET above the one the
-// packages target, as an application on that .NET takes them. The packages stay net10.0 (ADR-0022), which is the claim
-// under trial: one target, loaded unchanged by every newer application. A Consumer's application on .NET 11 targets
-// net11.0 and resolves Microsoft.AspNetCore.Components.* to 11, so that is what the tests and the hosts do here:
+// hosts run, as an application on that .NET takes them. The packages stay as they ship (ADR-0022, ADR-0560): on a .NET
+// they target, the trial is the hosts and layer 3 there, which CI does not run, since the hosts stay on the LTS; on a
+// .NET above every target, a preview, it is the claim that an application there loads the newest target unchanged and
+// computes what it computes on the others. A Consumer's application on .NET 11 targets net11.0 and resolves
+// Microsoft.AspNetCore.Components.* to 11, so that is what the tests and the hosts do here:
 //
 //     node tools/scripts/dotnet-trial.mjs plan
-//         every .NET above global.json's that Microsoft still supports or previews, as JSON: its channel, its newest
-//         SDK and runtime, and the target framework its applications name
+//         every .NET above the hosts' that Microsoft still supports or previews, as JSON: its channel, its newest
+//         SDK and runtime, the target framework its applications name, and whether the packages target it
 //     node tools/scripts/dotnet-trial.mjs apply 11.0.101 11.0.1
 //         global.json moved to that SDK; every project under dotnet/tests and dotnet/samples moved to that runtime's
 //         target framework, its ASP.NET Core packages to that version, and the Blazor a test loads from packages to it too
@@ -20,6 +22,9 @@ const workspace = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 const RELEASES = 'https://builds.dotnet.microsoft.com/dotnet/release-metadata/releases-index.json';
 const NUGET = 'https://api.nuget.org/v3-flatcontainer';
 /** The Blazor packages bUnit brings to a component test, which the trial holds to the runtime's version. */
+/** The project that says which .NET the hosts run, and the one that says what the packages target. */
+const HOSTS = 'dotnet/samples/ExGrid.DemoHost.Server/ExGrid.DemoHost.Server.csproj';
+const SHIPPED = 'dotnet/src/ExGrid/ExGrid.csproj';
 const BLAZOR_ROOT = 'Microsoft.AspNetCore.Components.Web';
 const BLAZOR = [BLAZOR_ROOT, 'Microsoft.AspNetCore.Components.Authorization', 'Microsoft.AspNetCore.Components.WebAssembly', 'Microsoft.AspNetCore.Components.WebAssembly.Authentication'];
 
@@ -72,11 +77,18 @@ function closure(file) {
     return [...seen.values()];
 }
 
+/** A project's one target framework. @param {string} file @returns {string} */
+function soleFramework(file) {
+    const named = /<TargetFramework>(net\d+\.\d+)<\/TargetFramework>/.exec(fs.readFileSync(path.join(workspace, file), 'utf8'));
+    if (named === null) throw new Error(`${file} names no single target framework of the form net11.0.`);
+    return named[1];
+}
+
 const [command, ...args] = process.argv.slice(2);
 
 if (command === 'plan' && args.length === 0) {
-    const global = JSON.parse(fs.readFileSync(path.join(workspace, 'dotnet/global.json'), 'utf8'));
-    const ours = channelOf(String(global.sdk.version).split('.').slice(0, 2).join('.'));
+    const ours = channelOf(soleFramework(HOSTS).replace(/^net/, ''));
+    const targets = new Set(fs.readFileSync(path.join(workspace, SHIPPED), 'utf8').match(/net\d+\.\d+/g));
     const index = (await read(RELEASES))['releases-index'];
     if (!Array.isArray(index)) throw new Error(`${RELEASES} is not a releases index: it has no 'releases-index'.`);
     const trials = [];
@@ -87,7 +99,8 @@ if (command === 'plan' && args.length === 0) {
         const [major, minor] = channelOf(entry['channel-version']);
         if (major < ours[0] || (major === ours[0] && minor <= ours[1])) continue;
         if (entry['support-phase'] === 'eol') continue;
-        trials.push({ channel: entry['channel-version'], sdk: entry['latest-sdk'], runtime: entry['latest-runtime'], framework: `net${major}.${minor}`, phase: entry['support-phase'] });
+        const framework = `net${major}.${minor}`;
+        trials.push({ channel: entry['channel-version'], sdk: entry['latest-sdk'], runtime: entry['latest-runtime'], framework, phase: entry['support-phase'], target: targets.has(framework) });
     }
     console.log(JSON.stringify(trials));
 } else if (command === 'apply' && args.length === 2) {
@@ -110,12 +123,17 @@ if (command === 'plan' && args.length === 0) {
     for (const file of projects()) {
         const at = path.join(workspace, file);
         let text = fs.readFileSync(at, 'utf8');
-        const frameworks = [...text.matchAll(/<TargetFrameworks?>([^<]*)<\/TargetFrameworks?>/g)].map(found => found[1]);
-        if (frameworks.length !== 1) throw new Error(`${file} names ${frameworks.length} target frameworks, where this reads one.`);
+        const named = [...text.matchAll(/<(TargetFrameworks?)>([^<]*)<\/TargetFrameworks?>/g)];
+        if (named.length !== 1) throw new Error(`${file} names its target frameworks ${named.length} times, where this reads one.`);
+        const [element, , list] = named[0];
         // A source generator or an analyzer is loaded by the compiler, not by the application: it stays where it is.
-        if (frameworks[0] === 'netstandard2.0') continue;
-        if (frameworks[0] !== 'net10.0') throw new Error(`${file} targets '${frameworks[0]}', which this does not read.`);
-        text = text.replace('<TargetFramework>net10.0</TargetFramework>', `<TargetFramework>${framework}</TargetFramework>`);
+        if (list === 'netstandard2.0') continue;
+        // The package check's consumer is given its framework by check.sh, which publishes one for each target.
+        if (list.startsWith('$(')) continue;
+        if (!list.split(';').every(name => /^net\d+\.\d+$/.test(name))) throw new Error(`${file} targets '${list}', which this does not read.`);
+        // Everything a project asks of one target is lost when its targets become one: refused rather than dropped.
+        if (text.includes("'$(TargetFramework)'")) throw new Error(`${file} asks something of one target, which this does not move.`);
+        text = text.replace(element, `<TargetFramework>${framework}</TargetFramework>`);
         text = text.replace(/(<PackageReference Include="Microsoft\.AspNetCore\.[^"]*" Version=")[^"]*"/g, `$1${runtime}"`);
         // A test that loads Blazor from packages would run one no application on that .NET does: bUnit asks for
         // the Blazor its own build for that framework was made against (a preview, for a bUnit older than the

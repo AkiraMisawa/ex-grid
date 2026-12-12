@@ -43,6 +43,7 @@ public static class BuiltInCommandLabels
         KeyRefusalLabelIds.TabBeforeRelease =>
             "Tab was pressed before Escape had let the keyboard leave the grid, so the keyboard stayed. Press Tab again to leave.",
         KeyRefusalLabelIds.RowCommandTargetLeft => "The row is no longer available. Repeat the command on the current data.",
+        KeyRefusalLabelIds.ActionWithheld => "Nothing was done: the row no longer offers that action.",
         KeyRefusalLabelIds.KeyboardDidNotArrive =>
             "Keys typed while the grid was still answering were not carried out: the keyboard did not arrive where they could be.",
         KeyRefusalLabelIds.LostOnTheWay =>

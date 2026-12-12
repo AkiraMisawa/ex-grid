@@ -16,6 +16,10 @@
 // imports every package, its declarations included (skipLibCheck off); esbuild bundles it with every stylesheet a
 // package exports; and Node runs the packages that compute (consumer/run.mjs).
 //
+// The Starters under starters/ are packed with them and read back by their own rules, and each is then run from its
+// tarball: it writes its applications outside the workspace, each is installed on the packed family, built, and opened
+// in a browser (ADR-0550, tools/starters/check-react.mjs).
+//
 // The version defaults to a throwaway 0.0.0-smoke.<time>; CI passes its own, and the release workflow the tag's.
 // The tarballs are left in tools/npm-package/.tarballs with publish-order.txt, which is what the release publishes:
 // the files this script tested, in that order.
@@ -24,8 +28,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { build } from 'esbuild';
-import { packAll, workspace } from './pack.mjs';
+import { filesUnder, packAll, workspace } from './pack.mjs';
 import { stylesheets } from '../scripts/stylesheets.mjs';
+import { checkReactStarter } from '../starters/check-react.mjs';
 
 const version = process.argv[2] === undefined ? `0.0.0-smoke.${Date.now()}` : process.argv[2];
 const out = path.join(workspace, 'tools/npm-package/.tarballs');
@@ -34,9 +39,12 @@ const refuse = message => failures.push(message);
 const shell = process.platform === 'win32';
 
 console.log(`== pack ${version}`);
-const packed = packAll(version, out);
-fs.writeFileSync(path.join(out, 'publish-order.txt'), `${packed.map(({ tarball }) => path.basename(tarball)).join('\n')}\n`);
-console.log(packed.map(({ tarball }) => `   ${path.basename(tarball)}`).join('\n'));
+const everything = packAll(version, out);
+fs.writeFileSync(path.join(out, 'publish-order.txt'), `${everything.map(({ tarball }) => path.basename(tarball)).join('\n')}\n`);
+console.log(everything.map(({ tarball }) => `   ${path.basename(tarball)}`).join('\n'));
+// The packages an application depends on, and the Starters, which nothing depends on and which are read by other rules.
+const packed = everything.filter(({ kind }) => kind === 'package');
+const packedStarters = everything.filter(({ kind }) => kind === 'starter');
 
 console.log('== what each tarball holds');
 const unpacked = fs.mkdtempSync(path.join(os.tmpdir(), 'ex-grid-npm-unpacked-'));
@@ -117,6 +125,37 @@ for (const { name, manifest, tarball } of packed) {
         } else if (stamped.has(name) && !fs.readFileSync(at('dist/index.js'), 'utf8').includes(stamp[1])) {
             refuse(`${name}'s script does not write its stylesheet's stamp, ${stamp[1]}: what it draws would show its stylesheet notice.`);
         }
+    }
+}
+// A Starter holds its command and its templates, whole, and depends on nothing: npm create runs it with nothing
+// installed beside it. Its templates still name 0.0.0-dev for the family, which the command replaces with its own
+// version as it writes an application (starters/create/src/scaffold.ts); its own manifest does not.
+for (const { name, dir: source, manifest, tarball } of packedStarters) {
+    const entries = execFileSync('tar', ['-tzf', tarball], { encoding: 'utf8' }).split('\n').filter(line => line !== '').toSorted();
+    const carried = manifest.files.flatMap(file => (fs.statSync(path.join(source, file)).isDirectory() ? filesUnder(path.join(source, file)).map(inner => `${file}/${inner}`) : [file]));
+    const expected = ['package.json', 'README.md', 'LICENSE', ...carried].map(file => `package/${file}`).toSorted();
+    if (entries.join('\n') !== expected.join('\n')) {
+        refuse(`${name} holds ${entries.join(', ')}, where it should hold exactly ${expected.join(', ')}.`);
+    }
+    const dir = path.join(unpacked, path.basename(tarball, '.tgz'));
+    fs.mkdirSync(dir);
+    execFileSync('tar', ['-xzf', tarball, '-C', dir]);
+    const at = file => path.join(dir, 'package', file);
+    const text = fs.readFileSync(at('package.json'), 'utf8');
+    const read = JSON.parse(text);
+    if (read.version !== version) refuse(`${name} says version ${read.version}.`);
+    if (text.includes('0.0.0-dev')) refuse(`${name}'s manifest still names 0.0.0-dev.`);
+    if (read.license !== 'MIT') refuse(`${name} does not declare MIT.`);
+    if (read.scripts !== undefined) refuse(`${name} carries scripts.`);
+    if (read.repository?.directory !== path.relative(workspace, source).split(path.sep).join('/')) {
+        refuse(`${name} names the directory ${String(read.repository?.directory)} in its repository.`);
+    }
+    if (read.dependencies !== undefined || read.peerDependencies !== undefined) refuse(`${name} declares dependencies.`);
+    const commands = Object.values(read.bin === undefined ? {} : read.bin);
+    if (commands.length !== 1) {
+        refuse(`${name} names ${commands.length} commands, where npm create runs a package's one command.`);
+    } else if (!fs.readFileSync(at(commands[0]), 'utf8').startsWith('#!/usr/bin/env node\n')) {
+        refuse(`${name}'s command, ${commands[0]}, does not begin with the interpreter's line.`);
     }
 }
 fs.rmSync(unpacked, { recursive: true, force: true });
@@ -213,8 +252,13 @@ if (process.env.EXGRID_KEEP_CONSUMER === undefined) {
     console.log(`   the application is kept at ${consumer}`);
 }
 
+for (const starter of packedStarters) {
+    console.log(`== the applications ${starter.name} writes`);
+    failures.push(...await checkReactStarter({ starter, version, family: packed }));
+}
+
 if (failures.length > 0) {
     failures.forEach(message => console.error(`npm package check: ${message}`));
     process.exit(1);
 }
-console.log(`npm package check: ${packed.length} packages at ${version}, taken as a Consumer takes them.`);
+console.log(`npm package check: ${packed.length} packages at ${version}, taken as a Consumer takes them${packedStarters.length === 0 ? '' : `, and what ${packedStarters.map(({ name }) => name).join(', ')} writes, built and opened`}.`);

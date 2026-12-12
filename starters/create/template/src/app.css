@@ -1,0 +1,15 @@
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+}
+
+main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+h1 {
+    font-size: 1.4rem;
+    font-weight: 600;
+}
