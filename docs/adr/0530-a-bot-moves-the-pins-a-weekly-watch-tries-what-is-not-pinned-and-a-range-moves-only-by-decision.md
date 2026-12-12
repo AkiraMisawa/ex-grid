@@ -188,7 +188,13 @@ What the packages do about .NET 11 was a change of its own, not made here.
 read its channels from `global.json`, whose SDK is now 11's, and would have found nothing to try until .NET
 12's previews; the hosts, which stay on .NET 10, would never have been run on .NET 11. It now reads the
 .NET the hosts run, from the Server DemoHost's project. Run again on this ADR's branch with #601 merged:
-DOTNET_RERUN
+the 21 test projects on `net11.0` with ASP.NET Core 11.0.1, every test passing; layer 3 on the WebAssembly host
+with Blazor 11.0.1 (680 tests) and on the Server host on `net11.0` (731 passed, 1 failed). The one failure is a
+race of the Board's own, not of .NET 11 or of this ADR: RI-3 opens every page of the Server host in turn, and
+once a Board's question to its C# source (`Shape`) was answered with an exception the browser did not catch
+("There was an exception invoking 'Shape'"). It did not happen again in three runs of RI-3 or in 125 loads of
+the Board pages on the same build. A red that passes on a re-run is a defect (AGENTS.md), and it is left to a
+change of its own: the watch said what it is for, the hosts on a .NET CI does not run them on.
 
 ## Rejected
 
