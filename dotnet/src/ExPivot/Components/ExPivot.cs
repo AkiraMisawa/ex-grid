@@ -202,6 +202,9 @@ public sealed class ExPivot : ComponentBase, IAsyncDisposable
     private int _layoutsSent;
 
     private readonly ConcurrentDictionary<long, CancellationTokenSource> _asked = new();
+    // Set once a disposed pivot has told the browser's pivot to stop, or has no pivot there left to tell: a question
+    // refused because the pivot was disposed is answered only then, as a stopped pivot reads no answer (spine rule 6).
+    private readonly TaskCompletionSource _letGo = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly Queue<Func<Task>> _heard = new();
     private bool _hearing;
 
@@ -405,6 +408,7 @@ public sealed class ExPivot : ComponentBase, IAsyncDisposable
             // DisposeAsync left to the attach is let go here, and nobody is left to tell of the failure.
             await ReleaseAsync(null, module);
             bridge.Dispose();
+            CallOff();
             return;
         }
         catch
@@ -419,9 +423,11 @@ public sealed class ExPivot : ComponentBase, IAsyncDisposable
         }
         if (_disposed)
         {
-            // Disposed while it attached: the browser's pivot is stopped before the object it calls is let go.
+            // Disposed while it attached: the browser's pivot is stopped before the object it calls is let go, and
+            // before what it asked meanwhile is refused or called off.
             await ReleaseAsync(pivot, module);
             bridge.Dispose();
+            CallOff();
             return;
         }
         _pivot = pivot;
@@ -861,7 +867,9 @@ public sealed class ExPivot : ComponentBase, IAsyncDisposable
     // Each question the browser asks, answered by the source of its generation, or refused as one the Consumer replaced.
     internal async Task<string> AskAsync(string kind, int generation, long call, string? query)
     {
-        if (_disposed || !_sources.TryGetValue(generation, out var source))
+        if (_disposed)
+            await RefusedAsDisposedAsync();
+        if (!_sources.TryGetValue(generation, out var source))
             throw new OperationCanceledException("The Pivot Source asked was replaced, and the browser has heard so.");
         using var cancellation = new CancellationTokenSource();
         if (!_asked.TryAdd(call, cancellation))
@@ -912,9 +920,21 @@ public sealed class ExPivot : ComponentBase, IAsyncDisposable
 
     internal async Task RefreshAsync(int generation)
     {
-        if (_disposed || !_sources.TryGetValue(generation, out var source))
+        if (_disposed)
+            await RefusedAsDisposedAsync();
+        if (!_sources.TryGetValue(generation, out var source))
             throw new OperationCanceledException("The Pivot Source asked was replaced, and the browser has heard so.");
         await _refreshes.RefreshAsync(generation, source);
+    }
+
+    // A question asked of a disposed pivot is refused only once the browser's pivot has been told to stop. Until then it
+    // may still be waiting for the answer: disposed as it attached, the pivot is told only once the attach returns, and a
+    // refusal that reached it first was its source failing, said on the page and raised there (ADR-0451, the Upstream
+    // Watch's red of 2026-12-12). Told first, it reads no answer, whichever comes back first.
+    private async Task RefusedAsDisposedAsync()
+    {
+        await _letGo.Task;
+        throw new OperationCanceledException("The pivot was disposed, and asks its source nothing more.");
     }
 
     private readonly global::ExGrid.Components.PivotRefreshes _refreshes = new();
@@ -1048,16 +1068,27 @@ public sealed class ExPivot : ComponentBase, IAsyncDisposable
         if (_disposed)
             return;
         _disposed = true;
-        Calls.Stopped();
         if (_source is not null)
             Unhear(_source);
-        foreach (var asked in _asked.Values.ToArray())
-            asked.Cancel();
-        // While it attaches, the pivot it makes is stopped once it is made, and the bridge let go after it.
+        // While it attaches, the pivot it makes is stopped once it is made, the bridge let go after it, and what it
+        // asked meanwhile is called off then (CallOff).
         if (_attaching)
             return;
         await ReleaseAsync(_pivot, _module);
         _bridge?.Dispose();
+        CallOff();
+    }
+
+    // What is still out once the browser's pivot has been told to stop, or there is none to tell: the held calls not yet
+    // taken and the questions asked. Not before: a pivot still waiting would read their failure as its source's (spine
+    // rule 6).
+    private void CallOff()
+    {
+        Calls.Stopped();
+        _letGo.TrySetResult();
+        // A question's continuation may run inside Cancel and take itself off the list.
+        foreach (var asked in _asked.Values.ToArray())
+            asked.Cancel();
     }
 
     /// <summary>Stops the browser's pivot, and lets go what .NET holds of the browser.</summary>

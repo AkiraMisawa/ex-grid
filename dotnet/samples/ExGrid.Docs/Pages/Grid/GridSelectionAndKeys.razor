@@ -179,12 +179,20 @@
         <p>
             <strong>Inside the grid, the header and the Pinned Columns are the grid's to know about.</strong> The
             browser sometimes scrolls the grid's own rows without being asked by the grid: when your code calls
-            <code>focus()</code> or <code>scrollIntoView()</code> on the field that holds the keyboard, when it moves
-            the grid in the document, or when a key is typed in a Cell Editor that was scrolled out of view with the
-            wheel. The grid tells the browser what covers its rows, so the editor, or the Focus, is brought in just
-            below the header and just right of the Pinned Columns, never under them. A key typed brings in the caret,
-            as in any text field, so the editor's start may stay under a Pinned Column while its caret is clear of
-            it. You set nothing for it.
+            <code>focus()</code> or <code>scrollIntoView()</code> on the field that holds the keyboard, or when it moves
+            the grid in the document. The grid tells the browser what covers its rows, so the editor, or the Focus, is
+            brought in just below the header and just right of the Pinned Columns, never under them. You set nothing
+            for it.
+        </p>
+        <p>
+            <strong>Typing brings its cell into view whole.</strong> When the wheel or the scrollbar has left the Focus
+            partly under the header or the Pinned Columns, the key that opens the Cell Editor there (a character,
+            <kbd>F2</kbd>, <kbd>Backspace</kbd>, or an IME's composition) first scrolls the grid so that the whole cell
+            stands just below the header and just right of the Pinned Columns, as a spreadsheet scrolls to the active
+            cell when you start typing. A key typed in an editor the wheel has moved under them does the same, before
+            the character lands: the editor comes back whole, not only its caret. Over a Pinned Column only the rows
+            move, and a cell already wholly in view moves nothing. An editor whose row has been scrolled right out of
+            the rows on screen is not chased; the keys still reach it.
         </p>
     </DocsSection>
 

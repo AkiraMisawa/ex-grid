@@ -340,3 +340,43 @@ test('KB-45b: typing in a Cell Editor over a Pinned Column scrolls no column und
     // the columns back under it at each key.
     expect(await left()).toBe(300);
 });
+
+// Typing is a reveal of the grid's own (ADR-0204's section of 2026-12-12, the open point of #575). A wheel can leave
+// the Focus, or the cell an edit stands on, partly under column A and the band. The browser, told what covers the
+// scroller, still brought in the caret alone at a key typed there: the editor stood 15 to 30px under column A.
+
+/** Turns the wheel over the rows until the field holding the keyboard stands 30px under the Pinned Columns and
+ * 10px under the header band, as a user scrolling on does. */
+async function wheelUnderCovers(page, grid) {
+    const clear = await clearOfCovers(grid);
+    const box = await grid.locator('.ex-scroller').boundingBox();
+    await page.mouse.move(box.x + (box.width / 2), box.y + (box.height / 2));
+    await page.mouse.wheel(clear.left + 30, clear.top + 10);
+    await expect.poll(() => clearOfCovers(grid)).toEqual({ left: -30, top: -10 });
+}
+
+test('KB-45c: a key typed after the wheel left the cell under the header and the Pinned Columns brings the Cell Editor clear of them (ADR-0204, #575) @behaviour', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    await openSheet(page);
+    const grid = sheet(page);
+    await pressCell(grid, 'E6');
+    await gridSettled(grid);
+
+    // With no edit open: the character opens the editor on its cell, brought clear.
+    await wheelUnderCovers(page, grid);
+    await gridSettled(grid);
+    await page.keyboard.type('7');
+    const field = editor(grid);
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('7');
+    await gridSettled(grid);
+    expect(await clearOfCovers(grid), 'the editor opened just right of column A and just below the band').toEqual({ left: 0, top: 0 });
+
+    // With the edit open: the next key brings the cell back whole, not its caret alone.
+    await wheelUnderCovers(page, grid);
+    await gridSettled(grid);
+    await page.keyboard.type('8');
+    await expect(field).toHaveValue('78');
+    await gridSettled(grid);
+    expect(await clearOfCovers(grid), 'the editor brought back just right of column A and just below the band').toEqual({ left: 0, top: 0 });
+});

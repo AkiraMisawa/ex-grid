@@ -418,6 +418,10 @@ handlers ([ADR-0004](./0004-cap-the-cells-touched-per-frame.md)'s economy).
   after a move the grid makes, and when the editor opens, the **page** follows what the grid revealed,
   to the nearest edge, while the keyboard is still this grid's. The box changing is still not
   followed.)*
+  *(Widened again 2026-12-12, decided with the user, by ADR-0204's section of that date: the
+  editor opening on its cell, and a key typed in an editor standing over its cell, reveal that
+  cell too, so typing after a wheel brings it whole out from under the header and the Pinned
+  Columns. Neither is a move; the box changing and the wheel itself are still not chased.)*
 - **When the Focus leaves the Window, a Range Request is raised**
   ([ADR-0001](./0001-consumer-pushes-the-window-grid-does-not-fetch.md)). A range taller than the
   Window will move the Focus onto rows that have not been fetched. The Focus cell is a Placeholder

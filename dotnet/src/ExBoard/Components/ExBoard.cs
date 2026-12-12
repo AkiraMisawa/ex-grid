@@ -113,6 +113,9 @@ public sealed class ExBoard : ComponentBase, IAsyncDisposable
     private readonly Dictionary<int, Exception> _pivotsFailed = [];
     // What a Pivot Source said before the browser's Board was attached, said once it is, in the order it was said.
     private readonly List<(int Pivot, string Notice)> _noticesOwed = [];
+    // Set once a disposed Board has told the browser's Board to stop, or has no Board there left to tell: a question
+    // refused because the Board was disposed is answered only then, as a stopped Board reads no answer (spine rule 6).
+    private readonly TaskCompletionSource _letGo = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     private BoardReading? _board;
     private string? _boardJson;
@@ -388,6 +391,7 @@ public sealed class ExBoard : ComponentBase, IAsyncDisposable
             // DisposeAsync left to the attach is let go here, and nobody is left to tell of the failure.
             await ReleaseAsync(null, module);
             bridge.Dispose();
+            CallOff();
             return;
         }
         catch
@@ -402,9 +406,11 @@ public sealed class ExBoard : ComponentBase, IAsyncDisposable
         }
         if (_disposed)
         {
-            // Disposed while it attached: the browser's Board is stopped before the object it calls is let go.
+            // Disposed while it attached: the browser's Board is stopped before the object it calls is let go, and
+            // before what it asked meanwhile is refused or called off.
             await ReleaseAsync(view, module);
             bridge.Dispose();
+            CallOff();
             return;
         }
         _view = view;
@@ -685,7 +691,7 @@ public sealed class ExBoard : ComponentBase, IAsyncDisposable
     private async Task<T> AskAsync<T>(int number, long call, Func<SourceCrossing.Held, CancellationToken, Task<T>> ask)
     {
         if (_disposed)
-            throw new OperationCanceledException("The Board was disposed, and asks its sources nothing more.");
+            await RefusedAsDisposedAsync("The Board was disposed, and asks its sources nothing more.");
         var held = _sourceCrossing[number];
         using var cancellation = new CancellationTokenSource();
         if (!_asked.TryAdd(call, cancellation))
@@ -859,6 +865,8 @@ public sealed class ExBoard : ComponentBase, IAsyncDisposable
     // one; one the browser made over a source it has since let go is answered with nothing to act on.
     internal async Task<string> PivotAskAsync(string kind, int pivot, long call, string? query)
     {
+        if (_disposed)
+            await RefusedAsDisposedAsync("The Board was disposed, and asks its pivots' sources nothing more.");
         var held = PivotAsked(pivot);
         using var cancellation = new CancellationTokenSource();
         if (!_pivotAsked.TryAdd(call, (pivot, cancellation)))
@@ -873,7 +881,22 @@ public sealed class ExBoard : ComponentBase, IAsyncDisposable
         }
     }
 
-    internal async Task PivotRefreshAsync(int pivot) => await _pivotRefreshes.RefreshAsync(pivot, PivotAsked(pivot).Pivot);
+    internal async Task PivotRefreshAsync(int pivot)
+    {
+        if (_disposed)
+            await RefusedAsDisposedAsync("The Board was disposed, and refreshes its pivots' sources no more.");
+        await _pivotRefreshes.RefreshAsync(pivot, PivotAsked(pivot).Pivot);
+    }
+
+    // A question asked of a disposed Board is refused only once the browser's Board has been told to stop. Until then it
+    // may still be waiting for the answer: disposed as it attached, the Board is told only once the attach returns, and a
+    // refusal that reached it first was its sources failing, said on the page and raised there (the Upstream Watch's
+    // red of 2026-12-12, ADR-0451). Told first, it reads no answer, whichever comes back first.
+    private async Task RefusedAsDisposedAsync(string why)
+    {
+        await _letGo.Task;
+        throw new OperationCanceledException(why);
+    }
 
     private readonly PivotRefreshes _pivotRefreshes = new();
 
@@ -979,13 +1002,22 @@ public sealed class ExBoard : ComponentBase, IAsyncDisposable
         if (_disposed)
             return;
         _disposed = true;
+        // While it attaches, the Board it makes is stopped once it is made, the bridge let go after it, and what it
+        // asked meanwhile is called off then (CallOff).
+        if (_attaching)
+            return;
+        await ReleaseAsync(_view, _module);
+        _bridge?.Dispose();
+        CallOff();
+    }
+
+    // What is still out once the browser's Board has been told to stop, or there is none to tell: the held calls not yet
+    // taken, the questions asked and the Pivot Sources heard. Not before: a Board still waiting would read their failure
+    // as its sources' (spine rule 6).
+    private void CallOff()
+    {
         Calls.Stopped();
-        // While it attaches, the Board it makes is stopped once it is made, and the bridge let go after it.
-        if (!_attaching)
-        {
-            await ReleaseAsync(_view, _module);
-            _bridge?.Dispose();
-        }
+        _letGo.TrySetResult();
         // The questions still out are nobody's now: cancelled once the rest is let go, so what a source's own
         // cancellation callback throws reaches the caller with nothing left held.
         foreach (var held in _pivots.Values)

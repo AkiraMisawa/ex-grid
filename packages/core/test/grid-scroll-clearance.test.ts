@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { GridColumn } from '../src/dom/grid-column';
 import type { GridOptions } from '../src/dom/grid-view';
 import { GridView } from '../src/dom/grid-view';
-import { mount, painted, q, Told, trades, unmountAll, type Trade } from './grid-harness';
+import { mount, painted, q, scrollTo, Told, trades, unmountAll, type Trade } from './grid-harness';
 
 // Book is pinned in these tests, and both it and Notional edit.
 const columns: readonly GridColumn<Trade>[] = [
@@ -63,6 +63,17 @@ const scroller = (root: HTMLElement): HTMLElement => q(root, '.ex-scroller');
 const keyField = (root: HTMLElement): HTMLElement => q(root, '.ex-key-field');
 
 afterEach(unmountAll);
+
+/** Where the scroller stands. */
+const offsets = (root: HTMLElement): { top: number; left: number } => ({ top: scroller(root).scrollTop, left: scroller(root).scrollLeft });
+
+/** A key typed in the Cell Editor, as the browser makes it: asked first, then made. */
+function typeInEditor(root: HTMLElement, text: string): void {
+    const field = q(root, '.ex-editor') as HTMLInputElement;
+    field.dispatchEvent(new InputEvent('beforeinput', { bubbles: true, cancelable: true, inputType: 'insertText', data: text }));
+    field.value += text;
+    field.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: text }));
+}
 
 describe('a scroll the browser makes by itself', () => {
     it('ADR-0204 / KB-45b: while the Cell Editor stands over a column that scrolls, the scroller declares the band and the Pinned Columns as scroll padding', async () => {
@@ -142,5 +153,110 @@ describe('a scroll the browser makes by itself', () => {
         told.clock.advance(0);
         expect(root.hasAttribute('data-ex-settled')).toBe(true);
         view.destroy();
+    });
+});
+
+// A scroll the user made, with the wheel or the scrollbar, can leave the Focus, or the cell an edit stands on, partly
+// under the band or the Pinned Columns. Typing there is a reveal of the grid's own (ADR-0204's section of 2026-12-12):
+// the cell is brought whole into the Viewport, clear of both, as Excel scrolls to the active cell when typing begins,
+// and as a key typed in an editor does. The browser, left to it, brought in the caret alone.
+describe('typing brings its cell clear of the band and the Pinned Columns', () => {
+    // Book is pinned, 120 wide; four columns of 100 scroll behind it in a Viewport of 300 under a band of 30.
+    const wide: GridOptions<Trade> = {
+        ...options,
+        columns: [
+            ...columns,
+            { name: 'Desk 2', type: 'text', value: trade => trade.book, width: 100, editable: true },
+            { name: 'Desk 3', type: 'text', value: trade => trade.book, width: 100 },
+        ],
+    };
+    // Notional (column 1) spans 120 to 220 of the content and row 5 spans 120 to 144 of the rows: scrolled 30 across
+    // and 130 down, 30 of it stands under Book and 10 under the band.
+    const underCovers = { top: 130, left: 30 };
+    const revealed = { top: 120, left: 0 };
+
+    it('ADR-0204 / KB-45c: a character typed on a Focus partly under them opens the editor with its cell brought clear', async () => {
+        const { root } = mount(wide);
+        await painted();
+        press(root, notional, rowY(5));
+        await painted();
+        await scrollTo(root, underCovers.top, underCovers.left);
+        expect(offsets(root)).toEqual(underCovers);
+
+        key('7');
+        await painted();
+        expect(root.querySelector('.ex-editor')).not.toBeNull();
+        expect(offsets(root)).toEqual(revealed);
+    });
+
+    it('ADR-0204 / KB-45c: F2 and Backspace open the editor with its cell brought clear too', async () => {
+        for (const opener of ['F2', 'Backspace']) {
+            const { root } = mount(wide);
+            await painted();
+            press(root, notional, rowY(5));
+            await painted();
+            await scrollTo(root, underCovers.top, underCovers.left);
+            key(opener);
+            await painted();
+            expect(root.querySelector('.ex-editor'), opener).not.toBeNull();
+            expect(offsets(root), opener).toEqual(revealed);
+            unmountAll();
+        }
+    });
+
+    it('ADR-0204 / KB-45c: a Focus wholly in view opens its editor where the rows stand', async () => {
+        const { root } = mount(wide);
+        await painted();
+        press(root, notional, rowY(5));
+        await painted();
+        await scrollTo(root, 24, 0);
+        key('7');
+        await painted();
+        expect(root.querySelector('.ex-editor')).not.toBeNull();
+        expect(offsets(root)).toEqual({ top: 24, left: 0 });
+    });
+
+    it('ADR-0204 / KB-45c: a key typed in an editor the wheel took partly under them brings its cell back clear', async () => {
+        const { root } = mount(wide);
+        await editAt(root, notional, 5);
+        expect(offsets(root)).toEqual({ top: 0, left: 0 });
+        await scrollTo(root, underCovers.top, underCovers.left);
+
+        typeInEditor(root, 'x');
+        await painted();
+        expect(offsets(root)).toEqual(revealed);
+    });
+
+    it('ADR-0204 / KB-45c: a key typed in a Pinned Column\'s editor brings its row clear of the band and moves no column', async () => {
+        const { root } = mount(wide);
+        await editAt(root, book, 5);
+        await scrollTo(root, underCovers.top, underCovers.left);
+
+        typeInEditor(root, 'x');
+        await painted();
+        expect(offsets(root)).toEqual({ top: revealed.top, left: underCovers.left });
+    });
+
+    it('ADR-0204 / KB-45c: an editor whose row is scrolled out of the painted rows is not chased by a key typed in it (ADR-0011)', async () => {
+        const { root } = mount(wide);
+        await editAt(root, notional, 5);
+        await scrollTo(root, 24 * 30, 0);
+        expect(q(root, '.ex-editor').classList.contains('ex-editor-away')).toBe(true);
+
+        typeInEditor(root, 'x');
+        await painted();
+        expect(offsets(root)).toEqual({ top: 24 * 30, left: 0 });
+    });
+
+    it('ADR-0080 / KB-45c: a composition begun on a Focus partly under them brings its cell clear', async () => {
+        const { root } = mount(wide);
+        await painted();
+        press(root, notional, rowY(5));
+        await painted();
+        await scrollTo(root, underCovers.top, underCovers.left);
+
+        keyField(root).dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+        await painted();
+        expect(offsets(root)).toEqual(revealed);
     });
 });
