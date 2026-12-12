@@ -16,7 +16,7 @@
 <MudSnackbarProvider />
 
 <MudLayout>
-    <MudAppBar Elevation="0" Dense="true" Class="docs-appbar">
+    <MudAppBar Elevation="0" Dense="true" Class="@(_searching ? "docs-appbar docs-appbar-searching" : "docs-appbar")">
         <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start"
                        OnClick="@(() => _drawer = !_drawer)" aria-label="Toggle navigation" />
         <a href="" class="docs-brand">
@@ -53,10 +53,22 @@
             <MudButton Href="@DocsNav.ReleaseNotes.Url" Variant="Variant.Text" Color="Color.Inherit">@DocsNav.ReleaseNotes.Title</MudButton>
             <MudButton Href="@DocsNav.Roadmap.Url" Variant="Variant.Text" Color="Color.Inherit">@DocsNav.Roadmap.Title</MudButton>
         </nav>
-        <SiteSearch Class="docs-appbar-search" />
         <MudSpacer />
-        <FrameworkSwitch Class="docs-appbar-switch" />
-        <ChromeSwitch Class="docs-appbar-switch" />
+        @* The search, the switches, the scheme and GitHub stand together on the right. Where the bar
+           has no room for the box, a button stands for it, and opens the box across the bar; where it
+           has no room for both switches, one button names the reader's choices and opens them. *@
+        <div class="docs-appbar-search-slot" @onkeydown="SearchKey">
+            <SiteSearch @ref="_search" Class="docs-appbar-search" Picked="CloseSearch" />
+            <MudIconButton Icon="@Icons.Material.Filled.Close" Color="Color.Inherit" Class="docs-appbar-search-close"
+                           OnClick="CloseSearch" aria-label="Close the search" />
+        </div>
+        <MudIconButton Icon="@Icons.Material.Filled.Search" Color="Color.Inherit" Class="docs-appbar-search-open"
+                       OnClick="OpenSearch" aria-label="Search the docs" title="Search the docs" />
+        <div class="docs-appbar-switches">
+            <FrameworkSwitch Class="docs-appbar-switch" />
+            <ChromeSwitch Class="docs-appbar-switch" />
+        </div>
+        <SwitchMenu Class="docs-appbar-switch-menu" />
         <MudTooltip Text="@(State.Dark ? "Light mode" : "Dark mode")">
             <MudIconButton Icon="@(State.Dark ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)"
                            Color="Color.Inherit" OnClick="@(() => State.SetDark(!State.Dark))"
@@ -86,10 +98,38 @@
 
 @code {
     private bool _drawer = true;
+    private bool _searching;
+    private bool _focusSearch;
+    private SiteSearch? _search;
 
     protected override void OnInitialized() => State.Changed += OnChanged;
 
     private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    // The box across the bar, where the bar shows only the button: opened, and the keyboard put in it
+    // once the render has shown it, since a box that is not displayed takes no focus.
+    private void OpenSearch()
+    {
+        _searching = true;
+        _focusSearch = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusSearch)
+            return;
+        _focusSearch = false;
+        if (_search is { } search)
+            await search.FocusAsync();
+    }
+
+    private void CloseSearch() => _searching = false;
+
+    private void SearchKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+            _searching = false;
+    }
 
     public void Dispose() => State.Changed -= OnChanged;
 }

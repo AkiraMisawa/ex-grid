@@ -1,0 +1,41 @@
+@implements IDisposable
+@inject DocsState State
+
+@* The framework switch and the Chrome switch folded into one button, where the app bar has no room
+   for both (ADR-0110): the button names the reader's choices, and opens both switches as they stand
+   in the bar on a wide window. *@
+<MudMenu Class="@Class" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight"
+         ListClass="docs-switch-menu" aria-label="Framework and Chrome">
+    <ActivatorContent>
+        @* A custom activator opens the menu itself (MudBlazor 9's MenuContext). *@
+        <MudButton Variant="Variant.Outlined" Color="Color.Inherit" Size="Size.Small" Class="docs-switch-menu-button"
+                   OnClick="@context.ToggleAsync"
+                   StartIcon="@Icons.Material.Filled.Tune" EndIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                   title="The framework and the Chrome the Examples run under">
+            <span class="docs-switch-menu-label">@Label</span>
+        </MudButton>
+    </ActivatorContent>
+    <ChildContent>
+        <div class="docs-switch-menu-body">
+            <div class="docs-switch-menu-heading">Framework</div>
+            <FrameworkSwitch />
+            <div class="docs-switch-menu-heading">Chrome</div>
+            <ChromeSwitch />
+        </div>
+    </ChildContent>
+</MudMenu>
+
+@code {
+    /// <summary>Classes for the menu.</summary>
+    [Parameter] public string? Class { get; set; }
+
+    private string Label => State.Framework == DocsFramework.React
+        ? $"React · {State.ReactChrome.DisplayName()}"
+        : State.Mud ? "Blazor · MudBlazor" : "Blazor · Built-in";
+
+    protected override void OnInitialized() => State.Changed += OnChanged;
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => State.Changed -= OnChanged;
+}

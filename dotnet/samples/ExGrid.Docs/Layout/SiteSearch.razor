@@ -4,9 +4,9 @@
    types the API tables list, the lines of the Release Notes, the items of the Roadmap, ExSheet's
    functions and the keys of the Keyboard reference. No index service, and no key to open it: every
    page holds live grids that take keys. Picking a place goes there, and the box empties for the next
-   search. *@
+   search. An empty box lists nothing, so opening it says nothing until a letter is typed. *@
 <MudAutocomplete @ref="_box" T="SiteSearchEntry" Value="_picked" ValueChanged="Go"
-                 SearchFunc="Search" ToStringFunc="@(e => e?.Title)" MaxItems="12"
+                 SearchFunc="Search" ToStringFunc="@(e => e?.Title)" MaxItems="12" MinCharacters="1"
                  Placeholder="Search the docs" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Small"
                  ResetValueOnEmptyText="true" CoerceText="false" SelectValueOnTab="false" DebounceInterval="150"
@@ -31,6 +31,16 @@
     /// <summary>Classes for the box.</summary>
     [Parameter] public string? Class { get; set; }
 
+    /// <summary>Called once a place is picked, as the page goes there.</summary>
+    [Parameter] public EventCallback Picked { get; set; }
+
+    /// <summary>Puts the keyboard in the box.</summary>
+    public async Task FocusAsync()
+    {
+        if (_box is { } box)
+            await box.FocusAsync();
+    }
+
     private MudAutocomplete<SiteSearchEntry>? _box;
     private SiteSearchEntry? _picked;
 
@@ -44,6 +54,7 @@
         _picked = null;
         if (_box is { } box)
             await box.ClearAsync();
+        await Picked.InvokeAsync();
         Navigation.NavigateTo(entry.Href);
     }
 
