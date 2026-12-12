@@ -53,6 +53,16 @@ const stylesheetOf = Object.fromEntries(Object.entries(stylesheets).map(([dir, f
 // The packages whose script writes a stylesheet notice with the stamp of the stylesheet it was built with
 // (shipped-stylesheet.ts, which tools/assets/minify.mjs writes). ExSheet's and ExPivot's draw through ExGrid's.
 const stamped = new Set(['@ex-grid/core', '@ex-grid/chart']);
+// What a package asks of its Consumer's application: nothing, or exactly its family's ranges, by the framework or
+// design system its name ends with. A range's floor is the Consumer's floor, and its ceiling a major nothing here has
+// run: both move only by a decision, never as a side effect of the version the workspace builds against (ADR-0022's
+// rule for a floor, ADR-0530), as check.sh holds NuGet's.
+const REACT = { react: '^19.0.0', 'react-dom': '^19.0.0' };
+const WRAPPED = { react: '^19.2.0', 'react-dom': '^19.2.0' };
+const MANTINE = { ...WRAPPED, '@mantine/core': '^9.7.0', '@mantine/hooks': '^9.7.0' };
+const MUI = { ...WRAPPED, '@mui/material': '^9.5.0', '@emotion/react': '^11.14.0', '@emotion/styled': '^11.14.0' };
+const peersOf = name => (/[/-]mantine$/.test(name) ? MANTINE : /[/-]mui$/.test(name) ? MUI : /[/-]react$/.test(name) ? REACT : {});
+const byName = ([a], [b]) => (a < b ? -1 : a > b ? 1 : 0);
 for (const { name, manifest, tarball } of packed) {
     const entries = execFileSync('tar', ['-tzf', tarball], { encoding: 'utf8' }).split('\n').filter(line => line !== '').toSorted();
     const expected = ['package.json', 'README.md', 'LICENSE', ...manifest.files].map(file => `package/${file}`).toSorted();
@@ -79,6 +89,10 @@ for (const { name, manifest, tarball } of packed) {
     for (const [dependency, range] of Object.entries(dependencies)) {
         if (dependency.startsWith('@ex-grid/') && range !== version) refuse(`${name} depends on ${dependency} at '${range}', not exactly ${version}.`);
     }
+    // oxlint-disable-next-line ex-grid/no-stand-in-default -- npm: a manifest without the field has none
+    const peers = JSON.stringify(Object.entries(read.peerDependencies ?? {}).toSorted(byName));
+    const asked = JSON.stringify(Object.entries(peersOf(name)).toSorted(byName));
+    if (peers !== asked) refuse(`${name} declares the peers ${peers}, where its family declares exactly ${asked} (ADR-0530).`);
     for (const file of ['dist/index.js', 'dist/index.d.ts']) {
         const source = fs.readFileSync(at(file), 'utf8');
         // A static import or re-export as a statement of its own; a dynamic import or an import type; a require that
