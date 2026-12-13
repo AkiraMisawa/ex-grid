@@ -10,7 +10,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 | ExPivot | 93% | 82.1% | 85.3% | 81.1% |
 | ExChart | 92.3% | 83.2% | 90.3% | 84.3% |
 | ExBoard | 93.2% | 75.8% | 66.1% | 58.8% |
-| Data | 94.5% | 83.8% | 94.9% | 90.1% |
+| Data | 94.5% | 83.8% | 94.8% | 90.1% |
 | **Total** | **93.6%** | **84.2%** | **86.8%** | **82.4%** |
 
 <details><summary>TypeScript coverage per package</summary>
@@ -53,14 +53,14 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 |||
 |:---|:---|
-| Generated on: | 12/13/2026 - 03:53:00 |
+| Generated on: | 12/13/2026 - 07:49:06 |
 | Parser: | MultiReport (42x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1153 |
 | Files: | 510 |
-| **Line coverage:** | 86.8% (62590 of 72066) |
-| Covered lines: | 62590 |
-| Uncovered lines: | 9476 |
+| **Line coverage:** | 86.8% (62589 of 72066) |
+| Covered lines: | 62589 |
+| Uncovered lines: | 9477 |
 | Coverable lines: | 72066 |
 | Total lines: | 108421 |
 | **Branch coverage:** | 82.4% (36850 of 44686) |
@@ -548,7 +548,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 |**Name**|**Line**|**Branch**|
 |:---|---:|---:|
-|**ExGrid.Data**|**96.2%**|**92.7%**|
+|**ExGrid.Data**|**96.2%**|**92.6%**|
 |ExGrid.Cultures.ConventionsName|100%|75%|
 |ExGrid.Cultures.CulturesWithConventions|98.3%|97%|
 |ExGrid.Cultures.CulturesWithConventions.Carried|100%||
@@ -657,7 +657,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExGrid.Data.Storage.DoubleColumnWriter|100%||
 |ExGrid.Data.Storage.DoubleData|100%||
 |ExGrid.Data.Storage.DoubleObjectColumn<T>|100%|100%|
-|ExGrid.Data.Storage.FixedCodes|96.7%|87.5%|
+|ExGrid.Data.Storage.FixedCodes|93.5%|75%|
 |ExGrid.Data.Storage.Gather|98.8%|96.1%|
 |ExGrid.Data.Storage.Int32ObjectColumn<T>|82.3%|100%|
 |ExGrid.Data.Storage.IntegerColumnWriter|100%||
@@ -1232,7 +1232,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExSheet.Engine.RangeEdgeLines|100%||
 |ExSheet.Engine.ReferenceCycle|100%||
 |ExSheet.Engine.RepeatedKeyException|100%|88.8%|
-|ExSheet.Engine.Sheet|98.5%|95.1%|
+|ExSheet.Engine.Sheet|98.5%|95.2%|
 |ExSheet.Engine.Sheet.Cell|100%|100%|
 |ExSheet.Engine.Sheet.CellFormatOutcome|100%||
 |ExSheet.Engine.Sheet.CellFormatsOutcome|100%||
