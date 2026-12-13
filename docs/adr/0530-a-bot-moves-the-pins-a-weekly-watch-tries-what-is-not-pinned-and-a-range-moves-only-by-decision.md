@@ -56,12 +56,23 @@ the Actions, once a week.
 - **It does not propose the major of anything a package declares a range of**: React, Mantine, MUI,
   Emotion, MudBlazor, Apache Arrow, nor ASP.NET Core's packages of the next .NET for the tests and the
   hosts, which target the .NET the repository runs them on. The Upstream Watch tries those (3), and a person widens the range (2).
-- **What a Starter's application names moves in its templates in the same pull request**
-  ([ADR-0550](./0550-a-starter-writes-a-first-application-and-ships-on-the-train.md), added 2026-12-12 when the
-  Starters merged): the npm templates are directories of the bot's beside the root, and those dependencies
-  arrive one to a pull request across all of them (`group-by: dependency-name`), since a grouped pull request
-  is made per directory. The family's own packages, which the Blazor template names at a version its pack
-  writes, are not proposed.
+- **A family that must be one version arrives in one pull request** (2026-12-12, after the bot's first run): React
+  with React DOM and their types, Mantine's packages, MUI with Emotion. The first run opened them one package to
+  a pull request, because a Starter's templates, which name the same versions, were read as directories beside the
+  root and a pull request across directories can only be made one dependency at a time (`group-by:
+  dependency-name`); `react` came without `react-dom`, `@mantine/core` without `@mantine/hooks`, and each was
+  red alone, while the limit of open pull requests held their partners back.
+- **What a Starter's templates name is a person's to finish**
+  ([ADR-0550](./0550-a-starter-writes-a-first-application-and-ships-on-the-train.md)): the npm templates name
+  exactly the workspace's versions, are not workspace members and have no lock, and the bot does not read them,
+  except the Vite plugin for React, which the workspace does not build with and which has an entry of its own,
+  one pull request across the three. A bot's pull request that moves a version a template names is red in the
+  Starter's test until a person runs `node tools/starters/sync-versions.mjs` and pushes what it writes to the
+  bot's branch; the test's message says so. That costs a person a command on some of the bot's pull requests
+  (React, Mantine, MUI, TypeScript, Vite), and keeps the family in one pull request. The family's own packages,
+  which the Blazor template names at a version its pack writes, are not proposed. The three templates could
+  instead name no version and take the workspace's when the Starter is packed; that is a change to ADR-0550, and
+  is not made here.
 - **Not the bot's, each moved by hand under a rule of its own:** Node (`.node-version`, the flake and the
   `engines` ranges move together on a security release), the flake's inputs (the SDK input carries the
   runtime and the ICU the differential oracles run on), `global.json` (it names a feature band's first SDK
@@ -232,8 +243,8 @@ seen on the hosts, which CI does not run on it.
 - `.github/dependabot.yml`, `.github/workflows/upstream.yml`, `tools/scripts/upstream.mjs`,
   `tools/scripts/dotnet-trial.mjs`; `tools/npm-package/check.mjs` holds the peer ranges.
 - Dependabot runs only from the default branch, so what it first proposes is seen once this merges, and
-  three things are read then, not before: whether it updates a template's `package.json`, which has no lock,
-  whether its NuGet updater reaches the Blazor template's project under `dotnet/starters` (whose MudBlazor
+  three things are read then, not before: whether it updates the Vite plugin in the templates' `package.json`,
+  which have no lock, whether its NuGet updater reaches the Blazor template's project under `dotnet/starters` (whose MudBlazor
   moves with the samples'), and how it reads the solution from `/dotnet`. Its
   alerts and security updates are switched on in the repository's settings, not by the file.
 - A new family of npm packages with a peer of its own (a third design system) adds its upstream to

@@ -159,7 +159,8 @@ Two first publications need the maintainer, as every new package did:
 - Installation gains "Start from a Starter" on both pages, the README's Getting started names both commands, and
   `docs/definition-of-done.md` gains **PRE-7**, which the two package checks verify.
 - A version bump of React, Vite, TypeScript, Mantine, MUI, Emotion or MudBlazor in the repository moves the templates'
-  versions in the same change, or the Starter's tests fail.
+  versions in the same change, or the Starter's tests fail. `node tools/starters/sync-versions.mjs` moves them
+  (ADR-0530's note of 2026-12-13: the bot reads the workspace and not the templates).
 - The family's count grows on each registry by one package, which is not a library: "sixteen" and "twenty-three"
   still count the libraries, and the Starters are named beside them where a tag's contents are listed.
 - A change to Installation that a Starter's application already does (a new step, a new requirement) is a change
