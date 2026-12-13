@@ -21,9 +21,9 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 | `packages/react` | ExGrid | 88.8% | 83.6% | 198 |
 | `packages/mantine` | ExGrid | 83.1% | 71.1% | 95 |
 | `packages/mui` | ExGrid | 85.5% | 73.4% | 104 |
-| `packages/blazor` | ExGrid | 84.1% | 67.4% | 1516 |
+| `packages/blazor` | ExGrid | 84.1% | 67.3% | 1516 |
 | `packages/sheet` | ExSheet | 88.9% | 78% | 4095 |
-| `packages/sheet-engine` | ExSheet | 96.6% | 89.7% | 9271 |
+| `packages/sheet-engine` | ExSheet | 96.6% | 89.7% | 9268 |
 | `packages/sheet-xlsx` | ExSheet | 95.4% | 86.8% | 1348 |
 | `packages/sheet-react` | ExSheet | 95.3% | 84.7% | 214 |
 | `packages/sheet-mantine` | ExSheet | 81.5% | 75.6% | 168 |
@@ -53,7 +53,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 |||
 |:---|:---|
-| Generated on: | 12/13/2026 - 08:55:53 |
+| Generated on: | 12/13/2026 - 22:00:48 |
 | Parser: | MultiReport (42x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1153 |
@@ -1015,8 +1015,8 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExPivot.Engine.RecordColumns.FieldColumns<TRecord>|89.7%|93.7%|
 |ExPivot.Engine.RecordColumns<TRecord>|91.5%|94%|
 |ExPivot.Engine.RecordColumns<TRecord>|90%|90%|
-|ExPivot.Engine.RecordPivotSource<TRecord>|100%|100%|
 |ExPivot.Engine.RecordPivotSource<TRecord>|94.1%|56.2%|
+|ExPivot.Engine.RecordPivotSource<TRecord>|100%|100%|
 |ExPivot.Engine.ReportBuilder|99.8%|99.3%|
 |ExPivot.Engine.ReportBuilder.ChildOrder|100%|100%|
 |ExPivot.Engine.ReportBuilder.CollapseState|100%|100%|
