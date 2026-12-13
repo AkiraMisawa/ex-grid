@@ -262,7 +262,7 @@ jobs:
       # the Script Core's tables were written from (the later nixpkgs' .NET carries a newer ICU; flake.nix says how).
       # A Held Culture's conventions no longer depend on it, since the C# engine reads the Culture Table
       # (ADR-0510); how text is ordered and cased is still the machine's ICU's.
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@v32
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
