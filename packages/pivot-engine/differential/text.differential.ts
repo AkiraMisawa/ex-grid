@@ -3,7 +3,7 @@
 
 import { afterAll, expect, test } from 'vitest';
 import { pivotLocales } from '../src/culture/culture-data';
-import { compareOrdinal, escapeDataString, foldedText, upperInvariant } from '../src/text/casing';
+import { escapeDataString, foldedText, upperInvariant } from '../src/text/casing';
 import { compareInCulture } from '../src/text/collation';
 import { random, seedOfRun, startOracle } from './oracle';
 
@@ -93,7 +93,6 @@ test(`casing, escaping and collation, seed ${seed}`, async () => {
         requests.push({ op: 'fold', a: text, b: upper });
         mine.push({ equal: foldedText(text) === foldedText(upper) });
     }
-    void compareOrdinal;
     const answers = await oracle.askAll(requests);
     const differences: string[] = [];
     answers.forEach((answer, i) => {

@@ -13,8 +13,7 @@ function sheetWith(...filled: string[]): Sheet {
 }
 
 function enter(sheet: Sheet, address: string, typed: string): void {
-    const step = sheet.workbook.do(sheet.name, SheetEdit.enter(CellAddress.parse(address), typed));
-    return void step;
+    sheet.workbook.do(sheet.name, SheetEdit.enter(CellAddress.parse(address), typed));
 }
 
 const excelTable: readonly (readonly [readonly string[], string, GridDirection, string])[] = [

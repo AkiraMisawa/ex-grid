@@ -62,16 +62,10 @@ function compile(pattern: string): Compiled | undefined {
 
 function construct(translation: { text: string; unicode: boolean }): Compiled | undefined {
     // A translation the engine does not take is refused, as .NET's ArgumentException is.
-    if (!compilesAsRegex(translation.text)) return undefined;
-    return { regex: new RegExp(translation.text, 'u'), unicode: translation.unicode };
-}
-
-function compilesAsRegex(text: string): boolean {
     try {
-        void new RegExp(text, 'u');
-        return true;
+        return { regex: new RegExp(translation.text, 'u'), unicode: translation.unicode };
     } catch (error) { // oxlint-disable-line ex-grid/no-catch -- a pattern the engine does not take is refused, as .NET's ArgumentException is
-        if (error instanceof SyntaxError) return false;
+        if (error instanceof SyntaxError) return undefined;
         throw error;
     }
 }
