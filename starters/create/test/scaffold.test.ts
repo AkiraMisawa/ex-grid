@@ -124,7 +124,7 @@ describe('ADR-0550: the templates stand on what the workspace builds with', () =
             name.startsWith('@ex-grid/') ? '0.0.0-dev' : starterOnly.has(name) ? all[name] : name === 'vite' ? docsHost['vite'] : root[name],
         ]));
 
-        expect(all).toEqual(held);
+        expect(all, 'A version moved in the workspace is moved in the templates by `node tools/starters/sync-versions.mjs` (ADR-0530)').toEqual(held);
         expect(all['@vitejs/plugin-react']).toMatch(/^\d+\.\d+\.\d+$/);
     });
 

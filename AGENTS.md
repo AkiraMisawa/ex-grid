@@ -131,7 +131,11 @@ nix develop .#browser -c npx playwright test   # layer 3, from tests/browser
   The Upstream Watch (`.github/workflows/upstream.yml`) tries each range's floor and newest and each
   upstream's next major once a week and gates nothing: its red is news about an upstream, not a red of
   CI. One trial runs locally with `node tools/scripts/upstream.mjs apply next:mantine`, then `judge`;
-  restore `package.json`, the lock and the samples' manifests afterwards and run `npm ci`
+  restore `package.json`, the lock and the samples' manifests afterwards and run `npm ci`.
+  **A Starter's npm templates name the workspace's versions exactly and the bot does not read them**: a
+  bot's pull request, or a change of your own, that moves React, Mantine, MUI, Emotion, TypeScript, Vite or
+  Temporal's polyfill in the root manifest or the React docs host is finished with
+  `node tools/starters/sync-versions.mjs`, or the Starter's test fails
 - **Flakes only see git-tracked files.** A new file must be `git add`-ed before the build can
   see it (committing is not required)
 - **Do not commit or push unless asked**
