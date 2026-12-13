@@ -53,7 +53,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 |||
 |:---|:---|
-| Generated on: | 12/12/2026 - 23:17:41 |
+| Generated on: | 12/13/2026 - 03:53:00 |
 | Parser: | MultiReport (42x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1153 |
@@ -63,8 +63,8 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 | Uncovered lines: | 9476 |
 | Coverable lines: | 72066 |
 | Total lines: | 108421 |
-| **Branch coverage:** | 82.4% (36851 of 44686) |
-| Covered branches: | 36851 |
+| **Branch coverage:** | 82.4% (36850 of 44686) |
+| Covered branches: | 36850 |
 | Total branches: | 44686 |
 | **Method coverage:** | [Feature is only available for sponsors](https://reportgenerator.io/pro) |
 
@@ -1232,7 +1232,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExSheet.Engine.RangeEdgeLines|100%||
 |ExSheet.Engine.ReferenceCycle|100%||
 |ExSheet.Engine.RepeatedKeyException|100%|88.8%|
-|ExSheet.Engine.Sheet|98.5%|95.2%|
+|ExSheet.Engine.Sheet|98.5%|95.1%|
 |ExSheet.Engine.Sheet.Cell|100%|100%|
 |ExSheet.Engine.Sheet.CellFormatOutcome|100%||
 |ExSheet.Engine.Sheet.CellFormatsOutcome|100%||
