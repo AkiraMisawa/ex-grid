@@ -16,6 +16,44 @@ public static class GridSource
     }
 
     /// <summary>
+    /// <see cref="From{TRow}(IReadOnlyList{TRow})"/> with rows the source puts after the result (ADR-0600, section 7):
+    /// a totals row, say, computed from the rows the Filter and the Sorts in force leave, in their order, and asked
+    /// again each time the result changes. They stand after the result whatever the Sort, so the grid's
+    /// <c>PinnedTrailingRowCount</c> can hold them at the Viewport's bottom edge. They are rows of the result like any
+    /// other: selected, copied and found, and counted in <see cref="IGridSource{TRow}.TotalCount"/>. They are not this
+    /// source's rows: <see cref="InMemoryGridSource{TRow}.ReplaceRow"/> and a Replace All do not reach them, the value
+    /// list does not offer their values, and a Row Mark is not kept for them. Each is an instance of its own, or it is
+    /// refused by name.
+    /// </summary>
+    /// <param name="rows">The rows, in base order.</param>
+    /// <param name="trailingRows">The rows to put after a result, from it; an empty list for none.</param>
+    public static InMemoryGridSource<TRow> From<TRow>(IReadOnlyList<TRow> rows, Func<IReadOnlyList<TRow>, IReadOnlyList<TRow>> trailingRows)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(trailingRows);
+        return new InMemoryGridSource<TRow>(rows, trailingRows);
+    }
+
+    /// <summary>
+    /// <see cref="From{TRow}(IReadOnlyList{TRow}, Func{TRow, object}, TimeProvider?)"/> with rows the source puts after
+    /// the result, as <see cref="From{TRow}(IReadOnlyList{TRow}, Func{IReadOnlyList{TRow}, IReadOnlyList{TRow}})"/>
+    /// puts them (ADR-0600, section 7). Under the Row Key each trailing row has a key of its own, which no row of the
+    /// result has, or it is refused by name.
+    /// </summary>
+    /// <param name="rows">The rows, in base order.</param>
+    /// <param name="rowKey">A row's Row Key, as for live data without trailing rows.</param>
+    /// <param name="trailingRows">The rows to put after a result, from it; an empty list for none.</param>
+    /// <param name="clock">The clock the changes are gathered on; null is <see cref="TimeProvider.System"/>.</param>
+    public static InMemoryGridSource<TRow> From<TRow>(
+        IReadOnlyList<TRow> rows, Func<TRow, object> rowKey, Func<IReadOnlyList<TRow>, IReadOnlyList<TRow>> trailingRows, TimeProvider? clock = null)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(rowKey);
+        ArgumentNullException.ThrowIfNull(trailingRows);
+        return new InMemoryGridSource<TRow>(rows, rowKey, clock ?? TimeProvider.System, trailingRows);
+    }
+
+    /// <summary>
     /// <see cref="From{TRow}(IReadOnlyList{TRow})"/> for live data (ADR-0141): the rows are named
     /// by <paramref name="rowKey"/>, and the source takes Change Batches and whole new lists,
     /// gathered on <paramref name="clock"/> and paired by key. It names its rows to the grid by the
