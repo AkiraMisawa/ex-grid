@@ -145,7 +145,8 @@
         <ul>
             <li>
                 <code>Standard</code>, the default, is the header as it has always been: the ▾ and the sort mark
-                each in a box of its own. A grid that sets nothing is unchanged.
+                each in a box of its own. A grid that sets nothing is unchanged. The ▾ takes a press 24 pixels wide,
+                reaching into the bare padding beside it, though it is drawn narrower.
             </li>
             <li>
                 <code>Compact</code> gives both one box at the header's right edge, inside the cell's padding. The
@@ -231,8 +232,8 @@
             Column layout is your application's state, and the grid only reports the gestures:
         </p>
         <ul>
-            <li><code>OnColumnWidthChanged</code> fires when a resize drag is released. The grips appear only when it is wired.</li>
-            <li><code>OnColumnOrderChanged</code> hands over the whole new order after a header drag. A drag never splits a group or crosses the pinned boundary.</li>
+            <li><code>OnColumnWidthChanged</code> fires when a resize drag is released, or when a width is typed in the column menu's <em>Column width…</em>. The grips and the command appear only when it is wired.</li>
+            <li><code>OnColumnOrderChanged</code> hands over the whole new order after a header drag, or after the column menu's <em>Move left</em> or <em>Move right</em>. A move never splits a group or crosses the pinned boundary.</li>
             <li><code>OnColumnHidden</code> and <code>OnPinnedCountChanged</code> back the column menu's <em>Hide</em> and <em>Pin</em> commands. <em>Hide</em> is offered only when <code>OnColumnHidden</code> is wired.</li>
         </ul>
         <p>
@@ -240,6 +241,17 @@
             a column from its ▾ menu. In ExGrid for React the three are <code>onColumnWidthChanged</code>,
             <code>onColumnOrderChanged</code> and <code>onColumnHidden</code>, answered by handing back a new
             <code>columns</code> array.
+        </p>
+        <p>
+            Every gesture here also has a path without a drag, for the keyboard and for a single press (WCAG 2.1.1 and
+            2.5.7). <kbd>Alt</kbd>+<kbd>↓</kbd> on a cell opens its column's menu. <em>Move left</em> and <em>Move right</em>
+            report the order a drag one place over would report, passing a whole group at once, and the Focus comes back
+            on the moved column when you push the new order. <em>Column width…</em> opens a field holding the column's
+            width in pixels. A whole number from the column's <code>MinWidth</code> to 4,096 is reported as a drag's width
+            would be, on every whole column the Selection covers. Anything else is refused where it was typed, with the
+            bounds, and is never rounded into range. The form's words are <code>ColumnWidthLabelIds</code>, asked of
+            <code>CommandLabel</code> like the commands' (in React, <code>columnWidthLabelIds</code> and
+            <code>commandLabel</code>).
         </p>
         <DocsExample Title="Pinned columns, two tiers of groups, and layout events" Builtin="typeof(ColumnLayout)" Mud="typeof(ColumnLayoutMud)"
                      Files="@(["Examples/Grid/Position.cs", "Examples/Grid/ColumnOrder.cs"])" />

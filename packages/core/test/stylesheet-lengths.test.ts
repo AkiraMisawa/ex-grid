@@ -47,6 +47,7 @@ const visualTokenDefaults = new Map<string, string>([
 /** The bare length literals, each as `selectors | property | literal`, with the reason it is no geometry.
  * `.ex-resize-grip`'s width is not here: it comes from Grid Metrics (UX-1). */
 const bareLengths = new Map<string, string>([
+    ['.ex-menu-button::before | left | 24px', 'WCAG 2.5.8\'s minimum target: the band a press on the ▾ takes, inside the header cell\'s padding, which no arithmetic reads (ADR-0583)'],
     ['.ex-grid:has(> .ex-scroller > .ex-spacer > .ex-table:focus-visible), .ex-grid[data-ex-focus-visible] | outline-offset | 1px', outline],
     ['.ex-formula-bar > .ex-editor:focus, .ex-formula-bar > .ex-editor:focus-within | outline-offset | -2px', outline],
     ['.ex-focus, .ex-range, .ex-point, .ex-action-chosen | outline-width | 2px', outline],
@@ -58,6 +59,8 @@ const bareLengths = new Map<string, string>([
     ['.ex-point.ex-point-on-reference | outline-offset | -4px', outline],
     ['.ex-point-dashes | outline | 2px', outline],
     ['.ex-point-dashes | outline-offset | -4px', outline],
+    ['.ex-completion-selected | outline | 2px', outline],
+    ['.ex-completion-selected | outline-offset | -2px', outline],
     ['.ex-message.ex-message-error | outline | 1px', outline],
     ['[data-ex-notice] | outline | 1px', outline],
     ['[data-ex-notice] | outline-offset | -1px', outline],
@@ -102,6 +105,10 @@ const bareLengths = new Map<string, string>([
     ['.ex-popover-actions | gap | 4px', popover],
     ['.ex-popover-join | gap | 12px', popover],
     ['.ex-popover-find-body | gap | 4px', popover],
+    ['.ex-width-form | gap | 4px', popover],
+    ['.ex-width-form | max-width | 16em', popover],
+    ['.ex-width-form-field | width | 8em', popover],
+    ['.ex-width-form-actions | gap | 4px', popover],
     ['.ex-find-outcome | min-height | 1.2em', popover],
     ['.ex-find-all | gap | 2px', popover],
     ['.ex-find-all-count | min-height | 1.2em', popover],

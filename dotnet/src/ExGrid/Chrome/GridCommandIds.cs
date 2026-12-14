@@ -29,6 +29,18 @@ public static class GridCommandIds
     /// <summary>Sizes the column to fit what the Window holds (ADR-0016).</summary>
     public const string SizeToFit = "size-to-fit";
 
+    /// <summary>Moves the column one place left among the places a header's drag could drop it (ADR-0581);
+    /// enabled only where a reorder is heard and the column can go further left.</summary>
+    public const string MoveLeft = "move-left";
+
+    /// <summary>Moves the column one place right among the places a header's drag could drop it (ADR-0581);
+    /// enabled only where a reorder is heard and the column can go further right.</summary>
+    public const string MoveRight = "move-right";
+
+    /// <summary>Opens the Column width form, where a width is typed rather than dragged (ADR-0581); enabled only
+    /// where a width change is heard. Its words are <see cref="ColumnWidthLabelIds"/>.</summary>
+    public const string ColumnWidth = "column-width";
+
     /// <summary>The Context Menu's copy of the selection (ADR-0036).</summary>
     public const string Copy = "copy";
 

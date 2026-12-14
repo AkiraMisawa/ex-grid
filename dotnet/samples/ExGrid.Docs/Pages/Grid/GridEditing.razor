@@ -21,6 +21,17 @@
             Blazor Server connection.
         </p>
         <p>
+            The editor's field says which cell it edits and what an arrow will do. Its accessible name is the column's
+            header and the row's number (<em>Notional, row 12</em>), and its description is the mode, as Excel's status
+            bar names it: <em>Enter mode</em> while typing over a value, <em>Edit mode</em> after <kbd>F2</kbd>, and
+            <em>Point mode</em> while an arrow points at a Reference. <kbd>F2</kbd> also says the mode it switched to
+            in the grid's live region, since the key changes nothing else on screen, unless the edit was refused
+            aloud meanwhile: the refusal stays what the region says. The words are the Chrome's:
+            <code>GridLabelIds.CellEditor</code> and <code>EditorModeEnter</code>, <code>EditorModeEdit</code> and
+            <code>EditorModePoint</code>, asked of <code>CommandLabel</code> (in React, <code>gridLabelIds</code> and
+            <code>commandLabel</code>). A Chrome's own editor field is named and described the same way.
+        </p>
+        <p>
             On Blazor Server, an IME composition completed while a popover opens follows the keyboard into
             that popover. Its text is inserted at the caret of a text field, as in Find. A control that cannot
             accept composed text drops it and the keys held behind it; no Cell Editor opens behind the popover.

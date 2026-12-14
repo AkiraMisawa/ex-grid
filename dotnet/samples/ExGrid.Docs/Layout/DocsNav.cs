@@ -169,6 +169,7 @@ public static class DocsNav
             new("Ask a question", DocsBuild.Repository + "/discussions", DocsLinkKind.External),
             new("Report a problem", DocsBuild.Repository + "/issues/new/choose", DocsLinkKind.External),
             new("Security policy", "SECURITY.md", DocsLinkKind.Repository),
+            new("Accessibility report", "docs/accessibility-conformance-report.md", DocsLinkKind.Repository),
             new("Licence", "LICENSE", DocsLinkKind.Repository),
         ]),
     ];

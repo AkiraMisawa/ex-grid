@@ -218,6 +218,16 @@
             from MudBlazor's palette, so the grid follows <code>MudThemeProvider</code>'s dark mode.
         </p>
         <p>
+            Under forced colours (a Windows contrast theme), the browser discards every background and shadow. The
+            grid's stylesheet, ExChart's and every MudBlazor Wrapper's restate in system colours whatever they mark
+            only that way: the Selection, the Focus, a focused or chosen menu item, a completion's chosen candidate, a
+            pressed toolbar button and a pivot field's drop place are outlined in <code>Highlight</code>, and a colour
+            swatch keeps its colour. A Sheet's Cell Editor is outlined, and a Sheet cell's own Fill is kept, with
+            its Font colour over it, since both are the document's; a cell with no Fill takes the system's colours.
+            The Mantine and MUI Wrappers outline their menu item under the keyboard and their chosen completion;
+            the rest of their look is their design system's.
+        </p>
+        <p>
             If you bundle the stylesheet, your bundler may lower <code>light-dark()</code> for older browsers. Vite
             does this by default, through lightningcss. Lowered colours follow only a <code>color-scheme</code> that
             your bundled CSS declares. With none declared, the stylesheet's colours are light, as the browser's are.

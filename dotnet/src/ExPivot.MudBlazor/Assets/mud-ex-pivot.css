@@ -354,3 +354,25 @@
 .mud-ex-pivot-script-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 2px 4px; }
 .mud-ex-pivot-script-tabs .mud-ex-pivot-tab-selected { background: var(--ex-pivot-tab-selected-background); }
 .mud-ex-pivot-update[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+
+/* Forced colors (ADR-0582): what this stylesheet marks by a shadow or a ground, which forced colours
+   discard, is restated in system colours. */
+@media (forced-colors: active) {
+    /* Where a dragged field will land: the shadow above the entry becomes a line of its own. */
+    .mud-ex-pivot-entry.mud-ex-pivot-drop-before { position: relative; box-shadow: none; }
+    .mud-ex-pivot-entry.mud-ex-pivot-drop-before::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: -2px;
+        height: 2px;
+        forced-color-adjust: none;
+        background: Highlight;
+    }
+    /* The Field List's toggle while its pane is shown, and the selected sheet tab over the Script Core. */
+    .mud-ex-pivot-toolbar-button.mud-ex-pivot-pressed { outline: 2px solid Highlight; outline-offset: -2px; }
+    .mud-ex-pivot-script-tabs .mud-ex-pivot-tab-selected { outline: 2px solid Highlight; outline-offset: -2px; }
+    .mud-ex-pivot-update[aria-disabled="true"] { opacity: 1; color: GrayText; }
+    .mud-ex-pivot-native-select:focus-visible { outline-color: Highlight; }
+}

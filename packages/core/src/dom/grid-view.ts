@@ -22,6 +22,7 @@ import {
 } from '../chrome/refusal-words';
 import { builtInCommandLabel } from '../chrome/command-labels';
 import { summaryLabelIds } from '../chrome/summary-words';
+import { columnWidthLabelIds } from '../chrome/column-width-words';
 import { markLabelIds } from '../chrome/mark-words';
 import { selectionLabelIds } from '../chrome/selection-words';
 import { findOutcomeText, findPanelLabelIds, type FindOutcome, type FindPanelRefusedCell } from '../chrome/find-panel-labels';
@@ -126,6 +127,7 @@ import type { ColumnType } from '../query/columns';
 import { checkedAppearance, RowAppearances, type RowAppearance } from '../paint/row-appearances';
 import { hashesWhenOverflowing } from '../columns/overflow-rules';
 import { ConsumerPopoverFrame, type GridPopoverContext } from './consumer-popover';
+import { ColumnWidthForm } from './column-width-form';
 import { checkedCompleteEditorText, checkedCompletion, CompletionBox, completionKey, completionPlace, type CompleteEditorText, type CompletionPlace } from './completion';
 import { checkedRewrite, pointArrowOf, pointOptions, pointStep, type GridEditorRewrite, type GridPointState, type PointOptions } from './point-mode';
 import { GridPointedAt, type GridPointArrow, type GridPointedPress, type GridPointedStep, type PointedAtGrid } from './pointed-at';
@@ -943,6 +945,18 @@ function isReplaceResult(value: unknown): value is GridReplaceResult {
 }
 
 /** Sets an attribute on an element the grid made, or takes it away, only when it changed. */
+// The words each mode of the Cell Editor is said in (ADR-0580): Excel's status bar's Enter, Edit and Point.
+const editorModeLabelIds: Readonly<Record<OpenEdit<unknown>['mode'], string>> = Object.freeze({
+    overwrite: gridLabelIds.editorModeEnter,
+    caret: gridLabelIds.editorModeEdit,
+    point: gridLabelIds.editorModePoint,
+});
+
+// The widest a typed width may be where a column's MaxWidth is less (ADR-0581): MaxWidth bounds what the grid
+// computes, not the user's width, so the form's bound is its own. 4,096 px is wider than any display the grid is
+// drawn on at 100%; Excel's own Column Width stops at 255 characters, about 1,790 px.
+const typedWidthCeilingPx = 4096;
+
 function setAttribute(element: Element, name: string, value: string | undefined): void {
     if (name === 'style') {
         writeStyle(styledElement(element), value);
@@ -1083,11 +1097,12 @@ interface HeaderMatches<Row> {
     readonly groups: ReadonlyMap<string, MatchMark>;
 }
 
-// The Focus a Header Group's toggle remembers (ADR-0011's section "A Header Group's toggle keeps the Focus"): what was
-// notified, and the row by its key, or by its position under the order it was taken in. Let go when anything else
-// placed or dropped the Focus first, which the Selection and the source it was taken under tell.
+// The Focus a Header Group's toggle remembers (ADR-0011's section "A Header Group's toggle keeps the Focus"), or a
+// column menu's Move left or Move right (ADR-0581): what was notified, the toggle or the moved column's name, and the
+// row by its key, or by its position under the order it was taken in. Let go when anything else placed or dropped the
+// Focus first, which the Selection and the source it was taken under tell.
 interface ToggleFocus {
-    readonly toggle: HeaderGroupToggle;
+    readonly toggle: HeaderGroupToggle | { readonly moved: string };
     readonly selection: Selection;
     readonly source: object;
     readonly sequence: number;
@@ -2019,6 +2034,11 @@ export class GridView<Row> {
     // The live region (ADR-0033): what it says, and the ranges it last described.
     #announcedRanges: readonly SelectionRange[] = [];
     #describesSelection = false;
+    // Whether the region says the mode of an edit F2 switched (ADR-0580), which goes with the edit.
+    #describesMode = false;
+    // A refusal was said while this edit stood (ADR-0580): F2's mode sentence then does not take its place, since the
+    // refusal is what the user must hear, and the field's description says the mode anyway. Cleared as an edit opens.
+    #refusedInEdit = false;
     #cancelAnnounce: (() => void) | undefined;
     // Owed while the browser may yet tell a box the last written scroll content changed (ADR-0220).
     #cancelBoxTold: (() => void) | undefined;
@@ -3446,8 +3466,11 @@ export class GridView<Row> {
         this.#onPinnedCountChanged = taken.onPinnedCountChanged;
         this.#onParentWithoutHeight = taken.onParentWithoutHeight;
         this.#onHeaderGroupToggled = taken.onHeaderGroupToggled;
-        // A toggle no longer heard remembers no Focus for an answer that will not come.
-        if (taken.onHeaderGroupToggled === undefined) this.#toggleFocus = undefined;
+        // A toggle or a move no longer heard remembers no Focus for an answer that will not come.
+        const kept = this.#toggleFocus;
+        if (kept !== undefined && ('moved' in kept.toggle ? taken.onColumnOrderChanged : taken.onHeaderGroupToggled) === undefined) {
+            this.#toggleFocus = undefined;
+        }
         this.#culture = taken.culture;
         this.#temporal = taken.temporal;
         this.#onReplace = taken.onReplace;
@@ -4018,7 +4041,10 @@ export class GridView<Row> {
     // Where a toggle's Focus stands in the columns that answered it (ADR-0011, ADR-0400 section 9): in its column by
     // name, or the group's first member, on its row by Row Key, or by position while the order it was taken in holds.
     #focusAfterToggle(toggled: ToggleFocus, names: readonly string[]): CellPosition | undefined {
-        const column = this.#headerLayout.focusColumnAfter(toggled.toggle, names);
+        const { toggle } = toggled;
+        // A moved column is found by its name, wherever the order the Consumer pushed put it (ADR-0581).
+        const found = 'moved' in toggle ? names.indexOf(toggle.moved) : this.#headerLayout.focusColumnAfter(toggle, names);
+        const column = found === -1 ? undefined : found;
         if (column === undefined) return undefined;
         // A row the Window did not hold when the toggle was taken has no key, and one whose key the Window no longer
         // holds is not found by it: either is still its position while the order it was taken in holds.
@@ -4032,20 +4058,27 @@ export class GridView<Row> {
     #toggleGroup(group: HeaderGroup): void {
         const heard = defined(this.#onHeaderGroupToggled, 'the toggle\'s onHeaderGroupToggled');
         this.#reconcileSelection();
+        const { focus } = this.#held.selection;
+        const toggle = group.toggled(focus === undefined ? undefined : itemAt(this.#columns, focus.column).column.name);
+        this.#keepFocusFor(toggle);
+        heard(toggle);
+    }
+
+    // The Focus a toggle or a move remembers for the columns push that answers it: the Focus's row, by its key where the
+    // source keys its rows; none where there is no Focus. The Selection must be reconciled first.
+    #keepFocusFor(toggle: ToggleFocus['toggle']): void {
         const selection = this.#held.selection;
         const { focus } = selection;
-        const toggle = group.toggled(focus === undefined ? undefined : itemAt(this.#columns, focus.column).column.name);
         if (focus === undefined) {
             this.#toggleFocus = undefined;
-        } else {
-            const rowKey = this.#source.rowKey;
-            const held = this.#rowAt(focus.row);
-            this.#toggleFocus = {
-                toggle, selection, source: this.#source, sequence: this.#sequence(), row: focus.row,
-                key: rowKey === undefined || held === undefined ? undefined : keyOf(rowKey, held.row, 'The row a toggle kept the Focus on'),
-            };
+            return;
         }
-        heard(toggle);
+        const rowKey = this.#source.rowKey;
+        const held = this.#rowAt(focus.row);
+        this.#toggleFocus = {
+            toggle, selection, source: this.#source, sequence: this.#sequence(), row: focus.row,
+            key: rowKey === undefined || held === undefined ? undefined : keyOf(rowKey, held.row, 'The row a toggle kept the Focus on'),
+        };
     }
 
     // Takes a gesture's Selection; whether it changed anything.
@@ -4101,6 +4134,7 @@ export class GridView<Row> {
 
     #say(sentence: string): void {
         this.#describesSelection = false;
+        this.#describesMode = false;
         this.#announce.textContent = sentence;
     }
 
@@ -5212,6 +5246,7 @@ export class GridView<Row> {
         // An edit opening ends the Copied Range, as an edit ends Excel's copy mode (ADR-0170), and a flagged cell's
         // message, which the editor's own outranks from here on (ADR-0034).
         this.#copied = undefined;
+        this.#refusedInEdit = false;
         this.#closeMessage();
         // The cell's own editor opens over its cell brought whole into the Viewport, clear of the header band and the
         // Pinned Columns, as Excel scrolls to the active cell when typing begins (ADR-0204's section of 2026-12-12): a
@@ -5379,6 +5414,13 @@ export class GridView<Row> {
                 return;
             case 'F2':
                 this.#f2(edit);
+                // The key's one effect is the mode, which nothing on screen but the field's look says: the live region
+                // says it, once per press (ADR-0580).
+                if (!this.#refusedInEdit) {
+                    this.#say(this.#labelOf(editorModeLabelIds[edit.mode]));
+                    this.#describesMode = true;
+                }
+                this.#invalidate();
                 return;
             case 'Control+Enter':
                 this.#commitFill(edit);
@@ -6668,6 +6710,8 @@ export class GridView<Row> {
         const edit = this.#edit;
         if (edit === undefined) return;
         this.#edit = undefined;
+        // A mode named for an editor that is gone is no longer true: emptied, silently (ADR-0580, as A11Y-10's range).
+        if (this.#describesMode) this.#say('');
         if (this.#endPointing() || this.#gripDrag !== undefined) this.#setDragging(false);
         // The list and the hint answer the edit, and go with it, as the outline does (ADR-0051).
         this.#closeCompletion();
@@ -9092,7 +9136,70 @@ export class GridView<Row> {
             coreCommand(gridCommandIds.sizeToFit, widths !== undefined && itemAt(this.#columns, column).paintsValue, () => {
                 widths?.({ column: name, widthPx: this.#fittedPx(column) });
             }),
+            // A path to the header's drags that needs no drag (ADR-0581, WCAG 2.1.1 and 2.5.7): one place left or
+            // right among the places a drag could drop the column, and a width typed in a form.
+            coreCommand(gridCommandIds.moveLeft, this.#moveBoundary(column, -1) !== undefined, () => { this.#moveColumn(name, -1); }),
+            coreCommand(gridCommandIds.moveRight, this.#moveBoundary(column, 1) !== undefined, () => { this.#moveColumn(name, 1); }),
+            coreCommand(gridCommandIds.columnWidth, widths !== undefined, () => { this.#openColumnWidth(name); }),
         ]);
+    }
+
+    // The boundary Move left (-1) or Move right (1) drops a column at (ADR-0581): the nearest one a drag could drop
+    // it at on that side, past its own edges; none where no reorder is heard or the column can go no further.
+    #moveBoundary(column: number, step: -1 | 1): number | undefined {
+        if (this.#onColumnOrderChanged === undefined) return undefined;
+        const boundaries = dropBoundaries(this.#styles.geometry, this.#headerLayout, column, 1);
+        return step < 0 ? boundaries.findLast(boundary => boundary < column) : boundaries.find(boundary => boundary > column + 1);
+    }
+
+    // Move left or Move right run: the move is taken against the columns as they stand when it runs, by the column's
+    // name, and reported as a drag's drop is, the whole order (ADR-0011).
+    #moveColumn(name: string, step: -1 | 1): void {
+        const heard = this.#onColumnOrderChanged;
+        const column = this.#columnNamed(name);
+        if (heard === undefined || column === undefined) return;
+        const boundary = this.#moveBoundary(column, step);
+        if (boundary === undefined) return;
+        // The Focus comes back on the moved column, on its row, once the order that answers the move is pushed, so a
+        // second move, or anything else, starts where the user is (ADR-0581, as a toggle's does, ADR-0400 section 9).
+        this.#reconcileSelection();
+        this.#keepFocusFor({ moved: name });
+        heard(reorderColumns({ names: this.#columns.map(({ column: { name: named } }) => named), unitFirst: column, unitCount: 1, insertAt: boundary }));
+    }
+
+    // Column width… (ADR-0581): the grid's own form in the popover frame, its field holding the declared width,
+    // selected. A width it accepts is reported as a grip's drag would report it.
+    #openColumnWidth(name: string): void {
+        const column = this.#columnNamed(name);
+        if (column === undefined) return;
+        const { header, spec } = itemAt(this.#columns, column);
+        const form = new ColumnWidthForm(this.#root.ownerDocument, {
+            id: `${this.#ids}width`, widthPx: this.#styles.geometry.declaredWidthPxOf(column),
+            minPx: spec.minWidthPx, maxPx: Math.max(spec.maxWidthPx, typedWidthCeilingPx),
+            words: id => this.#labelOf(id),
+            apply: widthPx => {
+                this.#closePopover(true);
+                this.#applyTypedWidth(name, widthPx);
+            },
+            cancel: () => { this.#closePopover(true); },
+            refused: words => { this.#sayRefusal(words); },
+        });
+        this.#standFrame(() => form.element, this.#labelOf(columnWidthLabelIds.title).replaceAll('{column}', header), true);
+        form.field.select();
+    }
+
+    // A typed width lands as a grip's drag does (ADR-0016, FN-12c): on every whole column the Selection covers
+    // where the column is one of them, each bounded below by its own MinWidth, and decided before the first is heard.
+    #applyTypedWidth(name: string, widthPx: number): void {
+        const heard = this.#onColumnWidthChanged;
+        const column = this.#columnNamed(name);
+        if (heard === undefined || column === undefined) return;
+        this.#reconcileSelection();
+        const changes = columnsResizedWith(this.#held.selection.wholeColumns(this.#extent), column).map(each => {
+            const { column: { name: named }, spec } = itemAt(this.#columns, each);
+            return { column: named, widthPx: Math.max(spec.minWidthPx, widthPx) };
+        });
+        for (const change of changes) heard(change);
     }
 
     // Clear filter (ADR-0044): the column's own spec goes, every other column's and the Opaque Filter stay.
@@ -10466,6 +10573,7 @@ export class GridView<Row> {
     // silence it (ADR-0203): the Consumer owns saying it, so what the grid still owed saying stands down too, and the
     // refusal is still raised by name.
     #sayRefusal(words: string): void {
+        if (words !== '' && this.#edit !== undefined) this.#refusedInEdit = true;
         this.#announcedRanges = this.#held.selection.ranges;
         this.#cancelAnnounce?.();
         this.#cancelAnnounce = undefined;
@@ -13468,11 +13576,16 @@ export class GridView<Row> {
                 setAttribute(layer, 'style', box.style);
             }
         }
-        // A Reject or a refusal is said at the editor's field, which the message describes (ADR-0034).
+        // A Reject or a refusal is said at the editor's field, which the message describes (ADR-0034). The field is
+        // named by the cell it edits, which it stands outside the rows of, and described by its mode (ADR-0580): a
+        // Chrome's field as the core's own, the Chrome's words resolved by id.
         const field = this.#editorField(edit);
         if (field !== undefined) {
             setAttribute(field, 'aria-invalid', edit.error === undefined ? undefined : 'true');
             setAttribute(field, 'aria-describedby', edit.error === undefined ? undefined : this.#message.id);
+            setAttribute(field, 'aria-label', this.#labelOf(gridLabelIds.cellEditor)
+                .replaceAll('{column}', itemAt(this.#columns, edit.cell.column).header).replaceAll('{row}', String(edit.cell.row + 1)));
+            setAttribute(field, 'aria-description', this.#labelOf(editorModeLabelIds[edit.mode]));
         }
         edit.slot?.review();
         if (edit.cell.column < this.#styles.geometry.pinnedCount) {

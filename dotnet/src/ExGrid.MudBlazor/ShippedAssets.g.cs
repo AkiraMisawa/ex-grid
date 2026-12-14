@@ -15,10 +15,10 @@ internal static class ShippedAssets
     internal const string StylesheetPath = "_content/ExGrid.MudBlazor/mud-ex-grid.min.css";
 
     /// <summary>The first 12 hex digits of the SHA-256 of that file as shipped: the version its address carries.</summary>
-    internal const string StylesheetVersion = "e5c4b35259d5";
+    internal const string StylesheetVersion = "1d633b6dd2f3";
 
     /// <summary>The SHA-256 of <c>Assets/mud-ex-grid.css</c>, which the shipped file names and answers: its stamp.</summary>
-    internal const string StylesheetStamp = "478931b0ff7f97fa9261a8e2ff11587d3726064eb2b2a7933a344db874d05b28";
+    internal const string StylesheetStamp = "16df8e294f9fb6c9978242a4834f9bb0e98b65cfd2fda7093c104a40c3c17bc1";
 
     /// <summary>The source's name, by which the stylesheet's notice rules find this package's notice.</summary>
     internal const string StylesheetName = "mud-ex-grid.css";
