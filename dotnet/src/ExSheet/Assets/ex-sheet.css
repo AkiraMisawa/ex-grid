@@ -152,6 +152,20 @@
     }
     /* The core's restatement, which the green above would otherwise outrank (ADR-0170). */
     .ex-sheet .ex-copied-range::after { outline-color: Highlight; }
+    /* A swatch is the colour it offers, document data (ADR-0071): forced colours would paint every
+       one the system ground, and the palette would offer nothing (ADR-0582). */
+    .ex-format-cells-swatch, .ex-sheet-swatch, .ex-sheet-toolbar-swatch { forced-color-adjust: none; }
+    .ex-format-cells-swatch, .ex-sheet-swatch { border-color: CanvasText; }
+    /* A choice under the keyboard or the pointer is told by a translucent ground, which forced
+       colours discard: it is outlined (WCAG 2.4.7). */
+    .ex-popover .ex-sheet-choice:hover:not([aria-disabled="true"]),
+    .ex-popover .ex-sheet-choice:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+    /* A Sheet Tab's command under the keyboard, and where a dragged tab will land, are told by a
+       ground and a shadow: each is outlined instead. */
+    .ex-sheet-tab-command-active,
+    .ex-sheet-tab-area[data-ex-dragging] .ex-sheet-tab:hover,
+    .ex-sheet-tab-area[data-ex-dragging] .ex-sheet-tab-end:hover,
+    .ex-sheet-tab-area[data-ex-dragging] .ex-sheet-tab-add:hover { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 
 /* The Heading Mark (ADR-0008, 2026-10-13): the core's line of two Device Pixels on the edge of each

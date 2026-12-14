@@ -334,6 +334,45 @@
     gap: 4px;
     flex-shrink: 0;
 }
+/* The Column width form (ADR-0581), the Script Core's own: its field in MudBlazor's dense outline with
+   the label as its caption, as the condition's native select is, and OK and Cancel as text buttons in
+   the primary colour, as the filter panel's actions are. */
+.mud-ex-grid .ex-width-form { padding: 4px; }
+.mud-ex-grid .ex-width-form-label {
+    font-family: var(--mud-typography-caption-family);
+    font-size: var(--mud-typography-caption-size);
+    color: var(--mud-palette-text-secondary);
+}
+.mud-ex-grid .ex-width-form-field {
+    color: var(--mud-palette-text-primary);
+    background-color: var(--mud-palette-surface);
+    border: 1px solid var(--mud-palette-lines-inputs);
+    border-radius: var(--mud-default-borderradius);
+    padding: 6px 8px;
+}
+.mud-ex-grid .ex-width-form-field:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: -1px;
+}
+.mud-ex-grid .ex-width-form-field[aria-invalid="true"] { border-color: var(--mud-palette-error); }
+.mud-ex-grid .ex-width-form-message {
+    font-family: var(--mud-typography-caption-family);
+    font-size: var(--mud-typography-caption-size);
+    color: var(--mud-palette-error);
+}
+.mud-ex-grid .ex-width-form-actions button {
+    font-family: var(--mud-typography-button-family);
+    font-size: var(--mud-typography-button-size);
+    font-weight: var(--mud-typography-button-weight);
+    text-transform: var(--mud-typography-button-text-transform);
+    color: var(--mud-ex-strong);
+    background: none;
+    border: 0;
+    border-radius: var(--mud-default-borderradius);
+    padding: 6px 8px;
+}
+.mud-ex-grid .ex-width-form-actions button:hover { background-color: rgba(var(--mud-palette-primary-rgb), 0.08); }
+
 /* The find panel (ADR-0055): the filter panel's column, with no list to give way; its actions
    share the filter panel's rule above. The outcome line keeps its height when empty, so the
    panel does not jump when a step finds nothing. */
@@ -345,3 +384,30 @@
     min-height: 0;
 }
 .mud-ex-grid-find-outcome { min-height: 1.4em; }
+
+/* Forced colors (ADR-0582): what this stylesheet marks by a shadow or a ground, which the browser
+   discards under forced colours, is restated in system colours, as the core's own block restates
+   its states (ADR-0027/0029). The tokens above need nothing: a forced colour replaces them. */
+@media (forced-colors: active) {
+    /* The width form's field and actions keep a border the browser draws in system colours. */
+    .mud-ex-grid .ex-width-form-field[aria-invalid="true"] { border: 1px dashed LinkText; }
+    .mud-ex-grid .ex-width-form-actions button { border: 1px solid ButtonBorder; }
+    /* The editor's underline, and a Reject's, become a border: the Reject's in the colour the core's
+       message speaks in under forced colours (LinkText), so the two stay told apart. */
+    .mud-ex-grid .ex-editor .mud-ex-editor { border-bottom: 2px solid CanvasText; }
+    .mud-ex-grid .ex-editor .mud-ex-editor.mud-ex-editor-error,
+    .mud-ex-grid .ex-editor .mud-ex-editor[aria-invalid='true'] { border-bottom: 2px solid LinkText; }
+    .mud-ex-grid .ex-formula-bar-text .mud-ex-formula-bar-text-editable:focus,
+    .mud-ex-grid .ex-formula-bar-text .mud-ex-formula-bar-text[data-ex-formula-bar-field]:read-write:focus { border-bottom: 2px solid CanvasText; }
+    .mud-ex-grid .ex-formula-bar-text .mud-ex-formula-bar-text-borrowed,
+    .mud-ex-grid .ex-formula-bar-text.ex-formula-bar-borrowed .mud-ex-formula-bar-text[data-ex-formula-bar-field] { color: GrayText; }
+    /* The completion list's elevation is a shadow: it takes a frame. The chosen candidate, told by
+       the primary colour alone, is outlined. */
+    .mud-ex-grid .ex-completion { outline: 1px solid CanvasText; }
+    .mud-ex-grid .mud-ex-completion-item[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+    .mud-ex-grid .mud-ex-completion-hint { color: CanvasText; border-top-color: CanvasText; }
+    /* A menu's item under the keyboard or the pointer is marked by a ground MudBlazor paints: it is
+       outlined, so the keyboard's place in the menu stays visible (WCAG 2.4.7). */
+    .mud-ex-grid-menu .mud-ex-grid-menu-item:is(:hover, :focus, :focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
+    .mud-ex-grid-filter-native-select:focus-visible { outline-color: Highlight; }
+}

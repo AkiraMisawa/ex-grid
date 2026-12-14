@@ -91,6 +91,7 @@ export { applyQuery } from './query/query-engine';
 export { answeredSummary, declinedSummary, GridSummaryCells, summaryOf, type GridSummaryRequest, type GridSummaryResult } from './summary/grid-summary';
 export type { SelectionSummary, SelectionSummaryStatus, SummaryFigureShown } from './dom/selection-summary';
 export { summaryLabelIds } from './chrome/summary-words';
+export { columnWidthLabelIds } from './chrome/column-width-words';
 export { errorCountLabelIds } from './chrome/error-count-words';
 export type { MarkRefusalReason, RowMarkHeaderState, RowMarks } from './rows/row-marks';
 export type { RowRange } from './viewport/row-range';

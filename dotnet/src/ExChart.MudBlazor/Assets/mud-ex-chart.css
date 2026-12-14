@@ -57,3 +57,11 @@
 .mud-ex-chart-dock-content { flex: 1 1 auto; min-width: 0; overflow-x: auto; }
 .mud-ex-chart-dock-panel { flex: 1 1 auto; min-width: 0; padding: 4px 8px 8px; }
 .mud-ex-chart-dock-tabs .mud-ex-chart-dock-no-add { display: none; }
+
+/* Forced colors (ADR-0582): a menu's item under the keyboard or the pointer is marked by a ground
+   MudBlazor paints, which forced colours discard: it is outlined. ExChart's own block restates the rest. */
+@media (forced-colors: active) {
+    .mud-ex-chart-menu .mud-button-root:is(:hover, :focus, :focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
+    .mud-ex-chart-native-label { color: CanvasText; }
+    .mud-ex-chart-native-field:focus-visible { outline-color: Highlight; }
+}

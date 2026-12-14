@@ -263,3 +263,40 @@
 .ex-chart-diverge-6 { fill: var(--_ex-chart-diverge-6); }
 .ex-chart-diverge-7 { fill: var(--_ex-chart-diverge-7); }
 .ex-chart-diverge-8 { fill: var(--_ex-chart-diverge-8); }
+
+/* Forced colors (ADR-0582): the chart's frame — its text, axes, ticks, plot frame, buttons, tooltip,
+   menu, notes and table — is restated in the system colours at full strength, because the
+   translucent mixes above would dim the user's own contrast, and a background or a shadow that
+   marks a state is discarded by the browser. A series keeps its colour slot, line style and marker
+   (ADR-0256): they are the data's keys, the legend reads them, and one system colour for every
+   series would make two series one. View as table states every value in the system's colours. */
+@media (forced-colors: active) {
+    .ex-chart {
+        --_ex-chart-text: CanvasText;
+        --_ex-chart-muted: CanvasText;
+        --_ex-chart-background: Canvas;
+        --_ex-chart-grid: color-mix(in srgb, CanvasText 30%, Canvas);
+        --_ex-chart-axis: CanvasText;
+        --_ex-chart-guide: CanvasText;
+        --_ex-chart-band: Highlight;
+        --_ex-chart-error: LinkText;
+        --_ex-chart-surface-wall: Canvas;
+        --_ex-chart-surface-mesh: CanvasText;
+    }
+    /* A tooltip's and a key's swatches are the series' own keys, as the legend's are: forced colours
+       would turn every one the text's colour, and a value would no longer say whose it is. */
+    .ex-chart-swatch { forced-color-adjust: none; }
+    /* A band of the range being chosen is the system's highlight, seen through. */
+    .ex-chart-band { fill-opacity: 0.35; }
+    /* A legend entry the user hid stays legible: struck through, not only faded. */
+    .ex-chart-hidden .ex-chart-legend-name { text-decoration: line-through; }
+    /* A pressed toolbar button and the menu's chosen item keep their mark: their grounds are
+       discarded, so each is outlined in the system's highlight. */
+    .ex-chart-button { border-color: ButtonBorder; }
+    .ex-chart-button:disabled { color: GrayText; border-color: GrayText; opacity: 1; }
+    .ex-chart-button[aria-expanded="true"] { outline: 2px solid Highlight; outline-offset: 1px; }
+    .ex-chart-menu-item:hover:not(:disabled),
+    .ex-chart-menu-item:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+    .ex-chart-menu-item:disabled { color: GrayText; opacity: 1; }
+    .ex-chart-legend-entry:focus-visible .ex-chart-legend-hit { stroke: Highlight; stroke-width: 2; }
+}

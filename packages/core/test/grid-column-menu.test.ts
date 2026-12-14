@@ -57,6 +57,7 @@ describe('opening the column menu', () => {
         expect(shown(root)).toEqual([
             '[S]ort ascending', 'S[o]rt descending', '[C]lear filter (disabled)', 'Hide this column (disabled)',
             'Pin up to this column (disabled)', 'Unpin all columns (disabled)', 'Size to fit (disabled)',
+            'Move left (disabled)', 'Move right (disabled)', 'Column width… (disabled)',
         ]);
         expect(active()).toBe(item(root, 'Sort ascending'));
         // Below the header band, at the column's left edge (ADR-0040).
@@ -136,7 +137,9 @@ describe('the column menu\'s commands', () => {
         await painted();
         pressButton(root, 0);
         // Pinned up to Book already: pinning there again is no command.
-        expect(shown(root).slice(3)).toEqual(['Hide this column', 'Pin up to this column (disabled)', 'Unpin all columns', 'Size to fit']);
+        expect(shown(root).slice(3)).toEqual(['Hide this column', 'Pin up to this column (disabled)', 'Unpin all columns', 'Size to fit',
+            // No order is heard, so neither move is a command; the width is (ADR-0581).
+            'Move left (disabled)', 'Move right (disabled)', 'Column width…']);
         item(root, 'Hide this column').click();
         pressButton(root, 1);
         item(root, 'Pin up to this column').click();
@@ -217,5 +220,131 @@ describe('the column menu\'s commands', () => {
         view.update({ ...base, viewportHeight: 40 });
         await painted();
         expect([menu(root), active()]).toEqual([null, root]);
+    });
+});
+
+// ADR-0581: Move left, Move right and Column width… are the header's drags without a drag (WCAG 2.1.1, 2.5.7).
+const widthForm = (root: HTMLElement): HTMLFormElement | null => root.querySelector<HTMLFormElement>('.ex-popover form.ex-width-form');
+function widthField(root: HTMLElement): HTMLInputElement {
+    const field = root.querySelector<HTMLInputElement>('.ex-popover form.ex-width-form input.ex-width-form-field');
+    if (field === null) throw new Error('No width field stands.');
+    return field;
+}
+function typeWidth(root: HTMLElement, typed: string): void {
+    const field = widthField(root);
+    field.value = typed;
+    field.form?.requestSubmit();
+}
+
+describe('moving and sizing a column without a drag', () => {
+    it('ADR-0581: Move left and Move right report the order a drag one place over would, and only where it can go', async () => {
+        const orders: (readonly string[])[] = [];
+        const { root } = mount<Trade>({ ...base, onColumnOrderChanged: order => { orders.push(order); } });
+        await painted();
+        pressButton(root, 0);
+        expect(shown(root).slice(7, 9)).toEqual(['Move left (disabled)', 'Move right']);
+        item(root, 'Move right').click();
+        pressButton(root, 1);
+        expect(shown(root).slice(7, 9)).toEqual(['Move left', 'Move right (disabled)']);
+        item(root, 'Move left').click();
+        expect(orders).toEqual([['Notional', 'Book'], ['Notional', 'Book']]);
+        expect([menu(root), active()]).toEqual([null, root]);
+    });
+
+    it('ADR-0581: after a move the Focus comes back on the moved column, on its row, once the order is pushed; a Focus placed meanwhile wins', async () => {
+        const orders: (readonly string[])[] = [];
+        const options: GridOptions<Trade> = { ...base, onColumnOrderChanged: order => { orders.push(order); } };
+        const { root, view } = mount<Trade>(options);
+        await painted();
+        key(root, 'ArrowDown');
+        key(root, 'ArrowDown');
+        key(root, 'ArrowDown', { altKey: true });
+        item(root, 'Move right').click();
+        view.update({ ...options, columns: columns.toReversed() });
+        await painted();
+        expect(root.getAttribute('aria-activedescendant')).toMatch(/r1c1$/u);
+        // A second move starts where the user is: the Alt+↓ is the moved column's.
+        key(root, 'ArrowDown', { altKey: true });
+        expect(menu(root)?.getAttribute('aria-label')).toBe('Book');
+        item(root, 'Move left').click();
+        key(root, 'ArrowUp');
+        view.update({ ...options, columns });
+        await painted();
+        // The arrow placed the Focus after the move and before the push: the move remembers nothing then, and the
+        // push drops the Selection as every reorder does (ADR-0011).
+        expect(root.hasAttribute('aria-activedescendant')).toBe(false);
+        expect(orders).toEqual([['Notional', 'Book'], ['Book', 'Notional']]);
+    });
+
+    it('ADR-0581, ADR-0032: a move never takes a column into or out of its Header Group', async () => {
+        const orders: (readonly string[])[] = [];
+        const three: readonly GridColumn<Trade>[] = [
+            ...columns, { name: 'Quantity', type: 'number', value: trade => trade.notional / 10, width: 100 },
+        ];
+        const { root } = mount<Trade>({
+            ...base, columns: three, headerGroups: [{ label: 'Money', columns: ['Notional', 'Quantity'] }],
+            onColumnOrderChanged: order => { orders.push(order); },
+        });
+        await painted();
+        pressButton(root, 1);
+        expect(shown(root).slice(7, 9)).toEqual(['Move left (disabled)', 'Move right']);
+        item(root, 'Move right').click();
+        // Book, outside the group, passes the whole group in one move.
+        pressButton(root, 0);
+        item(root, 'Move right').click();
+        expect(orders).toEqual([['Book', 'Quantity', 'Notional'], ['Notional', 'Quantity', 'Book']]);
+    });
+
+    it('ADR-0581: Column width… opens a form holding the declared width, selected, and a whole number in bounds is reported as a drag\'s width', async () => {
+        const widths: string[] = [];
+        const { root } = mount<Trade>({ ...base, onColumnWidthChanged: change => { widths.push(`${change.column} ${change.widthPx}`); } });
+        await painted();
+        pressButton(root, 0);
+        item(root, 'Column width…').click();
+        expect(widthForm(root)?.closest('[role=dialog]')?.getAttribute('aria-label')).toBe('Column width, Book');
+        expect([active(), widthField(root).value, widthField(root).min, widthField(root).max]).toEqual([widthField(root), '120', '40', '4096']);
+        expect(root.querySelector(`label[for="${widthField(root).id}"]`)?.textContent).toBe('Width in pixels');
+        typeWidth(root, '180');
+        await painted();
+        expect([widths, widthForm(root), active()]).toEqual([['Book 180'], null, root]);
+    });
+
+    it('ADR-0581, spine 1: a width that is not a whole number in bounds is refused where it was typed, said, and nothing is reported', async () => {
+        const widths: string[] = [];
+        const { root } = mount<Trade>({ ...base, onColumnWidthChanged: change => { widths.push(`${change.column} ${change.widthPx}`); } });
+        await painted();
+        pressButton(root, 1);
+        item(root, 'Column width…').click();
+        for (const typed of ['39', '4097', '150.5', 'wide', '']) {
+            typeWidth(root, typed);
+            const field = widthField(root);
+            const message = q(root, '.ex-popover .ex-width-form-message');
+            expect([field.getAttribute('aria-invalid'), field.getAttribute('aria-describedby'), message.hidden, message.textContent])
+                .toEqual(['true', message.id, false, 'Enter a whole number from 40 to 4096.']);
+            expect(active()).toBe(field);
+        }
+        expect(q(root, '.ex-announce').textContent).toBe('Enter a whole number from 40 to 4096.');
+        // Escape closes it as every popover closes: nothing reported, the keyboard back on the grid.
+        key(widthField(root), 'Escape');
+        await painted();
+        expect([widths, widthForm(root), active()]).toEqual([[], null, root]);
+    });
+
+    it('ADR-0581, FN-12c: a typed width lands on every whole column the Selection covers, as a grip\'s drag does; Cancel lands nothing', async () => {
+        const widths: string[] = [];
+        const { root } = mount<Trade>({ ...base, onColumnWidthChanged: change => { widths.push(`${change.column} ${change.widthPx}`); } });
+        await painted();
+        key(root, ' ', { ctrlKey: true });
+        key(root, 'ArrowRight', { shiftKey: true });
+        await painted();
+        key(root, 'ArrowDown', { altKey: true });
+        item(root, 'Column width…').click();
+        q(root, '.ex-popover .ex-width-form-cancel').click();
+        await painted();
+        expect([widths, widthForm(root), active()]).toEqual([[], null, root]);
+        key(root, 'ArrowDown', { altKey: true });
+        item(root, 'Column width…').click();
+        typeWidth(root, '90');
+        expect(widths).toEqual(['Book 90', 'Notional 90']);
     });
 });

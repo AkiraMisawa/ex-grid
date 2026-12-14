@@ -276,3 +276,37 @@ button.mud-ex-sheet-swatch { padding: 0; }
 /* A Sheet's find panel (ADR-0332 §5): Within's label and its two choices on one line. */
 .mud-ex-sheet-find-within { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .mud-ex-sheet-find-within-choices { display: flex; gap: 4px; }
+
+/* Forced colors (ADR-0582): what this stylesheet marks by a ground or a shadow is restated in system
+   colours, and a colour that is the choice itself keeps its own colour. */
+@media (forced-colors: active) {
+    /* A swatch is the colour it offers: forced colours would paint every one the system ground, and
+       the picker would offer nothing. Its frame is the system's, so it stands on any ground. */
+    .mud-ex-sheet-swatch { forced-color-adjust: none; border: 1px solid CanvasText; }
+    .mud-ex-sheet-swatch:checked,
+    .mud-ex-sheet-swatch-selected,
+    .mud-ex-sheet-swatch:focus-visible,
+    .mud-ex-sheet-script-toolbar-list .mud-ex-sheet-swatch:focus { outline-color: Highlight; }
+    .mud-ex-sheet-toolbar-active,
+    .ex-sheet-toolbar-slot.ex-sheet-toolbar-active:has(.mud-ex-sheet-script-toolbar-item) { outline-color: Highlight; }
+    /* A list's choice and a tab's command under the keyboard or the pointer: outlined, as their
+       ground is discarded (WCAG 2.4.7). */
+    .mud-ex-sheet-script-choice:is(:hover, :focus),
+    .mud-ex-sheet-tab-command:hover,
+    .mud-ex-sheet-tab-command-active { outline: 2px solid Highlight; outline-offset: -2px; }
+    .mud-ex-sheet-tab-command-disabled:hover { outline: none; }
+    .mud-ex-sheet-script-choice-disabled,
+    .mud-ex-sheet-tab-command-disabled,
+    .mud-ex-sheet-choice-reason { color: GrayText; }
+    .mud-ex-sheet-script-swatch-disabled { opacity: 1; outline: 1px dashed GrayText; }
+    /* Format Cells: the selected tab, a pressed edge and a mixed one. */
+    .mud-ex-sheet-script-format-tab { color: CanvasText; }
+    .mud-ex-sheet-script-format-tab[aria-selected="true"] { color: Highlight; border-bottom-color: Highlight; }
+    .mud-ex-sheet-script-edge[aria-pressed="true"] { forced-color-adjust: none; background-color: Highlight; color: HighlightText; border-color: Highlight; }
+    .mud-ex-sheet-script-edge[aria-pressed="mixed"] { border-style: dashed; border-color: Highlight; color: CanvasText; }
+    .mud-ex-sheet-script-input[aria-invalid="true"] { border-color: LinkText; border-style: dashed; }
+    .mud-ex-sheet-script-input:focus,
+    .mud-ex-sheet-script-select:focus,
+    .mud-ex-sheet-script-format-tab:focus-visible { outline-color: Highlight; }
+    .ex-sheet-tab[aria-selected="true"] { border-bottom-color: Highlight; }
+}

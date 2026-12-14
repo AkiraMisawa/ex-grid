@@ -1,1 +1,19 @@
 #nullable enable
+const ExGrid.Chrome.ColumnWidthLabelIds.Apply = "column-width-apply" -> string!
+const ExGrid.Chrome.ColumnWidthLabelIds.Cancel = "column-width-cancel" -> string!
+const ExGrid.Chrome.ColumnWidthLabelIds.ColumnPlaceholder = "{column}" -> string!
+const ExGrid.Chrome.ColumnWidthLabelIds.Field = "column-width-field" -> string!
+const ExGrid.Chrome.ColumnWidthLabelIds.MaxPlaceholder = "{max}" -> string!
+const ExGrid.Chrome.ColumnWidthLabelIds.MinPlaceholder = "{min}" -> string!
+const ExGrid.Chrome.ColumnWidthLabelIds.OutOfRange = "column-width-out-of-range" -> string!
+const ExGrid.Chrome.ColumnWidthLabelIds.Title = "column-width-title" -> string!
+const ExGrid.Chrome.GridCommandIds.ColumnWidth = "column-width" -> string!
+const ExGrid.Chrome.GridCommandIds.MoveLeft = "move-left" -> string!
+const ExGrid.Chrome.GridCommandIds.MoveRight = "move-right" -> string!
+const ExGrid.Chrome.GridLabelIds.CellEditor = "cell-editor" -> string!
+const ExGrid.Chrome.GridLabelIds.ColumnPlaceholder = "{column}" -> string!
+const ExGrid.Chrome.GridLabelIds.EditorModeEdit = "editor-mode-edit" -> string!
+const ExGrid.Chrome.GridLabelIds.EditorModeEnter = "editor-mode-enter" -> string!
+const ExGrid.Chrome.GridLabelIds.EditorModePoint = "editor-mode-point" -> string!
+const ExGrid.Chrome.GridLabelIds.RowPlaceholder = "{row}" -> string!
+ExGrid.Chrome.ColumnWidthLabelIds

@@ -237,6 +237,15 @@ export type ColumnViewStateWidth = {
 };
 
 // @public
+export const columnWidthLabelIds: Readonly<{
+    readonly title: 'column-width-title';
+    readonly field: 'column-width-field';
+    readonly apply: 'column-width-apply';
+    readonly cancel: 'column-width-cancel';
+    readonly outOfRange: 'column-width-out-of-range';
+}>;
+
+// @public
 export type CommitRefusalReason =
 /** A Row Key is in force and no row in the Window answers the key of the row the editor was opened on. A
 * commit made once the row is back in the Window lands. */
@@ -900,6 +909,9 @@ export const gridCommandIds: Readonly<{
     readonly pin: 'pin';
     readonly unpin: 'unpin';
     readonly sizeToFit: 'size-to-fit';
+    readonly moveLeft: 'move-left';
+    readonly moveRight: 'move-right';
+    readonly columnWidth: 'column-width';
     readonly copy: 'copy';
     readonly copyWithHeaders: 'copy-with-headers';
 }>;
@@ -1228,6 +1240,10 @@ export const gridLabelIds: Readonly<{
     readonly columnFiltered: 'column-filtered';
     readonly headerGroupExpand: 'header-group-expand';
     readonly headerGroupCollapse: 'header-group-collapse';
+    readonly cellEditor: 'cell-editor';
+    readonly editorModeEnter: 'editor-mode-enter';
+    readonly editorModeEdit: 'editor-mode-edit';
+    readonly editorModePoint: 'editor-mode-point';
 }>;
 
 // @public

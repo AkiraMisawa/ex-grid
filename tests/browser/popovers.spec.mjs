@@ -538,6 +538,52 @@ for (const chrome of CHROMES) {
             await expect(grid(page).locator('.ex-popover [role=menu]')).toBeVisible();
         });
 
+        test(`the column menu moves and sizes a column with keys alone: Move right, Move left, and a width typed in Column width… (KB-50, A11Y-24, ADR-0581) ${chromeHost(chrome)}`, async ({ page }) => {
+            const names = async () => ((await page.locator('#order-status').textContent()) ?? '').replace(/^Order: /u, '').split(',');
+            const before = await names();
+            const first = before[0];
+            // To the item named `label` by the arrows, as a user walks the menu.
+            const walkTo = async label => {
+                await expect(grid(page).locator('.ex-popover [role=menu]')).toBeVisible();
+                const items = await enabledMenuItems(page);
+                expect(items, `${label} is an enabled item`).toContain(label);
+                for (let step = 0; step < items.indexOf(label); step += 1) await page.keyboard.press('ArrowDown');
+                await expect.poll(() => activeText(page)).toBe(label);
+            };
+
+            await clickCell(page, 1, 0);
+            await page.keyboard.press('Alt+ArrowDown');
+            await walkTo('Move right');
+            await page.keyboard.press('Enter');
+            await expect(grid(page).locator('.ex-popover')).toHaveCount(0);
+            await expect.poll(async () => (await names()).indexOf(first)).toBeGreaterThan(0);
+            await expectKeyboardOn(grid(page));
+            // The Focus came back on the moved column: Alt+↓ opens its menu, and Move left brings back the order it left.
+            await page.keyboard.press('Alt+ArrowDown');
+            await expect(grid(page).locator('.ex-popover [role=menu]')).toHaveAttribute('aria-label', first);
+            await walkTo('Move left');
+            await page.keyboard.press('Enter');
+            await expect.poll(names).toEqual(before);
+
+            await clickCell(page, 1, 0);
+            await page.keyboard.press('Alt+ArrowDown');
+            await walkTo('Column width…');
+            await page.keyboard.press('Enter');
+            const field = grid(page).locator('.ex-popover input.ex-width-form-field');
+            await expect(field).toBeFocused();
+            // The field opens holding the width, selected: what is typed replaces it. 7 is under any MinWidth.
+            await page.keyboard.type('7');
+            await page.keyboard.press('Enter');
+            await expect(grid(page).locator('.ex-popover .ex-width-form-message')).toHaveText(/^Enter a whole number from \d+ to \d+\.$/u);
+            await expect(field).toHaveAttribute('aria-invalid', 'true');
+            await expect(field).toBeFocused();
+            await page.keyboard.type('157');
+            await page.keyboard.press('Enter');
+            await expect(grid(page).locator('.ex-popover')).toHaveCount(0);
+            await expect(page.locator('#width-status')).toHaveText(`Width: ${first}=157`);
+            await expectKeyboardOn(grid(page));
+        });
+
         for (const key of ['Enter', ' ']) {
             test(`in a menu ${key === ' ' ? 'Space' : key} runs the item and closes it (KB-30, ADR-0039) ${chromeHost(chrome)}`, async ({ page }) => {
                 await clickCell(page, 1, 0);

@@ -1187,6 +1187,13 @@
 /* The panel's form exists for Enter's implicit submission (ADR-0039) and has no box of its
    own: its controls stay the popover's flex items. */
 .ex-popover-form { display: contents; }
+/* Column width… (ADR-0581): a field, the refusal under it when a width is refused, then OK and
+   Cancel. The field is the width a few digits take; the message wraps under it. */
+.ex-width-form { display: flex; flex-direction: column; gap: 4px; max-width: 16em; }
+.ex-width-form-field { font: inherit; width: 8em; }
+.ex-width-form-message { margin: 0; color: var(--ex-state-error-color, #b3261e); }
+.ex-width-form-actions { display: flex; gap: 4px; justify-content: flex-end; }
+.ex-popover .ex-width-form-actions button { text-align: center; }
 /* The find panel (ADR-0055): its contents a column like the other popovers'. The outcome line
    keeps its height when empty, so the panel does not jump when a step says "no match". */
 .ex-popover-find-body { display: flex; flex-direction: column; gap: 4px; min-height: 0; }
@@ -1583,6 +1590,9 @@
     /* The chosen action stays tellable from its neighbours, which keep their own
        ButtonBorder (ADR-0037). */
     .ex-action-chosen { outline-color: Highlight; }
+    /* The completion list's chosen candidate is told by a translucent ground, which forced colours
+       discard: it is outlined, as the chosen action is (ADR-0051, ADR-0582). */
+    .ex-completion-selected { outline: 2px solid Highlight; outline-offset: -2px; }
     /* The coloured text's References come out as the rest of the text does, as ADR-0057 says
        of forced colours ("Not done"), and the pointed ground goes, as a ground does. Chrome
        paints a custom highlight in the system's Highlight and HighlightText under forced

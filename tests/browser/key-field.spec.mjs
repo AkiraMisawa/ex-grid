@@ -151,6 +151,25 @@ async function accessibleFocus(page) {
     }
 }
 
+/**
+ * What Chromium's accessibility tree says of the element holding DOM focus as a field (A11Y-22): its
+ * role, its accessible name and its accessible description, over the DevTools protocol.
+ */
+async function accessibleField(page) {
+    const client = await page.context().newCDPSession(page);
+    try {
+        await client.send('DOM.enable');
+        await client.send('Accessibility.enable');
+        const { result } = await client.send('Runtime.evaluate', { expression: 'document.activeElement' });
+        const { node: dom } = await client.send('DOM.describeNode', { objectId: result.objectId });
+        const { nodes } = await client.send('Accessibility.getPartialAXTree', { backendNodeId: dom.backendNodeId, fetchRelatives: false });
+        const node = nodes.find((n) => n.backendDOMNodeId === dom.backendNodeId) ?? nodes[0];
+        return { role: node.role?.value ?? null, name: node.name?.value ?? null, description: node.description?.value ?? null };
+    } finally {
+        await client.detach();
+    }
+}
+
 for (const chrome of ['builtin', 'mud']) {
     test.describe(`/sheet under the ${chrome} Chrome`, () => {
         test.beforeEach(async ({ page }) => {
@@ -655,6 +674,23 @@ for (const chrome of ['builtin', 'mud']) {
             const ax = await accessibleFocus(page);
 
             expect(ax).toEqual({ role: 'textbox', focused: true, descendantRole: 'gridcell', descendantIsNamed: true });
+        });
+
+        test(`A11Y-22 / A11Y-23 / ADR-0580: over the DevTools protocol, the Cell Editor is a textbox named by its column and row and described by its mode, and F2 says the mode it switched to ${chromeHost(chrome)}`, async ({ page }) => {
+            const grid = sheet(page);
+            await pressAt(grid, 'D10');
+            await expect(keyField(grid)).toBeFocused();
+            await page.keyboard.type('7');
+            await expect(editor(grid)).toBeFocused();
+            expect(await accessibleField(page)).toEqual({ role: 'textbox', name: 'D, row 10', description: 'Enter mode' });
+
+            await page.keyboard.press('F2');
+            await expect(grid.locator(':scope > .ex-announce')).toHaveText('Edit mode');
+            expect(await accessibleField(page)).toEqual({ role: 'textbox', name: 'D, row 10', description: 'Edit mode' });
+
+            await page.keyboard.press('Escape');
+            await expect(editor(grid)).toHaveCount(0);
+            await expect(grid.locator(':scope > .ex-announce')).toHaveText('');
         });
     });
 }

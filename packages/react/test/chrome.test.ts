@@ -211,7 +211,7 @@ describe('ExGrid\'s chrome', () => {
         const root = container.firstElementChild;
         if (root === null) throw new Error('The grid drew no root.');
         await openColumnMenu(root);
-        expect([root.querySelector('.plain-item'), root.querySelectorAll('.ex-popover button[role=menuitem]').length]).toEqual([null, 7]);
+        expect([root.querySelector('.plain-item'), root.querySelectorAll('.ex-popover button[role=menuitem]').length]).toEqual([null, 10]);
     });
 
     it('ADR-0390: a key or a click in a popup an item opened through a portal is the popup\'s, not the item\'s', async () => {

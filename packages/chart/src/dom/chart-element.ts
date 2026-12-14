@@ -1101,8 +1101,26 @@ export class ChartElement {
             this.#toggle(legendKey(entry));
             return;
         }
-        if (target.closest('.ex-chart-menu') !== null && event.key === 'Escape') {
+        const menu = target.closest('.ex-chart-menu');
+        if (menu !== null && event.key === 'Escape') {
             this.#closeMenu();
+            return;
+        }
+        // The built-in menu's items are walked by the arrows, Home and End, as a menu's are (WAI-ARIA APG's menu
+        // pattern): a disabled item is passed over. A Chrome's contents walk their own.
+        if (menu !== null && this.#menuSlot === null && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+            const items: Element[] = [...menu.querySelectorAll<HTMLButtonElement>('.ex-chart-menu-item:not(:disabled)')];
+            if (items.length === 0) {
+                return;
+            }
+            event.preventDefault();
+            const at = items.indexOf(target);
+            const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1
+                : event.key === 'ArrowDown' ? (at + 1) % items.length : at <= 0 ? items.length - 1 : at - 1;
+            const chosen = items[next];
+            if (chosen instanceof HTMLElement) {
+                chosen.focus();
+            }
         }
     }
 

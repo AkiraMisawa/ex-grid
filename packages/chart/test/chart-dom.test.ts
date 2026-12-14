@@ -136,6 +136,18 @@ function filtersOf(context: ChartToolbarSlotContext): ChartFiltersSlotContext {
     return context.filters;
 }
 
+/** A key pressed where the keyboard is, which the chart takes; the command of the item the keyboard reaches. */
+function walk(key: string): string | null {
+    const holder = document.activeElement;
+    if (holder === null) throw new Error('Nothing holds the keyboard.');
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+    holder.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    const reached = document.activeElement;
+    if (reached === null) throw new Error('Nothing holds the keyboard.');
+    return reached.getAttribute('data-ex-command');
+}
+
 describe('createChart', () => {
     it('ADR-0370: the root, the toolbar, the stage and the drawing are the Razor component\'s DOM contract', () => {
         const { root } = mount({ definition: definition(), title: 'Exposure profile' });
@@ -534,6 +546,19 @@ describe('createChart', () => {
         expect(document.activeElement).toBe(open);
         open.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         expect(root.querySelector('.ex-chart-menu')).toBeNull();
+    });
+
+    it('ADR-0582: the built-in menu\'s items are walked by the arrows, Home and End, passing over a disabled one', () => {
+        const { root } = mount({ definition: definition() });
+        hit(root).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 120, clientY: 80, cancelable: true }));
+        expect(document.activeElement).toBe(q(root, '.ex-chart-menu', HTMLElement));
+        // Reset range is disabled while no range is narrowed, so the walk starts at View as table.
+        expect(walk('ArrowDown')).toBe('exchart.table');
+        expect(walk('ArrowDown')).toBe('exchart.download.csv');
+        expect(walk('End')).toBe('exchart.download.png');
+        expect(walk('ArrowDown')).toBe('exchart.table');
+        expect(walk('ArrowUp')).toBe('exchart.download.png');
+        expect(walk('Home')).toBe('exchart.table');
     });
 
     it('ADR-0281, ADR-0390: a toolbar slot is handed the commands in order, mounted again only when they change, and runs through the chart', () => {
