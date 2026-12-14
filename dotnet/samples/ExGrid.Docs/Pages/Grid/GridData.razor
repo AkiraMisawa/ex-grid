@@ -241,6 +241,40 @@
         </p>
     </DocsSection>
 
+    <DocsSection Title="Pinned rows and a totals line">
+        <p>
+            <code>PinnedRowCount</code> holds the result's first <em>n</em> rows under the header, and
+            <code>PinnedTrailingRowCount</code> its last <em>m</em> at the bottom edge, while the rest scroll between
+            them, as <code>PinnedColumnCount</code> holds columns. They are rows of the result, not rows beside it: a
+            press, a drag, a copy, an edit and the keys reach them as any other row, and a Sort or a Filter changes
+            which rows they are. <kbd>Ctrl</kbd>+<kbd>Home</kbd> and <kbd>Ctrl</kbd>+<kbd>End</kbd> take the scrolling
+            rows to their start and end, and <kbd>Page Down</kbd> turns by the rows that scroll. Where the Viewport
+            is too short to leave a row of room between the two bands, nothing is held and every row scrolls, until
+            there is room again.
+        </p>
+        <p>
+            The grid holds no rows, so it asks the source for these: the source must say it can (an
+            <code>IPinnedRowsSource&lt;TRow&gt;</code>, which <code>GridSource.From</code> and
+            <code>GridSource.Fetch</code> are), and the grid refuses, naming the count, a source that cannot, a count
+            below zero, and a grid under a pager, whose pages have no single first or last row yet. A fetching source asks
+            your server once for the first and last rows of each result, beside the Window.
+        </p>
+        <p>
+            A totals line is a row the result ends with. Give <code>GridSource.From</code> a second argument,
+            <code>trailingRows</code>, and the source puts what it answers after whatever the Filter and the Sort
+            leave, asking again whenever that changes, so the line always adds up what is shown. Those rows are
+            neither sorted nor filtered nor found, and they are yours to draw as totals with <code>RowKind</code>.
+            In ExGrid for React the options are <code>pinnedRowCount</code> and <code>pinnedTrailingRowCount</code>,
+            and the source is <code>GridSource.from(rows, { trailingRows })</code>.
+        </p>
+        <DocsExample Title="A totals line held at the bottom, and the first rows under the header" Builtin="typeof(PinnedTotals)"
+                     Mud="typeof(PinnedTotalsMud)" Files="@(["Examples/Grid/DeskTotal.cs"])">
+            Scroll: the totals line stays at the bottom edge and the first row under the header. Filter Desk from its
+            ▾ menu, or sort by P&amp;L: the totals line adds up what is left, and the row held at the top is the
+            result's new first row. Hold none, or three.
+        </DocsExample>
+    </DocsSection>
+
     <DocsSection Title="API">
         <ApiTable Type="typeof(GridSource)" />
         <ApiTable Type="typeof(FetchingGridSource<>)" />

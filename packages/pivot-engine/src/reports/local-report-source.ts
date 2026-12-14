@@ -5,10 +5,9 @@
 // Highlight (ADR-0068). It runs where the Script Core's engine runs: on the page's thread or in a Worker
 // (ADR-0370 section 4). The C# engine's LocalPivotReportSource.
 
-import { decimalText, type SnapshotDecimal } from '@ex-grid/data';
 import {
-    addDoubleToExtremes, addDoubleToSum, addExactToExtremes, addExactToSum, finishExtremes, finishSum, noExtremes, noSum,
-} from '../aggregates/parts';
+    addDoubleToExtremes, addDoubleToSum, addExactToExtremes, addExactToSum, decimalText, finishExtremes, finishSum, noExtremes, noSum, type SnapshotDecimal,
+} from '@ex-grid/data';
 import { decimalEquals } from '../aggregates/exact-decimal';
 import { PivotComputationSession, type PivotComputationResult } from '../computation/session';
 import { cubeParts, type PivotCube } from '../cube/cube';

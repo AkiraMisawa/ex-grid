@@ -548,6 +548,107 @@ describe('an onPaste answered later', () => {
     });
 });
 
+describe('a handler that answers a cancel (ED-34)', () => {
+    // Notional with no verdict: the commit is pending only while onEdit's promise is out.
+    const plain: readonly GridColumn<Trade>[] = [
+        { name: 'Book', type: 'text', value: trade => trade.book, width: 120, editable: true },
+        { name: 'Notional', type: 'number', value: trade => trade.notional, width: 100, editable: true },
+    ];
+
+    /** An edit committed with Enter whose onEdit answers a cancel, and the Escape typed while it is out. */
+    async function escaped(answersCancel: boolean): Promise<{
+        readonly root: HTMLElement; readonly heard: Heard; readonly intent: GridEditIntent<Trade>;
+        readonly settle: (taken: boolean) => void;
+    }> {
+        const out: { intent?: GridEditIntent<Trade>; settle?: (taken: boolean) => void } = {};
+        const { root, heard } = grid({
+            columns: plain,
+            onEdit: intent => {
+                if (answersCancel) intent.answersCancel();
+                return new Promise<void>((resolve, reject) => {
+                    out.intent = intent;
+                    // As a handler whose write is made elsewhere answers: written, or kept from being written.
+                    out.settle = taken => {
+                        if (taken) resolve();
+                        // oxlint-disable-next-line typescript/prefer-promise-reject-errors -- the signal's own reason, by which the grid knows the cancel came in time
+                        else reject(intent.signal.reason);
+                    };
+                });
+            },
+        });
+        await painted();
+        press(root, notional, rowY(0));
+        keys('1500');
+        key('Enter');
+        await painted();
+        expect(key('Escape').defaultPrevented).toBe(true);
+        await settled();
+        return { root, heard, intent: defined(out.intent, 'the intent'), settle: defined(out.settle, 'the answer') };
+    }
+
+    it('ED-34 / ADR-0380: the Escape aborts the signal and the commit stays pending, holding the keys after it, until the handler says', async () => {
+        const { root, intent, settle } = await escaped(true);
+        expect(intent.signal.aborted).toBe(true);
+        expect([root.hasAttribute('data-ex-pending-commit'), defined(editor(root), 'the editor').readOnly, q(root, '.ex-announce').textContent])
+            .toEqual([true, true, '']);
+        keys('7');
+        settle(false);
+        await settled();
+        // Cancelled in time: said as a cancel, the editor the user's with the text, and the key held after it typed in.
+        expect([root.hasAttribute('data-ex-pending-commit'), defined(editor(root), 'the editor').value, q(root, '.ex-announce').textContent])
+            .toEqual([false, '15007', 'Nothing was changed: the edit was cancelled while it was being checked.']);
+    });
+
+    it('ED-34 / ADR-0380: a handler that wrote before the cancel reached it ends the edit as made, says so, and the Enter moves nothing', async () => {
+        const { root, heard, settle } = await escaped(true);
+        settle(true);
+        await settled();
+        expect([root.hasAttribute('data-ex-pending-commit'), editor(root), q(root, '.ex-announce').textContent])
+            .toEqual([false, undefined, 'The edit had already been made, so it was not cancelled.']);
+        expect(heard.refusals).toEqual([]);
+        expect(focusOf(heard)).toEqual({ row: 0, column: 1 });
+    });
+
+    it('ED-34 / ADR-0380: a handler that refused before the cancel reached it may still refuse, and its sentence is what is said', async () => {
+        const { root, intent, settle } = await escaped(true);
+        intent.refuse('Trade is locked.');
+        settle(true);
+        await settled();
+        expect([defined(editor(root), 'the editor').value, q(root, '.ex-announce').textContent]).toEqual(['1500', 'Trade is locked.']);
+    });
+
+    it('ED-34 / ADR-0380: without it, the Escape cancels at once, as before, and what the handler does after is not taken', async () => {
+        const { root, heard, intent, settle } = await escaped(false);
+        expect([root.hasAttribute('data-ex-pending-commit'), q(root, '.ex-announce').textContent])
+            .toEqual([false, 'Nothing was changed: the edit was cancelled while it was being checked.']);
+        expect(() => { intent.answersCancel(); }).toThrow(/already answered/);
+        settle(true);
+        await settled();
+        expect([defined(editor(root), 'the editor').value, heard.refusals.length]).toEqual(['1500', 1]);
+    });
+
+    it('ED-34 / ADR-0380: a paste whose handler wrote before the cancel reached it is said as made', async () => {
+        const pastes: { readonly intent: GridPasteIntent; readonly give: () => void }[] = [];
+        const { root, heard } = grid({
+            onPaste: intent => {
+                intent.answersCancel();
+                return new Promise<void>(resolve => { pastes.push({ intent, give: resolve }); });
+            },
+        });
+        await painted();
+        press(root, notional, rowY(0));
+        paste(holder(), '7');
+        key('Escape');
+        await settled();
+        const out = defined(pastes[0], 'the paste heard');
+        expect([out.intent.signal.aborted, root.hasAttribute('data-ex-pending-commit')]).toEqual([true, true]);
+        out.give();
+        await settled();
+        expect([root.hasAttribute('data-ex-pending-commit'), q(root, '.ex-announce').textContent, heard.refusals])
+            .toEqual([false, 'The paste had already been made, so it was not cancelled.', []]);
+    });
+});
+
 describe('a held key done again on a control', () => {
     it('ADR-0055 / ED-22: a Shift+Enter held for a field submits its form, which reads the Shift, as the browser\'s Enter does', () => {
         const form = document.createElement('form');

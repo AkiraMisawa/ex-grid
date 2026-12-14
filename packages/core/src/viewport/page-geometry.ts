@@ -33,6 +33,10 @@ export class PageGeometry extends ViewportGeometry {
         return super.paintedTopPxOf(this.#local(rowIndex), scrollTopPx);
     }
 
+    override scrolledTopPxOf(rowIndex: number, scrollTopPx: number): number {
+        return super.scrolledTopPxOf(this.#local(rowIndex), scrollTopPx);
+    }
+
     override viewportTopPxOf(rowIndex: number, scrollTopPx: number): number {
         return super.viewportTopPxOf(this.#local(rowIndex), scrollTopPx);
     }

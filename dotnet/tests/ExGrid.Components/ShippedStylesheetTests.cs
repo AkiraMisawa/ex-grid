@@ -255,7 +255,7 @@ public class ShippedStylesheetTests
 
         Assert.Matches(new Regex(@"\.ex-pointed-at > \.ex-scroller > \.ex-spacer > :is\(\.ex-viewport, \.ex-header\) \{\s*cursor: cell;\s*\}"), css);
         var through = Regex.Match(css,
-            @"\.ex-pointed-at > \.ex-scroller > \.ex-spacer > :is\(\.ex-viewport, \.ex-header\) :is\((?<controls>[^)]*)\) \{\s*pointer-events: none;\s*\}");
+            @"\.ex-pointed-at > \.ex-scroller > \.ex-spacer > :is\(\.ex-viewport, \.ex-header, \.ex-pinned-rows\) :is\((?<controls>[^)]*)\) \{\s*pointer-events: none;\s*\}");
         Assert.True(through.Success);
         var controls = through.Groups["controls"].Value.Split(',').Select(control => control.Trim()).Order(StringComparer.Ordinal).ToList();
 
@@ -292,9 +292,10 @@ public class ShippedStylesheetTests
     {
         var stylesheet = ShippedAssets().Single(asset => Path.GetFileName(asset.Path) == "ex-grid.css");
 
-        // While DOM focus is outside the root, the Cell Editor over the rows — not the Formula
-        // Bar's field, outlined only while it has focus — is drawn with its outline 1px wide.
-        var rule = Regex.Match(stylesheet.Text, @"\.ex-grid:not\(:focus-within\) \.ex-viewport \.ex-editor \{(?<body>[^}]*)\}");
+        // While DOM focus is outside the root, the Cell Editor over the rows or a Pinned Row's band
+        // (ADR-0600) — not the Formula Bar's field, outlined only while it has focus — is drawn with
+        // its outline 1px wide.
+        var rule = Regex.Match(stylesheet.Text, @"\.ex-grid:not\(:focus-within\) :is\(\.ex-viewport, \.ex-pinned-rows\) \.ex-editor \{(?<body>[^}]*)\}");
         Assert.True(rule.Success, "no rule narrows the outline of an editor whose grid does not hold DOM focus");
         // The width alone: the style and the colour stay --ex-editor-outline's, a Wrapper's too,
         // and no token is added for it.

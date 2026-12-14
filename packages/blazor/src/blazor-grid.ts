@@ -111,13 +111,13 @@ export interface WirePointedAt {
 
 /** The options .NET sets as they are, with no function or object of the browser's in them. */
 type PassedOption =
-    | 'density' | 'rowHeight' | 'headerHeight' | 'viewportHeight' | 'viewportWidth' | 'pinnedColumnCount' | 'virtualiseColumns' | 'stripeRows'
+    | 'density' | 'rowHeight' | 'headerHeight' | 'viewportHeight' | 'viewportWidth' | 'pinnedColumnCount' | 'pinnedRowCount' | 'pinnedTrailingRowCount' | 'virtualiseColumns' | 'stripeRows'
     | 'highlightFocusRow' | 'highlightFocusColumn' | 'highlightHoverRow' | 'hideColumnMenu' | 'headerDisplay' | 'hideCopyWithHeaders' | 'headerClickSelects' | 'pasteMaySpill' | 'findsHeaders'
     | 'showSelectionSummary' | 'copyCellCap' | 'pasteByteCap' | 'headerGroups' | 'showFillHandle' | 'showFormulaBar' | 'outlinedColumns'
     | 'pageSize' | 'rangeRequestMargin' | 'rowHeadingWidth' | 'hideHeader' | 'summaryFigures' | 'declaredKeys' | 'changeHighlightDuration';
 
 const passedOptions: readonly PassedOption[] = Object.freeze([
-    'density', 'rowHeight', 'headerHeight', 'viewportHeight', 'viewportWidth', 'pinnedColumnCount', 'virtualiseColumns', 'stripeRows',
+    'density', 'rowHeight', 'headerHeight', 'viewportHeight', 'viewportWidth', 'pinnedColumnCount', 'pinnedRowCount', 'pinnedTrailingRowCount', 'virtualiseColumns', 'stripeRows',
     'highlightFocusRow', 'highlightFocusColumn', 'highlightHoverRow', 'hideColumnMenu', 'headerDisplay', 'hideCopyWithHeaders', 'headerClickSelects', 'pasteMaySpill', 'findsHeaders',
     'showSelectionSummary', 'copyCellCap', 'pasteByteCap', 'headerGroups', 'showFillHandle', 'showFormulaBar', 'outlinedColumns',
     'pageSize', 'rangeRequestMargin', 'rowHeadingWidth', 'hideHeader', 'summaryFigures', 'declaredKeys', 'changeHighlightDuration',
@@ -726,41 +726,56 @@ function handlers(dotnet: DotNetHandle, numbers: InputNumbers, write: Write, ask
     const carry = (kind: HeardKind, payload: unknown): void => { inTurn(() => numbers.call('Heard', [kind, payload])); };
     return Object.freeze({
         onSelectionChanged: (selection: GridSelection) => { send('selectionChanged', wireSelection(selection)); },
-        onEdit: intent => asking(intent.signal, async answer => {
-            const answered = await write('edit', {
-                answer, row: intent.row.id, column: intent.column, value: intent.value, seenText: intent.seenText, replacedText: intent.replacedText,
-            }, true);
-            intent.signal.throwIfAborted();
-            // Never reached .NET: refused in the editor, which keeps the text, never sent again.
-            if (answered instanceof LostCall) {
-                intent.refuse(answered.words);
-                return;
-            }
-            const refusal = refusalOf(answered);
-            if (refusal !== undefined) intent.refuse(refusal);
-        }),
-        onPaste: intent => asking(intent.signal, async answer => {
-            const answered = await write('paste', {
-                answer, targets: intent.plan.targets, source: intent.plan.source, collapsesSelection: intent.plan.collapsesSelection, values: intent.values,
-                origins: intent.origins, rowSequenceVersion: intent.rowSequenceVersion, enteredAt: intent.enteredAt, fillSource: intent.fillSource,
+        // Each answers the user's cancel (ED-34): .NET says whether the cancel reached the Consumer's handler before it
+        // wrote, and the core says which happened.
+        onEdit: intent => {
+            intent.answersCancel();
+            return asking(intent.signal, async answer => {
+                const answered = await write('edit', {
+                    answer, row: intent.row.id, column: intent.column, value: intent.value, seenText: intent.seenText, replacedText: intent.replacedText,
+                }, true);
+                // Never reached .NET: refused in the editor, which keeps the text, never sent again; cancelled meanwhile,
+                // nothing was written.
+                if (answered instanceof LostCall) {
+                    intent.signal.throwIfAborted();
+                    intent.refuse(answered.words);
+                    return;
+                }
+                const outcome = writeOutcomeOf(answered, intent.signal);
+                if (outcome.kind === 'refused') intent.refuse(outcome.refusal);
             });
-            intent.signal.throwIfAborted();
-            if (answered instanceof LostCall) {
-                intent.refuse();
-                return;
-            }
-            const refusal = refusalOf(answered);
-            // A paste is refused without a sentence of the grid's: telling the user why is the Consumer's (ADR-0050 item 3).
-            if (refusal !== undefined) intent.refuse();
-        }),
-        onFill: intent => asking(intent.signal, async answer => {
-            const answered = await write('fill', {
-                answer, source: intent.source, target: intent.target, direction: intent.direction, rowSequenceVersion: intent.rowSequenceVersion,
+        },
+        onPaste: intent => {
+            intent.answersCancel();
+            return asking(intent.signal, async answer => {
+                const answered = await write('paste', {
+                    answer, targets: intent.plan.targets, source: intent.plan.source, collapsesSelection: intent.plan.collapsesSelection, values: intent.values,
+                    origins: intent.origins, rowSequenceVersion: intent.rowSequenceVersion, enteredAt: intent.enteredAt, fillSource: intent.fillSource,
+                });
+                if (answered instanceof LostCall) {
+                    intent.signal.throwIfAborted();
+                    intent.refuse();
+                    return;
+                }
+                // A paste is refused without a sentence of the grid's: telling the user why is the Consumer's (ADR-0050 item 3).
+                if (writeOutcomeOf(answered, intent.signal).kind === 'refused') intent.refuse();
             });
-            intent.signal.throwIfAborted();
-            // A fill, as a paste, is refused without a sentence of the grid's (ADR-0050 item 5).
-            if (answered instanceof LostCall || refusalOf(answered) !== undefined) intent.refuse();
-        }),
+        },
+        onFill: intent => {
+            intent.answersCancel();
+            return asking(intent.signal, async answer => {
+                const answered = await write('fill', {
+                    answer, source: intent.source, target: intent.target, direction: intent.direction, rowSequenceVersion: intent.rowSequenceVersion,
+                });
+                if (answered instanceof LostCall) {
+                    intent.signal.throwIfAborted();
+                    intent.refuse();
+                    return;
+                }
+                // A fill, as a paste, is refused without a sentence of the grid's (ADR-0050 item 5).
+                if (writeOutcomeOf(answered, intent.signal).kind === 'refused') intent.refuse();
+            });
+        },
         onClear: intent => { inTurn(() => write('clear', { targets: intent.targets, rowSequenceVersion: intent.rowSequenceVersion })); },
         onUndo: () => { carry('undo', null); },
         onRedo: () => { carry('redo', null); },
@@ -782,12 +797,18 @@ function handlers(dotnet: DotNetHandle, numbers: InputNumbers, write: Write, ask
     });
 }
 
-/** What .NET answered a write of the user's own: `null` where it took it, and where it refused it, the Consumer's
- * sentence, empty for a paste or a fill, which carry none. */
-function refusalOf(answer: unknown): string | undefined {
-    if (answer === null) return undefined;
-    if (typeof answer !== 'string') throw new TypeError('Internal: .NET answered a write with something other than a refusal.');
-    return answer;
+/** What .NET answered an edit, a paste or a fill of the user's own (ADR-0380 sections 3 and 5): taken, or refused with
+ * the Consumer's sentence, empty for a paste or a fill, which carry none. Cancelled, the user's cancel reached .NET
+ * before the Consumer's handler wrote, and nothing was: the signal's reason is thrown, which tells the core so (ED-34). */
+function writeOutcomeOf(answer: unknown, signal: AbortSignal): { readonly kind: 'taken' } | { readonly kind: 'refused'; readonly refusal: string } {
+    if (typeof answer !== 'string') throw new TypeError('Internal: .NET answered a write with something other than its outcome.');
+    const outcome = parsed<{ readonly taken?: true; readonly refused?: string; readonly cancelled?: true }>(answer);
+    if (outcome.taken === true) return { kind: 'taken' };
+    if (typeof outcome.refused === 'string') return { kind: 'refused', refusal: outcome.refused };
+    if (outcome.cancelled !== true) throw new TypeError(`Internal: .NET answered a write with ${answer}.`);
+    // Only a cancel the user made answers a write as cancelled.
+    if (!signal.aborted) throw new Error('Internal: .NET answered a write as cancelled that the user never cancelled.');
+    throw signal.reason;
 }
 
 /** .NET's Edit Verdict, as `ExGrid.Components` writes it. */

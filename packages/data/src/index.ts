@@ -36,3 +36,12 @@ export { JsonNumber, JsonTextError, isJsonArray, isJsonObject, jsonMember, jsonM
 export { jsonDoubleText, jsonStringText, writeJsonText } from './json-write';
 export type { ShapedSource } from './board-input';
 export { BoardInput, BoardRefusedError, boardKindNames, shapeColumn } from './board-input';
+export type {
+    Aggregation, AggregateCounts, AggregateErrorKind, AggregateExtremes, AggregateResult, AggregateSum, AggregateVariance,
+} from './aggregates/aggregation';
+export {
+    AggregateAccumulator, addCompensated, addDoubleToExtremes, addDoubleToSum, addExactToExtremes, addExactToSum, addToVariance, aggregateParts,
+    aggregatePartsOf, aggregations, finishExtremes, finishSum, mergeExtremes, mergeSum, mergeVariance, noCounts, noExtremes, noSum, noVariance,
+    readAggregate, sumToInexact,
+} from './aggregates/aggregation';
+export { decimalAdd, decimalCanonical, decimalCompare, decimalDivide, decimalOfWhole, decimalToNumber, decimalZero } from './aggregates/decimal-arithmetic';

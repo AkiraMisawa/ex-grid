@@ -73,6 +73,19 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
     /// <summary>How many leading columns stay in place while the rest scroll (ADR-0007).</summary>
     [Parameter] public int PinnedColumnCount { get; set; }
 
+    /// <summary>How many of the result's first rows stay under the header while the rest scroll (ADR-0600): rows of
+    /// the result, which a press, a drag, a copy and the keys reach as any other. The source must hand them wherever
+    /// its Window stands (<see cref="IPinnedRowsSource{TRow}"/>), or they are refused by name, and so are they under a
+    /// pager. Where the Viewport has less than a row of room between the bands, the rows scroll with the others
+    /// until it has (ADR-0600, section 5).</summary>
+    [Parameter] public int PinnedRowCount { get; set; }
+
+    /// <summary>How many of the result's last rows stay at the Viewport's bottom edge while the rest scroll (ADR-0600):
+    /// a totals row a source puts after the result, say
+    /// (<see cref="GridSource.From{TRow}(IReadOnlyList{TRow}, Func{IReadOnlyList{TRow}, IReadOnlyList{TRow}})"/>). Held
+    /// as <see cref="PinnedRowCount"/> is.</summary>
+    [Parameter] public int PinnedTrailingRowCount { get; set; }
+
     /// <summary>Whether only the columns in view are drawn (ADR-0004); on unless set off.</summary>
     [Parameter] public bool VirtualiseColumns { get; set; } = true;
 
@@ -1122,6 +1135,7 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
         json.WriteBoolean("findsAll", source.CanFind && source.CanFindAll);
         // Over Rows, OnSummarize answers in place of the source the grid made (ADR-0440).
         json.WriteBoolean("summarizes", source.CanSummarize && !(Rows is not null && OnSummarize is not null));
+        json.WriteBoolean("pinsRows", source is IPinnedRowsSource<TRow>);
         json.WriteEndObject();
     }
 
@@ -1141,6 +1155,7 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
                 _rows.Write(json, window[at - source.WindowStart], TakenColumns, source.RowKey, Paint, _pointedAt?.TableRow);
             json.WriteEndArray();
             WriteBeyond(json, source, window, from, to);
+            WritePinned(json, source, window, from, to);
             json.WriteNumber("windowStart", to > from ? from : source.WindowStart);
             if (source.TotalCount is { } total)
                 json.WriteNumber("totalCount", total);
@@ -1175,6 +1190,8 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
         if (ViewportWidth is { } width)
             WriteSize(json, "viewportWidth", width);
         json.WriteNumber("pinnedColumnCount", PinnedColumnCount);
+        json.WriteNumber("pinnedRowCount", PinnedRowCount);
+        json.WriteNumber("pinnedTrailingRowCount", PinnedTrailingRowCount);
         json.WriteBoolean("virtualiseColumns", VirtualiseColumns);
         // Written only where the Consumer wrote them, so a Wrapper's stand where it did not (ADR-0030).
         if (_stripesSupplied)
@@ -1457,6 +1474,67 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
         json.WriteEndArray();
     }
 
+    // The Pinned Rows the browser holds, of the source numbered _pinnedGeneration (ADR-0600).
+    private (int Leading, int Trailing) _pinnedRows;
+    private int _pinnedGeneration;
+
+    /// <summary>The browser holds the result's first <paramref name="leading"/> and last <paramref name="trailing"/>
+    /// rows at the Viewport's edges (ADR-0600): the source is told, and the state names each of those rows past the
+    /// rows sent wherever the source has it.</summary>
+    internal async Task SetPinnedRowsAsync(int generation, int leading, int trailing)
+    {
+        if (SourceOf(generation) is not IPinnedRowsSource<TRow> source)
+            return;
+        _pinnedRows = (leading, trailing);
+        _pinnedGeneration = generation;
+        await Telling(() => source.OnPinnedRowsChanged(leading, trailing));
+        _stateOwed = true;
+        if (_attached)
+            await SendStateAsync();
+    }
+
+    // The Pinned Rows outside the rows sent, from the Window where it holds them and otherwise from the source's own
+    // (ADR-0600). One the source has not got is not sent, and the browser paints a Placeholder for it.
+    private void WritePinned(Utf8JsonWriter json, IGridSource<TRow> source, IReadOnlyList<TRow> window, int from, int to)
+    {
+        var (leading, trailing) = _pinnedRows;
+        if (_pinnedGeneration != _generation || (leading == 0 && trailing == 0) || source.TotalCount is not { } total || total == 0)
+            return;
+        var first = Math.Min(leading, total);
+        var last = Math.Max(first, total - trailing);
+        var held = new Dictionary<int, TRow>();
+        if (source is IPinnedRowsSource<TRow> pins)
+        {
+            foreach (var each in pins.PinnedRows)
+                held[each.Position] = each.Row;
+        }
+        var started = false;
+        foreach (var at in Enumerable.Range(0, first).Concat(Enumerable.Range(last, total - last)))
+        {
+            if (at >= from && at < to)
+                continue;
+            TRow row;
+            if (at >= source.WindowStart && at < source.WindowStart + window.Count)
+                row = window[at - source.WindowStart];
+            else if (held.TryGetValue(at, out var found))
+                row = found;
+            else
+                continue;
+            if (!started)
+            {
+                json.WriteStartArray("pinned");
+                started = true;
+            }
+            json.WriteStartObject();
+            json.WriteNumber("at", at);
+            json.WritePropertyName("row");
+            _rows.Write(json, row, TakenColumns, source.RowKey, Paint, _pointedAt?.TableRow);
+            json.WriteEndObject();
+        }
+        if (started)
+            json.WriteEndArray();
+    }
+
     // What the grid tells its source is the Consumer's code running: what it throws fails the component as a
     // handler of Blazor's own does, so the error UI or an error boundary says so, rather than a promise the
     // browser was left with.
@@ -1658,8 +1736,8 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
     /// which holds what .NET sends while an edit, a paste, a fill or a clear is being handled, takes in a Window that
     /// holds the write, never one sent before it (ADR-0142, D1). A handler that throws fails the component as a handler
     /// of Blazor's own events does, so an error boundary or the host's error UI says so. What .NET answers is an edit's,
-    /// a paste's or a fill's refusal (ADR-0380 section 5): null where the Consumer took it, and where it refused it, the
-    /// Consumer's sentence, empty for a paste or a fill, which carry none. An edit, a paste or a fill whose handler
+    /// a paste's or a fill's outcome (ADR-0380 sections 3 and 5): taken, refused with the Consumer's sentence, empty for
+    /// a paste or a fill, which carry none, or cancelled where the user's cancel kept it from being written. An edit, a paste or a fill whose handler
     /// failed is answered by the failure, so the browser does not take a write the Consumer never made as made.</summary>
     internal Task<string?> HeardAsync(string kind, JsonElement payload)
     {
@@ -2047,8 +2125,10 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
     /// <summary>An answer the browser numbered <paramref name="number"/> and waits on, registered now, as its call
     /// arrives, so the cancel the browser sends after it finds it whenever its turn comes. One the user cancelled
     /// before its turn is never asked of the Consumer, and one whose Consumer gives up on the token, as the token
-    /// asks, is answered as cancelled: the browser reads no answer to either.</summary>
-    private Func<Task<string?>> Answered(long number, Func<CancellationToken, Task<string?>> answer)
+    /// asks, is answered as cancelled, with <paramref name="cancelledAnswer"/>: the browser reads no answer to a question,
+    /// and a write's says that nothing was written, where the cancel came too late to stop a handler that had answered
+    /// is the handler's answer (ADR-0380 section 3, ED-34).</summary>
+    private Func<Task<string?>> Answered(long number, Func<CancellationToken, Task<string?>> answer, string? cancelledAnswer = null)
     {
         var answering = new CancellationTokenSource();
         if (!_answers.TryAdd(number, answering))
@@ -2067,12 +2147,12 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
             try
             {
                 if (answering.IsCancellationRequested)
-                    return null;
+                    return cancelledAnswer;
                 return await answer(answering.Token);
             }
             catch (OperationCanceledException) when (answering.IsCancellationRequested)
             {
-                return null;
+                return cancelledAnswer;
             }
             finally
             {
@@ -2175,8 +2255,8 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
         {
             var intent = new GridEditIntent<TRow>(row, column, value) { SeenText = seen, ReplacedText = replaced, CancellationToken = cancelled };
             await OnEdit.InvokeAsync(intent);
-            return intent.RefusalMessage;
-        });
+            return WriteAnswer(intent.RefusalMessage);
+        }, WriteCancelled);
     }
 
     private Func<Task<string?>> PreparePaste(JsonElement payload)
@@ -2195,8 +2275,8 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
         {
             var intent = new GridPasteIntent(plan, values, version, origins, fillSource, enteredAt) { CancellationToken = cancelled };
             await OnPaste.InvokeAsync(intent);
-            return intent.IsRefused ? "" : null;
-        });
+            return WriteAnswer(intent.IsRefused ? "" : null);
+        }, WriteCancelled);
     }
 
     private Func<Task<string?>> PrepareFill(JsonElement payload)
@@ -2208,9 +2288,25 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
         {
             var intent = new GridFillIntent(source, extension, version) { CancellationToken = cancelled };
             await OnFill.InvokeAsync(intent);
-            return intent.IsRefused ? "" : null;
-        });
+            return WriteAnswer(intent.IsRefused ? "" : null);
+        }, WriteCancelled);
     }
+
+    /// <summary>A write the user cancelled that was not handed to the Consumer, or whose handler gave up on the token:
+    /// nothing was written (ADR-0380 section 3).</summary>
+    private const string WriteCancelled = """{"cancelled":true}""";
+
+    /// <summary>What an edit, a paste or a fill the Consumer heard is answered with: taken, or refused with its
+    /// sentence, empty for a paste or a fill. Told apart from <see cref="WriteCancelled"/>, so the browser says which
+    /// happened when the user's cancel came after the handler had answered (ADR-0380 section 3, ED-34).</summary>
+    private static string WriteAnswer(string? refusal) => refusal is null
+        ? """{"taken":true}"""
+        : Json(json =>
+        {
+            json.WriteStartObject();
+            json.WriteString("refused", refusal);
+            json.WriteEndObject();
+        });
 
     // A Stretch-height grid whose parent gives it no height, as the core heard it: once, until a real height arrives
     // (ADR-0028, "A parent with no height is named"). Named through the host's logger, never thrown, because a layout

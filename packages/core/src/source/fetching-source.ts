@@ -28,7 +28,7 @@ import type { GridFindAllPage, GridFindAllRequest } from '../finding/find-all';
 import type { GridSummaryRequest, GridSummaryResult } from '../summary/grid-summary';
 import { checkedAdapter, FetchingRowMarks, type FetchingMarksHost, type RowMarkAdapter } from './fetching-row-marks';
 import { filtersEqual, filterWithout, snapshotFilter } from './filters';
-import type { DistinctValues, GridSource, GridSourceState } from './grid-source';
+import type { BeyondRow, DistinctValues, GridSource, GridSourceState } from './grid-source';
 import { CellChangeTimes, defaultChangeTimesKeptFor, type CellChangedAt, type ChangedPair } from './cell-change-times';
 import { ChangeGatherer, defaultGatherInterval } from './change-gatherer';
 import { systemClock, type GridClock } from './grid-clock';
@@ -187,6 +187,15 @@ export class FetchingGridSource<Row> implements GridSource<Row> {
     // The keys named as added, each with the last notice that named it, not yet let go: a carrying answer that
     // lands applies them all, and lets go of the ones its question was asked after.
     #named: Map<RowKey, number> | undefined;
+
+    // ---- Pinned Rows (ADR-0600). ---------------------------------------------------------------------------
+    // The counts the grid asked for, and the epoch the Pinned Rows held were read in: a restart, an answer that
+    // moved the order or the total, or one that carried a change of data starts another, and a Pinned Row read in
+    // an earlier one is neither kept nor taken.
+    #pinnedCounts: { readonly leading: number; readonly trailing: number } = { leading: 0, trailing: 0 };
+    #pinnedEpoch = 0;
+    // The ranges asked for in this epoch and not yet answered, by their start, so one is asked once.
+    readonly #pinnedAsked = new Set<number>();
 
     // Declared, never defined as fields: a source given no `find` has no such member at all, which is how a
     // Grid Source says what it cannot do (ADR-0350 §16).
@@ -498,6 +507,31 @@ export class FetchingGridSource<Row> implements GridSource<Row> {
         return this.#distinctValues(column, filterWithout(this.#state.filter, column), signal);
     }
 
+    /**
+     * The grid holds the result's first `leading` and last `trailing` rows at the Viewport's edges (ADR-0600): the
+     * source fetches the ones its Window does not hold, under the Query in force, and hands them in its state's
+     * `pinned` wherever the Window stands. They are read again when the order or the total moves, or the data moved
+     * on, and until they land the grid paints Placeholders for them. An answer whose total is not the Window's is
+     * not taken: the rows it holds would stand at positions the Window does not agree with. Counts that are not
+     * whole numbers of at least 0 are refused.
+     */
+    setPinnedRows(leading: number, trailing: number): void {
+        for (const count of [leading, trailing]) {
+            if (!Number.isSafeInteger(count) || count < 0) {
+                throw new RangeError(`A count of Pinned Rows is a whole number of at least 0, not ${String(count)} (ADR-0600).`);
+            }
+        }
+        const was = this.#pinnedCounts;
+        if (was.leading === leading && was.trailing === trailing) return;
+        this.#pinnedCounts = Object.freeze({ leading, trailing });
+        this.#startPinnedEpoch();
+        this.#state = withoutPinned(this.#state);
+        if (this.#answered) {
+            this.#fetchPinned();
+            this.#notify();
+        }
+    }
+
     /** Stops fetching and lets go of what is in flight: an answer that lands afterwards reaches nobody. The
      * grid does not own its source, so the Consumer that made it disposes it (ADR-0025). */
     dispose(): void {
@@ -605,8 +639,9 @@ export class FetchingGridSource<Row> implements GridSource<Row> {
         this.#orderToken = undefined;
         this.#answered = false;
         this.#windowAsked = undefined;
+        this.#startPinnedEpoch();
         this.#state = Object.freeze({
-            ...this.#state,
+            ...withoutPinned(this.#state),
             ...query,
             window: Object.freeze([]),
             windowStart: 0,
@@ -720,8 +755,11 @@ export class FetchingGridSource<Row> implements GridSource<Row> {
         if (carries) this.#live?.gatherer.shown();
         this.#inFlight = undefined;
         this.#inFlightNeeded = undefined;
+        // The Pinned Rows held stand while the order, the total and the data stand; otherwise they are read again.
+        const pinnedStand = !moved && !carries && this.#state.totalCount === page.totalCount;
+        if (!pinnedStand) this.#startPinnedEpoch();
         this.#state = Object.freeze({
-            ...this.#state,
+            ...(pinnedStand ? this.#state : withoutPinned(this.#state)),
             window: Object.freeze([...page.rows]),
             windowStart: page.start,
             totalCount: page.totalCount,
@@ -730,9 +768,66 @@ export class FetchingGridSource<Row> implements GridSource<Row> {
             lastError: this.#marksFailure,
             rowSequenceVersion: moved ? this.#state.rowSequenceVersion + 1 : this.#state.rowSequenceVersion,
         });
+        this.#fetchPinned();
         this.#notify();
         // A result that grew or shrank changed what the counts are made of.
         if (totalMoved) this.#recount();
+    }
+
+    #startPinnedEpoch(): void {
+        this.#pinnedEpoch += 1;
+        this.#pinnedAsked.clear();
+    }
+
+    // The ranges of Pinned Rows the Window does not hold and none holds yet, fetched once each in this epoch. Their
+    // failure is a fetch's failure: held in lastError, heard by onFetchFailed, and otherwise rejected unheard.
+    #fetchPinned(): void {
+        const { leading, trailing } = this.#pinnedCounts;
+        const { window, windowStart, totalCount, pinned } = this.#state;
+        if ((leading === 0 && trailing === 0) || totalCount === undefined || totalCount === 0 || this.#disposed) return;
+        const first = Math.min(leading, totalCount);
+        const last = Math.max(first, totalCount - trailing);
+        const held = (position: number): boolean => (position >= windowStart && position < windowStart + window.length)
+            || pinned?.some(each => each.position === position) === true;
+        for (const range of [rowRange(0, Math.max(first, 1)), rowRange(last, Math.max(totalCount - last, 1))]) {
+            const wanted = range.start === 0 ? first : totalCount - last;
+            if (wanted === 0 || this.#pinnedAsked.has(range.start)) continue;
+            let missing = false;
+            for (let at = range.start; at < range.start + range.count; at++) missing ||= !held(at);
+            if (!missing) continue;
+            this.#pinnedAsked.add(range.start);
+            void this.#runPinned(range, this.#pinnedEpoch, totalCount);
+        }
+    }
+
+    async #runPinned(range: RowRange, epoch: number, totalCount: number): Promise<void> {
+        let page: GridPage<Row>;
+        try {
+            page = await this.#fetchOnce(range, this.#lifetime.signal);
+        } catch (error) { // oxlint-disable-line ex-grid/no-catch -- ADR-0025: a failure of this epoch is held in lastError and heard, as a Window's is
+            if (epoch !== this.#pinnedEpoch || this.#disposed) return;
+            this.#pinnedAsked.delete(range.start);
+            this.#state = Object.freeze({ ...this.#state, lastError: error });
+            this.#notify();
+            if (this.#onFetchFailed !== undefined) {
+                this.#onFetchFailed(Object.freeze({ error }));
+                return;
+            }
+            throw error;
+        }
+        // Late: the order, the total or the data moved since it was asked, and the rows it holds may stand elsewhere.
+        if (epoch !== this.#pinnedEpoch || this.#disposed || page.totalCount !== totalCount || this.#state.totalCount !== totalCount) return;
+        if (!reaches(page, range)) throw new Error(missed(range, page));
+        if (this.#rowKey !== undefined) checkKeys(page, this.#rowKey);
+        const added: BeyondRow<Row>[] = [];
+        page.rows.forEach((row, at) => {
+            const position = page.start + at;
+            if (position >= range.start && position < range.start + range.count) added.push(Object.freeze({ position, row }));
+        });
+        const held = this.#state.pinned ?? []; // oxlint-disable-line ex-grid/no-stand-in-default -- ADR-0600: no Pinned Rows in hand is none
+        const kept = held.filter(each => !added.some(other => other.position === each.position));
+        this.#state = Object.freeze({ ...this.#state, pinned: Object.freeze([...kept, ...added]) });
+        this.#notify();
     }
 
     /** The Change Highlight of one answer (ADR-0141, ADR-0067): its rows paired by key with the Window it
@@ -807,6 +902,13 @@ export class FetchingGridSource<Row> implements GridSource<Row> {
         // A copy, so a listener that subscribes another meanwhile is heard from the next change on.
         for (const listener of Array.from(this.#listeners)) listener();
     }
+}
+
+/** The state with no Pinned Rows in hand (ADR-0600). */
+function withoutPinned<Row>(state: FetchingSourceState<Row>): FetchingSourceState<Row> {
+    if (state.pinned === undefined) return state;
+    const { pinned: _dropped, ...rest } = state;
+    return Object.freeze(rest);
 }
 
 /** An answer as the Consumer's server gave it, checked where it arrives: a page that contradicts itself

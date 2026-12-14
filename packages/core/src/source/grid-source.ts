@@ -38,6 +38,10 @@ export interface GridSourceState<Row> {
      * edit follows its row there (ADR-0440 section 5, LV-20). The grid reads them only to find a key and the row at
      * a position, and never paints them. Left out by a source that hands over its whole Window. */
     readonly beyond?: readonly BeyondRow<Row>[];
+    /** The Pinned Rows the grid asked for with `setPinnedRows`, each at its place in the result, wherever the Window
+     * stands (ADR-0600). A row the Window holds as well may be left out, and is the same row. One not yet in hand is
+     * left out, and the grid paints a Placeholder for it as it does for a row on its way. */
+    readonly pinned?: readonly BeyondRow<Row>[];
 }
 
 /** A row the source's Window holds beyond the rows it hands over, at its place in the result (ADR-0440 section 5). */
@@ -94,6 +98,11 @@ export interface GridSource<Row> {
     summarize?(request: GridSummaryRequest, signal: AbortSignal): Promise<GridSummaryResult>;
     /** The Consumer's half of Row Marks, where this source keeps them (ADR-0043). */
     readonly marks?: RowMarks<Row> | undefined;
+    /** Told how many leading and trailing rows of the result the grid holds at the Viewport's edges (ADR-0600), and
+     * told again when either changes: the source hands those rows in its state's `pinned` wherever its Window stands,
+     * under every Sort and Filter, until it is told 0 and 0. A grid given Pinned Rows over a source without this
+     * member refuses them by name. */
+    setPinnedRows?(leading: number, trailing: number): void;
     /** Told the key an open edit follows, and `undefined` once none does (ADR-0440 section 5): a source that hands over
      * a slice of its Window names that key's row in `beyond` wherever its Window holds it outside the slice. */
     holdKey?(key: RowKey | undefined): void;

@@ -1,0 +1,26 @@
+@* Three hundred positions and a totals line the source puts after them. The totals line is held at the bottom edge,
+   and the first rows of the result under the header as many as the list says (ADR-0600). *@
+<div style="display: flex; gap: 12px; align-items: center; margin-bottom: 12px; font-size: 14px">
+    <label>
+        Rows held under the header
+        <select @bind="_leading">
+            @foreach (var count in Counts)
+            {
+                <option value="@count">@count</option>
+            }
+        </select>
+    </label>
+</div>
+
+<ExGrid TRow="DeskTotal" Source="_source" Columns="DeskTotal.Columns" RowKind="DeskTotal.KindOf"
+        PinnedRowCount="_leading" PinnedTrailingRowCount="1"
+        ViewportHeight="360" ViewportWidth="ViewportSize.Stretch" />
+
+@code {
+    private static readonly int[] Counts = [0, 1, 2, 3];
+
+    // The totals line is asked again whenever the result changes: a Filter or a Sort, or a row replaced.
+    private readonly InMemoryGridSource<DeskTotal> _source = GridSource.From(DeskTotal.Sample(), DeskTotal.TotalsOf);
+
+    private int _leading = 1;
+}

@@ -13,7 +13,7 @@
 // that is not finite is #NUM! in the parent and its children alike, so only the counts are compared; a bound
 // that is not finite cannot be checked, and refuses.
 
-import type { SnapshotDecimal } from '@ex-grid/data';
+import { addCompensated, finishSum, mergeVariance, noSum, noVariance, type SnapshotDecimal } from '@ex-grid/data';
 import { decimalCompare, decimalToNumber, doubleOfWide, scaledTo } from '../aggregates/exact-decimal';
 import type { PartColumns } from '../aggregates/parts';
 import type { PivotNumber } from '../cube/answer';
@@ -160,16 +160,14 @@ function exactAsDouble(children: readonly PivotNumber[]): number {
     return doubleOfWide(total, scale);
 }
 
-// Neumaier's compensated sum, so the composition adds no rounding of its own worth the name.
+// Neumaier's compensated sum, so the composition adds no rounding of its own worth the name: a double sum part's,
+// by the one definition (DA-18).
 function compensated(numbers: readonly number[]): number {
-    let total = 0;
-    let compensation = 0;
-    for (const value of numbers) {
-        const next = total + value;
-        compensation += Math.abs(total) >= Math.abs(value) ? (total - next) + value : (value - next) + total;
-        total = next;
-    }
-    return total + compensation;
+    const sum = noSum();
+    sum.inexact = true;
+    for (const value of numbers) addCompensated(sum, value);
+    finishSum(sum);
+    return sum.double;
 }
 
 function extremeMismatch(name: 'min' | 'max', parent: PivotNumber | undefined, children: readonly (PivotNumber | undefined)[], sign: number): LevelMismatch | undefined {
@@ -212,24 +210,14 @@ function varianceMismatch(parent: LevelParts, children: readonly LevelParts[], g
     if (means === 'none' && m2s === 'none') return undefined;
     if (means === 'none' || means === 'mixed') return 'mean';
     if (m2s === 'none' || m2s === 'mixed') return 'm2';
+    // The children's running variances merged by Chan's rule, as the one definition merges two (DA-18).
     let count = 0;
-    let mean = 0;
-    let m2 = 0;
+    const merged = noVariance();
     children.forEach((child, i) => {
-        const childMean = elementAt(means.children, i);
-        const childM2 = elementAt(m2s.children, i);
-        if (count === 0) {
-            count = child.numbers;
-            mean = childMean;
-            m2 = childM2;
-            return;
-        }
-        const n = count + child.numbers;
-        const delta = childMean - mean;
-        mean += delta * child.numbers / n;
-        m2 += childM2 + delta * delta * count * child.numbers / n;
-        count = n;
+        mergeVariance(merged, { mean: elementAt(means.children, i), m2: elementAt(m2s.children, i) }, count, child.numbers);
+        count += child.numbers;
     });
+    const { mean, m2 } = merged;
     const squares = m2s.parent + parent.numbers * means.parent * means.parent;
     if (!within(mean, means.parent, 4 * g * Math.sqrt(squares))) return 'mean';
     return within(m2, m2s.parent, 8 * g * squares) ? undefined : 'm2';

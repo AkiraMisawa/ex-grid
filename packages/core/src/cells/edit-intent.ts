@@ -87,10 +87,12 @@ export class GridEditIntent<Row> {
     /** What the edited cell paints as the commit lands: what the commit replaces. */
     readonly replacedText: string;
     /** Aborted when the user cancels the commit with Escape while `onEdit`'s promise is out (ADR-0380 section 3):
-     * nothing is to be written then, and a refusal after it throws. The verdict was handed the same signal. */
+     * nothing is to be written then, and a refusal after it throws, unless the handler
+     * {@link GridEditIntent.answersCancel}. The verdict was handed the same signal. */
     readonly signal: AbortSignal;
     #refusal: string | undefined;
     #sealed = false;
+    #answersCancel = false;
 
     /** @internal */
     constructor(row: Row, column: string, value: string, seenText: string, replacedText: string, signal: AbortSignal) {
@@ -118,7 +120,8 @@ export class GridEditIntent<Row> {
      * gesture that committed keeps no meaning of its own, and `message` is shown at the editor and said in the live
      * region. A later commit raises the intent again. Called after, it throws: the editor has closed, and a refusal
      * it never heard would leave the screen saying the edit was taken. Called once the user has cancelled the
-     * commit, it throws too: nothing was to be written.
+     * commit, it throws too: nothing was to be written; but a handler that {@link GridEditIntent.answersCancel} may
+     * still refuse until its promise settles, where the refusal was made before the cancel reached it.
      */
     refuse(message: string): void {
         if (this.#sealed) {
@@ -132,6 +135,25 @@ export class GridEditIntent<Row> {
             throw new TypeError('An edit is refused with a sentence that says why (ADR-0034): the grid holds none of its own.');
         }
         this.#refusal = message;
+    }
+
+    /**
+     * Says that the promise `onEdit` returned answers the user's cancel (ADR-0380 section 3, ED-34): once
+     * {@link GridEditIntent.signal} is aborted, it rejects with the signal's `reason` where nothing was written, and settles as any
+     * answer does, fulfilled or refused, where the write was made before the cancel reached it. The grid then holds
+     * the commit pending until the promise settles, and says which of the two happened. A handler whose write is made
+     * somewhere the cancel reaches late, a server or another runtime, calls it before it returns its promise; without
+     * it, an Escape cancels at once, and the grid says the write was cancelled whatever the handler does after.
+     * @throws Error The intent was already answered.
+     */
+    answersCancel(): void {
+        if (this.#sealed) throw new Error('This intent was already answered: say that its handler answers a cancel before it returns its promise (ADR-0380).');
+        this.#answersCancel = true;
+    }
+
+    /** @internal Whether the handler answers a cancel: {@link GridEditIntent.answersCancel} was called. */
+    get answeringCancel(): boolean {
+        return this.#answersCancel;
     }
 
     /** @internal Ends the time the Consumer may refuse it in. */

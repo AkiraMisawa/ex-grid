@@ -1,6 +1,8 @@
 // The closed sets of names a Pivot Layout and a report are written in (ADR-0059/0060/0061), spelt as
 // the layout's JSON spells them (PivotLayoutJson, version 1), so a layout read from JSON is the layout.
 
+import { aggregations, type Aggregation } from '@ex-grid/data';
+
 /** The type a Consumer declares for a Pivot Field (ADR-0060). It decides the defaults only: where a
  * ticked field goes, which Aggregation a new Value Field takes. Each Item's kind comes from the data. */
 export type PivotFieldType = 'text' | 'number' | 'date' | 'boolean';
@@ -12,13 +14,12 @@ export type PivotArea = 'filters' | 'columns' | 'rows' | 'values';
  * or in Rows (ADR-0060). */
 export type PivotAxis = 'columns' | 'rows';
 
-/** How a Value Field summarises the records at a cell: Excel's "Summarize Values By" (ADR-0060). */
-export type PivotAggregation =
-    | 'sum' | 'count' | 'average' | 'max' | 'min' | 'product' | 'countNumbers' | 'stdDev' | 'stdDevp' | 'var' | 'varp';
+/** How a Value Field summarises the records at a cell: Excel's "Summarize Values By" (ADR-0060), the one
+ * Aggregation `@ex-grid/data` defines for ExGrid's Selection Summary too (DA-18). */
+export type PivotAggregation = Aggregation;
 
 /** Every Aggregation, in the C# engine's order. */
-export const pivotAggregations: readonly PivotAggregation[] = Object.freeze(
-    ['sum', 'count', 'average', 'max', 'min', 'product', 'countNumbers', 'stdDev', 'stdDevp', 'var', 'varp']);
+export const pivotAggregations: readonly PivotAggregation[] = aggregations;
 
 /** How a Value Field's values are shown after aggregation (ADR-0060). */
 export type PivotShowValuesAs = 'noCalculation' | 'percentOfGrandTotal' | 'percentOfColumnTotal' | 'percentOfRowTotal';

@@ -135,10 +135,11 @@
             meanwhile wait their turn behind the paste, as every input does.
         </p>
         <p>
-            <kbd>Escape</kbd>, pressed then, <strong>cancels the paste</strong> and does nothing else. If the grid
-            has not yet raised the paste's Edit Intent, nothing is written and the paste is refused as
-            <code>PasteRefusalReason.Cancelled</code>, through <code>OnRefused</code> like any refusal. If
-            the intent was already raised, your handler has the paste, it stands, and the grid says so:
+            <kbd>Escape</kbd>, pressed then, <strong>cancels the paste</strong> and does nothing else. If the cancel
+            reaches .NET before your <code>OnPaste</code> has written, or your handler gives up on the token, nothing
+            is written and the paste is refused as <code>PasteRefusalReason.Cancelled</code>, through
+            <code>OnRefused</code> like any refusal. If your handler had already written it, it stands, the grid waits
+            for .NET to say so, and says so:
             “@BuiltInCommandLabels.For(GridLabelIds.PasteAlreadyLanded)” Which of the two you get depends on
             when the key arrives, the one outcome in the grid that does; either is said aloud. On WebAssembly a
             paste is read at once, so there is seldom anything under way to cancel.

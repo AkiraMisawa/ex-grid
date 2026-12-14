@@ -94,6 +94,9 @@ internal sealed class ScriptBridge<TRow>(ExGrid<TRow> grid)
     public Task HoldRow(int generation, long? row) => Calls.InOrder(() => grid.HoldRowAsync(generation, row));
 
     [JSInvokable]
+    public Task SetPinnedRows(int generation, int leading, int trailing) => Calls.InOrder(() => grid.SetPinnedRowsAsync(generation, leading, trailing));
+
+    [JSInvokable]
     public Task<string> Rows(int generation, long id, int start, int count) => Calls.InOrder(() => grid.RowsAsync(generation, id, start, count));
 
     [JSInvokable]
