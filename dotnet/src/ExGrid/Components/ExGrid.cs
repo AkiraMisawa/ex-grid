@@ -1658,8 +1658,8 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
     /// which holds what .NET sends while an edit, a paste, a fill or a clear is being handled, takes in a Window that
     /// holds the write, never one sent before it (ADR-0142, D1). A handler that throws fails the component as a handler
     /// of Blazor's own events does, so an error boundary or the host's error UI says so. What .NET answers is an edit's,
-    /// a paste's or a fill's refusal (ADR-0380 section 5): null where the Consumer took it, and where it refused it, the
-    /// Consumer's sentence, empty for a paste or a fill, which carry none. An edit, a paste or a fill whose handler
+    /// a paste's or a fill's outcome (ADR-0380 sections 3 and 5): taken, refused with the Consumer's sentence, empty for
+    /// a paste or a fill, which carry none, or cancelled where the user's cancel kept it from being written. An edit, a paste or a fill whose handler
     /// failed is answered by the failure, so the browser does not take a write the Consumer never made as made.</summary>
     internal Task<string?> HeardAsync(string kind, JsonElement payload)
     {
@@ -2047,8 +2047,10 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
     /// <summary>An answer the browser numbered <paramref name="number"/> and waits on, registered now, as its call
     /// arrives, so the cancel the browser sends after it finds it whenever its turn comes. One the user cancelled
     /// before its turn is never asked of the Consumer, and one whose Consumer gives up on the token, as the token
-    /// asks, is answered as cancelled: the browser reads no answer to either.</summary>
-    private Func<Task<string?>> Answered(long number, Func<CancellationToken, Task<string?>> answer)
+    /// asks, is answered as cancelled, with <paramref name="cancelledAnswer"/>: the browser reads no answer to a question,
+    /// and a write's says that nothing was written, where the cancel came too late to stop a handler that had answered
+    /// is the handler's answer (ADR-0380 section 3, ED-34).</summary>
+    private Func<Task<string?>> Answered(long number, Func<CancellationToken, Task<string?>> answer, string? cancelledAnswer = null)
     {
         var answering = new CancellationTokenSource();
         if (!_answers.TryAdd(number, answering))
@@ -2067,12 +2069,12 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
             try
             {
                 if (answering.IsCancellationRequested)
-                    return null;
+                    return cancelledAnswer;
                 return await answer(answering.Token);
             }
             catch (OperationCanceledException) when (answering.IsCancellationRequested)
             {
-                return null;
+                return cancelledAnswer;
             }
             finally
             {
@@ -2175,8 +2177,8 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
         {
             var intent = new GridEditIntent<TRow>(row, column, value) { SeenText = seen, ReplacedText = replaced, CancellationToken = cancelled };
             await OnEdit.InvokeAsync(intent);
-            return intent.RefusalMessage;
-        });
+            return WriteAnswer(intent.RefusalMessage);
+        }, WriteCancelled);
     }
 
     private Func<Task<string?>> PreparePaste(JsonElement payload)
@@ -2195,8 +2197,8 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
         {
             var intent = new GridPasteIntent(plan, values, version, origins, fillSource, enteredAt) { CancellationToken = cancelled };
             await OnPaste.InvokeAsync(intent);
-            return intent.IsRefused ? "" : null;
-        });
+            return WriteAnswer(intent.IsRefused ? "" : null);
+        }, WriteCancelled);
     }
 
     private Func<Task<string?>> PrepareFill(JsonElement payload)
@@ -2208,9 +2210,25 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
         {
             var intent = new GridFillIntent(source, extension, version) { CancellationToken = cancelled };
             await OnFill.InvokeAsync(intent);
-            return intent.IsRefused ? "" : null;
-        });
+            return WriteAnswer(intent.IsRefused ? "" : null);
+        }, WriteCancelled);
     }
+
+    /// <summary>A write the user cancelled that was not handed to the Consumer, or whose handler gave up on the token:
+    /// nothing was written (ADR-0380 section 3).</summary>
+    private const string WriteCancelled = """{"cancelled":true}""";
+
+    /// <summary>What an edit, a paste or a fill the Consumer heard is answered with: taken, or refused with its
+    /// sentence, empty for a paste or a fill. Told apart from <see cref="WriteCancelled"/>, so the browser says which
+    /// happened when the user's cancel came after the handler had answered (ADR-0380 section 3, ED-34).</summary>
+    private static string WriteAnswer(string? refusal) => refusal is null
+        ? """{"taken":true}"""
+        : Json(json =>
+        {
+            json.WriteStartObject();
+            json.WriteString("refused", refusal);
+            json.WriteEndObject();
+        });
 
     // A Stretch-height grid whose parent gives it no height, as the core heard it: once, until a real height arrives
     // (ADR-0028, "A parent with no height is named"). Named through the host's logger, never thrown, because a layout

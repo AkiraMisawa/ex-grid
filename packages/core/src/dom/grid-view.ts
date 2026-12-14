@@ -16,7 +16,7 @@ import { firstCellNotEditable, targetRowsToAsk } from '../clipboard/cell-editabl
 import { defaultCellCap, pasteShape, planCopy, planFill, planPaste, type CopyPlan, type FillPlan, type PastePlan } from '../clipboard/clipboard-rules';
 import { GridClearIntent } from '../clipboard/clear-intent';
 import {
-    actionWithheldRefusalId, columnPlaceholder, commitCancelledId, copyRefusalLabelIds, errorStepMovedId, errorStepNoneId, heldInputLostId, pasteRefusalLabelIds, pasteUnderWayId, replaceCellChangedId, rowCommandRefusalId,
+    actionWithheldRefusalId, columnPlaceholder, commitAlreadyLandedId, commitCancelledId, copyRefusalLabelIds, errorStepMovedId, errorStepNoneId, heldInputLostId, pasteAlreadyLandedId, pasteRefusalLabelIds, pasteUnderWayId, replaceCellChangedId, rowCommandRefusalId,
     rowPlaceholder,
     shapeMismatchMaySpillLabelId,
 } from '../chrome/refusal-words';
@@ -1445,6 +1445,15 @@ interface PendingCommit<Row> {
     readonly held: HeldInput[];
     /** What a cancel says, and what it takes back. */
     readonly cancelled: () => void;
+    /** Whether the Consumer's handler answers a cancel ({@link GridEditIntent.answersCancel}, ED-34), asked as the
+     * Escape comes: an Escape then aborts the signal and the commit stays pending until the handler says whether the
+     * cancel came in time. */
+    readonly answersCancel?: () => boolean;
+    /** Says that a cancel the handler answered came after the write was made: `landed` where it stands, false where
+     * the handler refused it, which its refusal says. */
+    readonly answeredBeforeCancel?: (landed: boolean) => void;
+    /** An Escape aborted the signal of a handler that answers a cancel, and its answer is awaited. */
+    cancelling?: true;
     /** A paste's or a fill's intent, which has no editor to say it is pending: the root says it is under way, as a paste
      * read over a circuit did (ADR-0240 section 12). */
     readonly underWay?: true;
@@ -5300,6 +5309,8 @@ export class GridView<Row> {
                     this.#intentAnswered(intent, written, true);
                     this.#commitCancelled(edit, name);
                 },
+                answersCancel: () => intent.answeringCancel,
+                answeredBeforeCancel: landed => { if (landed && !intent.refused) this.#sayRefusal(this.#labelOf(commitAlreadyLandedId)); },
             }, retake, () => {
                 this.#intentAnswered(intent, written, false);
                 return this.#editLanded(edit, intent, landing.cell);
@@ -5385,7 +5396,7 @@ export class GridView<Row> {
     // A commit's answer is out. `answered` takes it, against the rows as they stand then, and says whether the
     // commit landed: the gesture that made it is then taken again, where `retake` allows, and the held inputs after
     // it. `failed` takes back what an answer that failed leaves, and the failure is rethrown once they are taken.
-    #pend<T>(answer: PromiseLike<T>, pending: Pick<PendingCommit<Row>, 'controller' | 'edit' | 'phase' | 'cancelled' | 'underWay'>, retake: boolean,
+    #pend<T>(answer: PromiseLike<T>, pending: Pick<PendingCommit<Row>, 'controller' | 'edit' | 'phase' | 'cancelled' | 'underWay' | 'answersCancel' | 'answeredBeforeCancel'>, retake: boolean,
         answered: (value: T) => boolean, failed?: () => void): void {
         const input = this.#input;
         const trigger: HeldInput | undefined = !retake ? undefined
@@ -5403,6 +5414,18 @@ export class GridView<Row> {
         // oxlint-disable-next-line ex-grid/no-catch -- a failed answer holds nothing: the inputs are taken, and the failure rethrown
         void Promise.resolve(answer).then(value => {
             if (!this.#unpend(out)) return;
+            if (out.cancelling === true) {
+                // The cancel came after the handler had answered (ED-34): its answer is taken, the gesture that made the
+                // commit keeps no meaning, as the Escape's turn closes nothing, and which happened is said.
+                let landed = false;
+                try {
+                    landed = answered(value);
+                    out.answeredBeforeCancel?.(landed);
+                } finally {
+                    this.#afterAnswer(out, false);
+                }
+                return;
+            }
             this.#retaking = out.trigger;
             let landed = false;
             try {
@@ -5413,6 +5436,15 @@ export class GridView<Row> {
             }
         }, (error: unknown) => {
             if (!this.#unpend(out)) return;
+            if (out.cancelling === true && error === out.controller.signal.reason) {
+                // The cancel came in time: nothing was written, and it is said as a cancel is (ED-34).
+                try {
+                    out.cancelled();
+                } finally {
+                    this.#afterAnswer(out, false);
+                }
+                return;
+            }
             try {
                 failed?.();
             } finally {
@@ -5815,6 +5847,14 @@ export class GridView<Row> {
         this.#escapeAnswered = true;
         this.#escapeCancelled = true;
         this.#answered += 1;
+        // A handler that answers a cancel says whether it came in time (ED-34): the signal is aborted and the commit
+        // stays pending, holding the inputs after the Escape, until it settles. A second Escape meanwhile adds nothing.
+        if (pending.phase === 'intent' && pending.answersCancel?.() === true) {
+            if (pending.cancelling === true) return;
+            pending.cancelling = true;
+            pending.controller.abort();
+            return;
+        }
         if (!this.#unpend(pending)) return;
         pending.controller.abort();
         pending.cancelled();
@@ -6417,6 +6457,8 @@ export class GridView<Row> {
                 this.#intentAnswered(intent, written, true);
                 this.#refuse({ kind: 'paste', reason: 'cancelled' });
             },
+            answersCancel: () => intent.answeringCancel,
+            answeredBeforeCancel: () => { if (!intent.refused) this.#sayRefusal(this.#labelOf(pasteAlreadyLandedId)); },
         }, false, () => {
             this.#intentAnswered(intent, written, false);
             landed();
@@ -9390,6 +9432,8 @@ export class GridView<Row> {
                     this.#intentAnswered(intent, written, true);
                     cancelled();
                 },
+                answersCancel: () => intent.answeringCancel,
+                answeredBeforeCancel: () => { if (!intent.refused) this.#sayRefusal(this.#labelOf(commitAlreadyLandedId)); },
             }, false, () => {
                 this.#intentAnswered(intent, written, false);
                 replaced();

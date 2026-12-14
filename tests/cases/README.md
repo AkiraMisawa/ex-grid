@@ -40,7 +40,7 @@ One directory per area, one file per group of cases. Each file is an object:
 | Key | Meaning |
 |---|---|
 | `about` | What the file covers, and where its cases came from |
-| `kind` | Which runner reads it: `selection`, `scriptSelection`, `range`, `edgeBand`, `held`, `calls`, `clipboard`, `query`, `source`, `fetch`, `displayText`, `operand`, `find`, `replace`, `summary`, `arrowRead`, `arrowShape`, `arrowWrite`, `changeBatch`, `csvRead`, `csvSuggest`, `listSeparator`, `heldCultures`, `xlsxRead`, `xlsxWrite`, `xlsxReference`, `xlsxEscape`, `xlsxColor`, `sheetXlsx`, `sheetXlsxCall`, `boardInput`, `boardSpec`, `boardDiff`, `chart`, `wireValue`, `documentChanges`, `mcpCalls` and `mcpTools` (the MCP servers', below), ExPivot's (`pivot/`), `scriptCalls`, read as `calls` by the Script Core's runner alone (a behaviour new to the Script Core), `sheetKeys`, no runner's: the keys ExSheet takes, which `@ex-grid/sheet` and the Docs Site's Keyboard page are both held to (`sheet/sheet-keys.json`), and `keyboardReference`, no runner's either: the keys the Script Core's table takes and answers, which the Docs Site's Keyboard page is held to (`keys/keyboard-reference.json`) |
+| `kind` | Which runner reads it: `selection`, `scriptSelection`, `range`, `edgeBand`, `held`, `calls`, `clipboard`, `query`, `source`, `fetch`, `displayText`, `operand`, `find`, `replace`, `summary`, `aggregation`, `arrowRead`, `arrowShape`, `arrowWrite`, `changeBatch`, `csvRead`, `csvSuggest`, `listSeparator`, `heldCultures`, `xlsxRead`, `xlsxWrite`, `xlsxReference`, `xlsxEscape`, `xlsxColor`, `sheetXlsx`, `sheetXlsxCall`, `boardInput`, `boardSpec`, `boardDiff`, `chart`, `wireValue`, `documentChanges`, `mcpCalls` and `mcpTools` (the MCP servers', below), ExPivot's (`pivot/`), `scriptCalls`, read as `calls` by the Script Core's runner alone (a behaviour new to the Script Core), `sheetKeys`, no runner's: the keys ExSheet takes, which `@ex-grid/sheet` and the Docs Site's Keyboard page are both held to (`sheet/sheet-keys.json`), and `keyboardReference`, no runner's either: the keys the Script Core's table takes and answers, which the Docs Site's Keyboard page is held to (`keys/keyboard-reference.json`) |
 | `extent` | `[rows, columns]`, the grid every case of the file runs against unless it names its own |
 | `cases` | The cases. Each has a `name`, which starts with the ADR it holds to (CLAUDE.md, "Put the ADR number in the test name") |
 
@@ -331,6 +331,18 @@ answer holds, and no other, each `"empty"`, `{"exact": text}` (the decimal, writ
 `{"double": number}` (a figure in Excel's arithmetic, a string where JSON cannot hold the number) or
 `{"error": name}` (`divideByZero`, `notANumber`, `errorAmongValues`). `texts` gives the text a figure is shown
 with where no format applies.
+
+## `aggregation`
+
+The eleven Aggregations' one definition (ADR-0060, ADR-0130, DA-18), under `data/`. A case is a set of `values`, each
+`{"exact": "1.5"}` (an exact number), `{"double": 0.1}` or `{"double": "Infinity"}` (a number in Excel's double),
+`"other"` (a value that is not a number: text, a Boolean, a date) or `"error"` (an error value), and `is`, what each
+of the eleven answers: `"empty"`, `{"error": "divideByZero" | "notANumber" | "errorAmongValues"}`, `{"exact": "…"}` or
+`{"double": …}`. xUnit runs them against ExGrid.Data's `AggregateAccumulator` (and writes `is` with
+`EXGRID_WRITE_DATA_CASES=1`), Vitest against `@ex-grid/data`'s, and through the two products that answer by it: the
+Selection Summary's six figures, which show nothing for a figure that reads numbers where no value is one
+(`packages/core/test/summary-aggregation.test.ts`), and a cell of ExPivot's engine, for the cases without an error
+value (`packages/pivot-engine/test/aggregation-cases.test.ts`).
 
 ## `formatCode`
 

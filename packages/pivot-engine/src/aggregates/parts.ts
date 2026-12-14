@@ -1,47 +1,38 @@
-// The parts a Leaf Aggregate is made of, and the arithmetic over them (ADR-0060/0066/0130): how one number
-// is folded into each part, how two parts of one field merge, how a part is finished, and how an
-// Aggregation is read from the parts. Every part combines exactly — counts and exact sums add, extremes
-// compare, products multiply and running variances merge — so a total merged from its pieces is the total
-// of its values, never a total of totals. Money stays exact until it cannot: then double, Excel's own
-// arithmetic. ExGrid.Data's AggregateArithmetic and ExPivot's PartColumns, transcribed: the order of every
-// double operation is the C# engine's, so a sum agrees with it to the last bit.
+// The parts a Leaf Aggregate is made of, held column by column (ADR-0060/0066/0130). What each Aggregation counts and
+// includes, how one number is folded into each part, how two parts merge, how a part is finished and how an
+// Aggregation is read from the parts are @ex-grid/data's one definition, which ExGrid's Selection Summary answers
+// through too (DA-18): this module only keeps the parts of many cells side by side, as C#'s PartColumns keeps them
+// over ExGrid.Data's AggregateArithmetic, and words an error as ExPivot shows it.
 
-import type { SnapshotDecimal } from '@ex-grid/data';
+import {
+    addDoubleToExtremes, addDoubleToSum, addExactToExtremes, addExactToSum, addToVariance, aggregateParts, aggregatePartsOf, finishExtremes,
+    finishSum, mergeExtremes, mergeSum, mergeVariance, noCounts, noExtremes, noSum, noVariance, readAggregate,
+    type AggregateCounts, type AggregateExtremes, type AggregateResult, type AggregateSum, type AggregateVariance, type SnapshotDecimal,
+} from '@ex-grid/data';
 import { pivotErrorText } from '../items/item-key';
 import type { PivotAggregation } from '../layout/pivot-enums';
-import { elementAt, unreachable } from '../must';
-import { decimalAdd, decimalCanonical, decimalCompare, decimalDivide, decimalOfWhole, decimalToNumber, decimalZero } from './exact-decimal';
+import { elementAt } from '../must';
+import { decimalCanonical, decimalToNumber } from './exact-decimal';
+
+export { addCompensated as neumaier, noExtremes, noSum, sumToInexact } from '@ex-grid/data';
 
 /** The text of a division by zero. */
 export const divideByZeroText = '#DIV/0!';
 
 /** The parts a question asks of one field in Values, as bits: the counts always travel, and are 0. */
-export const partSum = 1;
+export const partSum = aggregateParts.sum;
 /** Max and Min read the extremes. */
-export const partExtremes = 2;
+export const partExtremes = aggregateParts.extremes;
 /** Product reads the product. */
-export const partProduct = 4;
+export const partProduct = aggregateParts.product;
 /** StdDev, StdDevp, Var and Varp read the running variance. */
-export const partVariance = 8;
+export const partVariance = aggregateParts.variance;
 /** Every part. */
-export const allParts = partSum | partExtremes | partProduct | partVariance;
+export const allParts = aggregateParts.all;
 
 /** The parts an Aggregation reads. */
 export function partsOf(aggregation: PivotAggregation): number {
-    switch (aggregation) {
-        case 'sum':
-        case 'average': return partSum;
-        case 'max':
-        case 'min': return partExtremes;
-        case 'product': return partProduct;
-        case 'stdDev':
-        case 'stdDevp':
-        case 'var':
-        case 'varp': return partVariance;
-        case 'count':
-        case 'countNumbers': return 0;
-        default: throw new RangeError(`Unknown PivotAggregation '${String(aggregation satisfies never)}'.`);
-    }
+    return aggregatePartsOf(aggregation);
 }
 
 /** The parts' names as C#'s PivotParts writes them: `Sum, Extremes`, or `Counts` for none. */
@@ -55,230 +46,13 @@ export function partsText(parts: number): string {
 }
 
 /** The counts every summarised set of values carries. */
-export interface CountsPart {
-    /** Values that are not Blank — Excel's COUNTA. */
-    values: number;
-    /** Values that are numbers, non-finite ones included. */
-    numbers: number;
-    /** A non-finite number was among the values: every numeric Aggregation is #NUM!. */
-    nonFinite: boolean;
-}
-
+export type CountsPart = AggregateCounts;
 /** The sum part: exact while every number was, double once one was not or the exact sum overflowed. */
-export interface SumPart {
-    exact: SnapshotDecimal;
-    double: number;
-    /** Neumaier's running error of `double`, folded in once the part is finished. */
-    compensation: number;
-    inexact: boolean;
-}
-
+export type SumPart = AggregateSum;
 /** The extremes part: exact while every number was, double once one was not. */
-export interface ExtremesPart {
-    exactMin: SnapshotDecimal;
-    exactMax: SnapshotDecimal;
-    min: number;
-    max: number;
-    inexact: boolean;
-}
-
+export type ExtremesPart = AggregateExtremes;
 /** The running variance: Welford's mean and sum of squared deviations, merged by Chan's rule. */
-export interface VariancePart {
-    mean: number;
-    m2: number;
-}
-
-function noCounts(): CountsPart {
-    return { values: 0, numbers: 0, nonFinite: false };
-}
-
-/** A sum that holds no number. */
-export function noSum(): SumPart {
-    return { exact: decimalZero, double: 0, compensation: 0, inexact: false };
-}
-
-/** Extremes that hold no number. */
-export function noExtremes(): ExtremesPart {
-    return { exactMin: decimalZero, exactMax: decimalZero, min: 0, max: 0, inexact: false };
-}
-
-function noVariance(): VariancePart {
-    return { mean: 0, m2: 0 };
-}
-
-// ---- One number ---------------------------------------------------------------------------------
-
-/** Folds an exact number into a sum; `first` when the sum held no number before. */
-export function addExactToSum(sum: SumPart, value: SnapshotDecimal, first: boolean): void {
-    if (sum.inexact) {
-        neumaier(sum, decimalToNumber(value));
-        return;
-    }
-    if (first) {
-        sum.exact = value;
-        return;
-    }
-    const added = decimalAdd(sum.exact, value);
-    if (added !== undefined) {
-        sum.exact = added;
-        return;
-    }
-    sumToInexact(sum);
-    neumaier(sum, decimalToNumber(value));
-}
-
-/** Folds a finite double into a sum; `first` when the sum held no number before. */
-export function addDoubleToSum(sum: SumPart, value: number, first: boolean): void {
-    if (first) {
-        sum.inexact = true;
-        sum.double = value;
-        return;
-    }
-    if (!sum.inexact) sumToInexact(sum);
-    neumaier(sum, value);
-}
-
-/** A sum leaves exactness for double, starting from the exact sum it had, converted. */
-export function sumToInexact(sum: SumPart): void {
-    sum.inexact = true;
-    sum.double = decimalToNumber(sum.exact);
-    sum.compensation = 0;
-    sum.exact = decimalZero;
-}
-
-/** Adds to a double sum with Neumaier's compensation. */
-export function neumaier(sum: SumPart, value: number): void {
-    const total = sum.double + value;
-    sum.compensation += Math.abs(sum.double) >= Math.abs(value)
-        ? (sum.double - total) + value
-        : (value - total) + sum.double;
-    sum.double = total;
-}
-
-/** Folds an exact number into extremes; `first` when they held no number before. */
-export function addExactToExtremes(extremes: ExtremesPart, value: SnapshotDecimal, first: boolean): void {
-    if (extremes.inexact) {
-        addInexact(extremes, decimalToNumber(value));
-        return;
-    }
-    if (first) {
-        extremes.exactMin = value;
-        extremes.exactMax = value;
-        return;
-    }
-    if (decimalCompare(value, extremes.exactMin) < 0) extremes.exactMin = value;
-    if (decimalCompare(value, extremes.exactMax) > 0) extremes.exactMax = value;
-}
-
-/** Folds a finite double into extremes; `first` when they held no number before. */
-export function addDoubleToExtremes(extremes: ExtremesPart, value: number, first: boolean): void {
-    if (first) {
-        extremes.inexact = true;
-        extremes.min = value;
-        extremes.max = value;
-        return;
-    }
-    if (!extremes.inexact) extremesToInexact(extremes);
-    addInexact(extremes, value);
-}
-
-// The conversion is monotonic, so the double extremes of exact numbers are their exact extremes converted.
-function extremesToInexact(extremes: ExtremesPart): void {
-    extremes.inexact = true;
-    extremes.min = decimalToNumber(extremes.exactMin);
-    extremes.max = decimalToNumber(extremes.exactMax);
-    extremes.exactMin = decimalZero;
-    extremes.exactMax = decimalZero;
-}
-
-function addInexact(extremes: ExtremesPart, value: number): void {
-    if (value < extremes.min) extremes.min = value;
-    if (value > extremes.max) extremes.max = value;
-}
-
-/** Folds a number into a running variance by Welford's rule; `count` is the numbers with this one. */
-export function addToVariance(variance: VariancePart, value: number, count: number): void {
-    const delta = value - variance.mean;
-    variance.mean += delta / count;
-    variance.m2 += delta * (value - variance.mean);
-}
-
-// ---- Merging ------------------------------------------------------------------------------------
-
-function mergeSum(sum: SumPart, other: SumPart, first: boolean): void {
-    if (first) {
-        Object.assign(sum, other);
-        return;
-    }
-    if (!sum.inexact && !other.inexact) {
-        const added = decimalAdd(sum.exact, other.exact);
-        if (added !== undefined) {
-            sum.exact = added;
-            return;
-        }
-        sumToInexact(sum);
-        neumaier(sum, decimalToNumber(other.exact));
-        return;
-    }
-    if (!sum.inexact) sumToInexact(sum);
-    if (other.inexact) {
-        neumaier(sum, other.double);
-        sum.compensation += other.compensation;
-    } else {
-        neumaier(sum, decimalToNumber(other.exact));
-    }
-}
-
-function mergeExtremes(extremes: ExtremesPart, other: ExtremesPart, first: boolean): void {
-    if (first) {
-        Object.assign(extremes, other);
-        return;
-    }
-    if (!extremes.inexact && !other.inexact) {
-        if (decimalCompare(other.exactMin, extremes.exactMin) < 0) extremes.exactMin = other.exactMin;
-        if (decimalCompare(other.exactMax, extremes.exactMax) > 0) extremes.exactMax = other.exactMax;
-        return;
-    }
-    if (!extremes.inexact) extremesToInexact(extremes);
-    addInexact(extremes, other.inexact ? other.min : decimalToNumber(other.exactMin));
-    addInexact(extremes, other.inexact ? other.max : decimalToNumber(other.exactMax));
-}
-
-function mergeVariance(variance: VariancePart, other: VariancePart, count: number, otherCount: number): void {
-    if (count === 0) {
-        Object.assign(variance, other);
-        return;
-    }
-    const n = count + otherCount;
-    const delta = other.mean - variance.mean;
-    variance.mean += delta * otherCount / n;
-    variance.m2 += other.m2 + (delta * delta * count * otherCount / n);
-}
-
-// ---- Finishing ----------------------------------------------------------------------------------
-
-/** Ends a sum: a double takes its compensation in, and the figures it does not use are zeroed. */
-export function finishSum(sum: SumPart): void {
-    if (sum.inexact) {
-        sum.double = sum.double + sum.compensation;
-        sum.compensation = 0;
-        sum.exact = decimalZero;
-    } else {
-        sum.double = 0;
-        sum.compensation = 0;
-    }
-}
-
-/** Ends extremes, as {@link finishSum} ends a sum. */
-export function finishExtremes(extremes: ExtremesPart): void {
-    if (extremes.inexact) {
-        extremes.exactMin = decimalZero;
-        extremes.exactMax = decimalZero;
-    } else {
-        extremes.min = 0;
-        extremes.max = 0;
-    }
-}
+export type VariancePart = AggregateVariance;
 
 // ---- Reading an Aggregation ---------------------------------------------------------------------
 
@@ -298,87 +72,20 @@ export const divideByZeroValue: AggregateValue = Object.freeze({ kind: 'error', 
 /** #NUM!. */
 export const numberErrorValue: AggregateValue = Object.freeze({ kind: 'error', error: pivotErrorText });
 
-/** An exact number. */
-export function exactValue(value: SnapshotDecimal): AggregateValue {
-    return Object.freeze({ kind: 'number', number: decimalToNumber(value), exact: value });
-}
-
 /** A double. */
 export function doubleValue(value: number): AggregateValue {
     return Object.freeze({ kind: 'number', number: value, exact: undefined });
 }
 
-// A double that is not finite is #NUM!.
-function checked(value: number): AggregateValue {
-    return Number.isFinite(value) ? doubleValue(value) : numberErrorValue;
-}
-
-function need<T>(part: T | undefined, aggregation: PivotAggregation): T {
-    if (part === undefined) throw new Error(`${aggregation} reads a part that was not accumulated (ADR-0066).`);
-    return part;
-}
-
-/** An Aggregation's answer from its parts, by the table in ADR-0060. */
-export function readAggregate(
-    aggregation: PivotAggregation,
-    counts: CountsPart,
-    sum: SumPart | undefined,
-    extremes: ExtremesPart | undefined,
-    product: number | undefined,
-    variance: VariancePart | undefined,
-): AggregateValue {
-    if (counts.values === 0) return emptyValue;
-    if (aggregation === 'count') return exactValue(decimalOfWhole(BigInt(counts.values)));
-    if (aggregation === 'countNumbers') return exactValue(decimalOfWhole(BigInt(counts.numbers)));
-    const noNumber = counts.numbers === 0;
-    switch (aggregation) {
-        case 'sum':
-        case 'max':
-        case 'min':
-        case 'product':
-            if (noNumber) return exactValue(decimalZero);
-            break;
-        case 'average':
-        case 'stdDev':
-        case 'stdDevp':
-        case 'var':
-        case 'varp':
-            if (noNumber) return divideByZeroValue;
-            break;
-        default:
-            return unreachable(aggregation);
-    }
-    if (counts.nonFinite) return numberErrorValue;
-    const n = counts.numbers;
-    switch (aggregation) {
-        case 'sum': {
-            const s = need(sum, aggregation);
-            return s.inexact ? checked(s.double + s.compensation) : exactValue(s.exact);
-        }
-        case 'average': {
-            const s = need(sum, aggregation);
-            return s.inexact ? checked((s.double + s.compensation) / n) : exactValue(decimalDivide(s.exact, n));
-        }
-        case 'max': {
-            const e = need(extremes, aggregation);
-            return e.inexact ? checked(e.max) : exactValue(e.exactMax);
-        }
-        case 'min': {
-            const e = need(extremes, aggregation);
-            return e.inexact ? checked(e.min) : exactValue(e.exactMin);
-        }
-        case 'product':
-            return checked(need(product, aggregation));
-        case 'stdDev':
-            return n < 2 ? divideByZeroValue : checked(Math.sqrt(Math.max(0, need(variance, aggregation).m2) / (n - 1)));
-        case 'stdDevp':
-            return checked(Math.sqrt(Math.max(0, need(variance, aggregation).m2) / n));
-        case 'var':
-            return n < 2 ? divideByZeroValue : checked(Math.max(0, need(variance, aggregation).m2) / (n - 1));
-        case 'varp':
-            return checked(Math.max(0, need(variance, aggregation).m2) / n);
-        default:
-            return unreachable(aggregation);
+/** The one definition's answer as ExPivot shows it: an error as its text. A pivot's values carry no error value, so
+ * an error among them is a defect. */
+function valueOf(result: AggregateResult): AggregateValue {
+    if (result.kind !== 'error') return result;
+    switch (result.error) {
+        case 'divideByZero': return divideByZeroValue;
+        case 'notANumber': return numberErrorValue;
+        case 'errorAmongValues': throw new Error('Internal: a pivot\'s values hold no error value.');
+        default: throw new Error(`Internal: '${String(result.error satisfies never)}' is no aggregate error.`);
     }
 }
 
@@ -578,11 +285,11 @@ export class PartColumns {
         if (counts.values !== 0 && reads && !this.answers(aggregation)) {
             throw new Error(`${aggregation} reads a part this field was not aggregated with (${partsText(this.parts)}); ask again with its parts (ADR-0066).`);
         }
-        return readAggregate(aggregation, counts,
+        return valueOf(readAggregate(aggregation, counts,
             this.sums === undefined ? undefined : elementAt(this.sums, cell),
             this.extremes === undefined ? undefined : elementAt(this.extremes, cell),
             this.products === undefined ? undefined : elementAt(this.products, cell),
-            this.variances === undefined ? undefined : elementAt(this.variances, cell));
+            this.variances === undefined ? undefined : elementAt(this.variances, cell)));
     }
 }
 

@@ -4,7 +4,9 @@
 
 ```ts
 
-import type { SnapshotDecimal } from '@ex-grid/data';
+import { AggregateErrorKind } from '@ex-grid/data';
+import { AggregateResult } from '@ex-grid/data';
+import { SnapshotDecimal } from '@ex-grid/data';
 
 // @public
 export function actionColumn<Row>(name: string, actions: readonly GridAction[], options?: ActionColumnOptions<Row>): GridColumn<Row>;
@@ -19,20 +21,9 @@ export interface ActionColumnOptions<Row> {
 // @public
 export type ActionRefusalReason = 'rowLeftTheWindow' | 'orderMoved' | 'sourceChanged' | 'actionWithheld';
 
-// @public
-export type AggregateErrorKind = 'divideByZero' | 'notANumber' | 'errorAmongValues';
+export { AggregateErrorKind }
 
-// @public
-export type AggregateResult = {
-    readonly kind: 'empty';
-} | {
-    readonly kind: 'error';
-    readonly error: AggregateErrorKind;
-} | {
-    readonly kind: 'number';
-    readonly number: number;
-    readonly exact: ExactDecimal | undefined;
-};
+export { AggregateResult }
 
 // @public
 export function answeredSummary(figures: Readonly<Partial<Record<SummaryFigure, AggregateResult>>>, texts?: Readonly<Partial<Record<SummaryFigure, string>>>): GridSummaryResult;
@@ -415,10 +406,7 @@ export const errorCountLabelIds: Readonly<{
 }>;
 
 // @public
-export interface ExactDecimal {
-    readonly mantissa: bigint;
-    readonly scale: number;
-}
+export type ExactDecimal = SnapshotDecimal;
 
 // @public
 export const exactDecimalDigits = 15;
@@ -958,6 +946,9 @@ export type GridDirection = 'up' | 'down' | 'left' | 'right';
 export class GridEditIntent<Row> {
     // @internal
     constructor(row: Row, column: string, value: string, seenText: string, replacedText: string, signal: AbortSignal);
+    // @internal
+    get answeringCancel(): boolean;
+    answersCancel(): void;
     readonly column: string;
     get refusalMessage(): string | undefined;
     refuse(message: string): void;
@@ -1026,6 +1017,9 @@ export interface GridExtent {
 export class GridFillIntent {
     // @internal
     constructor(source: SelectionRange, target: SelectionRange, direction: GridDirection, rowSequenceVersion: number, signal: AbortSignal);
+    // @internal
+    get answeringCancel(): boolean;
+    answersCancel(): void;
     readonly direction: GridDirection;
     refuse(): void;
     get refused(): boolean;
@@ -1413,6 +1407,9 @@ export interface GridPage<Row> {
 export class GridPasteIntent {
     // @internal
     constructor(plan: PastePlan, values: readonly (readonly string[])[], origins: readonly (readonly PasteFieldOrigin[])[], rowSequenceVersion: number, marks: readonly (readonly (string | undefined)[])[] | undefined, signal: AbortSignal, enteredAt?: CellPosition, fillSource?: SelectionRange);
+    // @internal
+    get answeringCancel(): boolean;
+    answersCancel(): void;
     get cellCount(): number;
     readonly enteredAt: CellPosition | undefined;
     readonly fillSource: SelectionRange | undefined;

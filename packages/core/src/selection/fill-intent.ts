@@ -33,6 +33,7 @@ export class GridFillIntent {
     readonly signal: AbortSignal;
     #refused = false;
     #sealed = false;
+    #answersCancel = false;
 
     /** @internal */
     constructor(source: SelectionRange, target: SelectionRange, direction: GridDirection, rowSequenceVersion: number, signal: AbortSignal) {
@@ -57,6 +58,25 @@ export class GridFillIntent {
             throw new Error('This fill was answered when onFill returned or its promise settled: refuse it before then (ADR-0050, item 5).');
         }
         this.#refused = true;
+    }
+
+    /**
+     * Says that the promise `onFill` returned answers the user's cancel (ADR-0380 section 3, ED-34): once
+     * {@link GridFillIntent.signal} is aborted, it rejects with the signal's `reason` where nothing was written, and settles as any
+     * answer does, fulfilled or refused, where the write was made before the cancel reached it. The grid then holds
+     * the commit pending until the promise settles, and says which of the two happened. A handler whose write is made
+     * somewhere the cancel reaches late, a server or another runtime, calls it before it returns its promise; without
+     * it, an Escape cancels at once, and the grid says the write was cancelled whatever the handler does after.
+     * @throws Error The intent was already answered.
+     */
+    answersCancel(): void {
+        if (this.#sealed) throw new Error('This intent was already answered: say that its handler answers a cancel before it returns its promise (ADR-0380).');
+        this.#answersCancel = true;
+    }
+
+    /** @internal Whether the handler answers a cancel: {@link GridFillIntent.answersCancel} was called. */
+    get answeringCancel(): boolean {
+        return this.#answersCancel;
     }
 
     /** @internal Ends the time the Consumer may refuse it in. */

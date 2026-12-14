@@ -122,8 +122,8 @@ public class ScriptGridAnswerTests : BunitContext
         var edit = await cut.InvokeAsync(() => Bridge().Heard("edit", Edit(1, IdOf(0), "Delta")));
         var paste = await cut.InvokeAsync(() => Bridge().Heard("paste", Paste(2)));
 
-        Assert.Equal("Trade is locked.", edit);
-        Assert.Equal("", paste);
+        Assert.Equal("""{"refused":"Trade is locked."}""", edit);
+        Assert.Equal("""{"refused":""}""", paste);
     }
 
     [Fact] // ADR-0380 s3: a verdict is the column's as the browser held it, whatever the Consumer declared since
@@ -154,8 +154,8 @@ public class ScriptGridAnswerTests : BunitContext
         await started.Task;
         await cut.InvokeAsync(() => Bridge().CancelAnswer(1));
 
-        // A failed handler is answered by its failure (HeardAsync): null is the cancel, caught where it is the token's.
-        Assert.Null(await answer);
+        // A failed handler is answered by its failure (HeardAsync): this is the cancel, caught where it is the token's.
+        Assert.Equal("""{"cancelled":true}""", await answer);
     }
 
     [Fact] // ADR-0380 s3: an edit the user cancelled before .NET reached it is never heard, and one taken is answered
@@ -176,9 +176,24 @@ public class ScriptGridAnswerTests : BunitContext
         await cut.InvokeAsync(() => Bridge().CancelAnswer(2));
         first.SetResult();
 
-        Assert.Null(await delta);
-        Assert.Null(await epsilon);
+        Assert.Equal("""{"taken":true}""", await delta);
+        Assert.Equal("""{"cancelled":true}""", await epsilon);
         Assert.Equal(["Delta"], heard);
+    }
+
+    [Fact] // ED-34 / ADR-0380 s3: a cancel that comes after a synchronous OnEdit wrote is answered as taken, so the browser says the edit stands
+    public async Task ED34_a_cancel_after_a_synchronous_OnEdit_wrote_is_answered_as_taken()
+    {
+        var written = new List<string>();
+        var cut = Grid(Columns(new("Book", ColumnType.Text, r => r.Book, editable: true)), ps => ps
+            .Add(g => g.OnEdit, (GridEditIntent<TestRow> intent) => written.Add(intent.Value)));
+
+        var answer = await cut.InvokeAsync(() => Bridge().Heard("edit", Edit(1, IdOf(0), "Delta")));
+        // The Escape crosses after the edit was answered: nothing is left to call off.
+        await cut.InvokeAsync(() => Bridge().CancelAnswer(1));
+
+        Assert.Equal("""{"taken":true}""", answer);
+        Assert.Equal(["Delta"], written);
     }
 
     [Fact] // ADR-0240 s12 / ADR-0380 s3: a cancel heard before its call was taken in, a paste still crossing, is never handed on
@@ -193,8 +208,8 @@ public class ScriptGridAnswerTests : BunitContext
         var cancelled = await cut.InvokeAsync(() => Bridge().Heard("paste", Paste(1)));
         var next = await cut.InvokeAsync(() => Bridge().Heard("paste", Paste(2)));
 
-        Assert.Null(cancelled);
-        Assert.Null(next);
+        Assert.Equal("""{"cancelled":true}""", cancelled);
+        Assert.Equal("""{"taken":true}""", next);
         Assert.Equal(1, heard);
     }
 

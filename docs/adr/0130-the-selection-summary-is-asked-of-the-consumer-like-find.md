@@ -229,6 +229,17 @@ The seventeenth Windows run read Excel's status bar under the gestures this deci
   is the rule ExSheet and ExPivot already followed, to the cell; a grid's formats are its columns', so the Focus's
   column's format is the same rule on a grid, and it stays.
 
+## The Script Cores take the one definition too *(2026-12-14)*
+
+The move of the family to TypeScript (ADR-0350, ADR-0370) gave the Selection Summary and ExPivot's engine each a
+transcription of the Aggregations of its own, `@ex-grid/core`'s summary accumulator and `@ex-grid/pivot-engine`'s
+parts, where this decision puts one definition in the data package: a Known limitation from 0.2.0 to 0.4.0 (DA-18).
+`@ex-grid/data` now holds it, as `ExGrid.Data` does: the parts, how a value is folded into each, how two merge, how
+one is finished, how an Aggregation is read from them, and an `AggregateAccumulator` over them, with the decimal
+arithmetic they compute in. Both Script Cores answer through it, and no figure moved: the shared cases of
+`tests/cases/data/aggregation.json`, written by `ExGrid.Data`, hold the two definitions to each other and both
+products to them. Nothing is decided anew; the implementation now says what this decision said.
+
 ## Considered options
 
 - **The grid sums what is in the Window, and shows nothing past it** — rejected. The figures would
