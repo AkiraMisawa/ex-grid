@@ -65,15 +65,26 @@ async function opened(chrome: ExGridChrome<unknown>, host: ContractHost, answer:
     if (!(root instanceof HTMLElement)) throw new Error('The grid drew no root.');
     await settled();
     const viewport = root.querySelector('.ex-viewport');
-    for (const type of ['mousedown', 'mouseup']) {
-        const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, buttons: type === 'mousedown' ? 1 : 0 });
-        Object.defineProperty(event, 'offsetX', { value: 130 });
-        Object.defineProperty(event, 'offsetY', { value: 5 });
-        viewport?.dispatchEvent(event);
-    }
+    if (!(viewport instanceof HTMLElement)) throw new Error('The grid drew no Viewport.');
+    pointAt(viewport, 0, 1, ['mousedown', 'mouseup']);
     root.focus();
     return { root, edits };
 }
+
+/** Dispatches `types` on the Viewport, as the browser does, at the middle of the cell at `row` and `column` (0 Book,
+ * 1 Notional): a press is a mousedown and a mouseup, a double click two presses and a dblclick. */
+function pointAt(viewport: Element, row: number, column: 0 | 1, types: readonly string[]): void {
+    let presses = 0;
+    for (const type of types) {
+        if (type === 'mousedown') presses += 1;
+        const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, buttons: type === 'mousedown' ? 1 : 0, detail: type === 'dblclick' ? 2 : presses });
+        Object.defineProperty(event, 'offsetX', { value: column === 0 ? 60 : 130 });
+        Object.defineProperty(event, 'offsetY', { value: row * 24 + 5 });
+        viewport.dispatchEvent(event);
+    }
+}
+
+const doubleClick: readonly string[] = ['mousedown', 'mouseup', 'mousedown', 'mouseup', 'dblclick'];
 
 /** The field holding the keyboard, which must be the Wrapper's, inside the core's editor box. */
 function editorField(root: HTMLElement): HTMLInputElement | HTMLTextAreaElement {
@@ -125,6 +136,41 @@ export function cellEditorSlotContract(name: string, chrome: ExGridChrome<unknow
                     .toEqual([[], [['Book-0', '1'], ['Book-1', '25']], null, null]);
             } finally {
                 window.removeEventListener('unhandledrejection', failed);
+            }
+        });
+
+        it('ADR-0380 / ADR-0410 section 5: a double click held behind a Pending Commit opens the Wrapper\'s editor, and the Enter or the press elsewhere behind it commits that editor\'s text once it stands (issue #623)', async () => {
+            for (const closing of ['Enter', 'press'] as const) {
+                let land: (() => void) | undefined;
+                const failures: unknown[] = [];
+                const failed = (event: PromiseRejectionEvent | ErrorEvent): void => { failures.push('reason' in event ? event.reason : event.error); };
+                window.addEventListener('unhandledrejection', failed);
+                window.addEventListener('error', failed);
+                try {
+                    const { root, edits } = await opened(chrome, host, () => (land === undefined ? new Promise<void>(resolve => { land = resolve; }) : undefined));
+                    key('1');
+                    await settled();
+                    key('Enter');
+                    expect(root.getAttribute('data-ex-pending-commit')).not.toBeNull();
+                    // At machine speed while the answer is out, as qube's page drove it: a double click on the fourth
+                    // row's Notional, then the gesture that commits, with no wait. The editor the double click opens is
+                    // the Wrapper's, rendered after it.
+                    const viewport = root.querySelector('.ex-viewport');
+                    if (viewport === null) throw new Error('The grid drew no Viewport.');
+                    pointAt(viewport, 3, 1, doubleClick);
+                    if (closing === 'Enter') key('Enter');
+                    else pointAt(viewport, 6, 0, ['mousedown', 'mouseup']);
+                    expect(edits.length).toBe(1);
+                    if (land === undefined) throw new Error('The first commit was not heard.');
+                    land();
+                    await settled();
+                    expect([closing, failures, edits.map(intent => [intent.row.book, intent.value]), root.querySelector('.ex-editor'), root.getAttribute('data-ex-pending-commit')])
+                        .toEqual([closing, [], [['Book-0', '1'], ['Book-3', '4000']], null, null]);
+                } finally {
+                    window.removeEventListener('unhandledrejection', failed);
+                    window.removeEventListener('error', failed);
+                    cleanup();
+                }
             }
         });
 
