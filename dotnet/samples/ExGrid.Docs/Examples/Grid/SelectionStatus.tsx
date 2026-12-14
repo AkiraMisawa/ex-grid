@@ -38,7 +38,7 @@ export default function SelectionStatus(): ReactElement {
     const onSelectionChanged = useCallback((selection: GridSelection) => { setStatus(describe(selection)); }, []);
     return (
         <>
-            <ExGrid source={source} columns={columns} temporal={Temporal} onSelectionChanged={onSelectionChanged} highlightFocusRow highlightHoverRow
+            <ExGrid ariaLabel="Trades" source={source} columns={columns} temporal={Temporal} onSelectionChanged={onSelectionChanged} highlightFocusRow highlightHoverRow
                 viewportHeight={300} viewportWidth="stretch" />
             <p className="bar"><span>{where}</span><span>{cells}</span></p>
         </>

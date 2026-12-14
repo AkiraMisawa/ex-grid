@@ -72,7 +72,9 @@ block on `main` before it uses the first number.
 | 0570–0589 | other project threads | held by branches open beside `claude/project-thread-3yqge6` on 2026-12-14, as that branch was told; each records its own row in its pull request |
 | 0590–0599 | `claude/project-thread-7pe7r8` | Security and stability: the family's scripts write every style through the CSSOM so a Content Security Policy refuses none (ADR-0590, asked for by the user 2026-12-14), and what is copied or exported is the data as it is (ADR-0591, decided with the user the same day; a chart's CSV neutralises formulas when asked, as AG Grid's does). Reserved in the branch's own pull request: a session cannot push to `main`. Taken as the coordinator named it |
 | 0600–0609 | `claude/project-thread-3yqge6` | Pinned Rows: the leading and trailing rows of the result held against the Viewport's top and bottom edges (ADR-0600, proposed 2026-12-14). Reserved in the branch's own pull request: a session cannot push to `main` |
-| 0610– | free | reserve a block of ten |
+| 0610–0619 | another project thread | held by the branch for issue #628, opened beside `claude/project-thread-9i9sgo` on 2026-12-14; it records its own row in its pull request |
+| 0620–0629 | `claude/project-thread-9i9sgo` | A grid's name, carried by its root and its Keyboard Field, for issue #629 (ADR-0620, decided with the user 2026-12-14). Reserved in the branch's own pull request: a session cannot push to `main` |
+| 0630– | free | reserve a block of ten |
 
 ## ExSheet tickets (`docs/specs/exsheet/issues/`)
 

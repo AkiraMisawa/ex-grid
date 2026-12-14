@@ -317,6 +317,13 @@ describe('ExPivot\'s report', () => {
         expect(await grid.texts()).toEqual([['EU', '30'], ['US', '12'], ['Grand Total', '42']]);
     });
 
+    it('ADR-0620: the report\'s grid is named by the Consumer\'s ariaLabel, and none leaves the grid\'s own words', async () => {
+        const named = mount({ source: local(), layout: byRegion, ariaLabel: 'Sales by region' });
+        const unnamed = mount({ source: local(), layout: byRegion });
+        await settled();
+        expect([named.grid.current.ariaLabel, unnamed.grid.current.ariaLabel]).toEqual(['Sales by region', undefined]);
+    });
+
     it('PV-2 / ADR-0024: a press on a report header selects its column, and group rows and totals are painted as Group and Total', async () => {
         const { grid } = mount({ source: local(), layout: createPivotLayout({ rows: ['Region', 'Desk'], values: ['Amount'], subtotalsAtTop: false }) });
         await settled();

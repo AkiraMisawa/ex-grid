@@ -431,6 +431,7 @@ export interface PivotValueFieldSettingsView {
 
 // @public
 export interface PivotViewOptions {
+    readonly ariaLabel?: string;
     readonly cellMetrics?: CellTextMetrics;
     readonly changeHighlightDuration?: number;
     readonly chrome?: PivotChrome;

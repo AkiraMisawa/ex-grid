@@ -595,6 +595,10 @@ export interface GridOptions<Row> extends CellPaintOptions<Row>, FormulaBarOptio
      * `refusalColumnPlaceholder` stands for the column's header; `undefined` keeps the built-in English and `''`
      * says nothing, the refusal still reaching `onRefused`. */
     readonly commandLabel?: (id: string) => string | undefined;
+    /** The grid's accessible name, in the Consumer's words (ADR-0620): its root's `aria-label`, and its Keyboard
+     * Field's on a grid that edits, so a reader that tabs in hears which grid it is in. Unless given, the words
+     * `commandLabel` answers for `gridLabelIds.grid`, else the built-in "Grid". A blank name is refused. */
+    readonly ariaLabel?: string;
     /** Leaves Copy with headers off the Context Menu, and leaves its key, Ctrl+Shift+C, to the page (ADR-0050, item 13;
      * ADR-0005). Shown and taken unless given. */
     readonly hideCopyWithHeaders?: boolean;
@@ -1133,6 +1137,7 @@ interface Taken<Row> {
     readonly onColumnOrderChanged: ((order: readonly string[]) => void) | undefined;
     readonly contextCommands: ((context: GridContextMenuContext<Row>) => readonly GridCommand[] | PromiseLike<readonly GridCommand[]>) | undefined;
     readonly commandLabel: ((id: string) => string | undefined) | undefined;
+    readonly ariaLabel: string | undefined;
     readonly hideCopyWithHeaders: boolean;
     readonly chrome: GridChrome<Row> | undefined;
     readonly hideColumnMenu: boolean;
@@ -2093,6 +2098,8 @@ export class GridView<Row> {
     #contextCommands: ((context: GridContextMenuContext<Row>) => readonly GridCommand[] | PromiseLike<readonly GridCommand[]>) | undefined;
     #commandLabel: ((id: string) => string | undefined) | undefined;
     #hideCopyWithHeaders = false;
+    // The Consumer's name for the grid, or none, and the Chrome's words name it (ADR-0620).
+    #ariaLabel: string | undefined;
     #chrome: GridChrome<Row> | undefined;
     #popover: OpenPopover | undefined;
     // The column menu (ADR-0010): whether the headers carry a ▾, each painted ▾'s column, and the commands'
@@ -3021,6 +3028,10 @@ export class GridView<Row> {
         if (hideCopyWithHeaders !== undefined && typeof hideCopyWithHeaders !== 'boolean') {
             throw new TypeError('hideCopyWithHeaders is true or false.');
         }
+        const { ariaLabel }: { readonly ariaLabel?: unknown } = options;
+        if (ariaLabel !== undefined && (typeof ariaLabel !== 'string' || ariaLabel.trim() === '')) {
+            throw new TypeError('ariaLabel is the grid\'s name, words a reader says: leave it out for the Chrome\'s, never blank (ADR-0620).');
+        }
         if (hideColumnMenu !== undefined && typeof hideColumnMenu !== 'boolean') {
             throw new TypeError('hideColumnMenu is true or false.');
         }
@@ -3121,7 +3132,7 @@ export class GridView<Row> {
             onEdit: options.onEdit, onEditingChanged: options.onEditingChanged, onEditDiscarded: options.onEditDiscarded,
             onOverwriteNotice: options.onOverwriteNotice, onCellDoubleClick: options.onCellDoubleClick, onLeave: options.onLeave,
             onColumnWidthChanged: options.onColumnWidthChanged, onColumnOrderChanged: options.onColumnOrderChanged,
-            contextCommands: options.contextCommands, commandLabel: options.commandLabel, hideCopyWithHeaders: options.hideCopyWithHeaders === true,
+            contextCommands: options.contextCommands, commandLabel: options.commandLabel, ariaLabel: options.ariaLabel, hideCopyWithHeaders: options.hideCopyWithHeaders === true,
             chrome: checkedChrome<Row>(options.chrome), hideColumnMenu: options.hideColumnMenu === true, headerDisplay, onColumnHidden: options.onColumnHidden,
             onPinnedCountChanged: options.onPinnedCountChanged, onParentWithoutHeight: options.onParentWithoutHeight, onHeaderGroupToggled: options.onHeaderGroupToggled, culture, temporal,
             onReplace: options.onReplace, findMatch: options.findMatch, findError: options.findError, countErrors: options.countErrors, findsHeaders: options.findsHeaders !== false,
@@ -3400,6 +3411,7 @@ export class GridView<Row> {
         this.#onColumnOrderChanged = taken.onColumnOrderChanged;
         this.#contextCommands = taken.contextCommands;
         this.#commandLabel = taken.commandLabel;
+        this.#ariaLabel = taken.ariaLabel;
         this.#hideCopyWithHeaders = taken.hideCopyWithHeaders;
         this.#chrome = taken.chrome;
         this.#hideColumnMenu = taken.hideColumnMenu;
@@ -8658,6 +8670,16 @@ export class GridView<Row> {
         return words ?? builtInCommandLabel(id);
     }
 
+    // The grid's accessible name: the Consumer's, else the Chrome's words for `grid` (ADR-0620). A blank one is refused,
+    // since a name of nothing is the defect the name is there to close.
+    #gridName(): string {
+        const name = this.#ariaLabel ?? this.#labelOf(gridLabelIds.grid);
+        if (name.trim() === '') {
+            throw new TypeError(`commandLabel answered a blank name for '${gridLabelIds.grid}': the grid's name is never blank (ADR-0620).`);
+        }
+        return name;
+    }
+
     // A command chosen: the menu closes and the keyboard is back on the grid before it runs, so a command may
     // move the keyboard on itself, and the keys typed after it are the grid's (ADR-0039, ADR-0044's note of
     // 2026-10-12).
@@ -12105,6 +12127,10 @@ export class GridView<Row> {
         const choice = this.#interactiveChoice();
         const active = focus === undefined || !this.#cellIsPainted(focus) ? undefined
             : choice === undefined ? this.#cellId(focus) : `${this.#cellId(focus)}a${choice.action}`;
+        // The grid's name, on the root and on the field that holds the keyboard, from one value (ADR-0620).
+        const name = this.#gridName();
+        this.#write(root, 'root', 'aria-label', name);
+        this.#write(this.#keyField, 'keyField', 'aria-label', name);
         this.#write(root, 'root', 'tabindex', keyFieldShown ? '-1' : '0');
         this.#write(root, 'root', 'aria-activedescendant', keyFieldShown ? undefined : active);
         this.#write(this.#keyField, 'keyField', 'aria-activedescendant', keyFieldShown ? active : undefined);

@@ -134,6 +134,12 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
     /// ADR-0005).</summary>
     [Parameter] public bool HideCopyWithHeaders { get; set; }
 
+    /// <summary>The grid's accessible name, in the Consumer's words (ADR-0620): its root's <c>aria-label</c>, and its
+    /// Keyboard Field's on a grid that edits, so a reader that tabs in hears which grid it is in. Unless set, the
+    /// words <see cref="CommandLabel"/> answers for <see cref="GridLabelIds.Grid"/>, else "Grid". A blank name is
+    /// refused.</summary>
+    [Parameter] public string? AriaLabel { get; set; }
+
     /// <summary>Whether a click on a header selects its column (ADR-0050).</summary>
     [Parameter] public bool HeaderClickSelects { get; set; }
 
@@ -1207,6 +1213,8 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
         json.WriteBoolean("hideColumnMenu", HideColumnMenu);
         json.WriteString("headerDisplay", ScriptJson.Camel(HeaderDisplay));
         json.WriteBoolean("hideCopyWithHeaders", HideCopyWithHeaders);
+        if (AriaLabel is { } ariaLabel)
+            json.WriteString("ariaLabel", ariaLabel);
         json.WriteBoolean("headerClickSelects", HeaderClickSelects);
         json.WriteBoolean("pasteMaySpill", PasteMaySpill);
         json.WriteBoolean("showFillHandle", ShowFillHandle);
