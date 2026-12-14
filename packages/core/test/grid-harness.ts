@@ -184,6 +184,27 @@ export function mount<Row>(
     return { root, view, told };
 }
 
+/**
+ * The inline style the grid wrote on `element`, as `getAttribute('style')` reads it, less the semicolon the browser's
+ * serialisation ends it with: the grid writes it through the CSSOM (ADR-0590), so the attribute reads back as the
+ * browser serialises the declarations, not as the text written. Undefined where `element` is.
+ */
+export function styleOf(element: Element): string | null;
+export function styleOf(element: Element | null | undefined): string | null | undefined;
+export function styleOf(element: Element | null | undefined): string | null | undefined {
+    if (element === null || element === undefined) return undefined;
+    const style = element.getAttribute('style');
+    return style === null ? null : style.replace(/;\s*$/u, '');
+}
+
+/**
+ * The rules of every stylesheet `root`'s document adopts, which is where the grid writes its own rules (ADR-0590), one
+ * to a line as the CSSOM serialises them.
+ */
+export function adoptedRules(root: HTMLElement): string {
+    return root.ownerDocument.adoptedStyleSheets.flatMap(sheet => [...sheet.cssRules].map(rule => rule.cssText)).join('\n');
+}
+
 export function q(root: HTMLElement, selector: string): HTMLElement {
     const found = root.querySelector<HTMLElement>(selector);
     if (found === null) throw new Error(`Nothing matches ${selector}.`);

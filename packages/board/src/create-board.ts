@@ -40,6 +40,9 @@ export interface BoardOptions {
     /** The locale a view's text is written in: a BCP 47 tag, or `invariant`, which it is unless given (ADR-0370
      * section 10). */
     readonly locale?: string;
+    /** Whether a chart's saved CSV puts a single quote before a field a spreadsheet would read as a formula, as
+     * ExChart's `sanitizeFormulas` does: off unless set, so the file carries the data as it is (ADR-0591). */
+    readonly sanitizeFormulas?: boolean;
     /** The Temporal namespace a date typed into a grid's filter is made with (ADR-0350 section 16): the browser's own,
      * or the polyfill the page loads. A grid showing a date column is refused without it, naming the column. */
     readonly temporal?: TemporalLike;
@@ -540,6 +543,7 @@ export class BoardDrawing {
                 // The chart's whole range is null; the view's, undefined.
                 range: view.range === undefined ? null : view.range,
                 ...(view.scale === undefined ? {} : { scale: view.scale }),
+                sanitizeFormulas: this.#options.sanitizeFormulas === true,
                 ...(this.#options.chrome?.chart === undefined ? {} : { chrome: this.#options.chrome.chart }),
                 onSeriesVisibilityChanged: ({ key, hidden }) => { if (this.#bound === bound) view.changeVisibility(key, hidden); changed(); },
                 onRangeChanged: range => { if (this.#bound === bound) view.changeRange(range === null ? undefined : range); changed(); },

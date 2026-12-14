@@ -51,7 +51,18 @@ together.
 - **Text from your data is written as text.** A cell's value reaches the page as text, never as
   markup, and a chart escapes every label it writes into its SVG. A Template Column or a Chrome your
   application supplies renders what your application wrote, and is yours to review.
+- **They run under a strict Content Security Policy.** The grid, the sheet, the pivot, the chart and
+  the board write no inline style and no inline script, so `style-src 'self'` and `script-src 'self'`
+  hold; a Blazor page adds what Blazor itself needs. A chart and the sheet's toolbar still write markup
+  as a string, so Trusted Types refuses them. The Docs Site's
+  [Security](https://akiramisawa.github.io/ex-grid/security) page gives the policy and what each Wrapper's
+  design system adds
+  ([ADR-0590](docs/adr/0590-the-familys-scripts-write-every-style-through-the-cssom-so-a-content-security-policy-refuses-none.md)).
 - **What is copied or exported is your data as it is.** No package rewrites a cell that begins with
   `=`, `+`, `-` or `@` when it is copied or written to a file, because changing it would change the
   data. If your users open exports in a spreadsheet and the data comes from people you do not trust,
-  neutralise such cells in your own source before the grid is handed them.
+  neutralise such cells in your own source before the grid is handed them, or in a copy your
+  application answers itself (`copyAnswer`, `CopyAnswer`). A chart's CSV does it when asked:
+  `sanitizeFormulas` (`SanitizeFormulas` in Blazor) writes such a field after a single quote, off unless
+  set, as AG Grid's option of that name is
+  ([ADR-0591](docs/adr/0591-what-is-copied-or-exported-is-the-data-as-it-is-and-a-formula-in-it-is-the-consumers-to-neutralise.md)).

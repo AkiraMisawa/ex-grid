@@ -157,9 +157,10 @@ test('the spacer is laid out as declared under the Layout Ceiling, and the last 
         const root = document.querySelector('.ex-grid');
         const spacer = root.querySelector('.ex-spacer');
         return {
-            // Read from the attribute: the CSSOM serialises a length to six significant
-            // figures, so spacer.style.height says 2.23694e+07px for 22,369,362.
-            declared: Number(/height: ([\d.]+)px/.exec(spacer.getAttribute('style'))[1]),
+            // Read from the custom property it is declared through: the CSSOM serialises a length
+            // to six significant figures, so spacer.style.height would say 2.23694e+07px for
+            // 22,369,362, and so does the attribute, since the grid writes through the CSSOM (ADR-0590).
+            declared: Number(/--ex-spacer-height: ([\d.]+)px/.exec(spacer.getAttribute('style'))[1]),
             // Both read from layout, not from a rect: a rect is single precision, so at 2^24 px
             // and above it moves in steps of 2, and the React host's page puts the grid where
             // that rounding reads the spacer 2 px over its true height (2026-10-30).
@@ -276,7 +277,7 @@ test('a scroll to the end made as the grid becomes ready is not undone by the La
             }
             done = true;
             const spacer = scroller.querySelector('.ex-spacer');
-            window.__spacerAtScroll = Number(/height: ([\d.]+)px/.exec(spacer.getAttribute('style'))[1]);
+            window.__spacerAtScroll = Number(/--ex-spacer-height: ([\d.]+)px/.exec(spacer.getAttribute('style'))[1]);
             scroller.scrollTop = scroller.scrollHeight;
         };
         new MutationObserver(scrollWhenReady)

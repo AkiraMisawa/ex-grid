@@ -9,7 +9,7 @@ import { GridView } from '../src/dom/grid-view';
 import { stylesheetStamp } from '../src/dom/shipped-stylesheet';
 import { GridSource } from '../src/source/grid-source';
 import type { GridPage, GridQuery } from '../src/source/fetching-source';
-import { columns, mount, painted, q, rowsOf, scrollTo, Told, trades, type Trade } from './grid-harness';
+import { columns, mount, painted, q, rowsOf, scrollTo, Told, trades, type Trade, styleOf } from './grid-harness';
 
 const noticeWords = (root: HTMLElement): string | null => q(root, '[data-ex-notice="stylesheet"]').textContent;
 
@@ -55,7 +55,7 @@ describe('createGrid', () => {
         const { root } = mount({ columns, rows: trades(1000), rowHeight: 24, viewportHeight: 480 });
         await painted();
         expect(root.className).toBe('ex-grid');
-        expect(root.getAttribute('style')).toBe('--ex-row-height: 24px; --ex-header-height: 24px; --ex-font-size: 14px; '
+        expect(styleOf(root)).toBe('--ex-row-height: 24px; --ex-header-height: 24px; --ex-font-size: 14px; '
             + '--ex-cell-padding-x: 8px; --ex-action-padding-x: 6px; --ex-action-border-width: 1px; --ex-action-gap: 4px; '
             + '--ex-menu-button-width: 16px; --ex-menu-button-inset: 6px; --ex-sort-mark-width: 20px; --ex-resize-grip-width: 5px; '
             // A Header Group's toggle's box is the Script Core's alone: the C# core never draws a toggle (ADR-0400 section 10).
@@ -81,10 +81,10 @@ describe('createGrid', () => {
         expect([...root.children].map(child => (child.className === '' ? child.tagName : child.className)))
             .toEqual(['SPAN', 'DIV', 'ex-scroller', 'ex-status', 'ex-announce', 'ex-ceiling-probe']);
         expect(q(root, '[data-ex-notice]').getAttribute('data-ex-stamp')).toBe(stylesheetStamp);
-        expect(q(root, '.ex-scroller').getAttribute('style')).toBe('width: 800px; height: 480px');
-        expect(q(root, '.ex-spacer').getAttribute('style')).toBe(`width: 220px; height: ${24 + (1000 * 24)}px`);
+        expect(styleOf(q(root, '.ex-scroller'))).toBe('width: 800px; height: 480px');
+        expect(styleOf(q(root, '.ex-spacer'))).toBe(`width: 220px; --ex-spacer-height: ${24 + (1000 * 24)}px; height: var(--ex-spacer-height)`);
         const headers = [...root.querySelectorAll('.ex-header > .ex-header-cell')];
-        expect(headers.map(cell => [cell.textContent, cell.getAttribute('style'), cell.getAttribute('aria-colindex'), cell.getAttribute('aria-sort')]))
+        expect(headers.map(cell => [cell.textContent, styleOf(cell), cell.getAttribute('aria-colindex'), cell.getAttribute('aria-sort')]))
             .toEqual([['Book', 'width: 120px', '1', 'none'], ['Notional', 'width: 100px', '2', 'none']]);
         // (480 − the header's 24) / 24 rows fit, and one more straddles the bottom edge.
         const rows = rowsOf(root);
@@ -412,7 +412,7 @@ describe('createGrid', () => {
         });
         await painted();
         const book = q(root, '.ex-header-cell');
-        expect(Number(/width: ([\d.]+)px/.exec(String(book.getAttribute('style')))?.[1])).toBeGreaterThan(150);
+        expect(Number(/width: ([\d.]+)px/.exec(String(styleOf(book)))?.[1])).toBeGreaterThan(150);
         const hashed = q(root, `[id$='-r0c1']`);
         expect(hashed.querySelector('.ex-hashes')?.textContent).toMatch(/^#+$/);
         expect(hashed.getAttribute('aria-label')).toBe('123456789012345');

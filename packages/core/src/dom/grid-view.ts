@@ -131,6 +131,7 @@ import { checkedRewrite, pointArrowOf, pointOptions, pointStep, type GridEditorR
 import { GridPointedAt, type GridPointArrow, type GridPointedPress, type GridPointedStep, type PointedAtGrid } from './pointed-at';
 import { acceptCandidate, EditorCompletion, replaceSpan } from '../cells/editor-text';
 import { ReferenceOutlines, referenceOutlineOptions, withinExtent, type GridOutlinedColumn, type ReferenceOutlineOptions } from './reference-outlines';
+import { OwnStyleSheet, styledElement, writeStyle } from './own-styles';
 import { ReferenceHighlights, ReferenceTextLayer, type ColouredStretch, type PointedSpan } from './reference-text';
 import type { GridEditorReference, ReferenceColouring, ReferenceKeyColour } from '../cells/reference-colouring';
 
@@ -939,7 +940,9 @@ function isReplaceResult(value: unknown): value is GridReplaceResult {
 
 /** Sets an attribute on an element the grid made, or takes it away, only when it changed. */
 function setAttribute(element: Element, name: string, value: string | undefined): void {
-    if (value === undefined) {
+    if (name === 'style') {
+        writeStyle(styledElement(element), value);
+    } else if (value === undefined) {
         if (element.hasAttribute(name)) element.removeAttribute(name);
     } else if (element.getAttribute(name) !== value) {
         element.setAttribute(name, value);
@@ -1448,7 +1451,7 @@ function checkedPointedAt<Row>(given: GridPointedAt<Row> | undefined): GridPoint
 // The coloured text's layers of one grid (ADR-0057).
 interface ReferenceTextLayers {
     readonly highlights: ReferenceHighlights;
-    readonly style: HTMLStyleElement;
+    readonly style: OwnStyleSheet;
     readonly cell: ReferenceTextLayer;
     readonly bar: ReferenceTextLayer;
 }
@@ -2153,9 +2156,8 @@ export class GridView<Row> {
     readonly #bar: FormulaBar;
     #barRead: BarReading<Row> | undefined;
     readonly #appearances = new RowAppearances<Row>();
-    #appearanceStyle: HTMLStyleElement | undefined;
+    #appearanceStyle: OwnStyleSheet | undefined;
     #appearanceVersion = -1;
-    #appearanceWritten = 0;
     #headerClickSelects = false;
     // The Row Headings' labels and declared width, and whether the header band stands (ADR-0050, item 1).
     #rowHeadings: ((row: number) => string) | undefined;
@@ -2320,7 +2322,10 @@ export class GridView<Row> {
         this.#ledger = ClipboardLedger.of(doc);
         const element = (tag: string, attributes: Readonly<Record<string, string>>): HTMLElement => {
             const made = doc.createElement(tag);
-            for (const [name, value] of Object.entries(attributes)) made.setAttribute(name, value);
+            for (const [name, value] of Object.entries(attributes)) {
+                if (name === 'style') writeStyle(made, value);
+                else made.setAttribute(name, value);
+            }
             return made;
         };
 
@@ -2777,8 +2782,10 @@ export class GridView<Row> {
         this.#bindPointedAt(undefined);
         // The keys go with the edit: a Consumer outlining a table's column for them hears that none is read (ADR-0057).
         this.#referenceOutlines.tellKeys(this.#colouring(), this.#referenceOptions.onReferenceKeyColoursChanged);
-        // The coloured text's highlights are this grid's own, and go with it.
+        // The coloured text's highlights are this grid's own, and go with it, as do its stylesheets (ADR-0590).
         this.#referenceText?.highlights.unregister();
+        this.#referenceText?.style.remove();
+        this.#appearanceStyle?.remove();
         // A Chrome slot's contents are taken away with the grid, as a Template cell's are.
         const popover = this.#popover;
         this.#popover = undefined;
@@ -7482,7 +7489,7 @@ export class GridView<Row> {
         }
         const doc = this.#root.ownerDocument;
         const layers = made ?? this.#makeReferenceTextLayers(doc);
-        if (layers.style.parentNode !== this.#root) this.#root.prepend(layers.style);
+        layers.style.follow();
         // Before the bar's text box, which a Chrome's field may be drawn in: the gate shows the colours over the core's own only.
         const textBox = this.#bar.textBox;
         if (layers.bar.element.nextSibling !== textBox && textBox.parentNode === this.#bar.band) this.#bar.band.insertBefore(layers.bar.element, textBox);
@@ -7491,8 +7498,8 @@ export class GridView<Row> {
 
     #makeReferenceTextLayers(doc: Document): ReferenceTextLayers {
         const highlights = new ReferenceHighlights(this.#ids);
-        const style = doc.createElement('style');
-        style.textContent = highlights.css;
+        const style = new OwnStyleSheet(this.#root);
+        style.replace(highlights.css);
         const layers: ReferenceTextLayers = {
             highlights, style,
             cell: new ReferenceTextLayer(doc, 'ex-reference-text ex-reference-text-cell'),
@@ -11221,7 +11228,7 @@ export class GridView<Row> {
             this.#spacer.append(line);
             this.#gestureLine = line;
         }
-        line.setAttribute('style', `left: ${ColumnGeometry.onDevicePixel(leftPx, this.#devicePixelRatio)}px`);
+        writeStyle(line, `left: ${ColumnGeometry.onDevicePixel(leftPx, this.#devicePixelRatio)}px`);
     }
 
     #columnNamed(name: string): number | undefined {
@@ -11915,7 +11922,7 @@ export class GridView<Row> {
             layer.replaceChildren(...held.map(({ className, style, grip }) => {
                 const made = this.#root.ownerDocument.createElement('div');
                 made.className = className;
-                made.setAttribute('style', style);
+                writeStyle(made, style);
                 if (grip !== undefined) {
                     made.setAttribute('data-ex-grip', grip.kind);
                     this.#gripElements.set(made, band === undefined ? { grip, pinned } : { grip, pinned, band });
@@ -11958,7 +11965,7 @@ export class GridView<Row> {
             band.rowMarkLayer.replaceChildren(...styles.map(style => {
                 const made = doc.createElement('div');
                 made.className = 'ex-heading-mark ex-heading-mark-row';
-                made.setAttribute('style', style);
+                writeStyle(made, style);
                 return made;
             }));
         }
@@ -12032,7 +12039,7 @@ export class GridView<Row> {
             this.#rowMarkLayer.replaceChildren(...styles.map(style => {
                 const made = doc.createElement('div');
                 made.className = 'ex-heading-mark ex-heading-mark-row';
-                made.setAttribute('style', style);
+                writeStyle(made, style);
                 return made;
             }));
         }
@@ -12045,7 +12052,11 @@ export class GridView<Row> {
     #write(element: HTMLElement, key: string, name: string, value: string | undefined): void {
         const slot = `${key}:${name}`;
         if (this.#written.get(slot) === value) return;
-        if (value === undefined) {
+        if (name === 'style') {
+            if (value === undefined) this.#written.delete(slot);
+            else this.#written.set(slot, value);
+            writeStyle(element, value);
+        } else if (value === undefined) {
             this.#written.delete(slot);
             element.removeAttribute(name);
         } else {
@@ -12142,7 +12153,11 @@ export class GridView<Row> {
             choice === undefined && this.#copied === undefined && this.#edit === undefined && this.#popover === undefined && placedWork === undefined ? '' : undefined);
         const scrollHeightPx = this.#geometry?.scrollHeightPx ?? 0; // oxlint-disable-line ex-grid/no-stand-in-default -- ADR-0013: a Viewport with no room for a row scrolls nothing
         this.#write(this.#scroller, 'scroller', 'style', this.#scrollerStyle() + this.#scrollPadding());
-        this.#write(this.#spacer, 'spacer', 'style', `width: ${geometry.totalWidthPx}px; height: ${this.#bandHeightPx + scrollHeightPx}px`);
+        // The height through a custom property, whose value the CSSOM keeps as written: a length declared outright reads
+        // back to six significant figures (22369362px as 2.23694e+07px), and the harness reads the height declared
+        // against the Layout Ceiling (ADR-0053, ADR-0590).
+        this.#write(this.#spacer, 'spacer', 'style',
+            `width: ${geometry.totalWidthPx}px; --ex-spacer-height: ${this.#bandHeightPx + scrollHeightPx}px; height: var(--ex-spacer-height)`);
         // A current match the user has moved off is no longer marked as one (ADR-0332 §4).
         this.#forgetCurrentMatchOffFocus();
         this.#forgetFindAllOffSequence();
@@ -12665,7 +12680,7 @@ export class GridView<Row> {
         // the corner it had back, and the Heading Mark's class on it is written to the corner that stands.
         this.#corner = headingStyle === undefined ? undefined : this.#cornerBox;
         const corner = headingStyle === undefined ? [] : [this.#cornerBox];
-        if (headingStyle !== undefined) this.#cornerBox.setAttribute('style', headingStyle);
+        if (headingStyle !== undefined) writeStyle(this.#cornerBox, headingStyle);
         this.#grips = new Map();
         this.#menuButtons = new Map();
         const doc = this.#root.ownerDocument;
@@ -12692,7 +12707,7 @@ export class GridView<Row> {
             const { column, header: label, mark } = itemAt(this.#columns, c);
             const cell = doc.createElement('div');
             cell.className = headerClass(column.headerAlign ?? column.align, pinned, 'none');
-            cell.setAttribute('style', tieredStyle(c, pinned ? this.#styles.pinnedCell(c) : this.#styles.cell(c)));
+            writeStyle(cell, tieredStyle(c, pinned ? this.#styles.pinnedCell(c) : this.#styles.cell(c)));
             cell.setAttribute('role', 'columnheader');
             cell.setAttribute('aria-colindex', String(c + 1));
             // Sorted or not, a column that can be sorted says so (ADR-0033).
@@ -12760,7 +12775,7 @@ export class GridView<Row> {
                 const leaves = doc.createElement('div');
                 leaves.setAttribute('role', 'row');
                 leaves.setAttribute('aria-rowindex', String(layout.tierCount + 1));
-                leaves.setAttribute('style', 'display: contents');
+                writeStyle(leaves, 'display: contents');
                 tiers = { styles: this.#styles, columns: this.#columns, layout, tierPx, rows, leaves, groups, labels: this.#commandLabel };
                 this.#paintedTiers = tiers;
                 // Only where the tiers themselves are new: a horizontal scroll paints the leaves alone, and
@@ -12797,7 +12812,7 @@ export class GridView<Row> {
         const row = doc.createElement('div');
         row.setAttribute('role', 'row');
         row.setAttribute('aria-rowindex', String(headerRow + 1));
-        row.setAttribute('style', 'display: contents');
+        writeStyle(row, 'display: contents');
         const geometry = this.#styles.geometry;
         // Until the column geometry stands for these columns, as under a stretched axis not yet reported,
         // the band paints no rectangles, as the rows paint nothing (ADR-0028).
@@ -12836,7 +12851,7 @@ export class GridView<Row> {
         const heightPx = group.tierSpan * tierPx;
         const element = this.#root.ownerDocument.createElement('div');
         element.className = 'ex-header-group';
-        element.setAttribute('style', `left: ${leftPx}px; top: ${topPx}px; width: ${widthPx}px; height: ${heightPx}px; line-height: ${heightPx}px`);
+        writeStyle(element, `left: ${leftPx}px; top: ${topPx}px; width: ${widthPx}px; height: ${heightPx}px; line-height: ${heightPx}px`);
         element.setAttribute('role', 'columnheader');
         element.setAttribute('aria-colindex', String(group.firstColumn + 1));
         element.setAttribute('aria-colspan', String(group.memberCount));
@@ -12951,7 +12966,7 @@ export class GridView<Row> {
         const mark = (style: string): HTMLElement => {
             const element = doc.createElement('div');
             element.className = 'ex-heading-mark ex-heading-mark-column';
-            element.setAttribute('style', style);
+            writeStyle(element, style);
             return element;
         };
         let pinned: HTMLElement | undefined;
@@ -12978,7 +12993,7 @@ export class GridView<Row> {
     #gap(firstScrollable: number): HTMLElement {
         const gap = this.#root.ownerDocument.createElement('div');
         gap.className = 'ex-gap';
-        gap.setAttribute('style', this.#styles.gap(firstScrollable));
+        writeStyle(gap, this.#styles.gap(firstScrollable));
         gap.setAttribute('aria-hidden', 'true');
         return gap;
     }
@@ -13571,7 +13586,7 @@ export class GridView<Row> {
     #rowHeadingElement(label: string, style: string): HTMLElement {
         const heading = this.#root.ownerDocument.createElement('div');
         heading.className = 'ex-row-heading';
-        heading.setAttribute('style', style);
+        writeStyle(heading, style);
         heading.setAttribute('aria-hidden', 'true');
         heading.textContent = label;
         return heading;
@@ -13600,26 +13615,23 @@ export class GridView<Row> {
     }
 
     // The generated stylesheet of a per-cell appearance (ADR-0050, item 15; ADR-0071): one rule per Font, per Fill
-    // colour and per line on each side, added the first time a cell asks for one, last in the root. Written only
-    // when a rule was added.
+    // colour and per line on each side, added the first time a cell asks for one. A stylesheet the root's document
+    // adopts, not a `<style>` a Content Security Policy refuses, and after the document's own stylesheets as a `<style>`
+    // last in the root was (ADR-0590). Written only when a rule was added.
     #paintAppearanceStyle(): void {
         if (!this.#cellPaint.paintsAppearance) {
-            this.#appearanceStyle?.remove();
+            this.#appearanceStyle?.detach();
             return;
         }
-        let style = this.#appearanceStyle;
-        if (style === undefined) {
-            style = this.#root.ownerDocument.createElement('style');
-            this.#appearanceStyle = style;
-        }
-        if (style.parentNode !== this.#root || style !== this.#root.lastChild) this.#root.append(style);
-        // Rules are only ever added, so only what was added since is appended: the stylesheet is not parsed whole
-        // again for each new rule.
+        const style = this.#appearanceStyle ?? new OwnStyleSheet(this.#root);
+        this.#appearanceStyle = style;
+        // Rules are only ever added: the stylesheet is written again only when one was.
         const { version, css } = this.#appearances.styles;
         if (version !== this.#appearanceVersion) {
             this.#appearanceVersion = version;
-            style.append(css.slice(this.#appearanceWritten));
-            this.#appearanceWritten = css.length;
+            style.replace(css);
+        } else {
+            style.follow();
         }
     }
 
@@ -13705,7 +13717,7 @@ export class GridView<Row> {
         const base = cellClasses({ numeric, pinned, state, align, tone, changed, mark });
         const own = appearance?.classOf(c);
         cell.className = own === undefined ? base : `${base} ${own}`;
-        cell.setAttribute('style', pinned ? this.#styles.pinnedCell(c) : this.#styles.cell(c));
+        writeStyle(cell, pinned ? this.#styles.pinnedCell(c) : this.#styles.cell(c));
         cell.setAttribute('role', 'gridcell');
         cell.setAttribute('id', `${this.#ids}r${index}c${c}`);
         cell.setAttribute('aria-colindex', String(c + 1));
@@ -13778,7 +13790,7 @@ export class GridView<Row> {
         const cell = mounted === undefined ? this.#root.ownerDocument.createElement('div') : mounted.slot;
         const state = this.#cellPaint.cellState === undefined ? 'normal' : this.#cellPaint.cellState(row, column);
         cell.className = cellClasses({ numeric, pinned, state, align: column.align ?? 'auto', mark }); // oxlint-disable-line ex-grid/no-stand-in-default -- ADR-0006: a column that declares no alignment aligns by its type
-        cell.setAttribute('style', pinned ? this.#styles.pinnedCell(c) : this.#styles.cell(c));
+        writeStyle(cell, pinned ? this.#styles.pinnedCell(c) : this.#styles.cell(c));
         cell.setAttribute('role', 'gridcell');
         cell.setAttribute('id', `${this.#ids}r${index}c${c}`);
         cell.setAttribute('aria-colindex', String(c + 1));

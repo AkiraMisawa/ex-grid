@@ -7,7 +7,7 @@ import { defined } from '../src/must';
 import { actionColumn, resolveColumns, type GridActionEvent, type GridColumn, type GridTemplate } from '../src/dom/grid-column';
 import type { GridRefusal } from '../src/dom/grid-refusal';
 import { GridSource } from '../src/source/grid-source';
-import { columns, mount, painted, q, rowsOf, scrollTo, trades, type Trade } from './grid-harness';
+import { columns, mount, painted, q, rowsOf, scrollTo, trades, type Trade, styleOf } from './grid-harness';
 
 const open = actionColumn<Trade>('Open', [{ name: 'open', label: 'Open' }], { width: 80 });
 const review = actionColumn<Trade>('Review', [
@@ -147,7 +147,7 @@ describe('Action Columns', () => {
         await painted();
         expect(chosen()).toEqual(['ex-action', `ex-action ex-action-chosen #${prefix(root)}r2c3a1`, 'ex-action icon-flag']);
         // The Focus never moved, nor did the keyboard.
-        expect(q(root, '.ex-focus').getAttribute('style')).toContain('left: 300px');
+        expect(styleOf(q(root, '.ex-focus'))).toContain('left: 300px');
 
         key(root, ' ');
         await painted();

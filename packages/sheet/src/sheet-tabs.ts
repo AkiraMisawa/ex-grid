@@ -8,7 +8,7 @@
 
 import type { Sheet } from '@ex-grid/sheet-engine';
 import { mountedSlot, type SheetTabAddSlot, type SheetTabSlot } from './sheet-chrome-slots';
-import { preventDefault, setAttr } from './dom-attributes';
+import { preventDefault, setAttr, setStyle } from './dom-attributes';
 import type { SheetTabCommand } from './sheet-words';
 
 /** What the tabs tell the Sheet they hear. */
@@ -151,7 +151,7 @@ export class SheetTabs {
     }
 
     paint(paint: SheetTabsPaint): void {
-        setAttr(this.area, 'style', `height: ${String(paint.heightPx)}px`);
+        setStyle(this.area, `height: ${String(paint.heightPx)}px`);
         setAttr(this.#list, 'aria-label', paint.listName);
         setAttr(this.#add, 'aria-label', paint.addName);
         setAttr(this.#add, 'title', paint.addName);

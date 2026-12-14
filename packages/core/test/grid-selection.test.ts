@@ -7,7 +7,7 @@ import { defined } from '../src/must';
 import type { GridSelection } from '../src/selection/selection';
 import type { GridPage } from '../src/source/fetching-source';
 import { GridSource } from '../src/source/grid-source';
-import { columns, mount, painted, q, scrollTo, trades, type Trade } from './grid-harness';
+import { columns, mount, painted, q, scrollTo, trades, type Trade, styleOf } from './grid-harness';
 
 /** A press on the Viewport at its own offsets, which is what the grid reads (ADR-0012). */
 function press(root: HTMLElement, x: number, y: number, init: MouseEventInit = {}): MouseEvent {
@@ -45,7 +45,7 @@ function key(root: HTMLElement, name: string, init: KeyboardEventInit = {}): Key
 }
 
 const layer = (root: HTMLElement, name: string): string[] =>
-    [...root.querySelectorAll(`.ex-viewport > .${name} > div`)].map(piece => `${piece.className} | ${defined(piece.getAttribute('style'), 'a layer piece\'s style')}`);
+    [...root.querySelectorAll(`.ex-viewport > .${name} > div`)].map(piece => `${piece.className} | ${defined(styleOf(piece), 'a layer piece\'s style')}`);
 const firstChildren = (root: HTMLElement): string[] =>
     [...q(root, '.ex-viewport').children].slice(0, 3).map(child => child.className);
 const prefix = (root: HTMLElement): string => root.id.replace(/root$/, '');
@@ -279,8 +279,8 @@ describe('the Selection in the grid', () => {
         const marks = (): string[] => [...q(root, '.ex-header').children]
             .filter(child => !child.classList.contains('ex-header-cell'))
             .map(child => (child.classList.contains('ex-heading-marks-pinned')
-                ? `pinned: ${[...child.children].map(mark => defined(mark.getAttribute('style'), 'a mark\'s style')).join(', ')}`
-                : `${child.className} | ${defined(child.getAttribute('style'), 'a mark\'s style')}`));
+                ? `pinned: ${[...child.children].map(mark => defined(styleOf(mark), 'a mark\'s style')).join(', ')}`
+                : `${child.className} | ${defined(styleOf(child), 'a mark\'s style')}`));
         const [book, notional] = headerCells();
         expect(marks()).toEqual([]);
 

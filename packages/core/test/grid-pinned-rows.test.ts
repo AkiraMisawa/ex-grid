@@ -45,7 +45,7 @@ describe('Pinned Rows (ADR-0600)', () => {
         await painted();
         expect([top(root), bottom(root)]).toEqual([[0, 1], [999]]);
         expect(scrolling(root).some(row => row < 2 || row === 999)).toBe(false);
-        expect(q(root, '.ex-spacer').style.height).toBe(`${24 + (1000 * 24)}px`);
+        expect(q(root, '.ex-spacer').style.getPropertyValue('--ex-spacer-height')).toBe(`${24 + (1000 * 24)}px`);
 
         await scrollTo(root, 12_000);
         expect([top(root), bottom(root)]).toEqual([[0, 1], [999]]);

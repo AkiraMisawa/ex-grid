@@ -1,0 +1,19 @@
+@using ExGrid.Docs.Examples.Data
+
+@* The same grid as the React Example. This site's own pages use MudBlazor, which writes inline styles, so the site
+   sends no policy and this Example runs without one: under Blazor, the policy is the host page's, below. *@
+<ExGrid TRow="Trade" Source="_source" Columns="_columns" ViewportHeight="280" ViewportWidth="ViewportSize.Stretch" />
+
+@code {
+    private readonly InMemoryGridSource<Trade> _source = GridSource.From(Trade.Sample());
+
+    private readonly GridColumn<Trade>[] _columns =
+    [
+        new("Id", ColumnType.Number, t => t.Id),
+        new("Book", ColumnType.Text, t => t.Book),
+        new("Trader", ColumnType.Text, t => t.Trader),
+        new("Instrument", ColumnType.Text, t => t.Instrument),
+        new("Notional", ColumnType.Number, t => t.Notional, format: v => ((decimal)v).ToString("N0")),
+        new("TradeDate", ColumnType.Date, t => t.TradeDate, header: "Trade date", dateType: DateType.DateOnly),
+    ];
+}

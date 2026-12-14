@@ -327,16 +327,19 @@ export class ChartCase {
                 return chartSummary(d, laidOut(d, a), title, description);
             }
             case 'csv': {
-                const a = allow(args, 'csv', ['form', 'metrics', 'view']);
+                const a = allow(args, 'csv', ['form', 'metrics', 'view', 'sanitizeFormulas']);
                 const d = this.#definition(op['definition']);
                 const m = metrics(a['metrics']);
                 const v = view(a['view']);
+                const given = a['sanitizeFormulas'];
+                if (given !== undefined && typeof given !== 'boolean') throw new TypeError(`csv's sanitizeFormulas is ${JSON.stringify(given)}: true or false.`);
+                const options = { sanitizeFormulas: given === true };
                 const form = oneOf(a['form'], ['long', 'wide', 'table'], 'form of the files');
                 switch (form) {
                     case 'long':
-                        return chartCsvLong(d, m, v);
+                        return chartCsvLong(d, m, v, options);
                     case 'wide':
-                        return chartCsvWide(d, m, v);
+                        return chartCsvWide(d, m, v, options);
                     case 'table':
                         return chartTable(d, m, v);
                     default:

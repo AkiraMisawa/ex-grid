@@ -13,7 +13,7 @@ import { japaneseGridWords } from '../src/chrome/japanese-grid-words';
 import { GridSource } from '../src/source/grid-source';
 import type { GridFilter } from '../src/query/filter';
 import { gridHeaderRequiredPx } from '../src/text-geometry';
-import { mount, painted, q, trades, unmountAll, type Trade } from './grid-harness';
+import { mount, painted, q, trades, unmountAll, type Trade, styleOf } from './grid-harness';
 
 afterEach(unmountAll);
 
@@ -70,7 +70,7 @@ const onBand = (x: number, init: MouseEventInit = {}): MouseEventInit & { offset
 const cells = (root: HTMLElement): HTMLElement[] => [...root.querySelectorAll<HTMLElement>('.ex-header-cell')];
 /** Each header's width, as the grid writes it inline (ADR-0016). */
 const widths = (root: HTMLElement): number[] => cells(root).map(cell => {
-    const width = /(?:^|; )width: ([\d.]+)px/u.exec(present(cell.getAttribute('style'), 'a header cell\'s style'));
+    const width = /(?:^|; )width: ([\d.]+)px/u.exec(present(styleOf(cell), 'a header cell\'s style'));
     return Number(present(width, 'a header cell\'s width')[1]);
 });
 /** What each header says of its column: its aria-sort, whether it is marked filtered, and its box's name. */
@@ -270,7 +270,7 @@ describe('the standard header', () => {
         await painted();
         /** Each column's width, as the grid writes it inline on the first row's cells. */
         const cellWidths = (): number[] => [...q(root, '.ex-viewport > .ex-rows > .ex-row').querySelectorAll<HTMLElement>('.ex-cell')].map(cell => {
-            const width = /(?:^|; )width: ([\d.]+)px/u.exec(present(cell.getAttribute('style'), 'a cell\'s style'));
+            const width = /(?:^|; )width: ([\d.]+)px/u.exec(present(styleOf(cell), 'a cell\'s style'));
             return Number(present(width, 'a cell\'s width')[1]);
         });
         const before = cellWidths();
@@ -452,7 +452,7 @@ describe('a compact header under Header Groups', () => {
         const { root, view } = mount<Trade>(options);
         source.setSorts([{ column: 'Notional', direction: 'ascending' }]);
         await painted();
-        const groups = (): (string | null)[] => [...root.querySelectorAll('.ex-header-group')].map(group => `${group.textContent} ${group.getAttribute('style')}`);
+        const groups = (): (string | null)[] => [...root.querySelectorAll('.ex-header-group')].map(group => `${group.textContent} ${styleOf(group)}`);
         const standard = { groups: groups(), widths: widths(root) };
         expect(standard.groups).toHaveLength(1);
 
@@ -606,12 +606,12 @@ describe('changing the display on a grid in use', () => {
         await painted();
         const heard = selections.length;
         const rows = (): (string | null)[] => [...root.querySelectorAll('.ex-viewport > .ex-rows > .ex-row')].map(row => row.textContent);
-        const before = { rows: rows(), focus: root.querySelector('.ex-focus')?.getAttribute('style'), state: source.snapshot() };
+        const before = { rows: rows(), focus: styleOf(root.querySelector('.ex-focus')), state: source.snapshot() };
 
         view.update({ ...options, headerDisplay: 'compact' });
         await painted();
         expect(said(root)).toEqual(['none filtered button:Column menu, filtered', 'descending unfiltered button:Column menu']);
-        expect({ rows: rows(), focus: root.querySelector('.ex-focus')?.getAttribute('style'), state: source.snapshot() }).toEqual(before);
+        expect({ rows: rows(), focus: styleOf(root.querySelector('.ex-focus')), state: source.snapshot() }).toEqual(before);
         // The same snapshot object: the source was told nothing.
         expect(source.snapshot()).toBe(before.state);
         expect([scroller.scrollTop, selections.length]).toEqual([1200, heard]);
