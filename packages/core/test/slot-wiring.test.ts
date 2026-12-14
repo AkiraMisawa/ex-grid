@@ -90,6 +90,7 @@ describe('a menu slot\'s contents wired from their attributes', () => {
             .toEqual([
                 ['menuitem', -1, 'false', 'click keydown'], ['menuitem', -1, 'false', 'click keydown'], ['menuitem', -1, 'true', null],
                 ['menuitem', -1, 'true', null], ['menuitem', -1, 'true', null], ['menuitem', -1, 'true', null], ['menuitem', -1, 'true', null],
+                ['menuitem', -1, 'true', null], ['menuitem', -1, 'true', null], ['menuitem', -1, 'true', null],
             ]);
         expect(active()).toBe(items[0]);
     });
@@ -112,9 +113,9 @@ describe('a menu slot\'s contents wired from their attributes', () => {
         openColumnMenu(root, 1);
         const slot = defined(late.slots[0], 'the slot');
         const stray = document.createElement('button');
-        stray.setAttribute(menuItemAttribute, '9');
+        stray.setAttribute(menuItemAttribute, '19');
         slot.append(stray);
-        expect(() => wireMenuItems(slot, defined(late.contexts[0], 'the context'))).toThrow('marked data-ex-menu-item="9"');
+        expect(() => wireMenuItems(slot, defined(late.contexts[0], 'the context'))).toThrow('marked data-ex-menu-item="19"');
     });
 });
 

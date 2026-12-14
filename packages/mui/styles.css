@@ -233,3 +233,14 @@
 .mui-ex-grid .mui-ex-grid-completion-list + .mui-ex-grid-completion-hint {
     border-top: var(--ex-rule-width, 1px) solid var(--mui-palette-divider);
 }
+
+/* Forced colours (ADR-0583): MUI marks the menu item under the keyboard or the pointer, and the chosen completion
+   candidate, by a translucent ground, which forced colours discard, so each is outlined in the system's Highlight
+   instead, as the core's own items are (ADR-0582). The rest is MUI's components, which keep their own borders. */
+@media (forced-colors: active) {
+    .mui-ex-grid-menu .mui-ex-grid-menu-item:is(.Mui-focusVisible, :hover):not(.Mui-disabled),
+    .mui-ex-grid .mui-ex-grid-completion-item[aria-selected='true'] {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+    }
+}

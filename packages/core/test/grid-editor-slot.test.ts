@@ -151,6 +151,9 @@ describe('the Cell Editor\'s slot', () => {
         expect(drawn.views.at(-1)).toEqual({ mode: 'overwrite', error: '\'a\' is not a number', pending: false });
         key('F2');
         expect(context.view().mode).toBe('caret');
+        // The Chrome's field carries the core's name and mode as the core's own does (ADR-0580).
+        await painted();
+        expect([field(root).getAttribute('aria-label')?.endsWith(', row 1'), field(root).getAttribute('aria-description')]).toEqual([true, 'Edit mode']);
         const held = field(root);
         key('Escape');
         await painted();

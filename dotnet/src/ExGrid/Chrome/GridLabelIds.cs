@@ -26,4 +26,23 @@ public static class GridLabelIds
     /// <summary>The live region's sentence when an Escape typed to cancel a paste came after the paste had
     /// raised its Edit Intent: the paste stands (ADR-0240 section 12).</summary>
     public const string PasteAlreadyLanded = "paste-already-landed";
+
+    /// <summary>Where <see cref="CellEditor"/> holds the edited cell's column header.</summary>
+    public const string ColumnPlaceholder = "{column}";
+
+    /// <summary>Where <see cref="CellEditor"/> holds the edited cell's row number, counted from 1.</summary>
+    public const string RowPlaceholder = "{row}";
+
+    /// <summary>The Cell Editor's field, as its accessible name: the cell it edits, by
+    /// <see cref="ColumnPlaceholder"/> and <see cref="RowPlaceholder"/> (ADR-0580).</summary>
+    public const string CellEditor = "cell-editor";
+
+    /// <summary>The Cell Editor's accessible description, and F2's announcement, in Enter mode (ADR-0580).</summary>
+    public const string EditorModeEnter = "editor-mode-enter";
+
+    /// <summary>The Cell Editor's accessible description, and F2's announcement, in Edit mode (ADR-0580).</summary>
+    public const string EditorModeEdit = "editor-mode-edit";
+
+    /// <summary>The Cell Editor's accessible description, and F2's announcement, in Point mode (ADR-0580).</summary>
+    public const string EditorModePoint = "editor-mode-point";
 }

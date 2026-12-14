@@ -267,6 +267,7 @@ describe('the column menu\'s slot', () => {
         expect(context.commands.map(command => [command.id, command.enabled, context.letter(command.id)])).toEqual([
             ['sort-ascending', true, 'S'], ['sort-descending', true, 'O'], ['clear-filter', false, 'C'], ['hide', false, undefined],
             ['pin', false, undefined], ['unpin', false, undefined], ['size-to-fit', false, undefined],
+            ['move-left', false, undefined], ['move-right', false, undefined], ['column-width', false, undefined],
         ]);
         expect(active()).toBe(plainItems(root)[0]);
     });

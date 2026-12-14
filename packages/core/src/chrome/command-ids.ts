@@ -18,6 +18,12 @@ export const gridCommandIds = Object.freeze({
     unpin: 'unpin',
     /** Sizes the column to fit what the Window holds (ADR-0016). */
     sizeToFit: 'size-to-fit',
+    /** Moves the column one place left among the places a drag could drop it (ADR-0581). */
+    moveLeft: 'move-left',
+    /** Moves the column one place right among the places a drag could drop it (ADR-0581). */
+    moveRight: 'move-right',
+    /** Opens the Column width form, where a width is typed (ADR-0581). */
+    columnWidth: 'column-width',
     /** The Context Menu's copy of the selection (ADR-0036). */
     copy: 'copy',
     /** The Context Menu's copy of the selection with its headers (ADR-0005, ADR-0036). */
@@ -56,4 +62,13 @@ export const gridLabelIds = Object.freeze({
     headerGroupExpand: 'header-group-expand',
     /** An expanded Header Group's toggle, its group's label at `{label}` (ADR-0400 section 8). */
     headerGroupCollapse: 'header-group-collapse',
+    /** The Cell Editor's field, the edited column's header at `{column}` and the row's number in the result at `{row}`
+     * (ADR-0580). */
+    cellEditor: 'cell-editor',
+    /** The Cell Editor in Enter, where an arrow commits and moves (ADR-0010, ADR-0580). */
+    editorModeEnter: 'editor-mode-enter',
+    /** The Cell Editor in Edit, where an arrow moves the caret (ADR-0010, ADR-0580). */
+    editorModeEdit: 'editor-mode-edit',
+    /** The Cell Editor in Point, where an arrow points at a Reference (ADR-0051, ADR-0580). */
+    editorModePoint: 'editor-mode-point',
 } as const);

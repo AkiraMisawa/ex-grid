@@ -1,4 +1,5 @@
 import { gridCommandIds, gridLabelIds, reloadNoticeLabelIds } from './command-ids';
+import { columnWidthWords } from './column-width-words';
 import { errorCountWords } from './error-count-words';
 import { filterPanelWords } from './filter-panel-words';
 import { findPanelWords } from './find-panel-labels';
@@ -20,6 +21,9 @@ const words: ReadonlyMap<string, string> = new Map([
     [gridCommandIds.pin, 'Pin up to this column'],
     [gridCommandIds.unpin, 'Unpin all columns'],
     [gridCommandIds.sizeToFit, 'Size to fit'],
+    [gridCommandIds.moveLeft, 'Move left'],
+    [gridCommandIds.moveRight, 'Move right'],
+    [gridCommandIds.columnWidth, 'Column width…'],
     [gridCommandIds.copy, 'Copy'],
     [gridCommandIds.copyWithHeaders, 'Copy with headers'],
     [gridLabelIds.grid, 'Grid'],
@@ -30,6 +34,10 @@ const words: ReadonlyMap<string, string> = new Map([
     [gridLabelIds.columnFiltered, 'Filtered'],
     [gridLabelIds.headerGroupExpand, 'Expand {label}'],
     [gridLabelIds.headerGroupCollapse, 'Collapse {label}'],
+    [gridLabelIds.cellEditor, '{column}, row {row}'],
+    [gridLabelIds.editorModeEnter, 'Enter mode'],
+    [gridLabelIds.editorModeEdit, 'Edit mode'],
+    [gridLabelIds.editorModePoint, 'Point mode'],
     [reloadNoticeLabelIds.stylesheet, 'This page holds another version\'s stylesheet. Reload the page.'],
     ...findPanelWords,
     ...filterPanelWords,
@@ -41,6 +49,7 @@ const words: ReadonlyMap<string, string> = new Map([
     ...selectionWords,
     ...summaryWords,
     ...errorCountWords,
+    ...columnWidthWords,
 ]);
 
 /**

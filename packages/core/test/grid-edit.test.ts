@@ -413,6 +413,86 @@ describe('the Cell Editor', () => {
     });
 });
 
+/** What the root's live region says now (ADR-0033). */
+const said = (root: HTMLElement): string | null => q(root, '.ex-announce').textContent;
+
+describe('the Cell Editor\'s ARIA contract (ADR-0580)', () => {
+    it('ADR-0580 A11Y-22: the field is named by its column\'s header and its row, and described by its mode', async () => {
+        const root = await grid(heard());
+        press(root, notional, rowY(4));
+        await painted();
+        key('7');
+        await painted();
+        expect([editor(root).getAttribute('aria-label'), editor(root).getAttribute('aria-description')]).toEqual(['Notional, row 5', 'Enter mode']);
+        key('Escape');
+        await painted();
+        key('F2');
+        await painted();
+        expect([editor(root).getAttribute('aria-label'), editor(root).getAttribute('aria-description')]).toEqual(['Notional, row 5', 'Edit mode']);
+        // Opening says nothing in the live region: the field's own name and description are read as it takes the keyboard.
+        expect(said(root)).toBe('');
+    });
+
+    it('ADR-0580 A11Y-23: F2 says the mode it switched to once in the live region, and the sentence goes with the editor', async () => {
+        const root = await grid(heard());
+        press(root, book, rowY(2));
+        await painted();
+        key('x');
+        await painted();
+        key('F2');
+        await painted();
+        expect([editor(root).getAttribute('aria-description'), said(root)]).toEqual(['Edit mode', 'Edit mode']);
+        key('F2');
+        await painted();
+        expect([editor(root).getAttribute('aria-description'), said(root)]).toEqual(['Enter mode', 'Enter mode']);
+        key('Escape');
+        await painted();
+        expect([hasEditor(root), said(root)]).toEqual([false, '']);
+    });
+
+    it('ADR-0580: a Reject\'s message describes the field beside its mode, and F2 changes the mode without displacing the sentence', async () => {
+        const root = await grid(heard());
+        press(root, notional, rowY(0));
+        await painted();
+        key('a');
+        key('Enter');
+        await painted();
+        const message = q(root, '.ex-message');
+        expect([editor(root).getAttribute('aria-describedby'), editor(root).getAttribute('aria-description'), said(root)])
+            .toEqual([message.id, 'Enter mode', '\'a\' is not a number']);
+        key('F2');
+        await painted();
+        expect([editor(root).getAttribute('aria-description'), said(root)]).toEqual(['Edit mode', '\'a\' is not a number']);
+    });
+
+    it('ADR-0580 A11Y-23: a refusal said while the edit stands is not displaced by F2\'s mode sentence', async () => {
+        const listener = heard();
+        const { root, view } = mount({ columns, rows: trades(20), rowHeight: 24, viewportHeight: 480, ...listener.options });
+        await painted();
+        press(root, book, rowY(2));
+        await painted();
+        key('x');
+        await painted();
+        view.announce('Input was lost. Make it again.');
+        key('F2');
+        await painted();
+        expect([editor(root).getAttribute('aria-description'), said(root)]).toEqual(['Edit mode', 'Input was lost. Make it again.']);
+        key('Escape');
+        await painted();
+        expect(said(root)).toBe('Input was lost. Make it again.');
+    });
+
+    it('ADR-0580: the words are the Consumer\'s where commandLabel answers them', async () => {
+        const words: Readonly<Record<string, string>> = { 'cell-editor': '{column}、{row} 行目', 'editor-mode-enter': '入力モード' };
+        const root = await grid(heard(), { commandLabel: id => words[id] });
+        press(root, book, rowY(9));
+        await painted();
+        key('q');
+        await painted();
+        expect([editor(root).getAttribute('aria-label'), editor(root).getAttribute('aria-description')]).toEqual(['Book、10 行目', '入力モード']);
+    });
+});
+
 describe('keys that open an edit, and keys that do not', () => {
     it('ADR-0037 ADR-0010: Space opens Overwrite onto a Focus the user has seen; Shift+Space selects the rows; with nothing selected Space opens nothing', async () => {
         const listener = heard();

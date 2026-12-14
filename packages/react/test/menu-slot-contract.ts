@@ -136,7 +136,7 @@ export function menuSlotContract(name: string, chrome: ExGridChrome<unknown>, ho
             for (const type of ['mousedown', 'mouseup', 'click']) button?.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0 }));
             await settled();
             const items = drawnItems(menuOf(root, ':scope > .ex-popover > .ex-popover-commands[role=menu]'));
-            expect(items.map(item => item.enabled)).toEqual([true, true, false, false, false, false, false]);
+            expect(items.map(item => item.enabled)).toEqual([true, true, false, false, false, false, false, false, false, false]);
             expect(active()).toBe(items[0]?.element);
             key(active(), 'o');
             await settled();

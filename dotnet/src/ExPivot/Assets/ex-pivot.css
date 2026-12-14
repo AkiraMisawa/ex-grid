@@ -412,6 +412,18 @@
 @media (forced-colors: active) {
     .ex-pivot-area.ex-pivot-drop-target, .ex-pivot-fields.ex-pivot-drop-remove { outline-color: Highlight; }
     .ex-pivot-area.ex-pivot-drop-over-cap { outline-color: Mark; }
-    .ex-pivot-entry.ex-pivot-drop-before { box-shadow: 0 -2px 0 Highlight; }
+    /* Forced colours discard a shadow, so the line where a dragged field lands is an element of its
+       own (ADR-0582): the shadow this restated before was never painted. */
+    .ex-pivot-entry.ex-pivot-drop-before { position: relative; box-shadow: none; }
+    .ex-pivot-entry.ex-pivot-drop-before::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: -2px;
+        height: 2px;
+        forced-color-adjust: none;
+        background: Highlight;
+    }
     .ex-pivot-report-stale > .ex-pivot-sheet > .ex-grid .ex-cell-numeric { color: GrayText; }
 }

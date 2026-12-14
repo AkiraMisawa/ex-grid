@@ -257,3 +257,13 @@
 .mantine-ex-grid .mantine-ex-grid-completion-list + .mantine-ex-grid-completion-hint {
     border-top: var(--ex-rule-width, 1px) solid var(--mantine-ex-rule);
 }
+
+/* Forced colours (ADR-0583): the chosen completion candidate is told by a filled ground, which forced colours
+   discard, so it is outlined in the system's Highlight instead, as the core's own list's is (ADR-0582). The menu's
+   items are Mantine's buttons, which keep their focus ring there. */
+@media (forced-colors: active) {
+    .mantine-ex-grid .mantine-ex-grid-completion-item[aria-selected='true'] {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+    }
+}
