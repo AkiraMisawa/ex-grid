@@ -47,7 +47,7 @@ const visualTokenDefaults = new Map<string, string>([
 /** The bare length literals, each as `selectors | property | literal`, with the reason it is no geometry.
  * `.ex-resize-grip`'s width is not here: it comes from Grid Metrics (UX-1). */
 const bareLengths = new Map<string, string>([
-    ['.ex-grid:focus-visible, .ex-grid[data-ex-focus-visible] | outline-offset | 1px', outline],
+    ['.ex-grid:has(> .ex-scroller > .ex-spacer > .ex-table:focus-visible), .ex-grid[data-ex-focus-visible] | outline-offset | 1px', outline],
     ['.ex-formula-bar > .ex-editor:focus, .ex-formula-bar > .ex-editor:focus-within | outline-offset | -2px', outline],
     ['.ex-focus, .ex-range, .ex-point, .ex-action-chosen | outline-width | 2px', outline],
     ['.ex-focus, .ex-range, .ex-point, .ex-action-chosen | outline-offset | -2px', outline],

@@ -1,6 +1,6 @@
 import { test, expect, alterPage, circuitQuiet, setRoundTrip, record, watchNextKey, keySeenUntouched, settled, chromeHost } from './fixtures.mjs';
 import { SERVER } from './hosting.mjs';
-import { expectKeyboardOn, expectActiveDescendant } from './keyboard.mjs';
+import { expectKeyboardOn, expectActiveDescendant, gridElement } from './keyboard.mjs';
 import {
     sheet, positions, openSheet, cell, clickCell, clickBarEnd, editor, bar, nameBox, expectFocusAt, goTo, enter,
     expectCovers, boxOf, readClipboard, candidates, typeSteadily, pressCell, expectSelectionIsCell, expectCaretShown,
@@ -2387,7 +2387,7 @@ test('DC-25: the positions grid, declaring nothing, keeps ExGrid\'s own behaviou
     // Ctrl+↓ goes to the grid's edge, not to a block's end: it has no edge answer.
     await pressAt(positionsGrid.locator("[id$='-r0c0']"));
     await page.keyboard.press('ControlOrMeta+ArrowDown');
-    await expect(positionsGrid).toHaveAttribute('aria-activedescendant', /-r4c0$/);
+    await expect(gridElement(positionsGrid)).toHaveAttribute('aria-activedescendant', /-r4c0$/);
     await expect(positionsGrid.locator('.ex-fill-handle')).toHaveCount(0);
     // A block pasted onto one cell is refused, as ADR-0014 says; nothing lands in the Sheet.
     const grid = sheet(page);

@@ -39,7 +39,7 @@ function documentOf(entries: Readonly<Record<string, string>>): ReturnType<Workb
 }
 
 const cellAt = (element: HTMLElement, row: number, column: number): HTMLElement | null =>
-    element.querySelector<HTMLElement>(`.ex-viewport > .ex-row[aria-rowindex="${String(row + 2)}"] > [aria-colindex="${String(column + 1)}"]`);
+    element.querySelector<HTMLElement>(`.ex-viewport > .ex-rows > .ex-row[aria-rowindex="${String(row + 2)}"] > [aria-colindex="${String(column + 1)}"]`);
 
 const textAt = (element: HTMLElement, row: number, column: number): string | undefined => cellAt(element, row, column)?.textContent ?? undefined; // oxlint-disable-line ex-grid/no-stand-in-default -- a cell not painted reads as missing, which the expectation names
 

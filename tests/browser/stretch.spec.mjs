@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures.mjs';
-import { expectKeyboardOn } from './keyboard.mjs';
+import { expectKeyboardOn, gridElement } from './keyboard.mjs';
 
 // ViewportSize.Stretch on the height (ADR-0028, rewritten 2026-09-26), against the /stretch page:
 // the grid takes a definite parent's height — a sized box, the rest of a flex column under a
@@ -99,7 +99,7 @@ test.describe('in a box that follows the window', () => {
         // This grid's Trader column cannot be sorted or filtered: the popover is the menu alone, Hide its one enabled item.
         const grid = page.locator('#window-box .ex-grid');
         await grid.locator("[id$='r1c1']").click({ force: true });
-        await expect(grid).toHaveAttribute('aria-activedescendant', /-r1c1$/);
+        await expect(gridElement(grid)).toHaveAttribute('aria-activedescendant', /-r1c1$/);
         await page.keyboard.press('Alt+ArrowDown');
         await expect(grid.locator('.ex-popover [role=menu]')).toBeVisible();
         await expect(grid.locator('.ex-popover-filter')).toHaveCount(0);
@@ -116,7 +116,7 @@ test.describe('in a box that follows the window', () => {
     test('a column menu with less than a row of room closes, and the keyboard is the grid\'s (UX-11a, ADR-0040) @behaviour', async ({ page }) => {
         const grid = page.locator('#window-box .ex-grid');
         await grid.locator("[id$='r1c1']").click({ force: true });
-        await expect(grid).toHaveAttribute('aria-activedescendant', /-r1c1$/);
+        await expect(gridElement(grid)).toHaveAttribute('aria-activedescendant', /-r1c1$/);
         await page.keyboard.press('Alt+ArrowDown');
         await expect(grid.locator('.ex-popover')).toBeVisible();
 
@@ -127,6 +127,6 @@ test.describe('in a box that follows the window', () => {
         await expectKeyboardOn(grid);
         await page.setViewportSize({ width: 1280, height: 800 });
         await page.keyboard.press('ArrowDown');
-        await expect(grid).toHaveAttribute('aria-activedescendant', /-r2c1$/);
+        await expect(gridElement(grid)).toHaveAttribute('aria-activedescendant', /-r2c1$/);
     });
 });

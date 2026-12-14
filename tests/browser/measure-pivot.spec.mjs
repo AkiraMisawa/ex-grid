@@ -1,6 +1,7 @@
 import { test, expect, record, dataRowCount } from './fixtures.mjs';
 import { API_URL, SERVER } from './hosting.mjs';
 import fs from 'node:fs';
+import { gridElement } from './keyboard.mjs';
 
 // PV-21 and DA-17 (Definition of Done §29 and §30): what ExPivot and the Snapshot cost over a
 // million records in the browser, recorded and never gated (§1, AGENTS.md). The criteria ask for a
@@ -347,7 +348,7 @@ const quiet = (page) => page.waitForFunction(() => {
  */
 async function questions(page, layouts) {
     await openMillion(page);
-    const firstRows = await page.locator(REPORT).getAttribute('aria-rowcount');
+    const firstRows = await gridElement(page.locator(REPORT)).getAttribute('aria-rowcount');
     await pane(page).getByRole('checkbox', { name: 'Defer Layout Update' }).check();
     const update = pane(page).getByRole('button', { name: 'Update', exact: true });
     const results = {};
@@ -356,7 +357,7 @@ async function questions(page, layouts) {
         for (let run = 0; run < 4; run++) {
             console.log(`${layout.name}, run ${run + 1}`);
             await page.locator('#pivot-reset').click();
-            await expect(page.locator(REPORT)).toHaveAttribute('aria-rowcount', firstRows, { timeout: 300_000 });
+            await expect(gridElement(page.locator(REPORT))).toHaveAttribute('aria-rowcount', firstRows, { timeout: 300_000 });
             await expect(page.locator('.ex-pivot-refusal-notice')).toBeHidden();
             await quiet(page);
             await layout.build();

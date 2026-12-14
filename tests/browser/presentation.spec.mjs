@@ -1,6 +1,6 @@
 import { test, expect, alterPage, circuitQuiet, twoFrames, holdAnswers, settled } from './fixtures.mjs';
 import { painted, sameColour } from './pixels.mjs';
-import { expectActiveDescendant } from './keyboard.mjs';
+import { expectActiveDescendant, gridElement } from './keyboard.mjs';
 import { sheet, openSheet, pressCell as pressSheetCell, editor as sheetEditor } from './sheet-helpers.mjs';
 
 // The presentation contract, measured (ADR-0027/0028/0029/0031): tokens win where the
@@ -873,7 +873,7 @@ test('every class under the root is one ADR-0029 names, stable or internal (UX-4
     for (let i = 0; i < 6; i++) {
         await page.keyboard.press('ArrowRight');
     }
-    await expect(cells).toHaveAttribute('aria-activedescendant', /r0c6$/);
+    await expect(gridElement(cells)).toHaveAttribute('aria-activedescendant', /r0c6$/);
     await page.keyboard.press(' ');
     await expect(cells.locator('.ex-action-chosen')).toHaveCount(1);
     await page.keyboard.press('Escape');

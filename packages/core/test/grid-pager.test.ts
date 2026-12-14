@@ -18,7 +18,7 @@ const status = (root: HTMLElement): string => {
     const line = root.querySelector('.ex-status');
     return line === null ? '' : line.textContent;
 };
-const focus = (root: HTMLElement): string | null => root.getAttribute('aria-activedescendant');
+const focus = (root: HTMLElement): string | null => root.querySelector('.ex-table')?.getAttribute('aria-activedescendant');
 const firstRow = (root: HTMLElement): string | undefined => rowsOf(root)[0]?.querySelector('[role="gridcell"]')?.id;
 const paintedRow = (root: HTMLElement, row: number): boolean => root.querySelector(`[id="${prefix(root)}r${row}c0"]`) !== null;
 
@@ -76,7 +76,7 @@ describe('the pager', () => {
         on?.click();
         await painted();
         expect([pager(root), back?.disabled, on?.disabled, q(root, '.ex-spacer').style.height]).toEqual(['‹3 / 3›', false, true, `${24 + (20 * 24)}px`]);
-        expect(root.ownerDocument.activeElement).toBe(root);
+        expect(root.ownerDocument.activeElement).toBe(root.querySelector('.ex-table'));
     });
 
     it('ADR-0015: the keyboard crosses pages, and an extension spanning every row turns none', async () => {

@@ -416,7 +416,7 @@ describe('a flagged cell\'s message', () => {
         reread(3);
         await painted();
         process.off('uncaughtException', hear);
-        expect([q(root, '.ex-viewport > .ex-row').textContent, shown(root), calls, failures.map(String)])
+        expect([q(root, '.ex-viewport > .ex-rows > .ex-row').textContent, shown(root), calls, failures.map(String)])
             .toEqual(['Book-0-5', undefined, 2, ['Error: the Consumer\'s own failure']]);
     });
 

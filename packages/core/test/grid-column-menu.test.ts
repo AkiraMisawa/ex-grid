@@ -63,7 +63,7 @@ describe('opening the column menu', () => {
         expect(menu(root)?.parentElement?.getAttribute('style')).toBe('left: 120px; top: 24px; min-width: 200px; max-width: 320px; max-height: 296px');
         pressButton(root, 1);
         await painted();
-        expect([menu(root), active(), ariaSorts(root)]).toEqual([null, root, ['none', 'none']]);
+        expect([menu(root), active(), ariaSorts(root)]).toEqual([null, root.querySelector('.ex-table'), ['none', 'none']]);
     });
 
     it('ADR-0044: the ▾ of another column opens that column\'s in its place, and a press elsewhere dismisses it', async () => {
@@ -91,7 +91,7 @@ describe('opening the column menu', () => {
         key(active(), 'Tab');
         expect(active().closest('.ex-popover-filter')).not.toBeNull();
         key(active(), 'Escape');
-        expect([menu(root), active()]).toEqual([null, root]);
+        expect([menu(root), active()]).toEqual([null, root.querySelector('.ex-table')]);
         view.update({ ...base, hideColumnMenu: true });
         await painted();
         key(root, 'ArrowDown', { altKey: true });
@@ -108,7 +108,7 @@ describe('the column menu\'s commands', () => {
         pressButton(root, 1);
         key(active(), 'o');
         await painted();
-        expect([menu(root), active(), ariaSorts(root)]).toEqual([null, root, ['none', 'descending']]);
+        expect([menu(root), active(), ariaSorts(root)]).toEqual([null, root.querySelector('.ex-table'), ['none', 'descending']]);
         pressButton(root, 0);
         key(active(), 'S');
         await painted();
@@ -145,7 +145,7 @@ describe('the column menu\'s commands', () => {
         pressButton(root, 1);
         item(root, 'Size to fit').click();
         expect(heard).toEqual(['hide Book', 'pin 2', 'pin 0', expect.stringMatching(/^width Notional \d+$/u)]);
-        expect([menu(root), active()]).toEqual([null, root]);
+        expect([menu(root), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 
     it('ADR-0032: a pin whose boundary would cut a Header Group is disabled', async () => {
@@ -175,7 +175,7 @@ describe('the column menu\'s commands', () => {
         pressButton(root, 1);
         view.update({ ...options, columns: columns.slice(1) });
         await painted();
-        expect([menu(root), active()]).toEqual([null, root]);
+        expect([menu(root), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 
     it('principle 6: a command no longer enabled when chosen runs nothing, and the menu is drawn again as the commands stand', async () => {
@@ -200,7 +200,7 @@ describe('the column menu\'s commands', () => {
         pressButton(root, 0);
         view.update({ ...options, hideColumnMenu: true });
         await painted();
-        expect([menu(root), active()]).toEqual([null, root]);
+        expect([menu(root), active()]).toEqual([null, root.querySelector('.ex-table')]);
         expect(width()).not.toBe(withMenu);
         view.update(options);
         await painted();
@@ -216,6 +216,6 @@ describe('the column menu\'s commands', () => {
         expect(menu(root)).not.toBeNull();
         view.update({ ...base, viewportHeight: 40 });
         await painted();
-        expect([menu(root), active()]).toEqual([null, root]);
+        expect([menu(root), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 });

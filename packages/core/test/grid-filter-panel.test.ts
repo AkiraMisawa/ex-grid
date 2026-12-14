@@ -119,7 +119,7 @@ describe('the value list', () => {
         await settle();
         expect(spec(source, 'Trader')).toEqual({ clauses: [{ operator: 'in', values: ['Novak', null] }] });
         expect(root.querySelector('.ex-popover')).toBeNull();
-        expect(active()).toBe(root);
+        expect(active()).toBe(root.querySelector('.ex-table'));
     });
 
     it('ADR-0009/0023, ticket 76: Enter in the search box submits, and with nothing ticked among its matches applies nothing', async () => {
@@ -254,7 +254,7 @@ describe('the condition form', () => {
         typeInto(field(root, 'input:not([type]):not(.ex-popover-second)'), '2000000');
         click(button(root, 'Cancel'));
         await settle();
-        expect([filterOf(source), active()]).toEqual([undefined, root]);
+        expect([filterOf(source), active()]).toEqual([undefined, root.querySelector('.ex-table')]);
 
         await open(root, 2);
         const [again, other] = [...panel(root).querySelectorAll<HTMLSelectElement>('select')];
@@ -361,7 +361,7 @@ describe('the keys', () => {
         const search = field(root, 'input[type=search]');
         search.focus();
         expect(key(search, 'Escape').defaultPrevented).toBe(true);
-        expect([root.querySelector('.ex-popover'), active()]).toEqual([null, root]);
+        expect([root.querySelector('.ex-popover'), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 
     it('ADR-0010: a column that is not queryable gets its commands alone, and Tab closes them', async () => {
@@ -372,7 +372,7 @@ describe('the keys', () => {
         click(defined(root.querySelectorAll('.ex-header-cell > .ex-menu-button')[2], 'the ▾'));
         expect([root.querySelector('.ex-popover')?.getAttribute('role'), root.querySelector('.ex-popover-filter')]).toEqual(['none', null]);
         key(active(), 'Tab');
-        expect([root.querySelector('.ex-popover'), active()]).toEqual([null, root]);
+        expect([root.querySelector('.ex-popover'), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 });
 

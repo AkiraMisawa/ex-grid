@@ -1,4 +1,5 @@
 import { test, expect, circuitQuiet } from './fixtures.mjs';
+import { gridElement } from './keyboard.mjs';
 
 // The selection bridge on /chart-bridge (ticket 20, ADR-0258): a curve history of eight dates, its
 // columns Date, Note, then 1Y, 2Y, 5Y and 10Y under "Rates" at declared positions, then Spread with
@@ -80,5 +81,5 @@ test('ADR-0258, M3-Q6: a click on a point moves the grid\'s Focus to its cell @b
     await page.mouse.down();
     await page.mouse.up();
     await circuitQuiet();
-    await expect.poll(() => grid(page).getAttribute('aria-activedescendant')).toMatch(/r[01]c5$/);
+    await expect.poll(() => gridElement(grid(page)).getAttribute('aria-activedescendant')).toMatch(/r[01]c5$/);
 });

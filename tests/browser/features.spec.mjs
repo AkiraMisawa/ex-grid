@@ -1,8 +1,7 @@
 import { test, expect, alterPage, setRoundTrip, circuitQuiet, settled } from './fixtures.mjs';
 import { SERVER } from './hosting.mjs';
 import {
-    expectKeyboardOn, keyboardIsOn, keyField, activeDescendant, expectActiveDescendant,
-} from './keyboard.mjs';
+    expectKeyboardOn, keyboardIsOn, keyField, activeDescendant, expectActiveDescendant, gridElement } from './keyboard.mjs';
 import { expectSelectionIsCell } from './sheet-helpers.mjs';
 
 // The interaction surface, driven with real keys and the real clipboard against the
@@ -1095,6 +1094,7 @@ test('the grid is one tab stop, its Keyboard Field on a grid that edits (A11Y-4,
     await expect(keyField(first)).toBeFocused();
     await expect(keyField(first)).toHaveAttribute('tabindex', '0');
     await expect(first).toHaveAttribute('tabindex', '-1');
+    await expect(gridElement(first)).toHaveAttribute('tabindex', '-1');
     // Keyboard focus shows the ring (KB-12). The field matches :focus-visible on every focus, a
     // click's too, so the root's ring is drawn from the script's mark of a keyboard that did not
     // arrive by a press: an attribute, which a render rewriting the root's classes leaves standing
@@ -1358,7 +1358,7 @@ async function openCellsAt(page, column) {
     for (let i = 0; i < column; i++) {
         await page.keyboard.press('ArrowRight');
     }
-    await expect(cells).toHaveAttribute('aria-activedescendant', new RegExp(`r0c${column}$`));
+    await expect(gridElement(cells)).toHaveAttribute('aria-activedescendant', new RegExp(`r0c${column}$`));
     return cells;
 }
 
@@ -1373,7 +1373,7 @@ test('Space enters a cell with several actions; the arrows choose and Space fire
     // edits nothing, so it has no Keyboard Field (ADR-0080).
     await expectKeyboardOn(cells);
     const chosenId = await chosen.getAttribute('id');
-    await expect(cells).toHaveAttribute('aria-activedescendant', chosenId);
+    await expect(gridElement(cells)).toHaveAttribute('aria-activedescendant', chosenId);
 
     await page.keyboard.press('ArrowRight');
     await expect(chosen).toHaveText('Query');
@@ -1387,7 +1387,7 @@ test('Space enters a cell with several actions; the arrows choose and Space fire
     await expect(page.locator('#action-status')).toContainText('Presses so far: 1.');
     // Firing leaves.
     await expect(chosen).toHaveCount(0);
-    await expect(cells).toHaveAttribute('aria-activedescendant', /r0c6$/);
+    await expect(gridElement(cells)).toHaveAttribute('aria-activedescendant', /r0c6$/);
 });
 
 test('inside a cell Enter never fires: it leaves and moves down (KB-22, ADR-0020/0037) @behaviour', async ({ page }) => {
@@ -1399,7 +1399,7 @@ test('inside a cell Enter never fires: it leaves and moves down (KB-22, ADR-0020
 
     await expect(page.locator('#action-status')).toHaveText('No action pressed yet.');
     await expect(cells.locator('.ex-action-chosen')).toHaveCount(0);
-    await expect(cells).toHaveAttribute('aria-activedescendant', /r1c6$/);
+    await expect(gridElement(cells)).toHaveAttribute('aria-activedescendant', /r1c6$/);
 });
 
 test('Escape leaves an Interactive cell and the grid keeps the keyboard (KB-22, ADR-0037) @behaviour', async ({ page }) => {
@@ -1410,7 +1410,7 @@ test('Escape leaves an Interactive cell and the grid keeps the keyboard (KB-22, 
 
     await expect(cells.locator('.ex-action-chosen')).toHaveCount(0);
     await expectKeyboardOn(cells);
-    await expect(cells).toHaveAttribute('aria-activedescendant', /r0c6$/);
+    await expect(gridElement(cells)).toHaveAttribute('aria-activedescendant', /r0c6$/);
 });
 
 test('Space puts the caret in a Template cell\'s field, and Escape brings the keyboard back (KB-23/KB-24, ADR-0037) @behaviour', async ({ page }) => {
@@ -1425,7 +1425,7 @@ test('Space puts the caret in a Template cell\'s field, and Escape brings the ke
 
     await page.keyboard.press('Escape');
     await expectKeyboardOn(cells);
-    await expect(cells).toHaveAttribute('aria-activedescendant', /r0c4$/);
+    await expect(gridElement(cells)).toHaveAttribute('aria-activedescendant', /r0c4$/);
     // The text typed there is the field's, and it is still there.
     await expect(note).toHaveValue('memo');
 });
@@ -1477,7 +1477,7 @@ test('Shift+Tab from after the grid lands on the root, not on a button inside it
 
     await page.keyboard.press('Shift+Tab');
 
-    await expect(cells).toBeFocused();
+    await expect(gridElement(cells)).toBeFocused();
 });
 
 test('the chosen action is outlined, with and without forced colors (UX-14, ADR-0029/0037) @behaviour', async ({ page }) => {
@@ -1550,7 +1550,7 @@ test('a withheld action keeps its place, takes no press and is not in the access
     // on any empty part of it does, and selects it.
     const approve = await whole.getByRole('button', { name: 'Approve' }).boundingBox();
     await page.mouse.click(approve.x + approve.width / 2, queryAfterAPlace.y + queryAfterAPlace.height / 2);
-    await expect(cells).toHaveAttribute('aria-activedescendant', /r2c6$/);
+    await expect(gridElement(cells)).toHaveAttribute('aria-activedescendant', /r2c6$/);
     await settled(cells);
     await expect(page.locator('#action-status')).toHaveText('No action pressed yet.');
 
@@ -1571,7 +1571,7 @@ test('what a row withholds crosses with it: a row with nothing to open paints no
     for (let i = 0; i < 5; i++) {
         await page.keyboard.press('ArrowRight');
     }
-    await expect(cells).toHaveAttribute('aria-activedescendant', /r0c5$/);
+    await expect(gridElement(cells)).toHaveAttribute('aria-activedescendant', /r0c5$/);
     await page.keyboard.press(' ');
     await settled(cells);
     await circuitQuiet();

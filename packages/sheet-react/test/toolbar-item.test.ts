@@ -49,7 +49,7 @@ async function mounted(): Promise<{ readonly element: HTMLElement; readonly grid
     }));
     await settled();
     const element = container.querySelector<HTMLElement>('.ex-sheet');
-    const grid = element?.querySelector<HTMLElement>('[role=grid]');
+    const grid = element?.querySelector<HTMLElement>('.ex-grid');
     if (element === null || grid === null || grid === undefined || ref.current === null) throw new Error('No Sheet was drawn.');
     await pressA1(element);
     return { element, grid, sheet: ref.current };

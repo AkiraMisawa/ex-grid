@@ -188,7 +188,7 @@ describe('the loading indicator\'s slot', () => {
         expect([last(drawn).loading, root.classList.contains('ex-loading')]).toEqual([true, true]);
         defined(answers[0], 'the first fetch')({ rows: trades(10), start: 0, totalCount: 5000 });
         await settle();
-        expect([last(drawn), root.querySelectorAll('.ex-viewport > .ex-placeholder').length]).toEqual([{ loading: true, placeholderRows: 10 }, 10]);
+        expect([last(drawn), root.querySelectorAll('.ex-viewport > .ex-rows > .ex-placeholder').length]).toEqual([{ loading: true, placeholderRows: 10 }, 10]);
         defined(answers[1], 'the rows on screen')({ rows: trades(20), start: 0, totalCount: 5000 });
         await settle();
         expect([last(drawn), box.textContent, root.classList.contains('ex-loading')]).toEqual([{ loading: false, placeholderRows: 0 }, 'false 0', false]);

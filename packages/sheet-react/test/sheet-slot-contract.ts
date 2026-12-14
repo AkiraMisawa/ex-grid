@@ -49,7 +49,7 @@ async function mounted(chrome: ExSheetChrome, host: ContractHost, props: Partial
     }), host);
     await settled();
     const element = container.querySelector<HTMLElement>('.ex-sheet');
-    const grid = element?.querySelector<HTMLElement>('[role=grid]');
+    const grid = element?.querySelector<HTMLElement>('.ex-grid');
     if (element === null || grid === null || grid === undefined || ref.current === null) throw new Error('No Sheet was drawn.');
     return { element, grid, sheet: ref.current };
 }

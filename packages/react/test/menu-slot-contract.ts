@@ -65,7 +65,7 @@ function mounted(chrome: ExGridChrome<unknown>, host: ContractHost): { readonly 
         columns, rows, rowHeight: 24, viewportHeight: 320, viewportWidth: 720, contextCommands, chrome,
         commandLabel: id => (id === 'open-trade' ? 'Open trade' : undefined),
     }), host);
-    const root = container.querySelector('[role=grid]'); // a provider may draw beside it
+    const root = container.querySelector('.ex-grid'); // a provider may draw beside it
     if (!(root instanceof HTMLElement)) throw new Error('The grid drew no root.');
     return { root, ran };
 }
@@ -114,7 +114,7 @@ export function menuSlotContract(name: string, chrome: ExGridChrome<unknown>, ho
             expect(moved).toEqual(['Copy with headers', 'Open trade', 'Copy', 'Copy', 'Open trade']);
             key(active(), 'Enter');
             await settled();
-            expect([root.querySelector('.ex-popover'), ran, active()]).toEqual([null, ['open-trade, the keyboard on ex-grid'], root]);
+            expect([root.querySelector('.ex-popover'), ran, active()]).toEqual([null, ['open-trade, the keyboard on ex-table'], root.querySelector('.ex-table')]);
         });
 
         it('ADR-0010: a click on a disabled item runs nothing, and a click on an enabled one runs it', async () => {
@@ -125,7 +125,7 @@ export function menuSlotContract(name: string, chrome: ExGridChrome<unknown>, ho
             expect(ran).toEqual([]);
             items[3]?.element.click();
             await settled();
-            expect([root.querySelector('.ex-popover'), ran]).toEqual([null, ['open-trade, the keyboard on ex-grid']]);
+            expect([root.querySelector('.ex-popover'), ran]).toEqual([null, ['open-trade, the keyboard on ex-table']]);
         });
 
         it('ADR-0044: the column menu draws its column\'s commands, and Excel\'s letters run through the core', async () => {
@@ -141,7 +141,7 @@ export function menuSlotContract(name: string, chrome: ExGridChrome<unknown>, ho
             key(active(), 'o');
             await settled();
             expect([root.querySelector('.ex-popover'), active(), root.querySelectorAll('.ex-header-cell')[1]?.getAttribute('aria-sort')])
-                .toEqual([null, root, 'descending']);
+                .toEqual([null, root.querySelector('.ex-table'), 'descending']);
         });
     });
 }

@@ -1,5 +1,5 @@
 import { test, expect, watchNextKey, keySeenUntouched, circuitQuiet, settled, chromeHost } from './fixtures.mjs';
-import { activeDescendant } from './keyboard.mjs';
+import { activeDescendant, gridElement } from './keyboard.mjs';
 import { painted, paints, blend } from './pixels.mjs';
 
 // Find in ExPivot with real keys (ADR-0332 §1 and §4), on /pivot under ExPivot's own markup and under
@@ -65,7 +65,7 @@ async function open(page, chrome) {
     // The report takes the keyboard: a value cell pressed, as a user does. The viewport takes the
     // pointer and finds the cell under it, so the press is forced.
     await cell(page, 1, 1).click({ force: true });
-    await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r1c1$/);
+    await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r1c1$/);
 }
 
 for (const chrome of ['builtin', 'mud']) {
@@ -135,7 +135,7 @@ for (const chrome of ['builtin', 'mud']) {
             await expect(cell(page, 4, 0).locator('.ex-pivot-toggle')).toHaveAttribute('aria-expanded', 'false');
             await expect(cell(page, 10, 0)).toContainText('Grand Total');
             await cell(page, 1, 1).click({ force: true });
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r1c1$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r1c1$/);
 
             await page.keyboard.press('ControlOrMeta+f');
             await page.keyboard.type('equities');
@@ -148,7 +148,7 @@ for (const chrome of ['builtin', 'mud']) {
             // Focus alone cannot tell it has been taken.
             for (let n = 0; n < 2; n++) {
                 await step(page);
-                await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r7c0$/);
+                await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r7c0$/);
                 await expect(report(page).locator('.ex-match-mark-current')).toHaveCount(1);
                 await expect(cell(page, 7, 0)).toHaveClass(/ex-match-mark-current/);
             }
@@ -162,7 +162,7 @@ for (const chrome of ['builtin', 'mud']) {
             const toggle = cell(page, 4, 0).locator('.ex-pivot-toggle');
             const menuItem = (name) => report(page).locator('.ex-popover').getByRole('menuitem', { name, exact: true });
             await cell(page, 4, 0).click({ force: true });
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r4c0$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r4c0$/);
             await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 
             // The Context Menu, by key.
@@ -170,12 +170,12 @@ for (const chrome of ['builtin', 'mud']) {
             await menuItem('Collapse').click();
             await expect(toggle).toHaveAttribute('aria-expanded', 'false');
             await expect(cell(page, 10, 0)).toContainText('Grand Total');
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r4c0$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r4c0$/);
             await page.keyboard.press('Shift+F10');
             await menuItem('Expand').click();
             await expect(toggle).toHaveAttribute('aria-expanded', 'true');
             await expect(cell(page, 13, 0)).toContainText('Grand Total');
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r4c0$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r4c0$/);
         });
 
         test(`ADR-0333: a column label is found in the report's headers, marked and said, and the Focus stays (${chrome}) ${chromeHost(chrome)}`, async ({ page }) => {
@@ -192,13 +192,13 @@ for (const chrome of ['builtin', 'mud']) {
             await step(page);
             await expect(bond).toHaveClass(/ex-match-mark-current/);
             await expect(report(page).locator('.ex-popover-find [role=status]')).toHaveText('Found in the header Bond');
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r1c1$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r1c1$/);
 
             // A lone match finds itself: the step goes round the rows and comes back to it.
             await step(page);
             await expect(bond).toHaveClass(/ex-match-mark-current/);
             await expect(report(page).locator('.ex-match-mark-current')).toHaveCount(1);
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r1c1$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r1c1$/);
             await expect(findField(page)).toBeFocused();
         });
 
@@ -214,7 +214,7 @@ for (const chrome of ['builtin', 'mud']) {
             await settled(report(page));
             await circuitQuiet();
             await expect(report(page).locator('.ex-popover-find')).toHaveCount(0);
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r1c1$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r1c1$/);
         });
     });
 }

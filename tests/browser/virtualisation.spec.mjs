@@ -69,7 +69,7 @@ async function paintedWhereItStands(page) {
         const box = scroller.getBoundingClientRect();
         const top = box.top + scroller.querySelector('.ex-header').getBoundingClientRect().height;
         const bottom = box.top + scroller.clientHeight;
-        const rows = [...scroller.querySelectorAll('.ex-viewport > .ex-row')].map((row) => row.getBoundingClientRect());
+        const rows = [...scroller.querySelectorAll('.ex-viewport > .ex-rows > .ex-row')].map((row) => row.getBoundingClientRect());
         return rows.length > 0
             && Math.min(...rows.map((r) => r.top)) <= top + 0.5
             && Math.max(...rows.map((r) => r.bottom)) >= bottom - 0.5;

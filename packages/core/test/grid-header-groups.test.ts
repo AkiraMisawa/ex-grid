@@ -60,7 +60,7 @@ describe('Header Groups', () => {
         // The band moves where the rows begin, and counts in the accessibility tree ahead of them.
         expect(q(root, '.ex-viewport').getAttribute('style')).toBe('top: 56px; transform: translateY(round(nearest, 0px, var(--ex-dp, 1px)))');
         expect(q(root, '.ex-spacer').getAttribute('style')).toBe('width: 370px; height: 24056px');
-        expect(root.getAttribute('aria-rowcount')).toBe('1002');
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-rowcount')).toBe('1002');
         expect(defined(rowsOf(root)[0], 'the first row').getAttribute('aria-rowindex')).toBe('3');
         // The rows have what the band leaves: 320 - 56 = 264 px, eleven rows, and the slice's one beyond.
         expect(rowsOf(root)).toHaveLength(12);

@@ -149,7 +149,7 @@ describe('the Context Menu\'s slot', () => {
         }
         expect(moves).toEqual(['Copy with headers', 'open-trade', 'Copy', 'open-trade', 'Copy', 'open-trade']);
         key(active(), 'Enter');
-        expect([root.querySelector('.ex-popover'), ran, active(), drawn.cleanups]).toEqual([null, ['open-trade, the keyboard on ex-grid'], root, 1]);
+        expect([root.querySelector('.ex-popover'), ran, active(), drawn.cleanups]).toEqual([null, ['open-trade, the keyboard on ex-table'], root.querySelector('.ex-table'), 1]);
     });
 
     it('ADR-0039: an item focused by another way than the keys is the menu\'s place; Tab closes as a Cancel', async () => {
@@ -160,7 +160,7 @@ describe('the Context Menu\'s slot', () => {
         key(active(), 'ArrowDown');
         expect(active().textContent).toBe('open-trade');
         key(active(), 'Tab');
-        expect([root.querySelector('.ex-popover'), ran, active(), drawn.cleanups]).toEqual([null, [], root, 1]);
+        expect([root.querySelector('.ex-popover'), ran, active(), drawn.cleanups]).toEqual([null, [], root.querySelector('.ex-table'), 1]);
     });
 
     it('ADR-0010: a click on a disabled command runs nothing, and a command invoked after its menu went runs nothing', async () => {
@@ -186,7 +186,7 @@ describe('the Context Menu\'s slot', () => {
         expect(root.querySelector('.ex-popover')).not.toBeNull();
         context.innerPopupChanged(false);
         key(active(), 'Escape');
-        expect([root.querySelector('.ex-popover'), active()]).toEqual([null, root]);
+        expect([root.querySelector('.ex-popover'), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 
     it('ADR-0204: takeFocus gives a control the keyboard only while the keyboard is still the grid\'s', async () => {
@@ -217,7 +217,7 @@ describe('the Context Menu\'s slot', () => {
         other.focus();
         const item = q(root, '.later-item');
         defined(contexts[0], 'the context').takeFocus(item);
-        expect(active()).toBe(other);
+        expect(active()).toBe(other.querySelector('.ex-table'));
         // Brought back to the grid, the keyboard is the grid's again, and the item takes it.
         root.focus();
         defined(contexts[0], 'the context').takeFocus(item);
@@ -235,7 +235,7 @@ describe('the Context Menu\'s slot', () => {
         secondary(root, 10, rowY(1));
         expect(active().className).toBe('plain-item');
         q(root, '.ex-header-cell').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
-        expect([root.querySelector('.ex-popover'), active()]).toEqual([null, root]);
+        expect([root.querySelector('.ex-popover'), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 
     it('ADR-0020: the contents go with the grid', async () => {
@@ -290,7 +290,7 @@ describe('the column menu\'s slot', () => {
         key(active(), 'o');
         await painted();
         expect([root.querySelector('.ex-popover'), active(), q(root, '.ex-header-cell:nth-child(2)').getAttribute('aria-sort')])
-            .toEqual([null, root, 'descending']);
+            .toEqual([null, root.querySelector('.ex-table'), 'descending']);
     });
 
     it('ADR-0044: Tab moves into the filter, which the core carries out, and Tab off its end asks the contents for the keyboard again on the same slot', async () => {
@@ -326,7 +326,7 @@ describe('a grid\'s chrome', () => {
         openColumnMenu(root, 1);
         key(active(), 'Tab');
         expect(() => { q(root, '.ex-popover > .ex-focus-wrap:last-child').focus(); }).toThrow('drawn once only');
-        expect([root.querySelector('.ex-popover'), active()]).toEqual([null, root]);
+        expect([root.querySelector('.ex-popover'), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 
     it('ADR-0390: a slot not given is the built-in Chrome\'s', async () => {
@@ -346,6 +346,6 @@ describe('a grid\'s chrome', () => {
         const { root } = mount<Trade>({ ...base, chrome: { contextMenu: (() => undefined) as unknown as GridChromeSlot<GridContextMenuSlotContext<Trade>> } });
         await painted();
         expect(() => { secondary(root, 10, rowY(1)); }).toThrow('chrome.contextMenu answered undefined');
-        expect([root.querySelector('.ex-popover'), active()]).toEqual([null, root]);
+        expect([root.querySelector('.ex-popover'), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 });

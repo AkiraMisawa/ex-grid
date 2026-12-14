@@ -51,7 +51,7 @@
 }
 /* A row not yet painted shows its bar in the Ink, as it would on a light page. */
 :where(.ex-sheet) .ex-placeholder { --ex-placeholder-background: var(--ex-sheet-ink, #000); }
-:where(.ex-sheet) .ex-viewport > :not(.ex-row):where(:not(.ex-heading-marks-rows)) {
+:where(.ex-sheet) .ex-viewport > :not(.ex-rows):where(:not(.ex-heading-marks-rows)) {
     color-scheme: light;
     --ex-editor-background: var(--ex-sheet-paper, #fff);
     --ex-editor-color: var(--ex-sheet-ink, #000);

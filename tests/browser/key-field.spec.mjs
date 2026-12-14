@@ -3,6 +3,7 @@ import { SERVER } from './hosting.mjs';
 import {
     sheet, openSheet, cell, clickCell, editor, nameBox, at,
 } from './sheet-helpers.mjs';
+import { gridElement } from './keyboard.mjs';
 
 // The Keyboard Field (ADR-0080). The fifteenth Windows run found that Japanese typed onto a selected
 // cell could not compose: DOM focus was on the root, which is not editable, and Chrome and Edge give
@@ -69,7 +70,7 @@ const sameBox = (a, b) => Math.abs(a.x - b.x) <= 1 && Math.abs(a.y - b.y) <= 1
 async function expectFieldFocusAt(grid, address) {
     const { row, column } = at(address);
     await expect(keyField(grid)).toHaveAttribute('aria-activedescendant', new RegExp(`-r${row}c${column}$`));
-    await expect(grid).not.toHaveAttribute('aria-activedescendant', /./);
+    await expect(gridElement(grid)).not.toHaveAttribute('aria-activedescendant', /./);
     await expect(nameBox(grid)).toHaveValue(address);
 }
 
@@ -791,14 +792,14 @@ for (const chrome of ['builtin', 'mud']) {
 
             await page.locator('#before-grid').focus();
             await page.keyboard.press('Tab');
-            await expect(grid).toBeFocused();
+            await expect(gridElement(grid)).toBeFocused();
             await page.keyboard.press('Escape');
             await page.keyboard.press('Tab');
             await expect(page.locator('#after-grid')).toBeFocused();
 
             // From after the grid, Shift+Tab lands on the root, not on its last ▾.
             await page.keyboard.press('Shift+Tab');
-            await expect(grid).toBeFocused();
+            await expect(gridElement(grid)).toBeFocused();
             await page.keyboard.press('Escape');
             await page.keyboard.press('Shift+Tab');
             await expect(page.locator('#before-grid')).toBeFocused();
@@ -806,9 +807,9 @@ for (const chrome of ['builtin', 'mud']) {
     });
 }
 
-// A display-only grid has no field, and keeps the keyboard, the tab stop, the ring and
-// aria-activedescendant on its root, as before (ADR-0080). /wide edits nothing and shows no menu
-// button, so its root is its one tab stop.
+// A display-only grid has no field, and keeps the keyboard, the tab stop and aria-activedescendant on
+// its grid element, and the ring on its root (ADR-0080, ADR-0610). /wide edits nothing and shows no
+// menu button, so its grid element is its one tab stop.
 test.describe('/wide, a display-only grid', () => {
     const wide = (page) => page.locator('.ex-grid').first();
 
@@ -818,13 +819,14 @@ test.describe('/wide, a display-only grid', () => {
         await expect(wide(page).locator('.ex-menu-button')).toHaveCount(0);
     });
 
-    test('ADR-0080 / A11Y-5: a display-only grid has no Keyboard Field and keeps the keyboard and aria-activedescendant on its root @behaviour', async ({ page }) => {
+    test('ADR-0080 / A11Y-5: a display-only grid has no Keyboard Field and keeps the keyboard and aria-activedescendant on its grid element (ADR-0610) @behaviour', async ({ page }) => {
         const grid = wide(page);
         await expect(grid.locator('input.ex-key-field')).toHaveCount(0);
-        await expect(grid).toHaveAttribute('tabindex', '0');
+        await expect(grid).toHaveAttribute('tabindex', '-1');
+        await expect(gridElement(grid)).toHaveAttribute('tabindex', '0');
         await grid.locator("[id$='r1c3']").click({ force: true });
-        await expect(grid).toBeFocused();
-        await expect(grid).toHaveAttribute('aria-activedescendant', /-r1c3$/);
+        await expect(gridElement(grid)).toBeFocused();
+        await expect(gridElement(grid)).toHaveAttribute('aria-activedescendant', /-r1c3$/);
     });
 
     test('A11Y-4 / ADR-0080: the root is the one tab stop of a display-only grid — Tab in from before it and out, Shift+Tab in from after it and out @behaviour', async ({ page }) => {
@@ -833,13 +835,13 @@ test.describe('/wide, a display-only grid', () => {
 
         await page.locator('#before-grid').focus();
         await page.keyboard.press('Tab');
-        await expect(grid).toBeFocused();
+        await expect(gridElement(grid)).toBeFocused();
         await page.keyboard.press('Escape');
         await page.keyboard.press('Tab');
         await expect(page.locator('#after-grid')).toBeFocused();
 
         await page.keyboard.press('Shift+Tab');
-        await expect(grid).toBeFocused();
+        await expect(gridElement(grid)).toBeFocused();
         await page.keyboard.press('Escape');
         await page.keyboard.press('Shift+Tab');
         await expect(page.locator('#before-grid')).toBeFocused();
@@ -849,31 +851,31 @@ test.describe('/wide, a display-only grid', () => {
         const grid = wide(page);
         await surround(page, '.ex-grid');
         await grid.locator("[id$='r1c3']").click({ force: true });
-        await expect(grid).toHaveAttribute('aria-activedescendant', /-r1c3$/);
+        await expect(gridElement(grid)).toHaveAttribute('aria-activedescendant', /-r1c3$/);
         // The press's outcome is read before Escape (ADR-0230 section 1).
         await settled(grid);
         await page.keyboard.press('Escape');
 
         await page.locator('#before-grid').click();
         await page.keyboard.press('Tab');
-        await expect(grid).toBeFocused();
+        await expect(gridElement(grid)).toBeFocused();
         await page.keyboard.press('Tab');
-        await expect(grid).toHaveAttribute('aria-activedescendant', /-r1c4$/);
-        await expect(grid).toBeFocused();
+        await expect(gridElement(grid)).toHaveAttribute('aria-activedescendant', /-r1c4$/);
+        await expect(gridElement(grid)).toBeFocused();
     });
 
-    test('KB-12 / ADR-0080: a display-only grid keeps :focus-visible on its root — the ring after Tab, none after a click, and no mark @behaviour', async ({ page }) => {
+    test('KB-12 / ADR-0080: a display-only grid keeps :focus-visible on its grid element — the ring on its root after Tab, none after a click, and no mark @behaviour', async ({ page }) => {
         const grid = wide(page);
         await surround(page, '.ex-grid');
 
         await page.locator('#before-grid').focus();
         await page.keyboard.press('Tab');
-        await expect(grid).toBeFocused();
+        await expect(gridElement(grid)).toBeFocused();
         expect(await ring(grid)).toEqual({ outline: true, marked: false });
 
         await page.locator('#before-grid').click();
         await grid.locator("[id$='r1c3']").click({ force: true });
-        await expect(grid).toBeFocused();
+        await expect(gridElement(grid)).toBeFocused();
         expect(await ring(grid)).toEqual({ outline: false, marked: false });
     });
 });
@@ -899,7 +901,7 @@ for (const chrome of ['builtin', 'mud']) {
         await expect(keyField(grid)).toHaveAttribute('aria-activedescendant', /-r0c6$/);
         await page.keyboard.press(' ');
         await expect(keyField(grid)).toHaveAttribute('aria-activedescendant', /-r0c6a0$/);
-        await expect(grid).not.toHaveAttribute('aria-activedescendant', /./);
+        await expect(gridElement(grid)).not.toHaveAttribute('aria-activedescendant', /./);
         await expect(keyField(grid)).toBeFocused();
 
         const ax = await accessibleFocus(page);

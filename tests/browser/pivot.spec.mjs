@@ -2,6 +2,7 @@ import { test, expect, alterPage, circuitQuiet, setRoundTrip, dataRowCount, sett
 import { expectCodeIsSource } from './demo-code.mjs';
 import { dragAndDrop, startDrag } from './drag.mjs';
 import { API_URL, SERVER } from './hosting.mjs';
+import { gridElement } from './keyboard.mjs';
 
 // ExPivot on /pivot (ADR-0059/0061/0062/0063/0066), under ExPivot's own markup and under
 // ExPivot.MudBlazor's Chrome: what only a browser can say. That a field dragged with the browser's
@@ -93,7 +94,8 @@ const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b
 
 /** Puts DOM focus on the element `selector` finds, in the task that draws it — where a press on it
  *  would put it, before anything the host sends after that render can land — and logs, from here
- *  on, each element that takes DOM focus: `report`, `records` (a details grid's root),
+ *  on, each element that takes DOM focus: `report`, `records` (a details grid's root or its grid
+ *  element, ADR-0610),
  *  `records-inside` (anything else in a details grid, its scroller among them), `tab`, `close` (the
  *  dialog's Close), or its tag. Through alterPage, which takes the observer and the listener off
  *  as the test ends (ADR-0056). */
@@ -106,7 +108,7 @@ async function focusOnArrival(page, selector) {
                 return;
             }
             const records = target.closest('.ex-pivot-dialog .ex-grid, .ex-pivot-details-panel .ex-grid');
-            log.push(records ? (records === target ? 'records' : 'records-inside')
+            log.push(records ? (records === target || target.matches('.ex-table') ? 'records' : 'records-inside')
                 : target.closest('.ex-pivot-sheet > .ex-grid') ? 'report'
                 : target.closest('[role=tab]') ? 'tab'
                 : target.textContent.trim() === 'Close' ? 'close'
@@ -195,7 +197,7 @@ for (const chrome of ['builtin', 'mud']) {
             await circuitQuiet();
             await expect(field(page, 'Month').getByRole('checkbox')).not.toBeChecked();
             await firstValue(page).dblclick({ force: true });
-            const details = pivot(page).getByRole('tabpanel').getByRole('grid');
+            const details = pivot(page).getByRole('tabpanel').locator('.ex-grid');
             await expect(details).toBeVisible();
             await dragAndDrop(page, entry(page, 'Desk'), details, { targetPosition: { x: 80, y: 60 } });
             await circuitQuiet();
@@ -310,7 +312,7 @@ for (const chrome of ['builtin', 'mud']) {
 
             await expect(report(page).locator('.ex-pivot-toggle').first()).toHaveAttribute('aria-expanded', 'false');
             await expect.poll(() => rows(page).count()).toBeLessThan(before);
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r0c0$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r0c0$/);
         });
 
         test(`ADR-0059/ADR-0011 (PV-13): a double click on an Item's label collapses and expands it over a round trip, and the Focus stays on it (${chrome}) @blazor`, async ({ page }) => {
@@ -318,7 +320,7 @@ for (const chrome of ['builtin', 'mud']) {
             const label = report(page).locator("[id$='-r4c0']");
             const toggle = label.locator('.ex-pivot-toggle');
             await label.click({ force: true });
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r4c0$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r4c0$/);
             await expect(toggle).toHaveAttribute('aria-expanded', 'true');
             // Over a circuit's round trip an earlier render's after-render could run with the toggled
             // report in hand but not yet handed to the grid: the Focus was asked under a version the grid
@@ -329,10 +331,10 @@ for (const chrome of ['builtin', 'mud']) {
             for (let round = 0; round < 3; round++) {
                 await label.dblclick({ force: true });
                 await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-                await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r4c0$/);
+                await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r4c0$/);
                 await label.dblclick({ force: true });
                 await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-                await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r4c0$/);
+                await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r4c0$/);
             }
         });
 
@@ -420,7 +422,7 @@ for (const chrome of ['builtin', 'mud']) {
         test(`ADR-0070: Escape in the dialog's grid peels the grid's own layers, then closes the dialog, and the arrows move the report's Focus again (${chrome}) ${chromeHost(chrome)}`, async ({ page }) => {
             await open(page, chrome, '&details=dialog');
             await firstValue(page).dblclick({ force: true });
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r1c1$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r1c1$/);
             const dialog = page.getByRole('dialog', { name: /^Details: Americas \/ \w+ \/ \w+$/ });
             const records = dialog.locator('.ex-grid');
             await expect(records.locator('.ex-viewport .ex-row').first()).toBeVisible();
@@ -430,9 +432,9 @@ for (const chrome of ['builtin', 'mud']) {
 
             // Into the records: their grid holds the keyboard, and the arrows are its own.
             await records.locator('.ex-viewport .ex-row').first().locator('[role=gridcell]').first().click({ force: true });
-            await expect(records).toBeFocused();
+            await expect(gridElement(records)).toBeFocused();
             await page.keyboard.press('ArrowDown');
-            await expect(records).toHaveAttribute('aria-activedescendant', /-r1c0$/);
+            await expect(gridElement(records)).toHaveAttribute('aria-activedescendant', /-r1c0$/);
 
             // The grid's own layer first: Escape closes its Context Menu, and the dialog stands.
             await page.keyboard.press('Shift+F10');
@@ -442,7 +444,7 @@ for (const chrome of ['builtin', 'mud']) {
             await expect(menu).toHaveCount(0);
             await circuitQuiet();
             await expect(dialog).toBeVisible();
-            await expect(records).toBeFocused();
+            await expect(gridElement(records)).toBeFocused();
 
             // Nothing left to dismiss in the grid: the dialog closes, and the report has the keyboard.
             await page.keyboard.press('Escape');
@@ -451,19 +453,19 @@ for (const chrome of ['builtin', 'mud']) {
             await expect(pivot(page).locator('.ex-pivot-report')).not.toHaveAttribute('inert');
             await expect(report(page)).toBeFocused();
             await page.keyboard.press('ArrowDown');
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r2c1$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r2c1$/);
         });
 
         test(`ADR-0070 (decided with the user, 2026-10-13): Escape in the dialog's grid, then ↓ typed at once, closes the dialog and moves the report's Focus, as typed slowly (${chrome}) @blazor`, async ({ page }) => {
             await open(page, chrome, '&details=dialog');
             await firstValue(page).dblclick({ force: true });
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r1c1$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r1c1$/);
             const dialog = page.getByRole('dialog', { name: /^Details: Americas \/ \w+ \/ \w+$/ });
             const records = dialog.locator('.ex-grid');
             await expect(dialog.getByRole('button', { name: 'Close', exact: true })).toBeFocused();
             await records.locator('.ex-viewport .ex-row').first().locator('[role=gridcell]').first().click({ force: true });
-            await expect(records).toBeFocused();
-            await expect(records).toHaveAttribute('aria-activedescendant', /-r0c0$/);
+            await expect(gridElement(records)).toBeFocused();
+            await expect(gridElement(records)).toHaveAttribute('aria-activedescendant', /-r0c0$/);
             await setRoundTrip(80);
 
             // On a circuit the dialog stands a round trip and more after the Escape: the ↓ typed meanwhile
@@ -471,17 +473,17 @@ for (const chrome of ['builtin', 'mud']) {
             await page.keyboard.press('Escape');
             await page.keyboard.press('ArrowDown');
 
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r2c1$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r2c1$/);
             await expect(dialog).toHaveCount(0);
             await expect(report(page)).toBeFocused();
             await circuitQuiet();
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r2c1$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r2c1$/);
         });
 
         test(`ADR-0070 (decided with the user, 2026-10-13): Escape on the dialog's Close, then ↓, → typed at once, closes it and moves the report's Focus down and right, in that order (${chrome}) @blazor`, async ({ page }) => {
             await open(page, chrome, '&details=dialog');
             await firstValue(page).dblclick({ force: true });
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r1c1$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r1c1$/);
             const dialog = page.getByRole('dialog', { name: /^Details: / });
             await expect(dialog.getByRole('button', { name: 'Close', exact: true })).toBeFocused();
             await setRoundTrip(80);
@@ -490,7 +492,7 @@ for (const chrome of ['builtin', 'mud']) {
             await page.keyboard.press('ArrowDown');
             await page.keyboard.press('ArrowRight');
 
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r2c2$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r2c2$/);
             await expect(dialog).toHaveCount(0);
             await expect(report(page)).toBeFocused();
         });
@@ -498,7 +500,7 @@ for (const chrome of ['builtin', 'mud']) {
         test(`ADR-0070/0012: Escape held in the dialog's grid closes the dialog once, and its repeats leave the report the keyboard (${chrome}) ${chromeHost(chrome)}`, async ({ page }) => {
             await open(page, chrome, '&details=dialog');
             await firstValue(page).dblclick({ force: true });
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r1c1$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r1c1$/);
             const dialog = page.getByRole('dialog', { name: /^Details: Americas \/ \w+ \/ \w+$/ });
             const records = dialog.locator('.ex-grid');
             await expect(records.locator('.ex-viewport .ex-row').first()).toBeVisible();
@@ -506,7 +508,7 @@ for (const chrome of ['builtin', 'mud']) {
             // from there. A press made before Close has it is PV-41's case, below.
             await expect(dialog.getByRole('button', { name: 'Close', exact: true })).toBeFocused();
             await records.locator('.ex-viewport .ex-row').first().locator('[role=gridcell]').first().click({ force: true });
-            await expect(records).toBeFocused();
+            await expect(gridElement(records)).toBeFocused();
 
             // Held: the first keydown is the press; Playwright sends the ones after it as the
             // browser sends a held key's repeats, and they reach the report once it has the keyboard.
@@ -521,7 +523,7 @@ for (const chrome of ['builtin', 'mud']) {
             await circuitQuiet();
             await expect(report(page)).toBeFocused();
             await page.keyboard.press('ArrowDown');
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r2c1$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r2c1$/);
         });
 
         test(`ADR-0070: however the dialog closes — Escape on Close, Close, the backdrop — the arrows move the report's Focus again (${chrome}) ${chromeHost(chrome)}`, async ({ page }) => {
@@ -545,7 +547,7 @@ for (const chrome of ['builtin', 'mud']) {
                 await expect(dialog, how).toHaveCount(0);
                 await expect(report(page), how).toBeFocused();
                 await page.keyboard.press('ArrowDown');
-                await expect(report(page), how).toHaveAttribute('aria-activedescendant', /-r2c1$/);
+                await expect(gridElement(report(page)), how).toHaveAttribute('aria-activedescendant', /-r2c1$/);
             }
         });
 
@@ -568,12 +570,12 @@ for (const chrome of ['builtin', 'mud']) {
             // cell, so the press's outcome is read before Escape; the release is then taken at the
             // Escape's keydown, and a Tab typed at once leaves (ADR-0230 section 1).
             await records.locator('.ex-viewport .ex-row').first().locator('[role=gridcell]').first().click({ force: true });
-            await expect(records).toBeFocused();
+            await expect(gridElement(records)).toBeFocused();
             await settled(records);
             await page.keyboard.press('Escape');
             await settled(records);
             await circuitQuiet();
-            await expect(records).toBeFocused();
+            await expect(gridElement(records)).toBeFocused();
             await expect(details).toHaveCount(1);
             await expect(panel).toBeVisible();
             await page.keyboard.press('Tab');
@@ -600,9 +602,9 @@ for (const chrome of ['builtin', 'mud']) {
             await tabs.getByRole('button', { name: /^Close Details: Americas/ }).click();
             await expect(tabs).toHaveCount(0);
             await expect(report(page)).toBeFocused();
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r2c2$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r2c2$/);
             await page.keyboard.press('ArrowDown');
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r3c2$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r3c2$/);
         });
 
         // The keyboard handed on as a details view opens (PV-41), and the scroller's hand-off to its
@@ -611,9 +613,9 @@ for (const chrome of ['builtin', 'mud']) {
         // scroller is focused in the task that draws them, as a press there would focus it. Where
         // the control's request lands after that, it finds the keyboard in the records and leaves
         // it there; where it lands first, the records take the keyboard from it. Their grid hands
-        // the keyboard to its root once the root is a tab stop. The end is the same either way.
+        // the keyboard to its grid element once that is a tab stop (ADR-0610). The end is the same either way.
 
-        test(`ADR-0070/0033 (PV-41): the keyboard put in the dialog's records before Close's request lands stays there, on their root (${chrome}) ${chromeHost(chrome)}`, async ({ page }) => {
+        test(`ADR-0070/0033 (PV-41): the keyboard put in the dialog's records before Close's request lands stays there, on their grid element (${chrome}) ${chromeHost(chrome)}`, async ({ page }) => {
             await open(page, chrome, '&details=dialog');
             await focusOnArrival(page, '.ex-pivot-dialog .ex-grid .ex-scroller');
 
@@ -624,17 +626,17 @@ for (const chrome of ['builtin', 'mud']) {
 
             // Once Close's request and the records' own hand-off have landed (ADR-0056).
             await circuitQuiet();
-            await expect(records).toBeFocused();
+            await expect(gridElement(records)).toBeFocused();
             await expect(dialog.getByRole('button', { name: 'Close', exact: true })).not.toBeFocused();
             const log = await focusLog(page);
             expect(log.at(-1)).toBe('records');
             // The keys are the records' own: the first places their Focus on their first cell.
             await page.keyboard.press('ArrowDown');
-            await expect(records).toHaveAttribute('aria-activedescendant', /-r0c0$/);
+            await expect(gridElement(records)).toHaveAttribute('aria-activedescendant', /-r0c0$/);
             await expect(dialog).toBeVisible();
         });
 
-        test(`ADR-0070/0033 (PV-41): the keyboard put in a new tab's records before the tab's request lands stays there, on their root (${chrome}) ${chromeHost(chrome)}`, async ({ page }) => {
+        test(`ADR-0070/0033 (PV-41): the keyboard put in a new tab's records before the tab's request lands stays there, on their grid element (${chrome}) ${chromeHost(chrome)}`, async ({ page }) => {
             await open(page, chrome);
             await focusOnArrival(page, '.ex-pivot-details-panel .ex-grid .ex-scroller');
 
@@ -644,13 +646,13 @@ for (const chrome of ['builtin', 'mud']) {
             await expect(records.locator('.ex-viewport .ex-row').first()).toBeVisible();
 
             await circuitQuiet();
-            await expect(records).toBeFocused();
+            await expect(gridElement(records)).toBeFocused();
             await expect(details).not.toBeFocused();
             await expect(details).toHaveAttribute('aria-selected', 'true');
             const log = await focusLog(page);
             expect(log.at(-1)).toBe('records');
             await page.keyboard.press('ArrowDown');
-            await expect(records).toHaveAttribute('aria-activedescendant', /-r0c0$/);
+            await expect(gridElement(records)).toHaveAttribute('aria-activedescendant', /-r0c0$/);
         });
 
         test(`ADR-0063: a page that listens to Show Details takes the trades, and neither a tab nor a dialog opens (${chrome}) ${chromeHost(chrome)}`, async ({ page }) => {
@@ -768,7 +770,7 @@ for (const chrome of ['builtin', 'mud']) {
 
             await expect(menu).toHaveCount(0);
             await expect(report(page)).toBeFocused();
-            await expect(report(page)).toHaveAttribute('aria-activedescendant', /-r1c1$/);
+            await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r1c1$/);
             await circuitQuiet();
             await expect(report(page)).toBeFocused();
             await expect.poll(() => entriesOf(page, 'Rows')).toEqual(['Region', 'Desk']);
@@ -1128,7 +1130,7 @@ test('ADR-0070 (DC-61): a control focused while the report\'s keyboard is on its
     // there; a press made before Close has it is PV-41's case.
     await expect(dialog.getByRole('button', { name: 'Close', exact: true })).toBeFocused();
     await records.locator('.ex-viewport .ex-row').first().locator('[role=gridcell]').first().click({ force: true });
-    await expect(records).toBeFocused();
+    await expect(gridElement(records)).toBeFocused();
     const delayed = await setRoundTrip(150);
 
     // The Escape that closes the dialog, and at once a control of the page's, which the dialog left
@@ -1171,11 +1173,11 @@ test('ADR-0070/0018 (DC-61): a second grid pressed while the keyboard is on its 
     // spec-lint: fixed-wait: the report's request for the keyboard follows the Close, a click Blazor hears on its own, and is not an input either grid's gate took, which the Settled Mark does not cover (ADR-0220, As built); circuitQuiet() proves it on the Server host, and on WebAssembly nothing marks that the request will not come
     await page.waitForTimeout(delayed ? 1000 : 100);
     await circuitQuiet();
-    await expect(reportOf(second)).toBeFocused();
-    await expect(reportOf(second)).toHaveAttribute('aria-activedescendant', /-r2c1$/);
+    await expect(gridElement(reportOf(second))).toBeFocused();
+    await expect(gridElement(reportOf(second))).toHaveAttribute('aria-activedescendant', /-r2c1$/);
     await page.keyboard.press('ArrowDown');
-    await expect(reportOf(second)).toHaveAttribute('aria-activedescendant', /-r3c1$/);
-    await expect(reportOf(first)).toHaveAttribute('aria-activedescendant', /-r1c1$/);
+    await expect(gridElement(reportOf(second))).toHaveAttribute('aria-activedescendant', /-r3c1$/);
+    await expect(gridElement(reportOf(first))).toHaveAttribute('aria-activedescendant', /-r1c1$/);
 });
 
 for (const chrome of ['builtin', 'mud']) {

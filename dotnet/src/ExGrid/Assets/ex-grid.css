@@ -37,8 +37,8 @@
     color: var(--ex-color, CanvasText);
     user-select: none;
 }
-/* The root is the tab stop and where keys are captured (ADR-0018), so it needs to say
-   when it holds the keyboard. :focus-visible rather than :focus — a click already shows
+/* The root is where keys are captured (ADR-0018), and its grid element the tab stop (ADR-0610), so
+   the root needs to say when the grid holds the keyboard. :focus-visible rather than :focus — a click already shows
    itself by moving the selection, and a permanent ring around a clicked grid is noise.
    Distinct from the selection's own Focus outline: this one says "keys come here", that
    one says "and they start from this cell".
@@ -48,8 +48,8 @@
    keyboard that did not come from a press on the grid, and the same ring is drawn from the mark.
    An attribute, not a class: the root's class is the core's render, rewritten whole whenever it
    changes (an edit ending, rows loading), which would take a class the script added with it. */
-.ex-grid:focus { outline: none; }
-.ex-grid:focus-visible,
+.ex-table:focus { outline: none; }
+.ex-grid:has(> .ex-scroller > .ex-spacer > .ex-table:focus-visible),
 .ex-grid[data-ex-focus-visible] { outline: var(--ex-grid-focus-outline, 2px solid Highlight); outline-offset: 1px; }
 /* One scroll container for both axes. The header and the Pinned Columns are held in
    place inside it with `position: sticky`, which is why there can only be one: a nested
@@ -61,6 +61,11 @@
 /* Total columns wide by header + total rows tall — the scrollbars are as long as the
    whole result on both axes, whatever fraction of it the Window holds (ADR-0013). */
 .ex-spacer { position: relative; min-width: 100%; }
+/* The grid element (ADR-0610): what assistive technology reads as the grid, owning the header and
+   the rows by reference, and the tab stop of a grid that does not edit. It draws nothing and takes
+   no room: zero-size, and held at the scroller's top-left corner, so focus arriving on it by Tab
+   finds it in view and scrolls nothing. */
+.ex-table { position: sticky; top: 0; left: 0; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 /* The header occupies the content's first row height and covers the Viewport's first
    row height; the C# arithmetic assumes exactly that, so the height is stated here and
    not left to the line box. Sticky elements are transparent by default and rows would
@@ -127,6 +132,10 @@
    layout read through JavaScript (ADR-0021). A Template or Action cell turns it back on
    for itself and stops the event there (ADR-0020). */
 .ex-row { display: flex; height: var(--ex-row-height); line-height: var(--ex-row-height); pointer-events: none; }
+/* The rowgroup that holds the painted rows in the Viewport or a band, for the grid element to own by reference
+   (ADR-0610). It is a box the rows lie in, so it takes no press either, or it would stand between the pointer and
+   the Viewport that reads the cell. */
+.ex-rows { pointer-events: none; }
 /* The row rule, transparent by default: a Theme turns it on by setting the token —
    painted, never a border, so the row's box never grows (ADR-0028/0029). The Row Kind
    blocks below override it on group and total rows, whose grounds carry their own. Its

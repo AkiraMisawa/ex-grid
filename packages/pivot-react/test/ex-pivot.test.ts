@@ -42,7 +42,7 @@ describe('ExPivot', () => {
         expect(root?.querySelector('.ex-pivot-pane-title')?.textContent).toBe('PivotTable Fields');
         await settled();
         // The report's 1,200 Items and its Grand Total, under the header: the grid the core drew.
-        expect(root?.querySelector('.ex-grid')?.getAttribute('aria-rowcount')).toBe('1202');
+        expect(root?.querySelector('.ex-grid .ex-table')?.getAttribute('aria-rowcount')).toBe('1202');
     });
 
     it('ADR-0370 section 1: a render hands the pivot its props, and the same root keeps drawing', async () => {

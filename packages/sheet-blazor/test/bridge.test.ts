@@ -83,7 +83,7 @@ function workbookJson(...sheets: readonly (readonly [string, Readonly<Record<str
 }
 
 const cellText = (element: HTMLElement, row: number, column: number): string | null =>
-    element.querySelector(`.ex-viewport > .ex-row[aria-rowindex="${String(row + 2)}"] > [aria-colindex="${String(column + 1)}"]`)?.textContent ?? null; // oxlint-disable-line ex-grid/no-stand-in-default -- a cell not painted reads as null, which the expectation names
+    element.querySelector(`.ex-viewport > .ex-rows > .ex-row[aria-rowindex="${String(row + 2)}"] > [aria-colindex="${String(column + 1)}"]`)?.textContent ?? null; // oxlint-disable-line ex-grid/no-stand-in-default -- a cell not painted reads as null, which the expectation names
 
 function select(element: HTMLElement, address: string): void {
     const box = element.querySelector<HTMLInputElement>('input.ex-name-box');

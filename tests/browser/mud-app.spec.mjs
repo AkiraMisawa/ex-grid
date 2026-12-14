@@ -1,4 +1,5 @@
 import { test, expect, circuitQuiet, setRoundTrip } from './fixtures.mjs';
+import { gridElement } from './keyboard.mjs';
 
 // The Wrapper verified against a Consumer (Definition of Done §23): /mud-app is an ordinary
 // MudBlazor application — MudLayout with an AppBar and a Drawer, MudTabs, a MudDialog, a
@@ -160,7 +161,7 @@ test('WR-7: a grid in a tab that was hidden paints correctly once its tab is sho
     // The Viewport is the box the tab gave it, the gutter taken out: the rows reach the
     // bottom of the readable area and the painted columns are exactly the readable ones.
     await clickCell(history(page), 2, 1);
-    await expect(history(page)).toHaveAttribute('aria-activedescendant', /-r2c1$/);
+    await expect(gridElement(history(page))).toHaveAttribute('aria-activedescendant', /-r2c1$/);
     await expect.poll(async () => sliceMatchesReadableArea(await geometry(history(page), 2)),
         { message: 'the painted columns are exactly the readable ones once the tab is shown' }).toBe(true);
     const shown = await geometry(history(page), 2);
@@ -171,7 +172,7 @@ test('WR-7: a grid in a tab that was hidden paints correctly once its tab is sho
     // End: the last column, whole, against the readable edge — not under the vertical
     // scrollbar, whose width the grid could only know from the browser's report.
     await page.keyboard.press('End');
-    await expect(history(page)).toHaveAttribute('aria-activedescendant', new RegExp(`-r2c${LAST_COLUMN}$`));
+    await expect(gridElement(history(page))).toHaveAttribute('aria-activedescendant', new RegExp(`-r2c${LAST_COLUMN}$`));
     await expect.poll(async () => {
         const now = await geometry(history(page), 2);
         return now.focus[0] ? now.focus[0].right - now.client.right : undefined;
@@ -180,7 +181,7 @@ test('WR-7: a grid in a tab that was hidden paints correctly once its tab is sho
 
     // Ctrl+End: the far corner, clear of both scrollbars.
     await page.keyboard.press('Control+End');
-    await expect(history(page)).toHaveAttribute('aria-activedescendant', new RegExp(`-r299c${LAST_COLUMN}$`));
+    await expect(gridElement(history(page))).toHaveAttribute('aria-activedescendant', new RegExp(`-r299c${LAST_COLUMN}$`));
     await expect.poll(async () => {
         const now = await geometry(history(page), 2);
         return now.focus[0] ? now.focus[0].bottom - now.client.bottom : undefined;
@@ -229,7 +230,7 @@ test('WR-7: a Drawer toggle resizes the Stretch grid and its geometry follows (A
         await positions(page).focus();
         await page.keyboard.press('Home');
         await page.keyboard.press('End');
-        await expect(positions(page)).toHaveAttribute('aria-activedescendant', new RegExp(`-r2c${LAST_COLUMN}$`));
+        await expect(gridElement(positions(page))).toHaveAttribute('aria-activedescendant', new RegExp(`-r2c${LAST_COLUMN}$`));
         // The last column is right-aligned against the readable edge: the reveal used
         // the width the grid has now. Waited for, because the reveal's scroll lands a
         // frame after the attribute; a reveal computed from a stale width never lands
@@ -249,28 +250,28 @@ test('WR-7: the two grids on the main area stay independent (DOM-4, ADR-0018, AD
 
     // Each click is answered a round trip later on the Server host, so each is waited for.
     await clickCell(positions(page), 1, 1);
-    await expect(positions(page)).toHaveAttribute('aria-activedescendant', /-r1c1$/);
+    await expect(gridElement(positions(page))).toHaveAttribute('aria-activedescendant', /-r1c1$/);
     await clickCell(orders(page), 1, 1);
-    await expect(orders(page)).toHaveAttribute('aria-activedescendant', /-r1c1$/);
-    const positionsFocus = await positions(page).getAttribute('aria-activedescendant');
+    await expect(gridElement(orders(page))).toHaveAttribute('aria-activedescendant', /-r1c1$/);
+    const positionsFocus = await gridElement(positions(page)).getAttribute('aria-activedescendant');
 
     // Keys in Orders move Orders alone: the capture-phase listener is on each root, never
     // on the document (ADR-0018).
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowRight');
-    await expect(orders(page)).toHaveAttribute('aria-activedescendant', /-r3c2$/);
-    expect(await positions(page).getAttribute('aria-activedescendant')).toBe(positionsFocus);
+    await expect(gridElement(orders(page))).toHaveAttribute('aria-activedescendant', /-r3c2$/);
+    expect(await gridElement(positions(page)).getAttribute('aria-activedescendant')).toBe(positionsFocus);
 
     // And back the other way.
-    const ordersFocus = await orders(page).getAttribute('aria-activedescendant');
+    const ordersFocus = await gridElement(orders(page)).getAttribute('aria-activedescendant');
     await clickCell(positions(page), 1, 1);
     await page.keyboard.press('ArrowDown');
     // Shift+Arrow extends the selection by moving the Extent; the Focus stays (ADR-0052).
     await page.keyboard.press('Shift+ArrowRight');
     await expect(positions(page).locator('.ex-range')).not.toHaveCount(0);
-    await expect(positions(page)).toHaveAttribute('aria-activedescendant', /-r2c1$/);
-    expect(await orders(page).getAttribute('aria-activedescendant')).toBe(ordersFocus);
+    await expect(gridElement(positions(page))).toHaveAttribute('aria-activedescendant', /-r2c1$/);
+    expect(await gridElement(orders(page)).getAttribute('aria-activedescendant')).toBe(ordersFocus);
 
     // Each paints its own Focus, and each root has its own id space.
     await expect(positions(page).locator('.ex-focus')).toHaveCount(1);
@@ -302,15 +303,15 @@ test("WR-7: the toolbar's MudSelect and the grids never interfere (ADR-0018/0039
     // The state to compare against is the one these gestures painted — a round trip
     // away on the Server host.
     await expect(positions(page).locator('.ex-range')).not.toHaveCount(0);
-    await expect(orders(page)).toHaveAttribute('aria-activedescendant', /r1c1$/);
+    await expect(gridElement(orders(page))).toHaveAttribute('aria-activedescendant', /r1c1$/);
     const snapshot = async () => ({
         positions: await positions(page).evaluate((root) => ({
-            active: root.getAttribute('aria-activedescendant'),
+            active: root.querySelector(':scope > .ex-scroller > .ex-spacer > .ex-table')?.getAttribute('aria-activedescendant'),
             ranges: [...root.querySelectorAll('.ex-range')].map((r) => r.getAttribute('style')),
             scroll: [root.querySelector('.ex-scroller').scrollLeft, root.querySelector('.ex-scroller').scrollTop],
         })),
         orders: await orders(page).evaluate((root) => ({
-            active: root.getAttribute('aria-activedescendant'),
+            active: root.querySelector(':scope > .ex-scroller > .ex-spacer > .ex-table')?.getAttribute('aria-activedescendant'),
             ranges: [...root.querySelectorAll('.ex-range')].map((r) => r.getAttribute('style')),
             scroll: [root.querySelector('.ex-scroller').scrollLeft, root.querySelector('.ex-scroller').scrollTop],
         })),
@@ -347,9 +348,9 @@ test("WR-7: the toolbar's MudSelect and the grids never interfere (ADR-0018/0039
     await positions(page).focus();
     // The arrow moves from the Focus, which the extension left on row 3, column 2 (ADR-0052).
     await page.keyboard.press('ArrowDown');
-    await expect(positions(page)).toHaveAttribute('aria-activedescendant', /-r4c2$/);
+    await expect(gridElement(positions(page))).toHaveAttribute('aria-activedescendant', /-r4c2$/);
     await expect(page.locator('#currency-status')).toHaveText('Reporting currency: JPY');
-    expect(await orders(page).getAttribute('aria-activedescendant')).toBe(before.orders.active);
+    expect(await gridElement(orders(page)).getAttribute('aria-activedescendant')).toBe(before.orders.active);
 });
 
 test('WR-7: a grid in a MudDialog opens its popovers whole inside its box (ADR-0040) @blazor', async ({ page }) => {
@@ -552,7 +553,7 @@ for (const inner of innerPopups) {
         await page.keyboard.press('ArrowDown');
         await expect(inner.popup(page)).toHaveCount(0);
         await expect(bookPopover(positions(page))).toHaveCount(0);
-        await expect(positions(page)).toHaveAttribute('aria-activedescendant', /-r3c1$/);
+        await expect(gridElement(positions(page))).toHaveAttribute('aria-activedescendant', /-r3c1$/);
     });
 
     test(`FN-21 / ADR-0441: a press on the rows while a Consumer popover's ${inner.name} popup is open closes both and places the Focus @blazor`, async ({ page }) => {
@@ -564,7 +565,7 @@ for (const inner of innerPopups) {
         await clickCell(positions(page), 4, 2);
         await expect(bookPopover(positions(page))).toHaveCount(0);
         await expect(inner.popup(page)).toHaveCount(0);
-        await expect(positions(page)).toHaveAttribute('aria-activedescendant', /-r4c2$/);
+        await expect(gridElement(positions(page))).toHaveAttribute('aria-activedescendant', /-r4c2$/);
     });
 
     // Under ModalOverlay = true the design system's overlay takes the press: the grid acts on what reaches it, and
@@ -580,7 +581,7 @@ for (const inner of innerPopups) {
         await expect(inner.popup(page)).toHaveCount(0);
         await circuitQuiet();
         await expect(bookPopover(positions(page))).toBeVisible();
-        await expect(positions(page)).toHaveAttribute('aria-activedescendant', /-r2c1$/);
+        await expect(gridElement(positions(page))).toHaveAttribute('aria-activedescendant', /-r2c1$/);
     });
 }
 
@@ -598,7 +599,7 @@ test("ADR-0441 / ADR-0240: an arrow typed straight after OK in a Consumer popove
 
     await expect(page.locator('#book-status')).toHaveText(`Book: ${chosen}`);
     await expect(bookPopover(positions(page))).toHaveCount(0);
-    await expect(positions(page)).toHaveAttribute('aria-activedescendant', /-r3c1$/);
+    await expect(gridElement(positions(page))).toHaveAttribute('aria-activedescendant', /-r3c1$/);
 });
 
 // Whether the control closes its popup on that Escape is its design system's (KB-35): the list does; the popover

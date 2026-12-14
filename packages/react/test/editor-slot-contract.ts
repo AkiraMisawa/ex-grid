@@ -61,7 +61,7 @@ async function opened(chrome: ExGridChrome<unknown>, host: ContractHost, answer:
             return answer(intent);
         },
     }), host);
-    const root = container.querySelector('[role=grid]'); // a provider may draw beside it
+    const root = container.querySelector('.ex-grid'); // a provider may draw beside it
     if (!(root instanceof HTMLElement)) throw new Error('The grid drew no root.');
     await settled();
     const viewport = root.querySelector('.ex-viewport');

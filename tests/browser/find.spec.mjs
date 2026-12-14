@@ -1,5 +1,5 @@
 import { test, expect, watchNextKey, keySeenUntouched, scrollRowToTop, circuitQuiet, settled, holdFrames, holdReplies, setRoundTrip, chromeHost } from './fixtures.mjs';
-import { expectKeyboardOn, activeDescendant } from './keyboard.mjs';
+import { expectKeyboardOn, activeDescendant, gridElement } from './keyboard.mjs';
 import { acrossEdges, blend, onDevicePixels, paints } from './pixels.mjs';
 
 // Find with real keys (ADR-0055): Ctrl+F on a focused grid opens the grid's own panel — never
@@ -482,7 +482,7 @@ test('a grid with nothing to search takes Ctrl+F and opens nothing (FD-1/FD-2, A
     await expect(cells.locator('.ex-popover')).toHaveCount(0);
     // The key after it is not held behind a panel that never comes.
     await page.keyboard.press('ArrowDown');
-    await expect.poll(() => cells.getAttribute('aria-activedescendant')).toMatch(/r1c0$/);
+    await expect.poll(() => gridElement(cells).getAttribute('aria-activedescendant')).toMatch(/r1c0$/);
 });
 
 test('in the Cell Editor Ctrl+F and Ctrl+H are taken from the browser and do nothing (FD-1, ADR-0055, ADR-0332) @behaviour', async ({ page }) => {
@@ -515,7 +515,7 @@ test('a grid with nothing to replace takes Ctrl+H and opens nothing (ADR-0332) @
     await expect(cells.locator('.ex-popover')).toHaveCount(0);
     // The key after it is not held behind a panel that never comes.
     await page.keyboard.press('ArrowDown');
-    await expect.poll(() => cells.getAttribute('aria-activedescendant')).toMatch(/r1c0$/);
+    await expect.poll(() => gridElement(cells).getAttribute('aria-activedescendant')).toMatch(/r1c0$/);
 });
 
 // ADR-0470: what only a browser shows of Find All — real keys in the list move the Focus to a row far outside the

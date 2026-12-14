@@ -1,6 +1,7 @@
 import { test, expect, alterPage, circuitQuiet, twoFrames, chromeHost } from './fixtures.mjs';
 import { sheet, cell, clickCell, expectFocusAt, expectCovers, pressAt } from './sheet-helpers.mjs';
 import { painted, runsOf, sameColour, resolvedColour, paints, onDeviceGrid, wholePixelCentres, edgePixels, onDevicePixels } from './pixels.mjs';
+import { gridElement } from './keyboard.mjs';
 
 // Excel's look for the Focus and a single range, and a whole header rule (ADR-0008 and ADR-0030
 // of 2026-09-29, ticket 24), and for the Focus among several ranges (ADR-0008 of 2026-10-12), read
@@ -138,7 +139,7 @@ test('UX-18: with Pinned Columns and no Headings, the Focus outline has four equ
     for (const id of ['r0c2', 'r3c0', 'r3c4']) {
         const target = grid.locator(`[id$='-${id}']`);
         await target.click({ force: true });
-        await expect(grid).toHaveAttribute('aria-activedescendant', new RegExp(`-${id}$`));
+        await expect(gridElement(grid)).toHaveAttribute('aria-activedescendant', new RegExp(`-${id}$`));
         await parkPointer(page, grid);
         found[id] = await focusEdges(grid, target);
     }
@@ -329,12 +330,12 @@ test('UX-19 at the display\'s scale: ExGrid\'s own Focus among several ranges is
     await expect.poll(() => grid.evaluate((root) => /--ex-dp:\s*([\d.]+)px/.exec(root.getAttribute('style') ?? '')?.[1])).toBe(`${1 / scale}`);
     await at('r3c3').click({ force: true });
     await at('r4c4').click({ force: true, modifiers: ['Shift'] });
-    await expect(grid).toHaveAttribute('aria-activedescendant', /-r3c3$/);
+    await expect(gridElement(grid)).toHaveAttribute('aria-activedescendant', /-r3c3$/);
     await expect(grid.locator('.ex-range-single')).toHaveCount(1);
     await expect(grid.locator('.ex-focus-among-ranges')).toHaveCount(0);
     await at('r6c5').click({ force: true, modifiers: ['ControlOrMeta'] });
     await at('r7c6').click({ force: true, modifiers: ['ControlOrMeta', 'Shift'] });
-    await expect(grid).toHaveAttribute('aria-activedescendant', /-r6c5$/);
+    await expect(gridElement(grid)).toHaveAttribute('aria-activedescendant', /-r6c5$/);
     await expect(grid.locator('.ex-focus.ex-focus-among-ranges')).toHaveCount(1);
     await expect(grid.locator('.ex-range-single')).toHaveCount(0);
     await page.mouse.move(0, 0);

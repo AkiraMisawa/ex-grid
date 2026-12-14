@@ -1,6 +1,7 @@
 import { test, expect, alterPage, circuitQuiet, holdAnswers, settled } from './fixtures.mjs';
 import { SERVER } from './hosting.mjs';
 import { painted, paints, sameColour } from './pixels.mjs';
+import { gridElement } from './keyboard.mjs';
 
 // A Header Group that opens and closes (ADR-0400), on /group-toggle, on both Blazor hosts and the React host: what
 // only a browser shows of it. A real press on the toggle reaches the Consumer once and the columns on screen are the
@@ -15,8 +16,8 @@ test.beforeEach(async ({ page }) => {
     await expect(markGrid(page).locator('.ex-row').first()).toBeVisible();
 });
 
-const toggleGrid = (page) => page.locator('#group-toggle [role=grid]');
-const markGrid = (page) => page.locator('#hidden-marks [role=grid]');
+const toggleGrid = (page) => page.locator('#group-toggle .ex-grid');
+const markGrid = (page) => page.locator('#hidden-marks .ex-grid');
 const toggle = (page) => toggleGrid(page).locator('.ex-header-group-toggle');
 const heard = (page) => page.locator('#group-toggled');
 const cell = (page, row, column) => toggleGrid(page).locator(`[id$='r${row}c${column}']`);
@@ -61,7 +62,7 @@ test('HG-22 / ADR-0400: two presses before the Consumer answers ask to close twi
 });
 
 test('HG-23 / ADR-0011, ADR-0400: Alt+Shift+↑ and ↓ keep the Focus on its row, in the group\'s first column when its own is hidden @behaviour', async ({ page }) => {
-    const focus = () => toggleGrid(page).getAttribute('aria-activedescendant');
+    const focus = () => gridElement(toggleGrid(page)).getAttribute('aria-activedescendant');
     await cell(page, 2, 3).click({ force: true });
     await expect.poll(focus).toMatch(/r2c3$/);
 

@@ -42,7 +42,7 @@ function sheet(lines: readonly Line[], options: Partial<GridOptions<Line>> = {})
 }
 
 const cellAt = (root: HTMLElement, row: number, column: number): HTMLElement =>
-    q(root, `.ex-viewport > .ex-row[aria-rowindex="${row + 2}"] > [aria-colindex="${column + 1}"]`);
+    q(root, `.ex-viewport > .ex-rows > .ex-row[aria-rowindex="${row + 2}"] > [aria-colindex="${column + 1}"]`);
 
 describe('Per-cell declarations (ADR-0050)', () => {
     it('ADR-0006: a Cell State is painted as its class and nothing more, and the function\'s identity is the change signal', async () => {

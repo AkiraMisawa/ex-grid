@@ -1,6 +1,7 @@
 import { test, expect, alterPage, circuitQuiet, twoFrames, chromeHost } from './fixtures.mjs';
 import { sheet, cell, clickCell, columnHeader, expectFocusAt, openSheet, pressAt } from './sheet-helpers.mjs';
 import { contrast, painted, resolvedColour, exactColour, paints, blend, onDeviceGrid, wholePixelCentres, edgePixels, onDevicePixels } from './pixels.mjs';
+import { gridElement } from './keyboard.mjs';
 
 // The Heading Mark (ADR-0008, 2026-10-13; UX-21), read in device pixels from what the browser
 // painted: for every Selection, the Headings of the columns and the rows that hold part of it carry
@@ -282,7 +283,7 @@ test('UX-21 at the display\'s scale: ExGrid\'s own header is marked in the Focus
     await expect.poll(() => grid.evaluate((root) => /--ex-dp:\s*([\d.]+)px/.exec(root.getAttribute('style') ?? '')?.[1])).toBe(`${1 / scale}`);
     await at('r3c3').click({ force: true });
     await at('r4c4').click({ force: true, modifiers: ['Shift'] });
-    await expect(grid).toHaveAttribute('aria-activedescendant', /-r3c3$/);
+    await expect(gridElement(grid)).toHaveAttribute('aria-activedescendant', /-r3c3$/);
     // No Row Headings on /wide: the header alone carries the mark.
     await expect(grid.locator('.ex-header > .ex-heading-mark')).toHaveCount(1);
     await expect(grid.locator('.ex-heading-marks-rows')).toHaveCount(0);

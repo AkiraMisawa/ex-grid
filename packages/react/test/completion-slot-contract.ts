@@ -65,7 +65,7 @@ async function typing(chrome: ExGridChrome<unknown>, host: ContractHost, typed: 
     const { container } = render(createElement(ExGrid<Trade>, {
         columns, rows, rowHeight: 24, viewportHeight: 320, viewportWidth: 720, chrome, onEdit: () => undefined, completeEditorText: answer,
     }), host);
-    const root = container.querySelector('[role=grid]'); // a provider may draw beside it
+    const root = container.querySelector('.ex-grid'); // a provider may draw beside it
     if (!(root instanceof HTMLElement)) throw new Error('The grid drew no root.');
     await settled();
     const viewport = root.querySelector('.ex-viewport');

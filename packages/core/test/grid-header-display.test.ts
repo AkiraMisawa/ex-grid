@@ -122,8 +122,8 @@ describe('the standard header', () => {
         // No mark on the band, and the ▾ named as it always was.
         expect(q(root, '.ex-header').hasAttribute('data-ex-header-display')).toBe(false);
         expect(said(root)).toEqual(['ascending unfiltered button:Column menu', 'none unfiltered button:Column menu']);
-        expect(q(named, '.ex-header').outerHTML.replace(/ex-\d+-/gu, '')).toBe(
-            q(mount<Trade>({ ...options, source: GridSource.from(trades(50)) }).root, '.ex-header').outerHTML.replace(/ex-\d+-/gu, ''));
+        expect(q(named, '.ex-header').outerHTML.replace(/ex-?\d+-/gu, '')).toBe(
+            q(mount<Trade>({ ...options, source: GridSource.from(trades(50)) }).root, '.ex-header').outerHTML.replace(/ex-?\d+-/gu, ''));
     });
 
     it('ADR-0501: a standard header marks a filtered column on its ▾ and names it, beside the Sort\'s own mark, and is the header it was once the Filter is cleared', async () => {
@@ -269,7 +269,7 @@ describe('the standard header', () => {
         const { root } = mount<Trade>({ columns: auto, source, ...box, hideColumnMenu: true, hideHeader: true });
         await painted();
         /** Each column's width, as the grid writes it inline on the first row's cells. */
-        const cellWidths = (): number[] => [...q(root, '.ex-viewport > .ex-row').querySelectorAll<HTMLElement>('.ex-cell')].map(cell => {
+        const cellWidths = (): number[] => [...q(root, '.ex-viewport > .ex-rows > .ex-row').querySelectorAll<HTMLElement>('.ex-cell')].map(cell => {
             const width = /(?:^|; )width: ([\d.]+)px/u.exec(present(cell.getAttribute('style'), 'a cell\'s style'));
             return Number(present(width, 'a cell\'s width')[1]);
         });
@@ -366,7 +366,7 @@ describe('the compact header\'s Header Box', () => {
         expect(source.snapshot().sorts).toEqual([{ column: 'Book', direction: 'ascending' }]);
         // Escape closes it, and the keyboard is the grid's again.
         key(present(document.activeElement, 'the menu\'s first command'), 'Escape');
-        expect([menu(root), document.activeElement]).toEqual([null, root]);
+        expect([menu(root), document.activeElement]).toEqual([null, root.querySelector('.ex-table')]);
 
         mouse(q(root, '.ex-viewport'), 'mousedown', { offsetX: 10, offsetY: 5, buttons: 1 });
         mouse(q(root, '.ex-viewport'), 'mouseup', { offsetX: 10, offsetY: 5 });
@@ -605,7 +605,7 @@ describe('changing the display on a grid in use', () => {
         mouse(q(root, '.ex-viewport'), 'mouseup', { offsetX: 130, offsetY: 1300 });
         await painted();
         const heard = selections.length;
-        const rows = (): (string | null)[] => [...root.querySelectorAll('.ex-viewport > .ex-row')].map(row => row.textContent);
+        const rows = (): (string | null)[] => [...root.querySelectorAll('.ex-viewport > .ex-rows > .ex-row')].map(row => row.textContent);
         const before = { rows: rows(), focus: root.querySelector('.ex-focus')?.getAttribute('style'), state: source.snapshot() };
 
         view.update({ ...options, headerDisplay: 'compact' });
@@ -654,6 +654,6 @@ describe('changing the display on a grid in use', () => {
         expect([menu(root)?.getAttribute('aria-label'), document.activeElement]).toEqual(['Notional', held]);
         // Its ▾, built anew with the header, still closes it as a toggle.
         pressBox(root, 1);
-        expect([menu(root), document.activeElement]).toEqual([null, root]);
+        expect([menu(root), document.activeElement]).toEqual([null, root.querySelector('.ex-table')]);
     });
 });

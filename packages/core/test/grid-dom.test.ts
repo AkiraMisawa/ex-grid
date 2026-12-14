@@ -60,11 +60,23 @@ describe('createGrid', () => {
             + '--ex-menu-button-width: 16px; --ex-menu-button-inset: 6px; --ex-sort-mark-width: 20px; --ex-resize-grip-width: 5px; '
             // A Header Group's toggle's box is the Script Core's alone: the C# core never draws a toggle (ADR-0400 section 10).
             + '--ex-column-guide-width: 2px; --ex-header-group-toggle-width: 20px; --ex-dp: 1px');
-        expect(Object.fromEntries(['dir', 'role', 'aria-multiselectable', 'aria-rowcount', 'aria-colcount', 'tabindex']
+        // The root is a frame, focusable out of the tab sequence; the grid assistive technology reads is the grid element
+        // inside the scroller, which owns the header and the rows' box by reference and holds nothing (ADR-0610).
+        expect(Object.fromEntries(['dir', 'role', 'aria-multiselectable', 'aria-rowcount', 'tabindex']
             .map(name => [name, root.getAttribute(name)]))).toEqual({
-            dir: 'ltr', role: 'grid', 'aria-multiselectable': 'true', 'aria-rowcount': '1001', 'aria-colcount': '2', tabindex: '0',
+            dir: 'ltr', role: null, 'aria-multiselectable': null, 'aria-rowcount': null, tabindex: '-1',
         });
         expect(root.id).toMatch(/^ex\d+-root$/);
+        const prefix = root.id.replace(/root$/, '');
+        const grid = q(root, ':scope > .ex-scroller > .ex-spacer > .ex-table');
+        expect(Object.fromEntries(['id', 'role', 'aria-multiselectable', 'aria-rowcount', 'aria-colcount', 'tabindex', 'aria-owns']
+            .map(name => [name, grid.getAttribute(name)]))).toEqual({
+            id: `${prefix}grid`, role: 'grid', 'aria-multiselectable': 'true', 'aria-rowcount': '1001', 'aria-colcount': '2', tabindex: '0',
+            'aria-owns': `${prefix}header ${prefix}rows`,
+        });
+        expect([grid.childElementCount, q(root, '.ex-header').id, q(root, '.ex-viewport > .ex-rows').getAttribute('role')])
+            .toEqual([0, `${prefix}header`, 'rowgroup']);
+        expect([q(root, '.ex-scroller').hasAttribute('role'), q(root, '.ex-viewport').hasAttribute('role')]).toEqual([false, false]);
         // The status line stands after the rows whenever the grid can summarise, as this one's source does (ADR-0130).
         expect([...root.children].map(child => (child.className === '' ? child.tagName : child.className)))
             .toEqual(['SPAN', 'DIV', 'ex-scroller', 'ex-status', 'ex-announce', 'ex-ceiling-probe']);
@@ -422,7 +434,7 @@ describe('createGrid', () => {
         const rows = rowsOf(root);
         expect(rows).toHaveLength(20);
         expect(rows.slice(10).every(row => row.classList.contains('ex-placeholder') && row.childElementCount === 0)).toBe(true);
-        expect(root.getAttribute('aria-rowcount')).toBe('5001');
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-rowcount')).toBe('5001');
         // The rows on screen the Window missed, asked once however often the grid paints.
         expect(asked.map(({ range }) => [range.start, range.count])).toEqual([[0, 100], [0, 20]]);
         // A position still waiting keeps its Placeholder: a pass paints nothing for it (ADR-0003).
@@ -488,7 +500,7 @@ describe('createGrid', () => {
         expect(() => { view.update({ columns: bookOnly, source, rowHeight: 24, viewportHeight: 480 }); }).toThrow(/Unknown column 'Notional'/);
         expect(() => { view.update({ columns: bookOnly, source, rowHeight: 24, viewportHeight: 480 }); }).toThrow(/Unknown column 'Notional'/);
         await painted();
-        expect(root.getAttribute('aria-colcount')).toBe('2');
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-colcount')).toBe('2');
         expect(root.querySelectorAll('.ex-header-cell')).toHaveLength(2);
     });
 });

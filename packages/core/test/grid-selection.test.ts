@@ -63,14 +63,14 @@ describe('the Selection in the grid', () => {
         const listener = heard();
         const { root } = mount({ columns, rows: trades(1000), rowHeight: 24, viewportHeight: 480, ...listener });
         await painted();
-        expect(firstChildren(root)).toEqual(['ex-selection-pinned', 'ex-selection', 'ex-row']);
-        expect(root.hasAttribute('aria-activedescendant')).toBe(false);
+        expect(firstChildren(root)).toEqual(['ex-selection-pinned', 'ex-selection', 'ex-rows']);
+        expect(root.querySelector('.ex-table')?.hasAttribute('aria-activedescendant')).toBe(false);
 
         press(root, 130, rowY(2));
         await painted();
         expect(layer(root, 'ex-selection')).toEqual(['ex-focus | left: 120px; top: 48px; width: 100px; height: 24px']);
         expect(layer(root, 'ex-selection-pinned')).toEqual([]);
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r2c1`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r2c1`);
         expect(root.getAttribute('data-ex-follow-focus')).toBe(`${prefix(root)}r2c1`);
         expect([root.getAttribute('data-ex-follow'), root.getAttribute('data-ex-reveal')]).toEqual(['0', '0']);
         expect(q(root, '[data-ex-answered]').getAttribute('data-ex-answered')).toBe('1');
@@ -157,7 +157,7 @@ describe('the Selection in the grid', () => {
         await painted();
         key(root, 'ArrowDown');
         await painted();
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r100c0`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r100c0`);
         expect(root.getAttribute('data-ex-reveal')).toBe('0');
         expect(q(root, '.ex-scroller').scrollTop).toBe(2400);
     });
@@ -174,7 +174,7 @@ describe('the Selection in the grid', () => {
         // 1000 rows of 24 px in the 456 px the header leaves.
         expect(scroller.scrollTop).toBe(23_544);
         expect(root.getAttribute('data-ex-reveal')).toBe('1');
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r999c1`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r999c1`);
         const first = viewport.getAttribute('data-ex-first-row');
         expect(root.hasAttribute('data-ex-settled')).toBe(false);
 
@@ -221,7 +221,7 @@ describe('the Selection in the grid', () => {
         await painted();
         expect(listener.selections.map(selection => selection.isEmpty)).toEqual([false, true]);
         expect(layer(root, 'ex-selection')).toEqual([]);
-        expect(root.hasAttribute('aria-activedescendant')).toBe(false);
+        expect(root.querySelector('.ex-table')?.hasAttribute('aria-activedescendant')).toBe(false);
         expect(root.hasAttribute('data-ex-follow-focus')).toBe(false);
     });
 
@@ -235,7 +235,7 @@ describe('the Selection in the grid', () => {
         expect(key(root, 'Tab').defaultPrevented).toBe(false);
         expect(key(root, 'Tab').defaultPrevented).toBe(true);
         await painted();
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r0c1`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r0c1`);
     });
 
     it('ADR-0070: onLeave hears the Escape with nothing left to dismiss, once per press, beside the release of Tab', async () => {
@@ -259,7 +259,7 @@ describe('the Selection in the grid', () => {
         // The Focus's own cell is never tinted: the pinned part has to hold another.
         key(root, 'ArrowRight', { shiftKey: true });
         await painted();
-        expect(firstChildren(root)).toEqual(['ex-selection-pinned', 'ex-selection', 'ex-row']);
+        expect(firstChildren(root)).toEqual(['ex-selection-pinned', 'ex-selection', 'ex-rows']);
         key(root, 'ArrowDown', { shiftKey: true });
         await painted();
         expect(firstChildren(root)).toEqual(['ex-shade-pinned', 'ex-selection-pinned', 'ex-selection']);
@@ -267,7 +267,7 @@ describe('the Selection in the grid', () => {
         const paint = q(root, '.ex-viewport').getAttribute('data-ex-paint');
         key(root, 'ArrowDown');
         await painted();
-        expect(firstChildren(root)).toEqual(['ex-selection-pinned', 'ex-selection', 'ex-row']);
+        expect(firstChildren(root)).toEqual(['ex-selection-pinned', 'ex-selection', 'ex-rows']);
         // A layer coming or going paints no cell (ADR-0003).
         expect(q(root, '.ex-viewport').getAttribute('data-ex-paint')).toBe(paint);
     });
@@ -618,14 +618,14 @@ describe('dataEdge (ADR-0050, item 2)', () => {
         await painted();
         key(root, 'ArrowDown', { ctrlKey: true });
         await painted();
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r5c0`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r5c0`);
         key(root, 'ArrowDown', { ctrlKey: true, shiftKey: true });
         await painted();
         expect(defined(listener.selections.at(-1), 'a Selection').ranges).toEqual([{ topRow: 5, leftColumn: 0, rowCount: 6, columnCount: 1 }]);
         // Ctrl+End is the grid's last cell, whatever the Consumer would answer.
         key(root, 'End', { ctrlKey: true });
         await painted();
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r99c1`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r99c1`);
         expect(asked).toEqual(['0 down', '5 down']);
     });
 

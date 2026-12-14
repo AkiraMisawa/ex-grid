@@ -499,16 +499,16 @@ describe('questions', () => {
 describe('the grid', () => {
     it('ADR-0350 section 7: the grid is drawn on the component\'s element, from .NET\'s columns and its source\'s count', () => {
         const { root } = mount();
-        expect(root.getAttribute('role')).toBe('grid');
+        expect(root.querySelector(':scope > .ex-scroller > .ex-spacer > .ex-table')?.getAttribute('role')).toBe('grid');
         expect([...root.querySelectorAll('.ex-header-cell')].map(cell => cell.textContent)).toEqual(['Book', 'Notional']);
-        expect(root.getAttribute('aria-rowcount')).toBe('3');
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-rowcount')).toBe('3');
     });
 
     it('ADR-0350 section 7: a state .NET sends is the source\'s next snapshot, read by the grid', async () => {
         const { root, grid } = mount();
         grid.state(JSON.stringify(state(2, [rates, credit, { i: 3, c: ['FX', 10], t: [null, '10.00'] }])));
         await Promise.resolve();
-        expect(root.getAttribute('aria-rowcount')).toBe('4');
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-rowcount')).toBe('4');
     });
 
     it('ADR-0500: the header display .NET names is the one the grid draws, and an update changes it on the grid that stands', async () => {
@@ -530,7 +530,7 @@ describe('the grid', () => {
             options: options(), source: { generation: 2, rowKey: false, vouchesDistinctRows: false, finds: false }, state: state(2, [{ i: 3, c: ['FX', 10], t: [null, '10.00'] }]),
         }));
         await Promise.resolve();
-        expect(root.getAttribute('aria-rowcount')).toBe('2');
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-rowcount')).toBe('2');
     });
 
     it('ADR-0001: a sort and a filter the grid applies reach .NET as the C# core\'s query text', () => {

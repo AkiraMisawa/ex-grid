@@ -51,7 +51,7 @@ function mounted(chrome: ExGridChrome<unknown>, host: ContractHost, onEdit: (int
         columns, rows, rowHeight: 24, viewportHeight: 320, viewportWidth: 720, findsHeaders: false, chrome,
         onSelectionChanged: selection => { selections.push(selection); }, onEdit, onReplace: () => replacedCells(12, 0),
     }), host);
-    const root = container.querySelector('[role=grid]'); // a provider may draw beside it
+    const root = container.querySelector('.ex-grid'); // a provider may draw beside it
     if (!(root instanceof HTMLElement)) throw new Error('The grid drew no root.');
     return { root, selections };
 }

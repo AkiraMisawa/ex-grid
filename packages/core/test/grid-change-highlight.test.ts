@@ -9,7 +9,7 @@ import { columns, mount, painted, q, rowsOf, trades, unmountAll, type Trade } fr
 afterEach(() => { unmountAll(); });
 
 const cellAt = (root: HTMLElement, row: number, column: number): HTMLElement =>
-    q(root, `.ex-viewport > .ex-row[aria-rowindex="${row + 2}"] > [aria-colindex="${column + 1}"]`);
+    q(root, `.ex-viewport > .ex-rows > .ex-row[aria-rowindex="${row + 2}"] > [aria-colindex="${column + 1}"]`);
 
 const marked = (root: HTMLElement): string[] =>
     [...root.querySelectorAll<HTMLElement>('.ex-viewport .ex-changed')].map(cell => cell.id.replace(/^.*r(\d+)c(\d+)$/u, '$1:$2'));

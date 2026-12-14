@@ -1,6 +1,7 @@
 import { test, expect, circuitQuiet, scrollRowToTop, dataRowCount } from './fixtures.mjs';
 import { API_URL } from './hosting.mjs';
 import { expectCodeIsSource } from './demo-code.mjs';
+import { gridElement } from './keyboard.mjs';
 
 // /grid-live (ADR-0068/0069/0141): ExGrid alone over the demo API server's trades. The grid reads
 // GET /api/trades through GridSource.Fetch with TradeId as the Row Key; the page hears the hub's
@@ -294,7 +295,7 @@ test('PV-20/ADR-0069: the Window is read from the server as the grid scrolls, an
     await open(page, 'builtin');
     const status = await api('/api/status');
     expect(status.live.on).toBe(true);
-    await expect(grid(page)).toHaveAttribute('aria-rowcount', /^\d+$/);
+    await expect(gridElement(grid(page))).toHaveAttribute('aria-rowcount', /^\d+$/);
     // Every trade the server holds is a row of the grid, though the page holds a Window of them.
     expect(await dataRowCount(grid(page))).toBe(status.trades);
     await expect(page.locator('#grid-live-window')).toContainText(`of ${status.trades.toLocaleString('en-US')}`);

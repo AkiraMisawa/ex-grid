@@ -1,5 +1,6 @@
 import { test, expect, circuitQuiet, dataRowCount, headerRowsOf, scrollRowToTop } from './fixtures.mjs';
 import { sheet, openSheet, at } from './sheet-helpers.mjs';
+import { gridElement } from './keyboard.mjs';
 
 // The rows as ARIA counts them (ADR-0033, decided with the user 2026-10-12, after the seventeenth
 // Windows run's NVDA reading). The header's rows come first: the header row is row 1, and each tier
@@ -33,7 +34,9 @@ async function accessibleRows(page, selector, index = 0) {
         await client.send('DOM.enable');
         await client.send('Accessibility.enable');
         const { result } = await client.send('Runtime.evaluate', {
-            expression: `document.querySelectorAll(${JSON.stringify(selector)})[${index}]`,
+            // The grid element, not the root: the root is a frame with no role (ADR-0610).
+            expression: `document.querySelectorAll(${JSON.stringify(selector)})[${index}]`
+                + `.querySelector(':scope > .ex-scroller > .ex-spacer > .ex-table')`,
         });
         const { node: root } = await client.send('DOM.describeNode', { objectId: result.objectId });
         const { nodes } = await client.send('Accessibility.getFullAXTree');
@@ -76,6 +79,58 @@ async function accessibleRows(page, selector, index = 0) {
     }
 }
 
+/** Roles the accessibility tree passes through, as a reader of a grid's owned elements does. */
+const PASSED_THROUGH = new Set(['generic', 'none', 'presentation', '']);
+
+/**
+ * What a grid is in Chromium's accessibility tree (ADR-0610): the role of its root and of its grid
+ * element, the roles the grid element owns (through generic nodes, as WAI-ARIA's required owned
+ * elements are read), the roles each owned rowgroup holds, and how many text fields lie inside the
+ * grid. The grid owns rows and rowgroups only; its Keyboard Field, Cell Editor and layers sit beside it.
+ */
+async function gridShape(page, selector, index = 0) {
+    await circuitQuiet();
+    const client = await page.context().newCDPSession(page);
+    try {
+        await client.send('DOM.enable');
+        await client.send('Accessibility.enable');
+        const backendOf = async (expression) => {
+            const { result } = await client.send('Runtime.evaluate', { expression });
+            const { node } = await client.send('DOM.describeNode', { objectId: result.objectId });
+            return node.backendNodeId;
+        };
+        const found = `document.querySelectorAll(${JSON.stringify(selector)})[${index}]`;
+        const rootNode = await backendOf(found);
+        const gridNode = await backendOf(`${found}.querySelector(':scope > .ex-scroller > .ex-spacer > .ex-table')`);
+        const { nodes } = await client.send('Accessibility.getFullAXTree');
+        const byId = new Map(nodes.map((node) => [node.nodeId, node]));
+        const role = (node) => node.role?.value ?? '';
+        const childrenOf = (node) => (node.childIds ?? []).map((id) => byId.get(id)).filter((child) => child !== undefined);
+        const owned = (node) => childrenOf(node)
+            .flatMap((child) => (child.ignored || PASSED_THROUGH.has(role(child)) ? owned(child) : [child]));
+        const root = nodes.find((node) => node.backendDOMNodeId === rootNode);
+        const grid = nodes.find((node) => node.backendDOMNodeId === gridNode);
+        expect(root, 'the root is in the accessibility tree').toBeDefined();
+        expect(grid, 'the grid element is in the accessibility tree').toBeDefined();
+        const inside = [];
+        const walk = (node) => {
+            inside.push(node);
+            childrenOf(node).forEach(walk);
+        };
+        walk(grid);
+        return {
+            root: role(root),
+            grid: role(grid),
+            owns: [...new Set(owned(grid).map(role))].sort(),
+            rowgroupsHold: [...new Set(owned(grid).filter((node) => role(node) === 'rowgroup')
+                .flatMap((group) => owned(group).map(role)))].sort(),
+            textFields: inside.filter((node) => !node.ignored && role(node) === 'textbox').length,
+        };
+    } finally {
+        await client.detach();
+    }
+}
+
 /** The painted row of `grid` that holds the cell at an A1 address (its id ends -r{row}c{column}). */
 const rowHolding = (page, grid, address) => {
     const { row, column } = at(address);
@@ -102,7 +157,7 @@ test.describe('ADR-0033: /features', () => {
         expect(await headerRowsOf(grid)).toBe(2);
         // The page's 400 trades, and the band's row and the header row; the fixture the other specs
         // read a row total through takes the two off.
-        await expect(grid).toHaveAttribute('aria-rowcount', String(FEATURES_ROWS + 2));
+        await expect(gridElement(grid)).toHaveAttribute('aria-rowcount', String(FEATURES_ROWS + 2));
         expect(await dataRowCount(grid)).toBe(FEATURES_ROWS);
 
         const top = await accessibleRows(page, '.ex-grid', 0);
@@ -140,7 +195,7 @@ test.describe('ADR-0033: /features', () => {
         const grid = page.locator('.ex-grid').nth(1);
         expect(await headerRowsOf(grid)).toBe(1);
         // The first 20 trades, and the header row.
-        await expect(grid).toHaveAttribute('aria-rowcount', String(SECOND_ROWS + 1));
+        await expect(gridElement(grid)).toHaveAttribute('aria-rowcount', String(SECOND_ROWS + 1));
         expect(await dataRowCount(grid)).toBe(SECOND_ROWS);
 
         const rows = await accessibleRows(page, '.ex-grid', 1);
@@ -157,12 +212,50 @@ test.describe('ADR-0033: /features', () => {
 /** The Sheet's grid, as sheet() finds it: the grid that paints a Formula Bar. */
 const SHEET = '.ex-grid:has(> .ex-formula-bar)';
 
+// The grid owns rows and rowgroups only (ADR-0610, issue #628). axe-core's aria-required-children found
+// the root, which held role=grid, owning a focusable scroller with role=presentation and the status
+// live region; on a Sheet, its Name Box and Formula Bar too. The grid is now an element of its own
+// that owns the header and the rows boxes by reference, and the root is a frame with no role. Read on
+// a grid that edits (its Keyboard Field, and a Cell Editor open), a display-only grid, a Sheet and a
+// grid with Pinned Rows.
+test.describe('ADR-0610: the grid owns rows only', () => {
+    const SHAPE = { root: 'generic', grid: 'grid', rowgroupsHold: ['row'], textFields: 0 };
+    for (const [path, selector] of [
+        ['/features', '.ex-grid'],
+        ['/wide', '.ex-grid'],
+        ['/sheet', SHEET],
+        ['/pinned-rows', '.ex-grid'],
+    ]) {
+        test(`A11Y-27 / ADR-0610: on ${path} the root has no role and the grid element owns rows and rowgroups only @behaviour`, async ({ page }) => {
+            await page.goto(path);
+            await expect(page.locator(selector).first().locator('.ex-viewport .ex-row').first()).toBeVisible();
+            const shape = await gridShape(page, selector);
+            expect(shape).toMatchObject(SHAPE);
+            expect(shape.owns.length).toBeGreaterThan(0);
+            expect(shape.owns.every((role) => role === 'row' || role === 'rowgroup'), shape.owns.join(', ')).toBe(true);
+        });
+    }
+
+    test('A11Y-27 / ADR-0610: with a Cell Editor open, its field is beside the grid, not owned by it @behaviour', async ({ page }) => {
+        await page.goto('/features');
+        const grid = page.locator('.ex-grid').first();
+        await expect(grid.locator('.ex-viewport .ex-row').first()).toBeVisible();
+        await grid.locator("[id$='-r0c1']").click({ force: true });
+        await page.keyboard.type('A');
+        await expect(grid.locator('input.ex-editor')).toBeFocused();
+        const shape = await gridShape(page, '.ex-grid');
+        expect(shape).toMatchObject(SHAPE);
+        expect(shape.owns.every((role) => role === 'row' || role === 'rowgroup'), shape.owns.join(', ')).toBe(true);
+        await page.keyboard.press('Escape');
+    });
+});
+
 test.describe('ADR-0033: /sheet', () => {
     test('A11Y-2 / A11Y-3 / ADR-0033: the Column Headings are row 1, so a Sheet row is its number plus one, near the top and far down @behaviour', async ({ page }) => {
         await openSheet(page);
         const grid = sheet(page);
         // The Sheet's 1,048,576 rows, and the Column Headings' row.
-        await expect(grid).toHaveAttribute('aria-rowcount', '1048577');
+        await expect(gridElement(grid)).toHaveAttribute('aria-rowcount', '1048577');
         expect(await dataRowCount(grid)).toBe(1048576);
 
         const rows = await accessibleRows(page, SHEET, 0);

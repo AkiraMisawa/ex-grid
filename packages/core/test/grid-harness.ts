@@ -189,7 +189,7 @@ export function q(root: HTMLElement, selector: string): HTMLElement {
     if (found === null) throw new Error(`Nothing matches ${selector}.`);
     return found;
 }
-export const rowsOf = (root: HTMLElement): HTMLElement[] => [...root.querySelectorAll<HTMLElement>('.ex-viewport > .ex-row')];
+export const rowsOf = (root: HTMLElement): HTMLElement[] => [...root.querySelectorAll<HTMLElement>('.ex-viewport > .ex-rows > .ex-row')];
 
 export async function scrollTo(root: HTMLElement, top: number, left = 0): Promise<void> {
     const scroller = q(root, '.ex-scroller');

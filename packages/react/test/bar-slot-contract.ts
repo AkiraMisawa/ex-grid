@@ -69,7 +69,7 @@ async function shown(chrome: ExGridChrome<unknown>, host: ContractHost): Promise
         nameBoxLabel: cell => `R${String(cell.row + 1)}C${String(cell.column + 1)}`,
         onEdit: intent => { edits.push(intent); }, onNameBoxEntered: typed => { entered.push(typed); },
     }), host);
-    const root = container.querySelector('[role=grid]'); // a provider may draw beside it
+    const root = container.querySelector('.ex-grid'); // a provider may draw beside it
     if (!(root instanceof HTMLElement)) throw new Error('The grid drew no root.');
     await settled();
     press(root, 10, 29);

@@ -1,5 +1,5 @@
 import { test, expect, alterPage, twoFrames, holdAnswers, circuitQuiet, settled, chromeHost, PRESSED_DISABLED } from './fixtures.mjs';
-import { expectKeyboardOn, keyboardCarrier, activeDescendant, expectActiveDescendant } from './keyboard.mjs';
+import { expectKeyboardOn, keyboardCarrier, activeDescendant, expectActiveDescendant, gridElement } from './keyboard.mjs';
 
 // The popovers' behaviour on /features, run once per Chrome (WR-5, FN-17): the built-in
 // Chrome and ExGrid.MudBlazor's (/features?chrome=mud) must give identical outcomes,
@@ -107,14 +107,14 @@ const VALUE_LIST = {
 // 1,000,000 up), applied by `apply`. The source re-answers after the panel closes, so the
 // count is waited for, not read at once.
 async function rowCountAfterFilter(page, chrome, apply) {
-    const before = await grid(page).getAttribute('aria-rowcount');
+    const before = await gridElement(grid(page)).getAttribute('aria-rowcount');
     const panel = await openNotionalPanel(page);
     await CONDITION[chrome].choose(page, panel);
     await CONDITION[chrome].operand(panel).fill('3000000');
     await apply(panel);
     await expect(grid(page).locator('.ex-popover')).toHaveCount(0);
     await expectKeyboardOn(grid(page));
-    await expect.poll(() => grid(page).getAttribute('aria-rowcount'), 'the condition filters something out')
+    await expect.poll(() => gridElement(grid(page)).getAttribute('aria-rowcount'), 'the condition filters something out')
         .not.toBe(before);
     return grid(page).getAttribute('aria-rowcount');
 }
@@ -436,7 +436,7 @@ for (const chrome of CHROMES) {
         }
 
         test('keys typed while Enter on OK closes a filter panel are the grid\'s, in order: ↓, ↓ typed at once move the Focus (ADR-0010, ADR-0044, 2026-10-12) @blazor', async ({ page }) => {
-            const all = await grid(page).getAttribute('aria-rowcount');
+            const all = await gridElement(grid(page)).getAttribute('aria-rowcount');
             const panel = await notionalAboveZero(page);
             await closingButton[chrome].ok(panel).focus();
             const landed = await watchWhereKeysLand(page);
@@ -452,7 +452,7 @@ for (const chrome of CHROMES) {
                 await circuitQuiet();
                 await expectKeyboardOn(grid(page));
                 await expectActiveDescendant(grid(page), /r3c2$/);
-                expect(await grid(page).getAttribute('aria-rowcount')).toBe(all);
+                expect(await gridElement(grid(page)).getAttribute('aria-rowcount')).toBe(all);
                 expect(await landed()).toEqual([
                     { key: 'Enter', where: 'popover' }, { key: 'ArrowDown', where: 'grid' }, { key: 'ArrowDown', where: 'grid' }]);
             } finally {
@@ -636,7 +636,7 @@ for (const chrome of CHROMES) {
             // E goes to the search box, and a letter typed there is text — "elta" searches, and
             // neither its E nor anything after it is a letter of the commands. The sort
             // dropped the selection (ADR-0011), so the Focus is given again first.
-            const all = await grid(page).getAttribute('aria-rowcount');
+            const all = await gridElement(grid(page)).getAttribute('aria-rowcount');
             await clickCell(page, 1, 0);
             await page.keyboard.press('Alt+ArrowDown');
             await expect.poll(() => activeText(page)).toBe('Sort ascending');
@@ -651,7 +651,7 @@ for (const chrome of CHROMES) {
             // Enter applies the search's matches, Delta alone (FL-10).
             await page.keyboard.press('Enter');
             await expect(grid(page).locator('.ex-popover')).toHaveCount(0);
-            await expect.poll(() => grid(page).getAttribute('aria-rowcount')).not.toBe(all);
+            await expect.poll(() => gridElement(grid(page)).getAttribute('aria-rowcount')).not.toBe(all);
 
             // Clear filter is enabled now, and C clears it. The filter dropped the selection
             // too (FL-8).
@@ -661,7 +661,7 @@ for (const chrome of CHROMES) {
             await expect(grid(page).locator('.ex-popover button[role=menuitem]', { hasText: /Clear filter/ })).toBeEnabled();
             await page.keyboard.press('c');
             await expect(grid(page).locator('.ex-popover')).toHaveCount(0);
-            await expect.poll(() => grid(page).getAttribute('aria-rowcount')).toBe(all);
+            await expect.poll(() => gridElement(grid(page)).getAttribute('aria-rowcount')).toBe(all);
             await expectKeyboardOn(grid(page));
         });
 
@@ -766,7 +766,7 @@ for (const chrome of CHROMES) {
             test.use({ expectedErrors: chrome === 'mud' ? [] : [PRESSED_DISABLED] });
 
             test(`with nothing ticked the value filter is not applied: Apply shows it is unavailable, and neither Apply nor Enter applies it (ADR-0009/0023, WR-2, ticket 76) ${chromeHost(chrome)}`, async ({ page }) => {
-                const all = await grid(page).getAttribute('aria-rowcount');
+                const all = await gridElement(grid(page)).getAttribute('aria-rowcount');
                 const popover = grid(page).locator('.ex-popover');
                 const values = VALUE_LIST[chrome];
                 await clickCell(page, 1, 0);
@@ -794,12 +794,12 @@ for (const chrome of CHROMES) {
                 await page.waitForTimeout(600);
                 await circuitQuiet();
                 await expect(popover).toHaveCount(1);
-                expect(await grid(page).getAttribute('aria-rowcount')).toBe(all);
+                expect(await gridElement(grid(page)).getAttribute('aria-rowcount')).toBe(all);
 
                 // Escape closes it as a Cancel, and the rows are as they were.
                 await page.keyboard.press('Escape');
                 await expect(popover).toHaveCount(0);
-                expect(await grid(page).getAttribute('aria-rowcount')).toBe(all);
+                expect(await gridElement(grid(page)).getAttribute('aria-rowcount')).toBe(all);
             });
         });
 
