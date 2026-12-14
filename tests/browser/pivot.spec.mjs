@@ -451,7 +451,7 @@ for (const chrome of ['builtin', 'mud']) {
 
             await expect(dialog).toHaveCount(0);
             await expect(pivot(page).locator('.ex-pivot-report')).not.toHaveAttribute('inert');
-            await expect(report(page)).toBeFocused();
+            await expect(gridElement(report(page))).toBeFocused();
             await page.keyboard.press('ArrowDown');
             await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r2c1$/);
         });
@@ -475,7 +475,7 @@ for (const chrome of ['builtin', 'mud']) {
 
             await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r2c1$/);
             await expect(dialog).toHaveCount(0);
-            await expect(report(page)).toBeFocused();
+            await expect(gridElement(report(page))).toBeFocused();
             await circuitQuiet();
             await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r2c1$/);
         });
@@ -494,7 +494,7 @@ for (const chrome of ['builtin', 'mud']) {
 
             await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r2c2$/);
             await expect(dialog).toHaveCount(0);
-            await expect(report(page)).toBeFocused();
+            await expect(gridElement(report(page))).toBeFocused();
         });
 
         test(`ADR-0070/0012: Escape held in the dialog's grid closes the dialog once, and its repeats leave the report the keyboard (${chrome}) ${chromeHost(chrome)}`, async ({ page }) => {
@@ -514,14 +514,14 @@ for (const chrome of ['builtin', 'mud']) {
             // browser sends a held key's repeats, and they reach the report once it has the keyboard.
             await page.keyboard.down('Escape');
             await expect(dialog).toHaveCount(0);
-            await expect(report(page)).toBeFocused();
+            await expect(gridElement(report(page))).toBeFocused();
             await page.keyboard.down('Escape');
             await page.keyboard.down('Escape');
             await page.keyboard.up('Escape');
 
             // Once every answer to the repeats has landed (ADR-0056).
             await circuitQuiet();
-            await expect(report(page)).toBeFocused();
+            await expect(gridElement(report(page))).toBeFocused();
             await page.keyboard.press('ArrowDown');
             await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r2c1$/);
         });
@@ -545,7 +545,7 @@ for (const chrome of ['builtin', 'mud']) {
                 await closeIt();
 
                 await expect(dialog, how).toHaveCount(0);
-                await expect(report(page), how).toBeFocused();
+                await expect(gridElement(report(page)), how).toBeFocused();
                 await page.keyboard.press('ArrowDown');
                 await expect(gridElement(report(page)), how).toHaveAttribute('aria-activedescendant', /-r2c1$/);
             }
@@ -579,7 +579,7 @@ for (const chrome of ['builtin', 'mud']) {
             await expect(details).toHaveCount(1);
             await expect(panel).toBeVisible();
             await page.keyboard.press('Tab');
-            await expect(records).not.toBeFocused();
+            await expect(gridElement(records)).not.toBeFocused();
             await circuitQuiet();
             await expect(details).toHaveCount(1);
 
@@ -601,7 +601,7 @@ for (const chrome of ['builtin', 'mud']) {
             // the cell it left.
             await tabs.getByRole('button', { name: /^Close Details: Americas/ }).click();
             await expect(tabs).toHaveCount(0);
-            await expect(report(page)).toBeFocused();
+            await expect(gridElement(report(page))).toBeFocused();
             await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r2c2$/);
             await page.keyboard.press('ArrowDown');
             await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r3c2$/);
@@ -769,10 +769,10 @@ for (const chrome of ['builtin', 'mud']) {
             await firstValue(page).click({ force: true });
 
             await expect(menu).toHaveCount(0);
-            await expect(report(page)).toBeFocused();
+            await expect(gridElement(report(page))).toBeFocused();
             await expect(gridElement(report(page))).toHaveAttribute('aria-activedescendant', /-r1c1$/);
             await circuitQuiet();
-            await expect(report(page)).toBeFocused();
+            await expect(gridElement(report(page))).toBeFocused();
             await expect.poll(() => entriesOf(page, 'Rows')).toEqual(['Region', 'Desk']);
         });
 
@@ -806,14 +806,15 @@ for (const chrome of ['builtin', 'mud']) {
             await open(page, chrome);
             const menu = page.getByRole('menu', { name: 'Options for Region' });
             const search = pane(page).getByRole(chrome === 'builtin' ? 'searchbox' : 'textbox', { name: 'Search', exact: true });
-            for (const destination of [report(page), search]) {
+            // Focus given to the report's root is handed on to its grid element (ADR-0610).
+            for (const [destination, holder] of [[report(page), gridElement(report(page))], [search, search]]) {
                 await entry(page, 'Region').click();
                 await expect(menu.getByRole('menuitem', { name: 'Move Down' })).toBeFocused();
                 // Focus alone, with no pointer event that could hide a missing focus boundary.
                 await destination.focus();
                 await expect(menu).toHaveCount(0);
                 await circuitQuiet();
-                await expect(destination).toBeFocused();
+                await expect(holder).toBeFocused();
             }
             await search.fill('Region');
             await expect(fieldsList(page).getByRole('checkbox')).toHaveCount(1);
@@ -871,7 +872,7 @@ for (const chrome of ['builtin', 'mud']) {
             // On Server, rendering the panel precedes its opening focus request (ADR-0039).
             await expect(settings.locator(':focus')).toHaveCount(1);
             await firstValue(page).click({ force: true });
-            await expect(report(page)).toBeFocused();
+            await expect(gridElement(report(page))).toBeFocused();
             await circuitQuiet();
             await expect(settings).toBeVisible();
             await settings.getByRole('button', { name: 'Cancel', exact: true }).click();
@@ -1145,7 +1146,7 @@ test('ADR-0070 (DC-61): a control focused while the report\'s keyboard is on its
     await page.waitForTimeout(delayed ? 1000 : 100);
     await circuitQuiet();
     await expect(page.locator('#pivot-save')).toBeFocused();
-    await expect(report(page)).not.toBeFocused();
+    await expect(gridElement(report(page))).not.toBeFocused();
 });
 
 test('ADR-0070/0018 (DC-61): a second grid pressed while the keyboard is on its way back to the first keeps it @blazor', async ({ page }) => {
