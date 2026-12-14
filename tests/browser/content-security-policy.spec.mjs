@@ -10,8 +10,11 @@ import { SERVER, API_URL } from './hosting.mjs';
 // cell, a per-cell Fill from the stylesheet the grid writes, and a popover placed beside its button.
 //
 // Each test serves the page's own document with the policy as the host's response header, so each has a document of
-// its own (ADR-0056).
-test.use({ freshDocument: true });
+// its own (ADR-0056). A document the test serves this way has no address of the host's for Chrome's Local Network
+// Access checks, which then take the Server host's circuit socket to localhost for a public page reaching a local
+// one: refused headless, held behind a prompt headed, until the handshake times out. A Consumer's page, served by its
+// own server, is not in that position, so the context grants the access and the policy alone is judged.
+test.use({ freshDocument: true, permissions: ['local-network-access'] });
 
 // The policy a strict Consumer serves, less what each host needs of its own (CSP-1, CSP-2). No 'unsafe-inline'
 // anywhere, no 'unsafe-eval'.
