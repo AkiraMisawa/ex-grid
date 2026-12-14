@@ -8,7 +8,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 | ExGrid | 93.9% | 85.1% | 87.7% | 77.2% |
 | ExSheet | 93.8% | 85.7% | 86.5% | 85.8% |
 | ExPivot | 92.9% | 81.8% | 85.3% | 81.1% |
-| ExChart | 92.3% | 83.2% | 90.3% | 84.3% |
+| ExChart | 92.3% | 83.3% | 90.3% | 84.3% |
 | ExBoard | 93.2% | 75.8% | 66.1% | 58.8% |
 | Data | 94.6% | 84.1% | 94.9% | 90.1% |
 | **Total** | **93.6%** | **84.2%** | **86.7%** | **82.3%** |
@@ -17,12 +17,12 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 | Package | Product | Line | Branch | Lines |
 |---|---|---|---|---|
-| `packages/core` | ExGrid | 95.1% | 86.8% | 15342 |
+| `packages/core` | ExGrid | 95.1% | 86.8% | 15390 |
 | `packages/react` | ExGrid | 88.8% | 83.6% | 198 |
 | `packages/mantine` | ExGrid | 83.1% | 71.1% | 95 |
 | `packages/mui` | ExGrid | 85.5% | 73.4% | 104 |
 | `packages/blazor` | ExGrid | 83.9% | 67.2% | 1532 |
-| `packages/sheet` | ExSheet | 88.9% | 78% | 4095 |
+| `packages/sheet` | ExSheet | 88.9% | 78% | 4099 |
 | `packages/sheet-engine` | ExSheet | 96.6% | 89.7% | 9268 |
 | `packages/sheet-xlsx` | ExSheet | 95.4% | 86.8% | 1348 |
 | `packages/sheet-react` | ExSheet | 95.3% | 84.7% | 214 |
@@ -35,7 +35,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 | `packages/pivot-mantine` | ExPivot | 87.2% | 74.6% | 94 |
 | `packages/pivot-mui` | ExPivot | 89.5% | 75.5% | 105 |
 | `packages/pivot-blazor` | ExPivot | 79.3% | 61.8% | 553 |
-| `packages/chart` | ExChart | 92.7% | 84.6% | 5941 |
+| `packages/chart` | ExChart | 92.7% | 84.6% | 5947 |
 | `packages/chart-react` | ExChart | 93.2% | 75% | 149 |
 | `packages/chart-mantine` | ExChart | 94.5% | 80% | 37 |
 | `packages/chart-mui` | ExChart | 93.1% | 78.7% | 44 |
@@ -53,19 +53,19 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 |||
 |:---|:---|
-| Generated on: | 12/14/2026 - 14:31:17 |
+| Generated on: | 12/14/2026 - 22:25:57 |
 | Parser: | MultiReport (42x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1154 |
 | Files: | 511 |
-| **Line coverage:** | 86.7% (62727 of 72297) |
-| Covered lines: | 62727 |
+| **Line coverage:** | 86.7% (62734 of 72304) |
+| Covered lines: | 62734 |
 | Uncovered lines: | 9570 |
-| Coverable lines: | 72297 |
-| Total lines: | 108792 |
-| **Branch coverage:** | 82.3% (36920 of 44830) |
-| Covered branches: | 36920 |
-| Total branches: | 44830 |
+| Coverable lines: | 72304 |
+| Total lines: | 108828 |
+| **Branch coverage:** | 82.3% (36925 of 44836) |
+| Covered branches: | 36925 |
+| Total branches: | 44836 |
 | **Method coverage:** | [Feature is only available for sponsors](https://reportgenerator.io/pro) |
 
 </details>
@@ -106,10 +106,10 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExBoard.BoundGridView|98.7%|92.1%|
 |ExBoard.BoundPivotView|100%|75%|
 |ExBoard.BoundView|100%||
-|ExBoard.Components.ExBoard|81%|75.5%|
+|ExBoard.Components.ExBoard|81.1%|75.5%|
 |ExBoard.Components.ExBoard.BoardSlots|100%||
 |ExBoard.Components.ExBoard.HeldPivot|100%||
-|ExBoard.Components.ExBoard<T>|81%|75.5%|
+|ExBoard.Components.ExBoard<T>|81.1%|75.5%|
 |ExBoard.Components.ScriptBridge|67.2%|33.3%|
 |ExBoard.Components.SourceCrossing|96.2%|77.2%|
 |ExBoard.Components.SourceCrossing.Held|100%||
@@ -160,7 +160,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExChart.Components.ChartRazorSlot|95.5%|86.1%|
 |ExChart.Components.ChartWire|81%|75%|
 |ExChart.Components.DrawingState|100%||
-|ExChart.Components.ExChart|88%|87.3%|
+|ExChart.Components.ExChart|88.1%|87.3%|
 |ExChart.Components.ExChartStylesheet|0%||
 |ExChart.Components.ExSurface|79%|62.9%|
 |ExChart.Components.RowKeys|77.5%|71.6%|
@@ -204,7 +204,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExChart.Engine.Box|100%||
 |ExChart.Engine.ChartAxis|96.9%|68.7%|
 |ExChart.Engine.ChartCodes|92.9%|81.1%|
-|ExChart.Engine.ChartCsv|100%|90.1%|
+|ExChart.Engine.ChartCsv|100%|90.3%|
 |ExChart.Engine.ChartData|95.4%|80%|
 |ExChart.Engine.ChartDefinition|86.8%|85.8%|
 |ExChart.Engine.ChartEdge|100%||
@@ -1233,7 +1233,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExSheet.Engine.RangeEdgeLines|100%||
 |ExSheet.Engine.ReferenceCycle|100%||
 |ExSheet.Engine.RepeatedKeyException|100%|88.8%|
-|ExSheet.Engine.Sheet|98.5%|95.2%|
+|ExSheet.Engine.Sheet|98.5%|95.1%|
 |ExSheet.Engine.Sheet.Cell|100%|100%|
 |ExSheet.Engine.Sheet.CellFormatOutcome|100%||
 |ExSheet.Engine.Sheet.CellFormatsOutcome|100%||
