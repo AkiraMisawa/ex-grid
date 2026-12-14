@@ -17,11 +17,11 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 | Package | Product | Line | Branch | Lines |
 |---|---|---|---|---|
-| `packages/core` | ExGrid | 95.1% | 86.8% | 15390 |
+| `packages/core` | ExGrid | 95.1% | 86.8% | 15415 |
 | `packages/react` | ExGrid | 88.8% | 83.6% | 198 |
 | `packages/mantine` | ExGrid | 83.1% | 71.1% | 95 |
 | `packages/mui` | ExGrid | 85.5% | 73.4% | 104 |
-| `packages/blazor` | ExGrid | 83.9% | 67.2% | 1532 |
+| `packages/blazor` | ExGrid | 83.9% | 67.3% | 1532 |
 | `packages/sheet` | ExSheet | 88.9% | 78% | 4099 |
 | `packages/sheet-engine` | ExSheet | 96.6% | 89.7% | 9268 |
 | `packages/sheet-xlsx` | ExSheet | 95.4% | 86.8% | 1348 |
@@ -53,19 +53,19 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 |||
 |:---|:---|
-| Generated on: | 12/14/2026 - 22:25:57 |
+| Generated on: | 12/14/2026 - 23:02:50 |
 | Parser: | MultiReport (42x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1154 |
 | Files: | 511 |
-| **Line coverage:** | 86.7% (62734 of 72304) |
-| Covered lines: | 62734 |
-| Uncovered lines: | 9570 |
-| Coverable lines: | 72304 |
-| Total lines: | 108828 |
-| **Branch coverage:** | 82.3% (36925 of 44836) |
-| Covered branches: | 36925 |
-| Total branches: | 44836 |
+| **Line coverage:** | 86.7% (62743 of 72314) |
+| Covered lines: | 62743 |
+| Uncovered lines: | 9571 |
+| Coverable lines: | 72314 |
+| Total lines: | 108851 |
+| **Branch coverage:** | 82.3% (36933 of 44846) |
+| Covered branches: | 36933 |
+| Total branches: | 44846 |
 | **Method coverage:** | [Feature is only available for sponsors](https://reportgenerator.io/pro) |
 
 </details>
@@ -330,7 +330,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExGrid.Cells.RgbColour|87.5%|100%|
 |ExGrid.Cells.TemplateCellContext<TRow>|100%||
 |ExGrid.ChangeGatherer|97.8%|90.9%|
-|ExGrid.Chrome.BuiltInCommandLabels|51.3%|27.2%|
+|ExGrid.Chrome.BuiltInCommandLabels|50.9%|27.4%|
 |ExGrid.Chrome.ChromeStylesheet|100%||
 |ExGrid.Chrome.ContextMenuContext<TRow>|100%||
 |ExGrid.Chrome.DistinctValues|100%||
@@ -393,7 +393,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExGrid.Components.ExGrid.Work<TRow>|100%||
 |ExGrid.Components.ExGrid<TRow, T>|71.8%|66.9%|
 |ExGrid.Components.ExGrid<TRow>|71.8%|66.9%|
-|ExGrid.Components.ExGrid<TRow>|83.2%|73.7%|
+|ExGrid.Components.ExGrid<TRow>|83.2%|73.8%|
 |ExGrid.Components.ExGridStylesheet|100%||
 |ExGrid.Components.FormatNames|100%||
 |ExGrid.Components.GridRefusal.Action<TRow>|100%||
@@ -806,11 +806,11 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExGrid.MudBlazor.ScriptSlotMarkup|100%|100%|
 
 </details>
-<details><summary>ExPivot - 48.7%</summary>
+<details><summary>ExPivot - 48.8%</summary>
 
 |**Name**|**Line**|**Branch**|
 |:---|---:|---:|
-|**ExPivot**|**48.7%**|**43.4%**|
+|**ExPivot**|**48.8%**|**43.5%**|
 |ExGrid.Components.ClosingCircuit|0%|0%|
 |ExGrid.Components.CrossedText|52%|38.8%|
 |ExGrid.Components.HeldCalls|74.2%|64.2%|
@@ -845,7 +845,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExPivot.Chrome.PivotStaleReportView|0%||
 |ExPivot.Chrome.PivotToolbarView|0%||
 |ExPivot.Chrome.PivotValueFieldSettingsView|0%||
-|ExPivot.Components.ExPivot|63.6%|53.5%|
+|ExPivot.Components.ExPivot|63.7%|53.7%|
 |ExPivot.Components.ExPivotStylesheet|100%||
 |ExPivot.Components.PivotRazorSlot|0%|0%|
 |ExPivot.Components.ScriptBridge|42.4%|19.4%|
@@ -1054,11 +1054,11 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExPivot.MudBlazor.PivotSlotMarkup|0%||
 
 </details>
-<details><summary>ExSheet - 60.3%</summary>
+<details><summary>ExSheet - 60.4%</summary>
 
 |**Name**|**Line**|**Branch**|
 |:---|---:|---:|
-|**ExSheet**|**60.3%**|**51.4%**|
+|**ExSheet**|**60.4%**|**51.5%**|
 |ExGrid.Components.ClosingCircuit|0%|0%|
 |ExGrid.Components.CrossedText|92%|72.2%|
 |ExGrid.Components.HeldCalls|80.4%|78.5%|
@@ -1069,7 +1069,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExGrid.Components.ScriptJson|23.3%|29.1%|
 |ExGrid.Components.ScriptMetricsJson|35.7%|33.3%|
 |ExGrid.Components.ScriptMetricsJson.Written|0%||
-|ExSheet.Components.ExSheet|84.2%|78.4%|
+|ExSheet.Components.ExSheet|84.3%|78.6%|
 |ExSheet.Components.ExSheet.Opening|100%||
 |ExSheet.Components.ExSheet.Press|100%||
 |ExSheet.Components.ExSheet.Saving|100%||
