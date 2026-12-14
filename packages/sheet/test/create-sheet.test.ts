@@ -74,12 +74,15 @@ function key(name: string, init: KeyboardEventInit = {}): void {
     target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...init }));
 }
 
+/** The names a Sheet's grid and its Keyboard Field carry (ADR-0620). */
+function names(element: HTMLElement): readonly (string | null | undefined)[] {
+    return [element.querySelector('.ex-grid')?.getAttribute('aria-label'), element.querySelector('input.ex-key-field')?.getAttribute('aria-label')];
+}
+
 describe('createSheet (ADR-0046, ADR-0370 section 1)', () => {
     it('ADR-0620: the Sheet\'s ariaLabel names its grid and the Keyboard Field, and none leaves the grid\'s own words', async () => {
         const named = sheetOf({ ariaLabel: 'Budget' }).element;
         const unnamed = sheetOf().element;
-        const names = (element: HTMLElement): readonly (string | null | undefined)[] =>
-            [element.querySelector('.ex-grid')?.getAttribute('aria-label'), element.querySelector('input.ex-key-field')?.getAttribute('aria-label')];
         await vi.waitFor(() => { expect([names(named), names(unnamed)]).toEqual([['Budget', 'Budget'], ['Grid', 'Grid']]); });
     });
 
