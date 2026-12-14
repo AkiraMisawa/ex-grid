@@ -78,3 +78,38 @@ test('UX-22 / ADR-0582: under forced colours a chart\'s menu outlines the item t
     expect(await outlined(reached)).toBe(true);
     expect(await outlined(menu.locator('.ex-chart-menu-item[data-ex-command="exchart.download.csv"]'))).toBe(false);
 });
+
+test('UX-22 / ADR-0583: under forced colours a Sheet\'s edited cell is framed by its field, and a cell\'s Fill is kept @behaviour', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await openSheet(page);
+    const grid = sheet(page);
+    // A Fill put on B2 by the toolbar, whose default is Excel's yellow.
+    await grid.locator("[id$='r1c1']").click({ force: true });
+    await page.getByRole('button', { name: 'Fill Colour', exact: true }).click();
+    const filled = grid.locator("[id$='r1c1']");
+    await expect(filled).toHaveClass(/ ex-fill-/u);
+    expect(await filled.evaluate((cell) => getComputedStyle(cell).backgroundColor)).toBe('rgb(255, 255, 0)');
+
+    await grid.locator("[id$='r3c1']").click({ force: true });
+    await page.keyboard.type('42');
+    await expect(editor(grid)).toHaveValue('42');
+    expect(await outlined(editor(grid))).toBe(true);
+});
+
+test('UX-22 / ADR-0583: under forced colours the MUI Wrapper\'s column menu outlines the item the keyboard is on @behaviour', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto('/mui');
+    const grid = page.locator('.ex-grid').first();
+    await expect(grid.locator('.ex-row').first()).toBeVisible();
+    await grid.locator("[id$='r2c1']").click({ force: true });
+    // The pointer leaves the menu's place, so the item outlined is the keyboard's alone.
+    await page.mouse.move(0, 0);
+    await page.keyboard.press('Alt+ArrowDown');
+    const items = page.locator('.mui-ex-grid-menu .mui-ex-grid-menu-item:not(.Mui-disabled)');
+    await expect(items.first()).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(items.nth(1)).toBeFocused();
+
+    expect(await outlined(items.nth(1))).toBe(true);
+    expect(await outlined(items.nth(0))).toBe(false);
+});

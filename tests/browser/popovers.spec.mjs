@@ -538,6 +538,18 @@ for (const chrome of CHROMES) {
             await expect(grid(page).locator('.ex-popover [role=menu]')).toBeVisible();
         });
 
+        test(`a press 24 CSS pixels wide opens a column's menu: the band left of its ▾, in the header's padding, is the button's (A11Y-25, ADR-0583) ${chromeHost(chrome)}`, async ({ page }) => {
+            const button = grid(page).locator('.ex-header-cell .ex-menu-button').nth(1);
+            const box = await button.boundingBox();
+            expect(box, 'the ▾ is drawn').not.toBeNull();
+            const reach = await button.evaluate(b => parseFloat(getComputedStyle(b, '::before').left));
+            expect(box.width - reach, 'the press the ▾ takes, in CSS pixels').toBeGreaterThanOrEqual(24);
+            // A press at the band's far edge, where the ▾'s own box does not reach.
+            await page.mouse.click(box.x + reach + 1, box.y + box.height / 2);
+            await expect(grid(page).locator('.ex-popover [role=menu]')).toBeVisible();
+            await expect(grid(page).locator('.ex-header-cell[aria-sort=ascending], .ex-header-cell[aria-sort=descending]')).toHaveCount(0);
+        });
+
         test(`the column menu moves and sizes a column with keys alone: Move right, Move left, and a width typed in Column width… (KB-50, A11Y-24, ADR-0581) ${chromeHost(chrome)}`, async ({ page }) => {
             const names = async () => ((await page.locator('#order-status').textContent()) ?? '').replace(/^Order: /u, '').split(',');
             const before = await names();

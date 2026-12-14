@@ -209,6 +209,28 @@ describe('createChart', () => {
         expect(root.querySelector('.ex-chart-guide')).toBeNull();
     });
 
+    it('ADR-0583, WCAG 1.4.13: Escape dismisses the tooltip wherever the keyboard is, until the pointer reads another point', () => {
+        const { root } = mount({ definition: definition() });
+        const elsewhere = document.createElement('input');
+        document.body.append(elsewhere);
+        pointer('pointermove', at(root, 0.5));
+        expect(root.querySelector('.ex-chart-tooltip')).not.toBeNull();
+        elsewhere.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        expect(root.querySelector('.ex-chart-tooltip')).toBeNull();
+        // The guide stays: only the content that covers the plot goes.
+        expect(root.querySelector('.ex-chart-guide')).not.toBeNull();
+        pointer('pointermove', at(root, 0.52));
+        expect(root.querySelector('.ex-chart-tooltip')).toBeNull();
+        pointer('pointermove', at(root, 0.9));
+        expect(root.querySelector('.ex-chart-tooltip')).not.toBeNull();
+        // Once no tooltip stands, the document's Escape is let go (CLAUDE.md: a document listener only while owed).
+        const letGo = vi.spyOn(document, 'removeEventListener');
+        root.dispatchEvent(new PointerEvent('pointerleave'));
+        expect(letGo.mock.calls.map(c => c[0])).toEqual(['keydown']);
+        letGo.mockRestore();
+        elsewhere.remove();
+    });
+
     it('ADR-0270: past what fits the plot\'s height the tooltip lists the nearest and says how many more', () => {
         const many = new ChartDefinition({
             axis: { values: 'numbers' },

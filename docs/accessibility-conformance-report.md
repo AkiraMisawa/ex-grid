@@ -9,15 +9,17 @@ its format; ITI has not reviewed it.*
 
 ExGrid, ExSheet, ExPivot and ExChart, the components of `akiramisawa/ex-grid`, as they stand on `main` after
 `0.4.0` with the changes of [ADR-0580](adr/0580-the-cell-editors-field-is-named-by-its-cell-and-described-by-its-mode.md),
-[ADR-0581](adr/0581-a-columns-menu-moves-and-sizes-it-without-a-drag.md) and
-[ADR-0582](adr/0582-forced-colours-reach-every-stylesheet-the-family-ships.md), which ship in the next version.
+[ADR-0581](adr/0581-a-columns-menu-moves-and-sizes-it-without-a-drag.md),
+[ADR-0582](adr/0582-forced-colours-reach-every-stylesheet-the-family-ships.md) and
+[ADR-0583](adr/0583-the-conformance-reports-open-gaps-are-closed-where-a-stylesheet-or-a-key-closes-them.md), which ship
+in the next version.
 Each is delivered twice: as npm packages (`@ex-grid/*`, for React, with the Built-in, Mantine and MUI Chromes) and
 as NuGet packages (for Blazor, with the Built-in and MudBlazor Chromes). Both deliver the same TypeScript Script
 Cores, which make every decision this report is about.
 
 ## Report date
 
-2026-12-14. A later change that alters what a row says changes the row in the same pull request.
+2026-12-14, revised 2026-12-15 (ADR-0583). A later change that alters what a row says changes the row in the same pull request.
 
 ## Product description
 
@@ -54,8 +56,9 @@ checked by hand in Chromium on 2026-12-14 where a row says so.
 - **Browsers**: the Chromium browsers the packages support (Chrome and Edge,
   [ADR-0017](adr/0017-target-chromium-browsers-only.md)). Firefox and Safari are not supported and were not
   evaluated.
-- **What is not evaluated**: the Mantine and MUI Chromes' look under forced colours, which is their design
-  system's; touch input with assistive technology; any developer's page.
+- **What is not evaluated**: the Mantine and MUI components themselves under forced colours, which are their
+  design systems' (what the Wrappers mark by a ground is restated, ADR-0583); touch input with assistive
+  technology; any developer's page.
 
 ## Applicable standards and guidelines
 
@@ -126,13 +129,13 @@ WCAG criteria only, and their editions are not reported separately.
 | 1.4.10 Reflow | Supports | A data grid and a chart need two dimensions to be understood, which the criterion exempts; the toolbars, menus and dialogs around them wrap. |
 | 1.4.11 Non-text Contrast | Supports | The Focus outline and the selection outline are held to 3:1 against the surface in each scheme (UX-9, ADR-0030); under forced colours every mark drawn only by a shadow or a ground is restated in system colours (UX-22, ADR-0582). Chart series colours against each other are the palette's, with View as table as the alternative. |
 | 1.4.12 Text Spacing | Partially Supports | Text in menus, dialogs and messages takes the user's spacing. A cell's height is the grid's row height, a parameter, so a line height raised by a user stylesheet beyond the row height is clipped in the cell; the cell's accessible name still holds its whole value. |
-| 1.4.13 Content on Hover or Focus | Partially Supports | A cell's message stands while its cell holds it and does not move with the pointer; a size tip shows only during a drag. A chart's tooltip follows the pointer over the plot and goes when it leaves; it cannot be dismissed with Escape without moving the pointer. |
+| 1.4.13 Content on Hover or Focus | Supports | A cell's message stands while its cell holds it and does not move with the pointer; a size tip shows only during a drag. A chart's tooltip follows the pointer over the plot and goes when it leaves, and Escape dismisses it wherever the keyboard is, until the pointer reads another point (ADR-0583). |
 | 2.4.5 Multiple Ways | Not Applicable | The developer's site. |
 | 2.4.6 Headings and Labels | Supports | Column headers name their columns; popovers and fields are labelled (3.3.2). |
 | 2.4.7 Focus Visible | Supports | The Focus cell's outline, the focused menu item, button and field are visible in each Chrome and under forced colours (UX-22). |
 | 2.4.11 Focus Not Obscured (Minimum) | Supports | A move brings its cell clear of the sticky header and the Pinned Columns, and the page follows what a move reveals (KB-45, KB-45c, ADR-0204). A popover covers cells, not the item that holds the keyboard inside it. |
 | 2.5.7 Dragging Movements | Supports | A column's width and order are in its menu (Move left, Move right, Column width…, ADR-0581); a range is selected by Shift+click; a fill is Ctrl+D / Ctrl+R; a chart's range can be typed under Chart Filters ([ADR-0273](adr/0273-the-user-narrows-the-range-by-dragging-across-the-plot.md)); ExPivot's fields have the field list's commands. |
-| 2.5.8 Target Size (Minimum) | Partially Supports | Cells, menu items and buttons are at least 24 by 24 CSS pixels at the default metrics. The column's ▾ is 16 px wide and the resize grip 5 px, both set inside a header cell with other targets beside them, so neither meets the spacing exception. A width is also set through Column width…, and the ▾'s menu also opens with Alt+↓, but for a pointer alone the ▾ is the way to it. |
+| 2.5.8 Target Size (Minimum) | Partially Supports | Cells, menu items and buttons are at least 24 by 24 CSS pixels at the default metrics. A standard header's ▾ takes a press 24 px wide, its band reaching into the header cell's padding (ADR-0583). The resize grip is 5 px wide; Column width… in the same column's menu sets a width with full-size targets, the criterion's Equivalent exception (ADR-0581). Not met: a compact header's ▾ (ADR-0500) is 16 px wide, with the label beside it, and for a pointer alone it is the way to the menu. |
 | 3.1.2 Language of Parts | Supports | The components' words are the developer's Chrome's (built-in English, or the developer's own by id) and follow the page's language. |
 | 3.2.3 Consistent Navigation | Not Applicable | The developer's site. |
 | 3.2.4 Consistent Identification | Supports | A command has one id and one wording throughout a page, whichever menu shows it. |
@@ -148,10 +151,8 @@ WCAG criteria only, and their editions are not reported separately.
 - **The selection is a sentence, not a state of each cell.** A reader hears the range when it settles, and the
   Focus cell's name as it moves; it does not hear "selected" on each cell, because cells outside the Window
   are not in the page (ADR-0033).
-- **In ExSheet the edited cell has no frame of its own under forced colours**, beyond the editor field's, and
-  **a Sheet cell's Fill is dropped** there by the browser, as every ground is (ADR-0582).
-- **The Mantine and MUI Chromes under forced colours** are their design systems' and are not evaluated.
-- **The ▾ and the resize grip are small targets** (2.5.8 above).
+- **A compact header's ▾ is a small target** (2.5.8 above).
+- **The Mantine and MUI components under forced colours** are their design systems' and are not evaluated.
 
 ## Legal disclaimer
 

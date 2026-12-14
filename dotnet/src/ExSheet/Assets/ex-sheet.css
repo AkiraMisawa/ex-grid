@@ -155,6 +155,14 @@
     /* A swatch is the colour it offers, document data (ADR-0071): forced colours would paint every
        one the system ground, and the palette would offer nothing (ADR-0582). */
     .ex-format-cells-swatch, .ex-sheet-swatch, .ex-sheet-toolbar-swatch { forced-color-adjust: none; }
+    /* A cell's Fill is document data too, and is kept as a picture would be, with the cell's own Font
+       colour over it, Excel's black where it names none (ADR-0583). A cell with no Fill takes the
+       system's colours, as the rest of the Paper does. */
+    .ex-sheet .ex-cell[class*=" ex-fill-"] { forced-color-adjust: none; }
+    /* The edited cell's frame. Excel's look draws it with the Focus's outline outside the cell and the
+       field's own outline at no width (above); forced colours bring the Focus's border inside the
+       cell, under the field, so the field draws the frame itself (ADR-0583). */
+    .ex-sheet .ex-viewport .ex-editor { outline-width: 2px; outline-offset: -2px; }
     .ex-format-cells-swatch, .ex-sheet-swatch { border-color: CanvasText; }
     /* A choice under the keyboard or the pointer is told by a translucent ground, which forced
        colours discard: it is outlined (WCAG 2.4.7). */

@@ -222,8 +222,10 @@
             grid's stylesheet, ExChart's and every MudBlazor Wrapper's restate in system colours whatever they mark
             only that way: the Selection, the Focus, a focused or chosen menu item, a completion's chosen candidate, a
             pressed toolbar button and a pivot field's drop place are outlined in <code>Highlight</code>, and a colour
-            swatch keeps its colour. A Sheet cell's own Fill is a ground, and the browser drops it there too. The
-            Mantine and MUI Wrappers' look under forced colours is their design system's.
+            swatch keeps its colour. A Sheet's Cell Editor is outlined, and a Sheet cell's own Fill is kept, with
+            its Font colour over it, since both are the document's; a cell with no Fill takes the system's colours.
+            The Mantine and MUI Wrappers outline their menu item under the keyboard and their chosen completion;
+            the rest of their look is their design system's.
         </p>
         <p>
             If you bundle the stylesheet, your bundler may lower <code>light-dark()</code> for older browsers. Vite

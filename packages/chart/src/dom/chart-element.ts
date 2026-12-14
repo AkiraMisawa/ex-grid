@@ -281,6 +281,10 @@ export class ChartElement {
     #hitPlots = '';
     #tooltip: Element | null = null;
     #tooltipMarkup = '';
+    // The reading Escape dismissed the tooltip at (WCAG 1.4.13, ADR-0583): it stays away until the pointer reads
+    // another point or leaves. Escape is heard on the document only while a tooltip stands, and answers only it.
+    #tooltipDismissedAt: { readonly index: number; readonly panel: number } | null = null;
+    #stopEscape: (() => void) | null = null;
     #notesShown: readonly string[] = [];
     readonly #unlisten: readonly (() => void)[];
 
@@ -373,6 +377,7 @@ export class ChartElement {
         for (const stop of this.#unlisten) {
             stop();
         }
+        this.#hearEscape(false);
         // The Chrome's contents go before the elements they stand in.
         this.#toolbarSlot?.hide();
         this.#menuSlot?.hide();
@@ -1572,7 +1577,12 @@ export class ChartElement {
     }
 
     #paintTooltip(): void {
-        const markup = tooltipMarkup(this.#reading, this.#tooltipPlace(), this.#lineHeight,
+        const dismissed = this.#tooltipDismissedAt;
+        if (dismissed !== null && (dismissed.index !== this.#pointerIndex || dismissed.panel !== this.#pointerPanel)) {
+            this.#tooltipDismissedAt = null;
+        }
+        const reading = this.#tooltipDismissedAt === null ? this.#reading : null;
+        const markup = tooltipMarkup(reading, this.#tooltipPlace(), this.#lineHeight,
             count => this.#word(count === 1 ? chartWordIds.oneMoreSeries : chartWordIds.moreSeries, String(count)));
         if (markup === this.#tooltipMarkup) {
             return;
@@ -1587,6 +1597,30 @@ export class ChartElement {
             this.#stage.append(tooltip);
             this.#tooltip = tooltip;
         }
+        this.#hearEscape(this.#tooltip !== null);
+    }
+
+    // The tooltip shows under the pointer wherever the keyboard is, so its Escape is heard on the document, and only
+    // while it stands (ADR-0583, CLAUDE.md's rule for a listener on the document).
+    #hearEscape(on: boolean): void {
+        if (on === (this.#stopEscape !== null)) {
+            return;
+        }
+        if (!on) {
+            this.#stopEscape?.();
+            this.#stopEscape = null;
+            return;
+        }
+        const handle = (event: KeyboardEvent): void => {
+            if (event.key !== 'Escape' || this.#tooltip === null || this.#pointerIndex === null) {
+                return;
+            }
+            this.#tooltipDismissedAt = { index: this.#pointerIndex, panel: this.#pointerPanel };
+            this.#paintTooltip();
+        };
+        const doc = this.#root.ownerDocument;
+        doc.addEventListener('keydown', handle, true);
+        this.#stopEscape = () => { doc.removeEventListener('keydown', handle, true); };
     }
 
     get #plotsTop(): number {

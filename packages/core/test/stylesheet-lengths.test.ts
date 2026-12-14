@@ -47,6 +47,7 @@ const visualTokenDefaults = new Map<string, string>([
 /** The bare length literals, each as `selectors | property | literal`, with the reason it is no geometry.
  * `.ex-resize-grip`'s width is not here: it comes from Grid Metrics (UX-1). */
 const bareLengths = new Map<string, string>([
+    ['.ex-menu-button::before | left | 24px', 'WCAG 2.5.8\'s minimum target: the band a press on the ▾ takes, inside the header cell\'s padding, which no arithmetic reads (ADR-0583)'],
     ['.ex-grid:focus-visible, .ex-grid[data-ex-focus-visible] | outline-offset | 1px', outline],
     ['.ex-formula-bar > .ex-editor:focus, .ex-formula-bar > .ex-editor:focus-within | outline-offset | -2px', outline],
     ['.ex-focus, .ex-range, .ex-point, .ex-action-chosen | outline-width | 2px', outline],

@@ -976,6 +976,19 @@
     pointer-events: auto;
 }
 .ex-menu-button::after { content: "▾"; opacity: 0.55; }
+/* The button takes a press 24 CSS pixels wide (WCAG 2.5.8, ADR-0583) where its box is narrower: a band of its own
+   reaches left into the cell's padding, which a standard header leaves bare beside the button, and never past it,
+   so it covers no label and moves nothing. The ▾ stays where it is drawn. A compact header's Header Box has no
+   padding beside it, so it takes no band. */
+.ex-menu-button::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    left: calc(0px - max(0px, min(var(--ex-cell-padding-x, 8px), 24px - var(--ex-menu-button-width, 16px))));
+}
+.ex-header[data-ex-header-display="compact"] .ex-menu-button::before { content: none; }
 /* A filtered column's ▾ is a funnel, under either Header Display (ADR-0501): the core marks the
    header cell while the Filter holds a spec for its column, and the picture takes the ▾'s place in
    the button's own box, in the header's colour and at full strength, where the ▾ is faint. It is
