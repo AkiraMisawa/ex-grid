@@ -43,7 +43,7 @@ chart held the focus, which is the case 1.4.13 is not about.
 
 ### 2. Under forced colours a Sheet's Cell Editor draws the frame itself
 
-`ex-sheet.css`'s forced-colours block gives `.ex-sheet .ex-viewport .ex-editor` an outline two pixels wide, inside
+`ex-sheet.css`'s forced-colours block gives `.ex-sheet .ex-viewport > .ex-editor` an outline two pixels wide, inside
 its box, in the core's `--ex-editor-outline` colour (Highlight unless a Wrapper names one). Only the width is set,
 as the rule that zeroes it outside forced colours sets only the width; an edit whose keyboard is elsewhere is
 still drawn one pixel wide by the core's rule of four classes (ED-27).

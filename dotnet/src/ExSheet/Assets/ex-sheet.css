@@ -162,7 +162,7 @@
     /* The edited cell's frame. Excel's look draws it with the Focus's outline outside the cell and the
        field's own outline at no width (above); forced colours bring the Focus's border inside the
        cell, under the field, so the field draws the frame itself (ADR-0583). */
-    .ex-sheet .ex-viewport .ex-editor { outline-width: 2px; outline-offset: -2px; }
+    .ex-sheet .ex-viewport > .ex-editor { outline-width: 2px; outline-offset: -2px; }
     .ex-format-cells-swatch, .ex-sheet-swatch { border-color: CanvasText; }
     /* A choice under the keyboard or the pointer is told by a translucent ground, which forced
        colours discard: it is outlined (WCAG 2.4.7). */
