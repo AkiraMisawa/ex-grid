@@ -114,7 +114,7 @@ WCAG criteria only, and their editions are not reported separately.
 | 3.3.2 Labels or Instructions | Supports | The Cell Editor is named by its cell and described by its mode (A11Y-22); the Name Box, the Formula Bar, the filter's and Find's fields and the Column width field are labelled. |
 | 3.3.7 Redundant Entry | Not Applicable | The components ask for nothing twice. |
 | 4.1.1 Parsing | Supports | Obsolete in WCAG 2.2, where it is always satisfied; kept for 2.0 and 2.1. Ids are prefixed per instance (A11Y-5). |
-| 4.1.2 Name, Role, Value | Supports | Roles, names and states as in 1.3.1; the Focus cell is named by `aria-activedescendant` on the element that holds the keyboard, which Chromium's tree resolves (A11Y-5, A11Y-21); the Cell Editor is a `textbox` with its name and mode (A11Y-22); a busy commit is `aria-busy`. |
+| 4.1.2 Name, Role, Value | Supports | Roles, names and states as in 1.3.1; the grid is named by `aria-label` on its root, and on a grid that edits by the same on its Keyboard Field, the developer's `ariaLabel` (`AriaLabel` in Blazor) or the Chrome's word for `grid` (A11Y-26, ADR-0620); the Focus cell is named by `aria-activedescendant` on the element that holds the keyboard, which Chromium's tree resolves (A11Y-5, A11Y-21); the Cell Editor is a `textbox` with its name and mode (A11Y-22); a busy commit is `aria-busy`. |
 
 ### Table 2: Success Criteria, Level AA
 

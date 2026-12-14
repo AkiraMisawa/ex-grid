@@ -113,8 +113,9 @@ const ring = (grid) => grid.evaluate((root) => ({
 
 /**
  * What Chromium's accessibility tree says of the element holding DOM focus (A11Y-21), over the
- * DevTools protocol: its role, whether it is focused, and the node its aria-activedescendant
- * resolves to — that node's role, and whether it is the element the attribute names.
+ * DevTools protocol: its role, its computed name, whether it is focused, and the node its
+ * aria-activedescendant resolves to — that node's role, and whether it is the element the attribute
+ * names — and the role and computed name of the grid it stands in (A11Y-26).
  */
 async function accessibleFocus(page) {
     const client = await page.context().newCDPSession(page);
@@ -140,8 +141,11 @@ async function accessibleFocus(page) {
         const node = await axNodeOf(focused);
         const related = property(node, 'activedescendant')?.value?.relatedNodes?.[0] ?? null;
         const target = related?.backendDOMNodeId ? await axNodeOf(related.backendDOMNodeId) : null;
+        const gridNode = await axNodeOf(await backendOf("document.activeElement.closest('.ex-grid')"));
         return {
             role: node.role?.value ?? null,
+            name: node.name?.value ?? null,
+            grid: { role: gridNode.role?.value ?? null, name: gridNode.name?.value ?? null },
             focused: property(node, 'focused')?.value?.value === true,
             descendantRole: target?.role?.value ?? null,
             descendantIsNamed: related !== null && named !== null && related.backendDOMNodeId === named,
@@ -666,14 +670,17 @@ for (const chrome of ['builtin', 'mud']) {
             await expect.poll(() => ring(grid)).toEqual({ outline: true, marked: true });
         });
 
-        test(`A11Y-21 / ADR-0080: over the DevTools protocol, the focused node is the Keyboard Field and its active descendant resolves to the Focus cell ${chromeHost(chrome)}`, async ({ page }) => {
+        test(`A11Y-21 / A11Y-26 / ADR-0080 / ADR-0620: over the DevTools protocol, the focused node is the Keyboard Field, named as its grid is, and its active descendant resolves to the Focus cell ${chromeHost(chrome)}`, async ({ page }) => {
             const grid = sheet(page);
             await pressAt(grid, 'D10');
             await expect(keyField(grid)).toBeFocused();
 
             const ax = await accessibleFocus(page);
 
-            expect(ax).toEqual({ role: 'textbox', focused: true, descendantRole: 'gridcell', descendantIsNamed: true });
+            // No name is given on /sheet, so the grid's Chrome words name both (ADR-0620).
+            expect(ax).toEqual({
+                role: 'textbox', name: 'Grid', grid: { role: 'grid', name: 'Grid' }, focused: true, descendantRole: 'gridcell', descendantIsNamed: true,
+            });
         });
 
         test(`A11Y-22 / A11Y-23 / ADR-0580: over the DevTools protocol, the Cell Editor is a textbox named by its column and row and described by its mode, and F2 says the mode it switched to ${chromeHost(chrome)}`, async ({ page }) => {
@@ -939,13 +946,13 @@ for (const chrome of ['builtin', 'mud']) {
         await expect(keyField(grid)).toBeFocused();
 
         const ax = await accessibleFocus(page);
-        expect(ax).toEqual({ role: 'textbox', focused: true, descendantRole: 'button', descendantIsNamed: true });
+        expect(ax).toMatchObject({ role: 'textbox', focused: true, descendantRole: 'button', descendantIsNamed: true });
 
         // Leaving the cell names it again, and the field still holds the keyboard.
         await page.keyboard.press('Escape');
         await expect(keyField(grid)).toHaveAttribute('aria-activedescendant', /-r0c6$/);
         const back = await accessibleFocus(page);
-        expect(back).toEqual({ role: 'textbox', focused: true, descendantRole: 'gridcell', descendantIsNamed: true });
+        expect(back).toMatchObject({ role: 'textbox', focused: true, descendantRole: 'gridcell', descendantIsNamed: true });
     });
 }
 

@@ -9,6 +9,10 @@ namespace ExGrid.Chrome;
 /// </summary>
 public static class GridLabelIds
 {
+    /// <summary>The grid's own name, on its root and its Keyboard Field, where the Consumer gave it no
+    /// <c>AriaLabel</c> (ADR-0620).</summary>
+    public const string Grid = "grid";
+
     /// <summary>The Formula Bar's Name Box, as its accessible name (ADR-0051).</summary>
     public const string NameBox = "name-box";
 

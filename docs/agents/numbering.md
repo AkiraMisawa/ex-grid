@@ -73,7 +73,9 @@ block on `main` before it uses the first number.
 | 0580–0589 | `claude/project-thread-er6a3p` | The accessibility evidence set: the Cell Editor's ARIA contract (ADR-0580), a column's width and order changed from its menu without dragging (ADR-0581, the user chose the column menu 2026-12-14), forced colours in every shipped stylesheet (ADR-0582), the self-assessed conformance report (asked for by the user 2026-12-14), and the report's open gaps closed (ADR-0583, asked for by the user 2026-12-15). Given this block by the project's coordinator, as 0570–0579 was given to another thread the same day; reserved in the branch's own pull request: a session cannot push to `main` |
 | 0590–0599 | `claude/project-thread-7pe7r8` | Security and stability: the family's scripts write every style through the CSSOM so a Content Security Policy refuses none (ADR-0590, asked for by the user 2026-12-14), and what is copied or exported is the data as it is (ADR-0591, decided with the user the same day; a chart's CSV neutralises formulas when asked, as AG Grid's does). Reserved in the branch's own pull request: a session cannot push to `main`. Taken as the coordinator named it |
 | 0600–0609 | `claude/project-thread-3yqge6` | Pinned Rows: the leading and trailing rows of the result held against the Viewport's top and bottom edges (ADR-0600, proposed 2026-12-14). Reserved in the branch's own pull request: a session cannot push to `main` |
-| 0610– | free | reserve a block of ten |
+| 0610–0619 | another project thread | held by the branch for issue #628, opened beside `claude/project-thread-9i9sgo` on 2026-12-14; it records its own row in its pull request |
+| 0620–0629 | `claude/project-thread-9i9sgo` | A grid's name, carried by its root and its Keyboard Field, for issue #629 (ADR-0620, decided with the user 2026-12-14). Reserved in the branch's own pull request: a session cannot push to `main` |
+| 0630– | free | reserve a block of ten |
 
 ## ExSheet tickets (`docs/specs/exsheet/issues/`)
 

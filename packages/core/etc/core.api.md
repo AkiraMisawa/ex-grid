@@ -1228,6 +1228,7 @@ export function gridInputRoot(root: HTMLElement): HTMLElement;
 
 // @public
 export const gridLabelIds: Readonly<{
+    readonly grid: 'grid';
     readonly nameBox: 'name-box';
     readonly formulaBar: 'formula-bar';
     readonly columnMenu: 'column-menu';
@@ -1312,6 +1313,7 @@ export function gridNumberOf(value: SnapshotDecimal): number;
 
 // @public
 export interface GridOptions<Row> extends CellPaintOptions<Row>, FormulaBarOptions<Row> {
+    readonly ariaLabel?: string;
     readonly cellMessage?: (row: Row, column: GridColumn<Row>) => string | undefined | PromiseLike<string | undefined>;
     readonly cellMetrics?: CellTextMetrics;
     readonly chrome?: GridChrome<Row>;

@@ -1,5 +1,8 @@
 #nullable enable
 ExGrid.Chrome.ColumnWidthLabelIds
+const ExGrid.Chrome.GridLabelIds.Grid = "grid" -> string!
+ExGrid.Components.ExGrid<TRow>.AriaLabel.get -> string?
+ExGrid.Components.ExGrid<TRow>.AriaLabel.set -> void
 ExGrid.Components.ExGrid<TRow>.PinnedRowCount.get -> int
 ExGrid.Components.ExGrid<TRow>.PinnedRowCount.set -> void
 ExGrid.Components.ExGrid<TRow>.PinnedTrailingRowCount.get -> int

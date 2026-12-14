@@ -413,6 +413,7 @@ export type SheetLabel = (id: SheetWordId, english: string) => string | undefine
 // @public
 export interface SheetOptions {
     readonly allowCopyWithHeaders?: boolean;
+    readonly ariaLabel?: string;
     readonly chrome?: SheetChrome;
     readonly commandLabel?: (id: string) => string | undefined;
     readonly density?: GridDensity;
