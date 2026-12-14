@@ -88,11 +88,13 @@ test('VZ-22, VZ-21: a press on a band lands on the row painted there, a Shift pr
 
 test('VZ-26: the pinned rows .NET sends past the slice are painted far down the result, and the totals line follows an edit (ADR-0600) @blazor', async ({ page }) => {
     await scrollTo(page, 28_000);
+    // Settled says nothing owed by the grid, not that every row has crossed from .NET: the pinned rows arrive in
+    // a message of their own after the grid asks for them, as a fetched row does, so their text is awaited first.
+    await expect(cell(page, 0, DESK)).toHaveText('Rates');
+    await expect(cell(page, TOTAL, DESK)).toHaveText('Total (2000)');
     const boxes = await bandBoxes(page);
     expect(boxes.first.top).toBe(boxes.headerBottom);
     expect(boxes.total.bottom).toBe(boxes.readableBottom);
-    await expect(cell(page, 0, DESK)).toHaveText('Rates');
-    await expect(cell(page, TOTAL, DESK)).toHaveText('Total (2000)');
 
     const before = Number((await cell(page, TOTAL, NOTIONAL).innerText()).replaceAll(',', ''));
     const was = Number((await cell(page, 0, NOTIONAL).innerText()).replaceAll(',', ''));
