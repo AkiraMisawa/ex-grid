@@ -75,8 +75,11 @@ public class WrapperStylesheetTests
     [Fact] // ADR-0030/0062: every rule of the Wrapper's own elements is scoped to its own class, so it holds with or without the paper
     public void Each_rule_is_scoped_to_the_paper_or_an_own_class()
     {
+        // An at-rule's prelude (the forced-colours block, ADR-0582) is no selector; the rules inside it are held like the rest.
         var selectors = Regex.Matches(WithoutComments(Wrapper()), @"([^{}]+)\{")
-            .SelectMany(m => m.Groups[1].Value.Split(','))
+            .Select(m => m.Groups[1].Value.Trim())
+            .Where(s => !s.StartsWith('@'))
+            .SelectMany(s => s.Split(','))
             .Select(s => s.Trim())
             .Where(s => s.Length > 0)
             .ToArray();
