@@ -450,7 +450,7 @@ describe('the Cell Editor\'s ARIA contract (ADR-0580)', () => {
         expect([hasEditor(root), said(root)]).toEqual([false, '']);
     });
 
-    it('ADR-0580: a Reject\'s message describes the field over its mode, and the mode is its description again once the text is fixed', async () => {
+    it('ADR-0580: a Reject\'s message describes the field beside its mode, and F2 changes the mode without displacing the sentence', async () => {
         const root = await grid(heard());
         press(root, notional, rowY(0));
         await painted();
@@ -462,7 +462,24 @@ describe('the Cell Editor\'s ARIA contract (ADR-0580)', () => {
             .toEqual([message.id, 'Enter mode', '\'a\' is not a number']);
         key('F2');
         await painted();
-        expect(said(root)).toBe('Edit mode');
+        expect([editor(root).getAttribute('aria-description'), said(root)]).toEqual(['Edit mode', '\'a\' is not a number']);
+    });
+
+    it('ADR-0580 A11Y-23: a refusal said while the edit stands is not displaced by F2\'s mode sentence', async () => {
+        const listener = heard();
+        const { root, view } = mount({ columns, rows: trades(20), rowHeight: 24, viewportHeight: 480, ...listener.options });
+        await painted();
+        press(root, book, rowY(2));
+        await painted();
+        key('x');
+        await painted();
+        view.announce('Input was lost. Make it again.');
+        key('F2');
+        await painted();
+        expect([editor(root).getAttribute('aria-description'), said(root)]).toEqual(['Edit mode', 'Input was lost. Make it again.']);
+        key('Escape');
+        await painted();
+        expect(said(root)).toBe('Input was lost. Make it again.');
     });
 
     it('ADR-0580: the words are the Consumer\'s where commandLabel answers them', async () => {

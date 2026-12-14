@@ -76,6 +76,12 @@ press. The region gains a writer beside the range sentence, a Reject, a refusal 
   silently, as a range sentence is when the Selection collapses (ADR-0033's note of 2026-09-29): a region
   saying "Edit mode" with no editor open is the plausible wrong answer this design refuses. A sentence
   another writer put there since is left alone.
+- **It does not displace a refusal said while the edit stands.** A refused commit, a Reject, or input
+  lost behind a Pending Commit on a dropped circuit (ADR-0240 §11) is what the user must hear, while the
+  mode is the field's description anyway. So once a refusal has been said during an edit, F2 changes the
+  description and writes nothing, until the next edit opens. *(Added 2026-12-14, when CI's Server host
+  typed an F2 held behind a commit lost with the circuit: the commit was refused aloud, and F2's mode
+  sentence, written a moment later, replaced the refusal in the region.)*
 - **It costs no row render** (A11Y-14). The region is the root's, and the field floats outside the rows.
 
 ### 4. A Chrome's field gets the same contract

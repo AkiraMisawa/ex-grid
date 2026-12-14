@@ -140,7 +140,9 @@ test('ADR-0410 / SRV-7: the Cell Editor is MudBlazor\'s field, and a text typed 
     await settled(grid(page));
     const field = grid(page).locator('.ex-editor input.mud-ex-editor');
     await expect(field).toBeFocused();
-    await expect(field).toHaveAttribute('aria-label', 'Trader');
+    // The core names the Chrome's field by its column and row, and describes it by its mode (ADR-0580).
+    await expect(field).toHaveAttribute('aria-label', 'Trader, row 4');
+    await expect(field).toHaveAttribute('aria-description', 'Edit mode');
 });
 
 test('ADR-0410 / ADR-0051: the completion list is MudBlazor\'s, the arrows move its choice without waiting on a slow circuit, and a click accepts a candidate @blazor', async ({ page }) => {

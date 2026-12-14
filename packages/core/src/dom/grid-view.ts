@@ -1905,6 +1905,9 @@ export class GridView<Row> {
     #describesSelection = false;
     // Whether the region says the mode of an edit F2 switched (ADR-0580), which goes with the edit.
     #describesMode = false;
+    // A refusal was said while this edit stood (ADR-0580): F2's mode sentence then does not take its place, since the
+    // refusal is what the user must hear, and the field's description says the mode anyway. Cleared as an edit opens.
+    #refusedInEdit = false;
     #cancelAnnounce: (() => void) | undefined;
     // Owed while the browser may yet tell a box the last written scroll content changed (ADR-0220).
     #cancelBoxTold: (() => void) | undefined;
@@ -5048,6 +5051,7 @@ export class GridView<Row> {
         // An edit opening ends the Copied Range, as an edit ends Excel's copy mode (ADR-0170), and a flagged cell's
         // message, which the editor's own outranks from here on (ADR-0034).
         this.#copied = undefined;
+        this.#refusedInEdit = false;
         this.#closeMessage();
         // The cell's own editor opens over its cell brought whole into the Viewport, clear of the header band and the
         // Pinned Columns, as Excel scrolls to the active cell when typing begins (ADR-0204's section of 2026-12-12): a
@@ -5212,8 +5216,10 @@ export class GridView<Row> {
                 this.#f2(edit);
                 // The key's one effect is the mode, which nothing on screen but the field's look says: the live region
                 // says it, once per press (ADR-0580).
-                this.#say(this.#labelOf(editorModeLabelIds[edit.mode]));
-                this.#describesMode = true;
+                if (!this.#refusedInEdit) {
+                    this.#say(this.#labelOf(editorModeLabelIds[edit.mode]));
+                    this.#describesMode = true;
+                }
                 this.#invalidate();
                 return;
             case 'Control+Enter':
@@ -10318,6 +10324,7 @@ export class GridView<Row> {
     // silence it (ADR-0203): the Consumer owns saying it, so what the grid still owed saying stands down too, and the
     // refusal is still raised by name.
     #sayRefusal(words: string): void {
+        if (words !== '' && this.#edit !== undefined) this.#refusedInEdit = true;
         this.#announcedRanges = this.#held.selection.ranges;
         this.#cancelAnnounce?.();
         this.#cancelAnnounce = undefined;

@@ -25,7 +25,8 @@
             header and the row's number (<em>Notional, row 12</em>), and its description is the mode, as Excel's status
             bar names it: <em>Enter mode</em> while typing over a value, <em>Edit mode</em> after <kbd>F2</kbd>, and
             <em>Point mode</em> while an arrow points at a Reference. <kbd>F2</kbd> also says the mode it switched to
-            in the grid's live region, since the key changes nothing else on screen. The words are the Chrome's:
+            in the grid's live region, since the key changes nothing else on screen, unless the edit was refused
+            aloud meanwhile: the refusal stays what the region says. The words are the Chrome's:
             <code>GridLabelIds.CellEditor</code> and <code>EditorModeEnter</code>, <code>EditorModeEdit</code> and
             <code>EditorModePoint</code>, asked of <code>CommandLabel</code> (in React, <code>gridLabelIds</code> and
             <code>commandLabel</code>). A Chrome's own editor field is named and described the same way.
