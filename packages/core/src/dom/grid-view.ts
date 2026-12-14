@@ -2451,6 +2451,9 @@ export class GridView<Row> {
             // The keys, heard on the root in the capture phase, ahead of anything inside it (ADR-0018).
             root.addEventListener('keydown', this.#onKeyDown, true);
             this.#viewport.addEventListener('mousedown', this.#onPress);
+            // A press the browser aimed at the scroll content itself, before the grid painted at a scroll it had not
+            // reported yet (#pointOf). The rows' box and the header bubble through here and are answered by their own.
+            this.#spacer.addEventListener('mousedown', this.#onContentPress);
             this.#viewport.addEventListener('mouseup', this.#onRelease);
             this.#viewport.addEventListener('mousedown', this.#onActionPress);
             this.#viewport.addEventListener('click', this.#onActionClick);
@@ -2499,6 +2502,7 @@ export class GridView<Row> {
                 () => { inputRoot.removeEventListener('dragstart', this.#onDragStarted, true); },
                 () => { root.removeEventListener('keydown', this.#onKeyDown, true); },
                 () => { this.#viewport.removeEventListener('mousedown', this.#onPress); },
+                () => { this.#spacer.removeEventListener('mousedown', this.#onContentPress); },
                 () => { this.#viewport.removeEventListener('mouseup', this.#onRelease); },
                 () => { this.#viewport.removeEventListener('mousedown', this.#onActionPress); },
                 () => { this.#viewport.removeEventListener('click', this.#onActionClick); },
@@ -4738,6 +4742,11 @@ export class GridView<Row> {
         this.#pressRowMark(press.pressed, this.#markBoxes.get(press.box) !== true);
     }
 
+    readonly #onContentPress = (event: MouseEvent): void => {
+        // Pointed at from outside, a press is handed over from the rows' box alone (ADR-0058).
+        if (event.target === this.#spacer && !this.#pointedAtNow()) this.#onPress(event);
+    };
+
     readonly #onPress = (event: MouseEvent): void => {
         // Pointed at from outside, the press is handed over and means nothing here (ADR-0058).
         if (this.#pointedAtNow()) {
@@ -4754,8 +4763,9 @@ export class GridView<Row> {
         // where on the rows the press is.
         const grip = event.button === 0 && isA(event.target, 'Element') ? this.#gripElements.get(event.target) : undefined;
         // Otherwise only a press on the rows' own box, whose cells take no pointer events: its offsets are the
-        // Viewport's, which the arithmetic reads (ADR-0012).
-        if (event.button !== 0 || (grip === undefined && event.target !== this.#viewport)) return;
+        // Viewport's, which the arithmetic reads (ADR-0012). Or on the scroll content where the rows' box had not been
+        // painted yet when the browser aimed the press (#pointOf).
+        if (event.button !== 0 || (grip === undefined && event.target !== this.#viewport && event.target !== this.#spacer)) return;
         const modified = event.shiftKey || event.ctrlKey || event.metaKey || event.altKey;
         if (grip !== undefined && !modified && this.#pressGrip(grip.grip, this.#cellAtGrip(event, grip, true))) {
             this.#answered += 1;
@@ -10834,9 +10844,10 @@ export class GridView<Row> {
         const handle = this.#fillHandle();
         const visible = this.#visible;
         const geometry = this.#geometry;
-        if (handle === undefined || visible === undefined || geometry === undefined) return undefined;
+        const point = this.#pointOf(event);
+        if (handle === undefined || visible === undefined || geometry === undefined || point === undefined) return undefined;
         const columns = this.#styles.geometry;
-        if (columns.isInLead(event.offsetX, this.#scrollLeftPx)) return undefined;
+        if (columns.isInLead(point.x, this.#scrollLeftPx)) return undefined;
         const size = this.#metrics.fillHandleSizePx;
         const rowHeight = this.#metrics.rowHeightPx;
         const readable = this.#readableEdge(visible, geometry);
@@ -10848,7 +10859,7 @@ export class GridView<Row> {
         // The pinned layer stays put as the content pans, and the press is read in the content's coordinates.
         if (!pinnedCorner && x - scrollLeft < columns.pinnedWidthPx) return undefined;
         const centreX = pinnedCorner ? x + scrollLeft : x;
-        return Math.abs(event.offsetX - centreX) <= size && Math.abs(event.offsetY - y) <= size ? handle.range : undefined;
+        return Math.abs(point.x - centreX) <= size && Math.abs(point.y - y) <= size ? handle.range : undefined;
     }
 
     // A press on the handle of `grabbed` starts a fill drag, not a selection: the Selection stays as it is, and the
@@ -11444,9 +11455,10 @@ export class GridView<Row> {
     #viewportYOf(event: MouseEvent): number | undefined {
         const geometry = this.#geometry;
         const visible = this.#visible;
-        return geometry === undefined || visible === undefined
+        const point = this.#pointOf(event);
+        return geometry === undefined || visible === undefined || point === undefined
             ? undefined
-            : event.offsetY + geometry.offsetPxOf(visible.start) - geometry.contentOffsetAt(this.#scrollTopPx);
+            : point.y + geometry.offsetPxOf(visible.start) - geometry.contentOffsetAt(this.#scrollTopPx);
     }
 
     // The edge bands for a pointer at (x, y) in the Viewport's readable box. Sideways the unit is a row
@@ -11512,7 +11524,23 @@ export class GridView<Row> {
     // The cell under a pointer on the Viewport, by arithmetic on its offsets (ADR-0012): rows counted from
     // the row painted first, columns from the content's left edge.
     #cellUnder(event: MouseEvent): CellPosition | undefined {
-        return this.#cellAt(event.offsetX, event.offsetY);
+        const point = this.#pointOf(event);
+        return point === undefined ? undefined : this.#cellAt(point.x, point.y);
+    }
+
+    // Where a pointer event is, in offsets into the Viewport. A press on the scroll content itself is one the browser
+    // aimed before the grid had painted at a scroll it had not reported yet: #onRootPress reads that scroll first, and
+    // the press is then read where it was made, from the content's own offsets, the scroll offset and the header band,
+    // as the Viewport's offsets would read it (ADR-0012, 2026-10-29 and 2026-12-14). Its place in the content is the
+    // browser's fact, not a measurement. Outside the readable box there is no cell to read.
+    #pointOf(event: MouseEvent): { readonly x: number; readonly y: number } | undefined {
+        if (event.target !== this.#spacer) return { x: event.offsetX, y: event.offsetY };
+        const geometry = this.#geometry;
+        const visible = this.#visible;
+        if (geometry === undefined || visible === undefined) return undefined;
+        const readable = event.offsetY - this.#scrollTopPx - this.#bandHeightPx;
+        if (readable < 0 || readable >= geometry.viewportHeightPx) return undefined;
+        return { x: event.offsetX, y: readable - geometry.offsetPxOf(visible.start) + geometry.contentOffsetAt(this.#scrollTopPx) };
     }
 
     // The cell at a pair of offsets into the Viewport, whose top edge is the first painted row's.

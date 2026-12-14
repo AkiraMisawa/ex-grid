@@ -85,6 +85,28 @@ describe('Pinned Rows (ADR-0600)', () => {
         expect(focus(root)).toBe(`${prefix(root)}r502c1`);
     });
 
+    it('VZ-22: a press the browser aimed at the scroll content, at a scroll the grid had not heard of yet, is read where it was made', async () => {
+        // A script writes the offset and presses at once: the browser hit-tests before the grid paints there, finds the
+        // scroll content where the rows' box has not arrived, and reports the scroll only at its next frame (ADR-0012,
+        // 2026-10-29 and 2026-12-14). The press reads the scroll first and the content's own offsets then.
+        for (const [leading, trailing, readable, row] of [[2, 1, 30, 1], [2, 1, 450, 999], [2, 1, 60, 502], [0, 0, 30, 501]] as const) {
+            const { root, told } = pinned(leading, trailing);
+            await painted();
+            q(root, '.ex-scroller').scrollTop = 12_000;
+            for (const type of ['mousedown', 'mouseup']) {
+                const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, buttons: type === 'mousedown' ? 1 : 0 });
+                Object.defineProperty(event, 'offsetX', { value: 130 });
+                Object.defineProperty(event, 'offsetY', { value: 12_000 + 24 + readable });
+                q(root, '.ex-spacer').dispatchEvent(event);
+            }
+            // The scroll the press read is a fling, which paints Placeholders until it settles (ADR-0004).
+            told.clock.advance(1000);
+            await painted();
+            expect(focus(root), `${String(leading)} and ${String(trailing)} held, ${String(readable)} px under the header`).toBe(`${prefix(root)}r${String(row)}c1`);
+            unmountAll();
+        }
+    });
+
     it('VZ-21: Ctrl+End and Ctrl+Home take the scrolling rows to their end and start though the row reached is pinned', async () => {
         const { root } = pinned(2, 1);
         await painted();
