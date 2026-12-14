@@ -34,7 +34,8 @@ export async function probe(url, { surface, picture } = {}) {
         });
 
         await page.goto(url, { waitUntil: 'load' });
-        const grid = page.locator('.ex-grid[role="grid"]');
+        // The grid's root, which holds the element carrying role="grid" (ADR-0610) and the Settled Mark.
+        const grid = page.locator('.ex-grid:has(> .ex-scroller > .ex-spacer > [role="grid"])');
         // The grid says when it has settled (ADR-0220): everything below is read after that, never after a wait.
         if (!await arrives(grid.and(page.locator('[data-ex-settled]')).waitFor({ state: 'attached', timeout: 60_000 }))) {
             const count = await grid.count();
