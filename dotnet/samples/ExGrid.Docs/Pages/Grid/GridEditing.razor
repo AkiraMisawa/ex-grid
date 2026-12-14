@@ -85,11 +85,11 @@
             <code>CancellationToken</code>, in place of <code>Validate</code>; an asynchronous <code>OnEdit</code>,
             <code>OnPaste</code> or <code>OnFill</code> handler is waited for the same way, and its intent carries the token. Every verdict
             there, <code>Validate</code>'s too, crosses from .NET, so on Blazor Server each commit waits one round trip.
-            Check the token before your handler writes: <kbd>Escape</kbd> is decided in the browser, so a cancel that
-            reaches .NET after your handler wrote finds the write made, and the cell shows it under the editor. After a
-            synchronous <code>OnEdit</code> or <code>OnPaste</code> the live region still says the edit was cancelled
-            though the write stands, since naming which happened needs the outcome from .NET: a known limitation of
-            <code>0.2.0</code>. While the answer is out the commit is pending: the editor keeps the text and the
+            Check the token before your handler writes: <kbd>Escape</kbd> is pressed in the browser, so a cancel can
+            reach .NET after your handler wrote. The grid then waits for .NET to say which happened and says that: the
+            edit is cancelled, nothing written and the editor kept with the text, or it had already been made, and the
+            editor closes on it with “The edit had already been made, so it was not cancelled.” A paste or a fill says
+            the same of itself. While the answer is out the commit is pending: the editor keeps the text and the
             keyboard, read-only and <code>aria-busy</code> with its outline dashed, the pointer shows the grid busy, and the
             root carries <code>data-ex-pending-commit</code> in place of the Settled Mark. Every key, press and paste made
             meanwhile waits, and is taken once the answer has come, against what it left: <code>150</code>
@@ -102,7 +102,12 @@
             grid says so rather than drop it. <kbd>Escape</kbd> while it is pending cancels: the signal is
             aborted, nothing is written, the editor stays open with the text, and the grid says so. A paste whose
             <code>onPaste</code>, or a fill whose <code>onFill</code>, answers later is pending in the same way, with no
-            editor, and is handed the same signal.
+            editor, and is handed the same signal. A handler whose write is made where the cancel reaches it late, a
+            server for one, calls <code>intent.answersCancel()</code> before it returns its promise, and settles that
+            promise with what happened: rejected with <code>intent.signal.reason</code> where the cancel stopped the
+            write, fulfilled, or refused, where the write was already made. The grid keeps the commit pending until it
+            settles and says which happened, as Blazor's grid does for every <code>OnEdit</code>, <code>OnPaste</code>
+            and <code>OnFill</code>; without it the grid takes the Escape as cancelling at once.
         </p>
         <p>
             That lets a verdict judge the object an edit would make, not only its text. Compose it from the row and the

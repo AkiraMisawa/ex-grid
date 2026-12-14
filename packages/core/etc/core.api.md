@@ -946,6 +946,9 @@ export type GridDirection = 'up' | 'down' | 'left' | 'right';
 export class GridEditIntent<Row> {
     // @internal
     constructor(row: Row, column: string, value: string, seenText: string, replacedText: string, signal: AbortSignal);
+    // @internal
+    get answeringCancel(): boolean;
+    answersCancel(): void;
     readonly column: string;
     get refusalMessage(): string | undefined;
     refuse(message: string): void;
@@ -1014,6 +1017,9 @@ export interface GridExtent {
 export class GridFillIntent {
     // @internal
     constructor(source: SelectionRange, target: SelectionRange, direction: GridDirection, rowSequenceVersion: number, signal: AbortSignal);
+    // @internal
+    get answeringCancel(): boolean;
+    answersCancel(): void;
     readonly direction: GridDirection;
     refuse(): void;
     get refused(): boolean;
@@ -1401,6 +1407,9 @@ export interface GridPage<Row> {
 export class GridPasteIntent {
     // @internal
     constructor(plan: PastePlan, values: readonly (readonly string[])[], origins: readonly (readonly PasteFieldOrigin[])[], rowSequenceVersion: number, marks: readonly (readonly (string | undefined)[])[] | undefined, signal: AbortSignal, enteredAt?: CellPosition, fillSource?: SelectionRange);
+    // @internal
+    get answeringCancel(): boolean;
+    answersCancel(): void;
     get cellCount(): number;
     readonly enteredAt: CellPosition | undefined;
     readonly fillSource: SelectionRange | undefined;

@@ -809,7 +809,7 @@ Section 12's busy root and its sentence are drawn by the core while a paste's an
 that reaches .NET before the paste's arguments are taken in calls the paste off before the Consumer is asked. **Still
 open:** a cancel that reaches .NET after a synchronous `OnPaste` or `OnEdit` has already written is said in the browser as
 cancelled. The outcome has to come from .NET for the browser to say it truly, and that change to the wire and the core
-is left for later.
+is left for later. *(Closed on 2026-12-14, the note of that date below.)*
 
 ## What .NET carries out holds the inputs after it, and a held press keeps where it was made, 2026-11-08
 
@@ -836,3 +836,13 @@ gone by its turn, the editor the commit closed, it is dispatched on what stands 
 offsets out there from the point: kept, they were offsets into the editor, and it landed near the grid's first cell. A
 press is taken where it was made.
 
+## A cancel's outcome comes from .NET, 2026-12-14
+
+The question the note of 2026-10-29 left open is closed (ED-34), as the user chose on 2026-12-14. .NET answers an edit,
+a paste and a fill with its outcome: `{"taken":true}`, `{"refused":"…"}` (the Consumer's sentence, empty for a paste or a
+fill), or `{"cancelled":true}` where the cancel reached it before the Consumer was asked, or the handler gave up on the
+token. Blazor's grid tells the core that its handlers answer a cancel (`answersCancel()`, ADR-0380 section 3's note of
+the same day), so an Escape aborts the signal and the commit stays pending, holding the inputs after it, until .NET has
+said which happened; the core then says it: cancelled, with the editor kept, or already made, with the edit ended on
+it, and a paste or a fill the same of itself. Nothing reads a clock: what decides is which of the cancel and the
+handler's turn .NET reached first, and the browser says that.
