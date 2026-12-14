@@ -97,3 +97,9 @@ the focused node is a `textbox` whose computed name is the grid's, under the roo
   C#, with Japanese words in `japaneseGridWords`. A Consumer whose `commandLabel` answers every id it knows
   sees one more.
 - **The conformance report's 4.1.2** names the root and the field with their name.
+
+## Amended: the name is on the Grid Element *(2026-12-15, [ADR-0610](./0610-the-grid-is-an-element-of-its-own-that-owns-the-rows-and-the-root-is-its-frame.md))*
+
+Section 2's "the root carries `aria-label`" now reads "the Grid Element carries `aria-label`": `role="grid"`
+moved from the root to an element of its own that owns only the rows, and the name went with the role. The
+Keyboard Field keeps its own `aria-label`, the same name, as section 2 decided.

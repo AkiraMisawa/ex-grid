@@ -1,8 +1,8 @@
 # The grid is an element of its own that owns the rows, and the root is its frame
 
-*Proposed on 2026-12-15 in the project thread "Fix grid root ARIA children", for issue #628. Three options
-were put to the user on a decision card (section 4); option A was recommended and built while the card
-waited. Status: **proposed**, until the user answers.*
+*Decided with the user on 2026-12-15, in the project thread "Fix grid root ARIA children", for issue #628:
+three options were put on a decision card (section 4), option A was recommended and built while the card
+waited, and the user chose A. Status: **decided**.*
 
 This amends [ADR-0033](./0033-the-accessibility-surface-is-owned-by-the-root-not-by-cells.md) (where
 `role="grid"`, the totals, the tab stop and `aria-activedescendant` are written) and
@@ -37,7 +37,9 @@ What was measured on the React DemoHost before the change, over every page:
 **`role="grid"` moves from the root to a new element, the Grid Element** (`.ex-table`, id `<prefix>grid`),
 the first child of the spacer. It carries everything ADR-0033 wrote on the root for the grid pattern:
 `role="grid"`, `aria-multiselectable`, `aria-rowcount`, `aria-colcount`, the tab stop and, while the grid
-holds the keyboard itself, `aria-activedescendant`. It has no size (sticky at the spacer's top left,
+holds the keyboard itself, `aria-activedescendant`. It also carries the grid's name, `aria-label`, which
+[ADR-0620](./0620-a-grid-is-named-and-its-keyboard-field-carries-the-name.md) wrote on the root
+(merged first, on 2026-12-15). It has no size (sticky at the spacer's top left,
 `0 × 0`, `overflow: hidden`, `pointer-events: none`), so it paints nothing and takes no press.
 
 **It owns its rows by reference**: `aria-owns` names the header, and a `rowgroup` box (`.ex-rows`) in the
@@ -74,7 +76,7 @@ A Consumer who called `focus()` on the root still lands the keyboard in the grid
 
 ### 4. The options that were put to the user
 
-- **A, every grid owns rows only** (recommended, built). As above.
+- **A, every grid owns rows only** (recommended, and chosen by the user). As above.
 - **B, the scroller becomes the grid.** Smaller in code, but the scroller also holds the layers, the
   Keyboard Field and the Cell Editor, so `aria-required-children` stays on every grid; it would fix the
   scroller's role and nothing else.
