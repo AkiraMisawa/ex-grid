@@ -39,6 +39,8 @@ export type HeardKind = 'output' | 'diff';
 export interface WireOptions {
     readonly width: number;
     readonly locale: string;
+    /** Whether a chart's saved CSV is made safe for a spreadsheet (ADR-0591). */
+    readonly sanitizeFormulas: boolean;
     readonly hears: readonly HeardKind[];
 }
 
@@ -292,6 +294,7 @@ function boardOptions(
         diff,
         locale: wire.locale,
         width: wire.width,
+        sanitizeFormulas: wire.sanitizeFormulas,
         ...(chrome === undefined ? {} : { chrome }),
         ...(temporal === undefined ? {} : { temporal: temporal as TemporalLike }), // oxlint-disable-line typescript/no-unsafe-type-assertion -- the core checks it is a Temporal namespace as it takes it
         onOutput,

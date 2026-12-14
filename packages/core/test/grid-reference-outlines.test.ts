@@ -232,6 +232,7 @@ describe('The coloured text (ADR-0057)', () => {
         const css = CSS;
         vi.stubGlobal('CSS', { escape: (text: string) => css.escape(text), highlights: registry });
         try {
+            const written = vi.spyOn(CSSStyleSheet.prototype, 'replaceSync');
             const { root, view } = mounted({ referencesIn });
             const field = await edit(root, '=B3');
             const p = prefix(root);
@@ -239,13 +240,17 @@ describe('The coloured text (ADR-0057)', () => {
             if (coloured === undefined) throw new Error('No Reference was coloured.');
             const [range] = [...coloured];
             expect([range?.startOffset, range?.endOffset]).toEqual([1, 3]);
-            expect(root.querySelector('style')?.textContent).toContain(`::highlight(${p}reference-1){color:var(--ex-reference-text-1)}`);
+            // Written into a stylesheet the document adopts, not a <style> a Content Security Policy refuses (ADR-0590).
+            expect(root.querySelector('style')).toBeNull();
+            expect(written.mock.calls.map(([text]) => text).join('')).toContain(`::highlight(${p}reference-1){color:var(--ex-reference-text-1)}`);
+            const adopted = root.ownerDocument.adoptedStyleSheets.length;
             key('Escape');
             await painted();
             expect(coloured.size).toBe(0);
             expect(field.isConnected).toBe(false);
             view.destroy();
             expect(registry.has(`${p}reference-1`)).toBe(false);
+            expect(root.ownerDocument.adoptedStyleSheets.length).toBe(adopted - 1);
         } finally {
             vi.unstubAllGlobals();
         }

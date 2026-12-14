@@ -205,6 +205,7 @@ export interface BoardOptions {
     readonly locale?: string;
     readonly onDiff?: (diff: BoardDiff) => void;
     readonly onOutput?: (output: BoardOutput) => void;
+    readonly sanitizeFormulas?: boolean;
     readonly sources?: Readonly<Record<string, BoardSource>> | undefined;
     readonly temporal?: TemporalLike;
     readonly width?: number;

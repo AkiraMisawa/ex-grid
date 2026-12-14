@@ -88,6 +88,8 @@ public static class DocsNav
             new("Feature matrix", "features"),
             new("Design", "design"),
             new("With AI tools", "ai"),
+            new("Security", "security"),
+            new("Stability and versions", "stability"),
         ]),
         new("ExGrid", DocsNavSection.Docs,
         [
@@ -166,7 +168,7 @@ public static class DocsNav
             new("Contributing", "CONTRIBUTING.md", DocsLinkKind.Repository),
             new("Ask a question", DocsBuild.Repository + "/discussions", DocsLinkKind.External),
             new("Report a problem", DocsBuild.Repository + "/issues/new/choose", DocsLinkKind.External),
-            new("Security", "SECURITY.md", DocsLinkKind.Repository),
+            new("Security policy", "SECURITY.md", DocsLinkKind.Repository),
             new("Accessibility report", "docs/accessibility-conformance-report.md", DocsLinkKind.Repository),
             new("Licence", "LICENSE", DocsLinkKind.Repository),
         ]),

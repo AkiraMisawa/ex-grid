@@ -155,14 +155,15 @@ internal sealed class ChartCase(JsonElement file, JsonElement entry)
             }
             case "csv":
             {
-                Allow(args, "csv", "form", "metrics", "view");
+                Allow(args, "csv", "form", "metrics", "view", "sanitizeFormulas");
                 var d = Definition(op.GetProperty("definition"));
                 var metrics = Metrics(args.GetProperty("metrics"));
                 var view = View(args.GetProperty("view"));
+                var sanitize = args.TryGetProperty("sanitizeFormulas", out var s) && s.GetBoolean();
                 return args.GetProperty("form").GetString() switch
                 {
-                    "long" => ChartCsv.Long(d, metrics, view),
-                    "wide" => ChartCsv.Wide(d, metrics, view),
+                    "long" => ChartCsv.Long(d, metrics, view, sanitize),
+                    "wide" => ChartCsv.Wide(d, metrics, view, sanitize),
                     "table" => ChartCsv.WideTable(d, metrics, view),
                     var form => throw new InvalidOperationException($"\"{form}\" is not a form of the files; it is long, wide or table."),
                 };

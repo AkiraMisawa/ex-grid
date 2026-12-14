@@ -36,7 +36,7 @@ export { readingAt, readingOfEdge, readingOfMark } from './reading';
 export type { ChartReading, ReadingLine } from './reading';
 export { chartSummary } from './summary';
 export { chartCsvLong, chartCsvWide, chartTable } from './csv';
-export type { ChartTable } from './csv';
+export type { ChartCsvOptions, ChartTable } from './csv';
 export { SurfaceAxis, SurfaceDefinition, defaultSurfaceView, trianglesMethod } from './surface';
 export type {
     SurfaceAxisOptions, SurfaceGridOptions, SurfaceNode, SurfacePoint, SurfacePointsOptions, SurfaceSampledOptions, SurfaceScaleOptions,

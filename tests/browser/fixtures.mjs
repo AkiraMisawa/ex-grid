@@ -1551,7 +1551,8 @@ export async function revealRepainted(page) {
 export async function layoutCeilingTold(grid) {
     await expect.poll(() => grid.evaluate((root) => {
         const spacer = root.querySelector(':scope > .ex-scroller > .ex-spacer');
-        const declared = Number(/(?:^|[;\s])height:\s*([\d.]+)px/.exec(spacer.getAttribute('style') ?? '')?.[1]);
+        // The custom property the height is declared through, which reads back as written (ADR-0590).
+        const declared = Number(/(?:^|[;\s])--ex-spacer-height:\s*([\d.]+)px/.exec(spacer.getAttribute('style') ?? '')?.[1]);
         const ceiling = root.querySelector(':scope > .ex-ceiling-probe > div').getBoundingClientRect().height;
         return declared <= ceiling;
     }), { message: 'the grid was never told its Layout Ceiling (ADR-0053)', timeout: 10_000 }).toBe(true);
@@ -1617,7 +1618,7 @@ export async function scrollRowToTop(grid, row) {
         const band = header ? header.getBoundingClientRect().height : 0;
         const rowHeight = px(root.getAttribute('style'), '--ex-row-height');
         const contentHeight = (Number(root.getAttribute('aria-rowcount')) - headerRows) * rowHeight;
-        const scrollHeight = px(spacer.getAttribute('style'), 'height') - band;
+        const scrollHeight = px(spacer.getAttribute('style'), '--ex-spacer-height') - band;
         const readable = scroller.clientHeight - band;
         const k = contentHeight > scrollHeight ? (contentHeight - readable) / (scrollHeight - readable - 2) : 1;
         const content = row * rowHeight + (k > 1 ? 1 : 0);

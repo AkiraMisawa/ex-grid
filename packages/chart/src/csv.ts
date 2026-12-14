@@ -23,12 +23,24 @@ export interface ChartTable {
 
 const bom = '﻿';
 
+/** How a chart's CSV is written. */
+export interface ChartCsvOptions {
+    /**
+     * Puts a single quote (`'`) before every field a spreadsheet would read as a formula: one that begins with `=`,
+     * `+`, `-` or `@`, their full-width forms, a tab, a carriage return or a line feed, and is not a number, so
+     * `-5` and `1.5E-7` are written as they are (ADR-0591). Headers, series names, labels and point names are fields
+     * too. Off unless asked: it changes the text the file carries, and a file read back by a program keeps the quote.
+     */
+    readonly sanitizeFormulas?: boolean;
+}
+
 /**
  * A row per point, after a byte-order mark: Series, the axis' title, Value, Kind (quoted, interpolated,
  * extrapolated; a Price Range's columns are "price range", an Interval's bounds "interval") and Method (the
  * Segment's). Its empty Value is only ever a missing one.
  */
-export function chartCsvLong(definition: ChartDefinition, metrics: ChartMetrics, view: ChartView = {}): string {
+export function chartCsvLong(definition: ChartDefinition, metrics: ChartMetrics, view: ChartView = {}, options: ChartCsvOptions = {}): string {
+    const row = rowOf(options);
     const axis = definition.axis;
     const named = definition.series.some(s => s.kind === 'observation');
     let csv = bom + row(named ? ['Series', 'Point', axisTitle(axis), 'Value', 'Kind', 'Method'] : ['Series', axisTitle(axis), 'Value', 'Kind', 'Method']);
@@ -78,7 +90,8 @@ export function chartCsvLong(definition: ChartDefinition, metrics: ChartMetrics,
  * so, and a series with extrapolated points has a column of its own for them. An empty cell cannot tell a
  * missing value from a position the series has no point at; the long form can.
  */
-export function chartCsvWide(definition: ChartDefinition, metrics: ChartMetrics, view: ChartView = {}): string {
+export function chartCsvWide(definition: ChartDefinition, metrics: ChartMetrics, view: ChartView = {}, options: ChartCsvOptions = {}): string {
+    const row = rowOf(options);
     const table = chartTable(definition, metrics, view);
     return bom + row(table.header) + table.rows.map(row).join('');
 }
@@ -286,12 +299,23 @@ function position(axis: ChartAxis, x: number): string {
     }
 }
 
-function row(fields: readonly string[]): string {
-    return `${fields.map(field).join(',')}\r\n`;
+// A row of fields, each made safe for a spreadsheet first when asked (ADR-0591), then quoted where CSV needs it.
+function rowOf(options: ChartCsvOptions): (fields: readonly string[]) => string {
+    const made = options.sanitizeFormulas === true ? (f: string) => field(formulaSafe(f)) : field;
+    return fields => `${fields.map(made).join(',')}\r\n`;
 }
 
 function field(f: string): string {
     return /[,"\r\n]/.test(f) ? `"${f.replaceAll('"', '""')}"` : f;
+}
+
+// What a spreadsheet reads as the start of a formula, as AG Grid's sanitizeFormulas and OWASP list it; a number is
+// a value whatever its sign, as the file writes it.
+const formulaStart = /^[=+\-@\uFF1D\uFF0B\uFF0D\uFF20\t\r\n]/;
+const plainNumber = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+
+function formulaSafe(f: string): string {
+    return formulaStart.test(f) && !plainNumber.test(f) ? `'${f}` : f;
 }
 
 function distinct(values: readonly string[]): string[] {

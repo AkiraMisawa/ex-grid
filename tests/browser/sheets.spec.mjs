@@ -219,12 +219,16 @@ test('ADR-0018/ADR-0057: each Sheet keeps its own colours while the other edits,
     expect(rightPrefix).not.toBe(leftPrefix);
     await expect(editor(left)).toHaveValue('=B1+C1+');
     await expect.poll(() => stretchesOf(editor(left))).toEqual([]);
-    // Each grid's stylesheet paints its own names, and only those.
-    const styles = async (grid) => grid.evaluate((root) => [...root.querySelectorAll(':scope > style')].map((style) => style.textContent).join(''));
-    expect(await styles(left)).toContain(`::highlight(${leftPrefix}1)`);
-    expect(await styles(left)).not.toContain(rightPrefix);
-    expect(await styles(right)).toContain(`::highlight(${rightPrefix}1)`);
-    expect(await styles(right)).not.toContain(leftPrefix);
+    // Each grid's stylesheet paints its own names, and only those. The sheets are adopted by the document, one per
+    // grid, not written into it (ADR-0590), so the names are read sheet by sheet: one paints the left's, another the
+    // right's, and none both.
+    const sheets = await page.evaluate(() => document.adoptedStyleSheets
+        .map((sheet) => [...sheet.cssRules].map((rule) => rule.cssText).join('\n')));
+    const painting = (prefix) => sheets.filter((text) => text.includes(`::highlight(${prefix}1)`));
+    expect(painting(leftPrefix)).toHaveLength(1);
+    expect(painting(leftPrefix)[0]).not.toContain(rightPrefix);
+    expect(painting(rightPrefix)).toHaveLength(1);
+    expect(painting(rightPrefix)[0]).not.toContain(leftPrefix);
 
     // Back on the left's rows: the press points, and the left's References are coloured again, in
     // the colours they wore, beside the Reference just written.

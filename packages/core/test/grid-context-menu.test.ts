@@ -9,7 +9,7 @@ import type { GridCommand, GridContextMenuContext } from '../src/dom/grid-comman
 import type { GridOptions } from '../src/dom/grid-view';
 import type { GridSelection } from '../src/selection/selection';
 import type { GridRefusal } from '../src/dom/grid-refusal';
-import { columns, mount, painted, q, trades, type Trade } from './grid-harness';
+import { columns, mount, painted, q, trades, type Trade, styleOf } from './grid-harness';
 
 const base = { columns, rows: trades(100), rowHeight: 24, viewportHeight: 320, viewportWidth: 720 } as const;
 
@@ -136,7 +136,7 @@ describe('opening the Context Menu', () => {
         root.focus();
         const opened = key(root, 'ContextMenu');
         await painted();
-        expect([opened.defaultPrevented, menu(root)?.getAttribute('style')]).toEqual([true,
+        expect([opened.defaultPrevented, styleOf(menu(root))]).toEqual([true,
             'left: 120px; top: 72px; min-width: 200px; max-width: 320px; max-height: 248px']);
         expect(active()).toBe(item(root, 'Copy'));
         key(active(), 'Escape');
@@ -247,7 +247,7 @@ describe('what closes it besides', () => {
         secondary(root, 10, rowY(9));
         await painted();
         // 24 + 221 down a 320 px box: more room above, so it hangs from the pointer.
-        expect(menu(root)?.getAttribute('style')).toBe('left: 10px; top: 245px; transform: translateY(-100%); min-width: 200px; max-width: 320px; max-height: 245px');
+        expect(styleOf(menu(root))).toBe('left: 10px; top: 245px; transform: translateY(-100%); min-width: 200px; max-width: 320px; max-height: 245px');
         // Its room is the side it opened on, the header band included: it closes only once the whole box is
         // under a row.
         told.viewport({ contentHeightPx: 30 });

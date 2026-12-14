@@ -1,1 +1,3 @@
 #nullable enable
+ExBoard.Components.ExBoard.SanitizeFormulas.get -> bool
+ExBoard.Components.ExBoard.SanitizeFormulas.set -> void

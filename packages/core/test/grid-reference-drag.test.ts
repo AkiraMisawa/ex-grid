@@ -8,7 +8,7 @@ import type { GridEditorReference } from '../src/cells/reference-colouring';
 import type { GridColumn } from '../src/dom/grid-column';
 import type { GridOptions } from '../src/dom/grid-view';
 import { selectionRange, type SelectionRange } from '../src/selection/range';
-import { mount, painted, q, trades, unmountAll, type Trade } from './grid-harness';
+import { mount, painted, q, trades, unmountAll, type Trade, styleOf } from './grid-harness';
 
 // Four columns of 100px, so a cell's place is arithmetic: column c spans x 100c to 100(c+1), row r y 24r to 24(r+1).
 const columns: readonly GridColumn<Trade>[] = ['A', 'B', 'C', 'D'].map(name => ({
@@ -118,7 +118,7 @@ describe('Dragging a Reference Outline (ADR-0480)', () => {
         ]);
         expect(grip(root, 0, 'topLeft').className).toBe('ex-reference-grip ex-reference-grip-topLeft ex-reference-square ex-reference-1');
         // A square is 5px of colour and 1px of margin, centred on B3's top-left corner, the margin's width inline.
-        expect(grip(root, 0, 'topLeft').getAttribute('style')).toBe('left: 96.5px; top: 44.5px; width: 7px; height: 7px; border-width: 1px');
+        expect(styleOf(grip(root, 0, 'topLeft'))).toBe('left: 96.5px; top: 44.5px; width: 7px; height: 7px; border-width: 1px');
         key('Enter');
         await painted();
         expect(grips(root)).toEqual([]);

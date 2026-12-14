@@ -2045,3 +2045,16 @@ what holds for these two is here. Nothing in this section is checked in a browse
 *Not verified: a server as each client application (Claude Code, Cursor, VS Code) starts it, beyond the
 command the Docs Site gives, which the package check runs.*
 
+## 36. Content Security Policy (CSP)
+
+[ADR-0590](adr/0590-the-familys-scripts-write-every-style-through-the-cssom-so-a-content-security-policy-refuses-none.md),
+asked for by the user 2026-12-14. The policy is `default-src 'self'; script-src 'self'; style-src 'self'; img-src
+'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`, with
+what each host needs of its own (ADR-0590 section 2). What does not meet it yet is ADR-0590 section 3's list, and is
+said on the Docs Site's Security page.
+
+| ID | Level | Criterion | Verification | Pass condition |
+|---|---|---|---|---|
+| **CSP-1** | MUST | Under the policy and `require-trusted-types-for 'script'`, the Script Core's grid under the Built-in Chrome paints, takes a press on a cell and places its column menu, and a per-cell Fill applies, with no violation the browser reports | Layer 3: `content-security-policy.spec.mjs` *Hosts: React.* | no `securitypolicyviolation`; the spacer laid out as tall as declared, a row as tall as the Grid Metrics, the first row under the header, the Focus over the cell pressed, the menu under its header, the Fill's colour computed |
+| **CSP-2** | MUST | Under the policy, with the import map's hash and, on WebAssembly, `'wasm-unsafe-eval'`, Blazor's grid paints, takes a press and places its column menu with no violation | Layer 3: the same spec *Hosts: both Blazor.* | as CSP-1, without the Fill |
+| **CSP-3** | MUST | No Script Core of ExGrid's, ExSheet's or ExPivot's writes an inline style a policy refuses: no `setAttribute('style', …)`, no `<style>` element, and no `style` attribute written as markup (ADR-0590 section 1) | Static inspection: `grep -rnE "setAttribute\\(['\"]style\|createElement\\(['\"]style\|setAttr\\([^,]+, ['\"]style" packages/core/src packages/react/src packages/pivot/src packages/sheet/src packages/blazor/src packages/pivot-blazor/src packages/sheet-blazor/src` | no match |

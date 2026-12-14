@@ -9,7 +9,7 @@ import { actionColumn, type GridColumn } from '../src/dom/grid-column';
 import type { GridOptions } from '../src/dom/grid-view';
 import { GridPointedAt, type GridPointArrow, type GridPointedPress } from '../src/dom/pointed-at';
 import type { GridSelection } from '../src/selection/selection';
-import { mount, painted, q, trades, unmountAll, type Trade } from './grid-harness';
+import { mount, painted, q, trades, unmountAll, type Trade, styleOf } from './grid-harness';
 
 const columns: readonly GridColumn<Trade>[] = [
     { name: 'Book', type: 'text', value: trade => trade.book, width: 120, editable: true },
@@ -136,7 +136,7 @@ describe('Pointed at from outside (ADR-0058)', () => {
         const { root, declaration } = await pointed();
         declaration.dashes = { row: isBook('Book-3'), column: 'Notional' };
         await painted();
-        const dashes = (): (string | null)[] => [...root.querySelectorAll('.ex-viewport > .ex-selection > .ex-point-dashes')].map(piece => piece.getAttribute('style'));
+        const dashes = (): (string | null)[] => [...root.querySelectorAll('.ex-viewport > .ex-selection > .ex-point-dashes')].map(piece => styleOf(piece));
         expect(dashes()).toEqual([expect.stringMatching(/height: 24px/u)]);
         declaration.dashes = { row: isBook('Book-39'), column: 'Notional' };
         await painted();

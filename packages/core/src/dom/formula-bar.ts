@@ -6,6 +6,7 @@
 // both cores' bars.
 
 import { isA } from './any-window';
+import { writeStyle } from './own-styles';
 import { GridMetrics, type GridDensity } from '../grid-metrics';
 import type { CellPosition } from '../selection/cell';
 import type { SelectionRange } from '../selection/range';
@@ -269,8 +270,8 @@ export class FormulaBar {
 
     paint(paint: FormulaBarPaint): void {
         this.#paint = paint;
-        setStyle(this.band, paint.widthPx === undefined ? `height: ${paint.heightPx}px; right: 0` : `height: ${paint.heightPx}px; width: ${paint.widthPx}px`);
-        setStyle(this.#nameBox.box, `width: ${paint.nameBoxWidthPx}px`);
+        writeStyle(this.band, paint.widthPx === undefined ? `height: ${paint.heightPx}px; right: 0` : `height: ${paint.heightPx}px; width: ${paint.widthPx}px`);
+        writeStyle(this.#nameBox.box, `width: ${paint.nameBoxWidthPx}px`);
         this.#label = paint.nameBox;
         const name = this.#nameBox.field();
         if (name !== undefined) this.#showName(name);
@@ -360,10 +361,6 @@ function field(doc: Document, className: string): HTMLInputElement {
     input.className = className;
     for (const [name, value] of Object.entries({ tabindex: '-1', autocomplete: 'off', spellcheck: 'false' })) input.setAttribute(name, value);
     return input;
-}
-
-function setStyle(element: HTMLElement, style: string): void {
-    if (element.getAttribute('style') !== style) element.setAttribute('style', style);
 }
 
 function setAttr(element: HTMLElement, name: string, value: string): void {

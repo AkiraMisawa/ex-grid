@@ -71,6 +71,12 @@ public sealed class ExBoard : ComponentBase, IAsyncDisposable
     /// <summary>The culture a view's text is written in; the invariant culture unless set (ADR-0370 section 10).</summary>
     [Parameter] public CultureInfo? Culture { get; set; }
 
+    /// <summary>
+    /// Whether a chart's saved CSV puts a single quote before a field a spreadsheet would read as a formula, as
+    /// ExChart's <c>SanitizeFormulas</c> does. Off unless set, so the file carries the data as it is (ADR-0591).
+    /// </summary>
+    [Parameter] public bool SanitizeFormulas { get; set; }
+
     /// <summary>Raised when the user confirms an output the Board declares (ADR-0340, Q6), and only then: a selection on
     /// the way raises nothing.</summary>
     [Parameter] public EventCallback<BoardOutput> OnOutput { get; set; }
@@ -568,6 +574,7 @@ public sealed class ExBoard : ComponentBase, IAsyncDisposable
         // By the name that carries a Consumer's own conventions, where the culture has some (ADR-0511).
         var culture = global::ExGrid.Data.HeldCultures.NameOf(Culture ?? CultureInfo.InvariantCulture);
         json.WriteString("locale", culture.Length == 0 ? "invariant" : culture);
+        json.WriteBoolean("sanitizeFormulas", SanitizeFormulas);
         json.WriteStartArray("hears");
         if (OnOutput.HasDelegate)
             json.WriteStringValue("output");

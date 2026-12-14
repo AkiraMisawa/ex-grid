@@ -65,7 +65,7 @@ describe('the pager', () => {
         await painted();
         const [back, on] = [...q(root, '.ex-pager').querySelectorAll('button')];
         expect([pager(root), back?.disabled, on?.disabled]).toEqual(['‹1 / 3›', true, false]);
-        expect(q(root, '.ex-spacer').style.height).toBe(`${24 + (50 * 24)}px`);
+        expect(q(root, '.ex-spacer').style.getPropertyValue('--ex-spacer-height')).toBe(`${24 + (50 * 24)}px`);
 
         q(root, '.ex-scroller').scrollTop = 300;
         q(root, '.ex-scroller').dispatchEvent(new Event('scroll'));
@@ -75,7 +75,7 @@ describe('the pager', () => {
         expect([pager(root), q(root, '.ex-scroller').scrollTop, firstRow(root)]).toEqual(['‹2 / 3›', 0, `${prefix(root)}r50c0`]);
         on?.click();
         await painted();
-        expect([pager(root), back?.disabled, on?.disabled, q(root, '.ex-spacer').style.height]).toEqual(['‹3 / 3›', false, true, `${24 + (20 * 24)}px`]);
+        expect([pager(root), back?.disabled, on?.disabled, q(root, '.ex-spacer').style.getPropertyValue('--ex-spacer-height')]).toEqual(['‹3 / 3›', false, true, `${24 + (20 * 24)}px`]);
         expect(root.ownerDocument.activeElement).toBe(root);
     });
 

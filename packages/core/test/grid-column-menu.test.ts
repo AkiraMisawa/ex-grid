@@ -8,7 +8,7 @@ import { defined } from '../src/must';
 import type { GridColumn } from '../src/dom/grid-column';
 import type { GridOptions } from '../src/dom/grid-view';
 import { GridSource } from '../src/source/grid-source';
-import { columns, mount, painted, q, trades, type Trade } from './grid-harness';
+import { columns, mount, painted, q, trades, type Trade, styleOf } from './grid-harness';
 
 const base = { columns, rows: trades(100), rowHeight: 24, viewportHeight: 320, viewportWidth: 720 } as const;
 
@@ -61,7 +61,7 @@ describe('opening the column menu', () => {
         ]);
         expect(active()).toBe(item(root, 'Sort ascending'));
         // Below the header band, at the column's left edge (ADR-0040).
-        expect(menu(root)?.parentElement?.getAttribute('style')).toBe('left: 120px; top: 24px; min-width: 200px; max-width: 320px; max-height: 296px');
+        expect(styleOf(menu(root)?.parentElement)).toBe('left: 120px; top: 24px; min-width: 200px; max-width: 320px; max-height: 296px');
         pressButton(root, 1);
         await painted();
         expect([menu(root), active(), ariaSorts(root)]).toEqual([null, root, ['none', 'none']]);
@@ -171,7 +171,7 @@ describe('the column menu\'s commands', () => {
         pressButton(root, 0);
         view.update({ ...options, columns: columns.toReversed() });
         await painted();
-        expect(menu(root)?.parentElement?.getAttribute('style')).toMatch(/^left: 100px; /u);
+        expect(styleOf(menu(root)?.parentElement)).toMatch(/^left: 100px; /u);
         item(root, 'Pin up to this column').click();
         // Book is second now: the pin reaches it.
         expect(pins).toEqual([2]);
@@ -198,7 +198,7 @@ describe('the column menu\'s commands', () => {
         const options: GridOptions<Trade> = { ...base, columns: auto };
         const { root, view } = mount<Trade>(options);
         await painted();
-        const width = (): string | null => q(root, '.ex-header-cell').getAttribute('style');
+        const width = (): string | null => styleOf(q(root, '.ex-header-cell'));
         const withMenu = width();
         pressButton(root, 0);
         view.update({ ...options, hideColumnMenu: true });

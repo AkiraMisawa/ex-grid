@@ -1,1 +1,5 @@
 #nullable enable
+static ExChart.Engine.ChartCsv.Long(ExChart.Engine.ChartDefinition! definition, ExChart.Engine.ChartMetrics! metrics, ExChart.Engine.ChartView? view = null, bool sanitizeFormulas = false) -> string!
+static ExChart.Engine.ChartCsv.Wide(ExChart.Engine.ChartDefinition! definition, ExChart.Engine.ChartMetrics! metrics, ExChart.Engine.ChartView? view = null, bool sanitizeFormulas = false) -> string!
+*REMOVED*static ExChart.Engine.ChartCsv.Long(ExChart.Engine.ChartDefinition! definition, ExChart.Engine.ChartMetrics! metrics, ExChart.Engine.ChartView? view = null) -> string!
+*REMOVED*static ExChart.Engine.ChartCsv.Wide(ExChart.Engine.ChartDefinition! definition, ExChart.Engine.ChartMetrics! metrics, ExChart.Engine.ChartView? view = null) -> string!

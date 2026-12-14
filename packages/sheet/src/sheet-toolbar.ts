@@ -18,7 +18,7 @@
 // built-in one.
 
 import type { SheetToolbarChoice } from './sheet-choices';
-import { preventDefault, setAttr } from './dom-attributes';
+import { preventDefault, setAttr, setStyle } from './dom-attributes';
 import { SlottedToolbarItem, type SheetToolbarContent, type SheetToolbarIcon, type SheetToolbarItemKind, type SheetToolbarItemShown, type SheetToolbarItemSlot } from './sheet-toolbar-slot';
 
 export type { SheetToolbarIcon } from './sheet-toolbar-slot';
@@ -222,7 +222,7 @@ export class SheetToolbar {
         if (this.#disposed) return;
         this.#painted = paint;
         setAttr(this.band, 'aria-label', paint.name);
-        setAttr(this.band, 'style', `height: ${String(SheetToolbar.heightPx(paint.rows.length, paint.rowHeightPx))}px; --ex-sheet-toolbar-row-height: ${String(paint.rowHeightPx)}px`);
+        setStyle(this.band, `height: ${String(SheetToolbar.heightPx(paint.rows.length, paint.rowHeightPx))}px; --ex-sheet-toolbar-row-height: ${String(paint.rowHeightPx)}px`);
         while (this.#rows.length > paint.rows.length) {
             const row = this.#rows.pop();
             if (row === undefined) break;
@@ -235,7 +235,7 @@ export class SheetToolbar {
         paint.rows.forEach((row, r) => {
             const element = this.#rowAt(r);
             setAttr(element, 'aria-label', row.label);
-            setAttr(element, 'style', `height: ${String(paint.rowHeightPx)}px`);
+            setStyle(element, `height: ${String(paint.rowHeightPx)}px`);
             let gaps = 0;
             const children = row.items.map(item => {
                 if (item === 'separator') return this.#separator(element, gaps++);

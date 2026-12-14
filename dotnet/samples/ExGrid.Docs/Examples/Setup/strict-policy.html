@@ -1,0 +1,14 @@
+<!-- The policy the family runs under (ADR-0590), sent as a header, or as this meta element before any script. -->
+
+<!-- React: nothing beyond 'self'. Trusted Types holds where the page shows no chart and no ExSheet toolbar. -->
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self';
+               connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';
+               require-trusted-types-for 'script'" />
+
+<!-- Blazor: script-src also allows the import map, an inline script, by its hash or a nonce; under WebAssembly
+     it allows 'wasm-unsafe-eval' too. No Trusted Types: Blazor's own renderer writes markup with innerHTML. -->
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'sha256-(the import map's hash)' 'wasm-unsafe-eval';
+               style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none';
+               base-uri 'self'; form-action 'self'" />

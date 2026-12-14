@@ -7,7 +7,7 @@ import type { GridSelection } from '../src/selection/selection';
 import type { GridPage } from '../src/source/fetching-source';
 import { GridSource } from '../src/source/grid-source';
 import type { GridColumn } from '../src/dom/grid-column';
-import { columns, mount, painted, q, rowsOf, trades, unmountAll, type Trade } from './grid-harness';
+import { columns, mount, painted, q, rowsOf, trades, unmountAll, type Trade, styleOf } from './grid-harness';
 
 afterEach(unmountAll);
 
@@ -57,9 +57,9 @@ describe('Row Headings', () => {
         await painted();
         const painted0 = rowsOf(root);
         expect(painted0.slice(0, 3).map(row => row.firstElementChild?.outerHTML)).toEqual(['1', '2', '3'].map(label =>
-            `<div class="ex-row-heading" style="width: 40px" aria-hidden="true">${label}</div>`));
+            `<div class="ex-row-heading" style="width: 40px;" aria-hidden="true">${label}</div>`));
         expect(q(root, '.ex-header').firstElementChild?.outerHTML)
-            .toBe('<div class="ex-headings-corner" aria-hidden="true" style="width: 40px"></div>');
+            .toBe('<div class="ex-headings-corner" aria-hidden="true" style="width: 40px;"></div>');
         // A hidden marker follows every painted row, unmarked while nothing is selected (ADR-0008).
         expect(states(root)).toHaveLength(painted0.length);
         expect(new Set(states(root))).toEqual(new Set(['ex-heading-state']));
@@ -74,7 +74,7 @@ describe('Row Headings', () => {
     it('ADR-0050/0028: undeclared, the width is the wider of the first and the last row\'s labels, and grows with the result', async () => {
         const { root, view } = mount({ columns, rows: trades(9), rowHeight: 24, viewportHeight: 480, rowHeadings: headings });
         await painted();
-        const width = (): number => Number(/width: ([\d.]+)px/.exec(String(q(root, '.ex-headings-corner').getAttribute('style')))?.[1]);
+        const width = (): number => Number(/width: ([\d.]+)px/.exec(String(styleOf(q(root, '.ex-headings-corner'))))?.[1]);
         const narrow = width();
         expect(narrow).toBeGreaterThan(0);
         view.update({ columns, rows: trades(10), rowHeight: 24, viewportHeight: 480, rowHeadings: headings });
@@ -89,8 +89,10 @@ describe('Row Headings', () => {
         const { root } = mount({ columns: wide, rows: trades(10), rowHeight: 24, viewportHeight: 480, rowHeadings: headings, rowHeadingWidth: 37.6 },
             { devicePixelRatio: 2.25 });
         await painted();
-        expect(q(root, '.ex-headings-corner').getAttribute('style')).toBe(`width: ${85 / 2.25}px`);
-        expect(q(root, `[id$='-r0c0']`).getAttribute('style')).toBe(`width: ${223 / 2.25}px`);
+        // The declarations are read back as the browser serialises them (ADR-0590), to six digits: the width declared is
+        // compared as a number.
+        expect(Number.parseFloat(q(root, '.ex-headings-corner').style.width)).toBeCloseTo(85 / 2.25, 5);
+        expect(Number.parseFloat(q(root, `[id$='-r0c0']`).style.width)).toBeCloseTo(223 / 2.25, 5);
     });
 
     it('ADR-0050/0003: a new function with the same labels paints no row again; a label that changed paints its row', async () => {
@@ -161,9 +163,9 @@ describe('Row Headings', () => {
         release(root, 6);
         await painted();
         // Two ranges, two runs: what the union costs depends on how many ranges there are, never on their size.
-        expect([...q(root, '.ex-heading-marks-rows').children].map(mark => `${mark.className}|${String(mark.getAttribute('style'))}`)).toEqual([
-            'ex-heading-mark ex-heading-mark-row|left: 0; top: 48px; width: 40px; height: 24px',
-            'ex-heading-mark ex-heading-mark-row|left: 0; top: 144px; width: 40px; height: 24px',
+        expect([...q(root, '.ex-heading-marks-rows').children].map(mark => `${mark.className}|${String(styleOf(mark))}`)).toEqual([
+            'ex-heading-mark ex-heading-mark-row|left: 0px; top: 48px; width: 40px; height: 24px',
+            'ex-heading-mark ex-heading-mark-row|left: 0px; top: 144px; width: 40px; height: 24px',
         ]);
         // The band taken away takes its mark with it, as the header's part goes with the header.
         view.update({ columns, rows: trades(1000), rowHeight: 24, viewportHeight: 480 });
@@ -255,7 +257,7 @@ describe('A hidden header', () => {
         const { root, view } = mount({ columns, rows, rowHeight: 24, viewportHeight: 480, hideHeader: true });
         await painted();
         expect(root.querySelector('.ex-header')).toBeNull();
-        expect(q(root, '.ex-viewport').getAttribute('style')).toMatch(/^top: 0px; transform/);
+        expect(styleOf(q(root, '.ex-viewport'))).toMatch(/^top: 0px; transform/);
         expect(rowsOf(root)[0]?.getAttribute('aria-rowindex')).toBe('1');
         expect(root.getAttribute('aria-rowcount')).toBe('100');
         view.update({ columns, rows, rowHeight: 24, viewportHeight: 480 });
