@@ -105,10 +105,15 @@ export interface ChartCommand {
 }
 
 // @public
-export function chartCsvLong(definition: ChartDefinition, metrics: ChartMetrics, view?: ChartView): string;
+export function chartCsvLong(definition: ChartDefinition, metrics: ChartMetrics, view?: ChartView, options?: ChartCsvOptions): string;
 
 // @public
-export function chartCsvWide(definition: ChartDefinition, metrics: ChartMetrics, view?: ChartView): string;
+export interface ChartCsvOptions {
+    readonly sanitizeFormulas?: boolean;
+}
+
+// @public
+export function chartCsvWide(definition: ChartDefinition, metrics: ChartMetrics, view?: ChartView, options?: ChartCsvOptions): string;
 
 // @public
 export interface ChartData {
@@ -223,6 +228,7 @@ export interface ChartOptions {
     readonly onScaleChanged?: (scale: AxisScale) => void;
     readonly onSeriesVisibilityChanged?: (change: SeriesVisibility) => void;
     readonly range?: ChartRange | null;
+    readonly sanitizeFormulas?: boolean;
     readonly scale?: AxisScale;
     readonly title?: string;
     readonly width?: number;

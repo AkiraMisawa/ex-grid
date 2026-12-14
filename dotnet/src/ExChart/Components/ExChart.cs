@@ -107,6 +107,13 @@ public sealed class ExChart : ComponentBase, IAsyncDisposable
     [Parameter] public string? FileName { get; set; }
 
     /// <summary>
+    /// Whether a saved CSV puts a single quote before a field a spreadsheet would read as a formula: one that begins
+    /// with <c>=</c>, <c>+</c>, <c>-</c> or <c>@</c>, their full-width forms, a tab, a carriage return or a line feed,
+    /// and is not a number. Off unless set, so the file carries the data as it is (ADR-0591).
+    /// </summary>
+    [Parameter] public bool SanitizeFormulas { get; set; }
+
+    /// <summary>
     /// What draws the toolbar and the context menu's content, where its <see cref="IChartChrome.ScriptSlots"/> names
     /// them (ADR-0410): the Razor renders in this component's tree, under the Consumer's cascading values, and the
     /// Script Core places it in the chart. What its controls do is wired in the browser from the
@@ -426,6 +433,7 @@ public sealed class ExChart : ComponentBase, IAsyncDisposable
         WriteScale(json, "scale", Scale);
         WriteScale(json, "yScale", YScale);
         WriteText(json, "fileName", FileName);
+        json.WriteBoolean("sanitizeFormulas", SanitizeFormulas);
         if (Chrome?.ScriptSlots is { } slots and not ChartScriptSlots.None)
         {
             json.WriteStartArray("razorSlots");

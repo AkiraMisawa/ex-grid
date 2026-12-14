@@ -39,7 +39,7 @@ function definition(s: WireSeries = series()): WireDefinition {
 
 const options: WireChartOptions = {
     width: 800, height: 400, density: 'standard', title: null, description: null, legend: null, axisStyle: null, independentScales: null,
-    colourSlots: 10, hiddenSeries: null, range: null, scale: null, yScale: null, fileName: null, hears: ['pointClick'], razorSlots: null,
+    colourSlots: 10, hiddenSeries: null, range: null, scale: null, yScale: null, fileName: null, sanitizeFormulas: false, hears: ['pointClick'], razorSlots: null,
 };
 
 const roots: HTMLElement[] = [];

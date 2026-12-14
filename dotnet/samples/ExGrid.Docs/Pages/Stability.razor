@@ -1,0 +1,146 @@
+@page "/stability"
+
+@* Stability and supported versions (added 2026-12-14): what the public surface is (ADR-0201, API Extractor), what
+   a 0.x version number promises (ADR-0042, ADR-0190, ADR-0200, ADR-0205), which versions of .NET, React, the design
+   systems and the browsers the packages run on (ADR-0017, ADR-0022, ADR-0560, the packages' declared ranges), and
+   what is and is not decided about 1.0. Every figure here is one a package declares or a decision records. *@
+<DocsPage Title="Stability and supported versions"
+          Lead="The family is 0.x: a minor version may break the API, and its Release Notes say where and what to change. This page says what counts as the API, what each kind of version promises, and which versions of .NET, React, the design systems and the browsers the packages are tested on.">
+
+    <DocsSection Title="What the API is">
+        <p>
+            The API is what each package declares as public, and the build holds the package to it. A member added
+            and not declared, or declared and gone, fails the build, so a change to the surface is always a line in
+            its pull request's diff.
+        </p>
+        <ul>
+            <li>
+                <strong>A NuGet package's surface</strong> is its <code>PublicAPI.Shipped.txt</code> and
+                <code>PublicAPI.Unshipped.txt</code>: every public type and member, Razor components' parameters
+                included. Some types are public only because Razor or JavaScript interop makes them so; the
+                <MudLink Href="reference/api">API reference</MudLink> lists those apart, as not part of the contract,
+                and they may change in any version.
+            </li>
+            <li>
+                <strong>An npm package's surface</strong> is its <code>etc/&lt;package&gt;.api.md</code>, which API
+                Extractor writes from the types the package ships and the build compares against. The types in
+                <code>dist/index.d.ts</code> are that surface, with each option's description.
+            </li>
+            <li>
+                <strong>A behaviour is part of it too.</strong> This family displays money, so the same call giving
+                a different result, a value painted, refused or rounded differently, is written down in the Release
+                Notes even when no signature changed.
+            </li>
+        </ul>
+    </DocsSection>
+
+    <DocsSection Title="What a version promises">
+        <MudSimpleTable Dense="true" Outlined="true" Class="docs-reference-table">
+            <thead>
+                <tr><th>Version</th><th>What it promises</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>A minor version, <code>0.5.0</code></td>
+                    <td>May break the API. Its Release Notes list each break under <em>Breaking changes</em>, with what
+                        your code changes, and each changed result under <em>Behaviour changes</em>.</td>
+                </tr>
+                <tr>
+                    <td>A patch, <code>0.4.1</code></td>
+                    <td>Fixes, made on that version's release branch. New features go to the next minor version.</td>
+                </tr>
+                <tr>
+                    <td>A beta or a release candidate, <code>0.5.0-beta.1</code>, <code>0.5.0-rc.1</code></td>
+                    <td>Every test layer passed in CI on its commit. A release candidate is the version being signed
+                        off; a beta promises nothing more than its tests.</td>
+                </tr>
+                <tr>
+                    <td>Every version without a suffix</td>
+                    <td>Signed off against the Definition of Done on a release candidate before its tag, a patch
+                        included. The Release Notes name the sign-off.</td>
+                </tr>
+            </tbody>
+        </MudSimpleTable>
+        <p>
+            Every package ships at one version and depends on exactly that version of the others, so upgrade them
+            together. Which versions take a security fix is in the
+            <MudLink Href="@DocsBuild.BlobUrl("SECURITY.md")" Target="_blank">security policy</MudLink>, and what each
+            version holds is in the <MudLink Href="release-notes">Release notes</MudLink>.
+        </p>
+    </DocsSection>
+
+    <DocsSection Title="Supported versions">
+        <p>
+            What the packages declare, and what CI runs them on. A range is the one the package asks of your
+            application: your package manager warns or refuses outside it.
+        </p>
+        <MudSimpleTable Dense="true" Outlined="true" Class="docs-reference-table">
+            <thead>
+                <tr><th>What</th><th>Supported</th><th>Notes</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Browsers</td>
+                    <td>Chrome and Edge, desktop</td>
+                    <td>Both are tested in their current stable versions, on Linux on every change and on Windows in
+                        a longer run; no older version is promised. The stylesheet uses <code>light-dark()</code>, which Chrome and
+                        Edge have from 123. Safari and Firefox are not supported. Android Chrome and Safari on iPhone
+                        and iPad are being designed for, and are not supported yet.</td>
+                </tr>
+                <tr>
+                    <td>.NET</td>
+                    <td>.NET 10 and .NET 11</td>
+                    <td>The NuGet packages target <code>net10.0</code> and <code>net11.0</code>, and every C# test runs
+                        on both. <MudLink Href="getting-started">Installation</MudLink> says what differs between the
+                        two runtimes.</td>
+                </tr>
+                <tr>
+                    <td>Blazor</td>
+                    <td>WebAssembly and Server, interactive</td>
+                    <td>Every browser test runs on both hosts. Static server rendering is not supported: the grid
+                        takes keys, the pointer and the clipboard.</td>
+                </tr>
+                <tr>
+                    <td>MudBlazor, for the MudBlazor Wrappers</td>
+                    <td><code>[9.6.0,10.0.0)</code></td>
+                    <td>Below 9.6.0 restore fails; MudBlazor 10 is warned at restore.</td>
+                </tr>
+                <tr>
+                    <td>React</td>
+                    <td><code>^19.0.0</code>; <code>^19.2.0</code> under a Wrapper</td>
+                    <td><code>react</code> and <code>react-dom</code>, peer dependencies your application installs.</td>
+                </tr>
+                <tr>
+                    <td>Mantine, for the Mantine Wrappers</td>
+                    <td><code>^9.7.0</code></td>
+                    <td><code>@@mantine/core</code> and <code>@@mantine/hooks</code>.</td>
+                </tr>
+                <tr>
+                    <td>MUI, for the MUI Wrappers</td>
+                    <td><code>^9.5.0</code>, Emotion <code>^11.14.0</code></td>
+                    <td><code>@@mui/material</code>, with <code>@@emotion/react</code> and <code>@@emotion/styled</code>.</td>
+                </tr>
+                <tr>
+                    <td>Node.js, for <code>@@ex-grid/mcp</code></td>
+                    <td>20 or later</td>
+                    <td>Only the MCP server runs on Node; the other packages run in the browser.</td>
+                </tr>
+            </tbody>
+        </MudSimpleTable>
+        <p>
+            A range moves only by a decision, with its Release Note. Each week the repository tries every range's
+            lowest and newest version and each upstream's next major version, so a break in a new upstream release
+            is known before a range is moved to it. The <MudLink Href="features">Feature matrix</MudLink> says what
+            each product draws under each Chrome.
+        </p>
+    </DocsSection>
+
+    <DocsSection Title="Toward 1.0">
+        <p>
+            <code>1.0</code> would promise an API that does not break within <code>1.x</code>. That step has not
+            been taken, and when it will be is not decided. One condition is: before <code>1.0</code>, every public
+            member of every package is reviewed. The rest of what <code>1.0</code> needs will be decided and written down before it, and the
+            <MudLink Href="roadmap">Roadmap</MudLink> will show it.
+        </p>
+    </DocsSection>
+</DocsPage>

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace ExChart.Engine;
 
@@ -9,7 +10,7 @@ namespace ExChart.Engine;
 /// unformatted, a byte-order mark first so Excel reads it as UTF-8; a missing value is an empty field,
 /// never a zero.
 /// </summary>
-public static class ChartCsv
+public static partial class ChartCsv
 {
     private const string Bom = "﻿";
 
@@ -18,11 +19,17 @@ public static class ChartCsv
     /// Price Range's columns are "price range", an Interval's bounds "interval") and
     /// Method (the Segment's). Its empty Value is only ever a missing one.
     /// </summary>
-    public static string Long(ChartDefinition definition, ChartMetrics metrics, ChartView? view = null)
+    /// <param name="definition">The chart.</param>
+    /// <param name="metrics">Its size, which decides the points a sampled series shows.</param>
+    /// <param name="view">The series and range the user left shown; all of them when null.</param>
+    /// <param name="sanitizeFormulas">Whether a field a spreadsheet would read as a formula, one that begins with
+    /// <c>=</c>, <c>+</c>, <c>-</c> or <c>@</c>, their full-width forms, a tab, a carriage return or a line feed and is
+    /// not a number, is written after a single quote (ADR-0591). Off unless asked: it changes the text the file carries.</param>
+    public static string Long(ChartDefinition definition, ChartMetrics metrics, ChartView? view = null, bool sanitizeFormulas = false)
     {
         var sb = new StringBuilder(Bom);
         var named = definition.Series.Any(s => s.Kind == SeriesKind.Observation);
-        Row(sb, named ? ["Series", "Point", Title(definition.Axis), "Value", "Kind", "Method"] : ["Series", Title(definition.Axis), "Value", "Kind", "Method"]);
+        Row(sb, named ? ["Series", "Point", Title(definition.Axis), "Value", "Kind", "Method"] : ["Series", Title(definition.Axis), "Value", "Kind", "Method"], sanitizeFormulas);
         foreach (var (s, points) in Shown(definition, metrics, view ?? ChartView.All))
         {
             // An Observation's bounds follow each of its points, one a row (ADR-0304).
@@ -30,12 +37,12 @@ public static class ChartCsv
             {
                 foreach (var (p, i) in Observed(s, points))
                 {
-                    Row(sb, [s.Name, p.Name ?? "", X(definition.Axis, p.X), p.Y?.ToInvariantString() ?? "", "observed", ""]);
+                    Row(sb, [s.Name, p.Name ?? "", X(definition.Axis, p.X), p.Y?.ToInvariantString() ?? "", "observed", ""], sanitizeFormulas);
                     foreach (var (iv, which) in new[] { (s.Interval, s.XInterval is null ? "" : "y "), (s.XInterval, "x ") })
                         if (iv is not null)
                         {
-                            Row(sb, [$"{s.Name} {which}lower ({iv.Meaning})", p.Name ?? "", X(definition.Axis, p.X), iv.Bounds[i].Lower?.ToInvariantString() ?? "", "interval", ""]);
-                            Row(sb, [$"{s.Name} {which}upper ({iv.Meaning})", p.Name ?? "", X(definition.Axis, p.X), iv.Bounds[i].Upper?.ToInvariantString() ?? "", "interval", ""]);
+                            Row(sb, [$"{s.Name} {which}lower ({iv.Meaning})", p.Name ?? "", X(definition.Axis, p.X), iv.Bounds[i].Lower?.ToInvariantString() ?? "", "interval", ""], sanitizeFormulas);
+                            Row(sb, [$"{s.Name} {which}upper ({iv.Meaning})", p.Name ?? "", X(definition.Axis, p.X), iv.Bounds[i].Upper?.ToInvariantString() ?? "", "interval", ""], sanitizeFormulas);
                         }
                 }
                 continue;
@@ -48,18 +55,18 @@ public static class ChartCsv
                     foreach (var p in points)
                     {
                         var (pk, pm) = KindOf(s, p.X);
-                        Row(sb, [s.Name, X(definition.Axis, p.X), p.Y?.ToInvariantString() ?? "", pk, pm]);
+                        Row(sb, [s.Name, X(definition.Axis, p.X), p.Y?.ToInvariantString() ?? "", pk, pm], sanitizeFormulas);
                     }
                 foreach (var (header, values) in extra)
                     foreach (var (x, v) in values.OrderBy(e => e.Key))
-                        Row(sb, [header, X(definition.Axis, x), v, kind, ""]);
+                        Row(sb, [header, X(definition.Axis, x), v, kind, ""], sanitizeFormulas);
                 continue;
             }
             foreach (var p in points)
             {
                 var (kind, method) = KindOf(s, p.X);
                 string[] tail = [X(definition.Axis, p.X), p.Y?.ToInvariantString() ?? "", kind, method];
-                Row(sb, named ? [s.Name, p.Name ?? "", .. tail] : [s.Name, .. tail]);
+                Row(sb, named ? [s.Name, p.Name ?? "", .. tail] : [s.Name, .. tail], sanitizeFormulas);
             }
         }
         return sb.ToString();
@@ -70,13 +77,19 @@ public static class ChartCsv
     /// series with extrapolated points has a column of its own for them. An empty cell cannot tell a
     /// missing value from a position the series has no point at; the long form can.
     /// </summary>
-    public static string Wide(ChartDefinition definition, ChartMetrics metrics, ChartView? view = null)
+    /// <param name="definition">The chart.</param>
+    /// <param name="metrics">Its size, which decides the points a sampled series shows.</param>
+    /// <param name="view">The series and range the user left shown; all of them when null.</param>
+    /// <param name="sanitizeFormulas">Whether a field a spreadsheet would read as a formula, one that begins with
+    /// <c>=</c>, <c>+</c>, <c>-</c> or <c>@</c>, their full-width forms, a tab, a carriage return or a line feed and is
+    /// not a number, is written after a single quote (ADR-0591). Off unless asked: it changes the text the file carries.</param>
+    public static string Wide(ChartDefinition definition, ChartMetrics metrics, ChartView? view = null, bool sanitizeFormulas = false)
     {
         var table = WideTable(definition, metrics, view);
         var sb = new StringBuilder(Bom);
-        Row(sb, table.Header);
+        Row(sb, table.Header, sanitizeFormulas);
         foreach (var row in table.Rows)
-            Row(sb, row);
+            Row(sb, row, sanitizeFormulas);
         return sb.ToString();
     }
 
@@ -234,11 +247,19 @@ public static class ChartCsv
         _ => x.ToString("R", CultureInfo.InvariantCulture),
     };
 
-    private static void Row(StringBuilder sb, IEnumerable<string> fields)
+    private static void Row(StringBuilder sb, IEnumerable<string> fields, bool sanitizeFormulas)
     {
-        sb.AppendJoin(',', fields.Select(Field));
+        sb.AppendJoin(',', fields.Select(f => Field(sanitizeFormulas ? FormulaSafe(f) : f)));
         sb.Append("\r\n");
     }
+
+    // What a spreadsheet reads as the start of a formula, as AG Grid's sanitizeFormulas and OWASP list it; a number is
+    // a value whatever its sign, as the file writes it (ADR-0591).
+    private static string FormulaSafe(string f) =>
+        f.Length > 0 && "=+-@\uFF1D\uFF0B\uFF0D\uFF20\t\r\n".Contains(f[0]) && !PlainNumber().IsMatch(f) ? "'" + f : f;
+
+    [GeneratedRegex(@"^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$", RegexOptions.CultureInvariant)]
+    private static partial Regex PlainNumber();
 
     private static string Field(string f) =>
         f.AsSpan().IndexOfAny(",\"\r\n") >= 0 ? "\"" + f.Replace("\"", "\"\"") + "\"" : f;

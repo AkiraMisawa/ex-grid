@@ -40,6 +40,8 @@ export interface WireChartOptions {
     readonly scale: AxisScale | null;
     readonly yScale: AxisScale | null;
     readonly fileName: string | null;
+    /** Whether a saved CSV is made safe for a spreadsheet (ADR-0591). */
+    readonly sanitizeFormulas: boolean;
     readonly hears: readonly ChartHeard[];
     /** The slots the Consumer's Chrome fills with Razor (ADR-0410), as the chart names them; `null` for none. */
     readonly razorSlots: readonly string[] | null;
@@ -457,6 +459,7 @@ function chartOptions(wire: WireChartOptions, definition: ChartDefinition, handl
         ...(wire.scale === null ? {} : { scale: wire.scale }),
         ...(wire.yScale === null ? {} : { yScale: wire.yScale }),
         ...(wire.fileName === null ? {} : { fileName: wire.fileName }),
+        sanitizeFormulas: wire.sanitizeFormulas,
         ...(hears.has('seriesVisibilityChanged') ? { onSeriesVisibilityChanged: handlers.onSeriesVisibilityChanged } : {}),
         ...(hears.has('rangeChanged') ? { onRangeChanged: handlers.onRangeChanged } : {}),
         ...(hears.has('scaleChanged') ? { onScaleChanged: handlers.onScaleChanged } : {}),

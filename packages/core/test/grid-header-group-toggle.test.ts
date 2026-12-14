@@ -9,7 +9,7 @@ import type { GridHeaderGroup, GridOptions } from '../src/dom/grid-view';
 import { GridSource } from '../src/source/grid-source';
 import { cell } from '../src/selection/cell';
 import { selectionRange } from '../src/selection/range';
-import { mount, painted, q, trades, unmountAll, type Trade } from './grid-harness';
+import { mount, painted, q, trades, unmountAll, type Trade, styleOf } from './grid-harness';
 
 afterEach(unmountAll);
 
@@ -85,7 +85,7 @@ describe('a Header Group\'s toggle', () => {
         expect(toggles[0]?.parentElement?.textContent).toBe('Leg 1');
         // Named by its label alone, not by the toggle's words beside it (ADR-0400 section 8).
         expect(toggles[0]?.parentElement?.getAttribute('aria-label')).toBe('Leg 1');
-        expect(root.getAttribute('style')).toContain('--ex-header-group-toggle-width: 20px');
+        expect(styleOf(root)).toContain('--ex-header-group-toggle-width: 20px');
     });
 
     it('ADR-0400 section 8: the toggle\'s name is worded through commandLabel', async () => {

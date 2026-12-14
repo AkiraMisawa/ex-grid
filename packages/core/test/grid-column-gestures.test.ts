@@ -7,7 +7,7 @@ import { defined } from '../src/must';
 import type { GridColumnWidthChange } from '../src/dom/column-gestures';
 import type { GridColumn } from '../src/dom/grid-column';
 import type { GridOptions } from '../src/dom/grid-view';
-import { mount, painted, q, trades, type Trade } from './grid-harness';
+import { mount, painted, q, trades, type Trade, styleOf } from './grid-harness';
 
 // Book 110, Notional 140 and Quantity 120 wide, as the Features page's first columns are.
 const columns: readonly GridColumn<Trade>[] = [
@@ -44,7 +44,7 @@ const releaseAt = (root: HTMLElement, clientX: number, target: Element = q(root,
 const grip = (root: HTMLElement, column: number): Element =>
     defined(root.querySelectorAll('.ex-header-cell .ex-resize-grip')[column], `column ${column}'s grip`);
 const line = (root: HTMLElement, className: string): string | null | undefined =>
-    root.querySelector(`.ex-spacer > .${className}`)?.getAttribute('style');
+    styleOf(root.querySelector(`.ex-spacer > .${className}`));
 const ariaSort = (root: HTMLElement, column: number): string | null =>
     defined(root.querySelectorAll('.ex-header-cell')[column], `column ${column}'s header`).getAttribute('aria-sort');
 

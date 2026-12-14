@@ -7,7 +7,7 @@ import { defined } from '../src/must';
 import type { GridColumn } from '../src/dom/grid-column';
 import type { GridRefusal } from '../src/dom/grid-refusal';
 import type { GridFillIntent } from '../src/selection/fill-intent';
-import { mount, painted, q, trades, unmountAll, type Trade } from './grid-harness';
+import { mount, painted, q, trades, unmountAll, type Trade, styleOf } from './grid-harness';
 
 const editable: readonly GridColumn<Trade>[] = [
     { name: 'Book', type: 'text', value: trade => trade.book, width: 120, editable: true },
@@ -30,7 +30,7 @@ const rowY = (row: number): number => (row * 24) + 5;
 const columnX = (column: number): number => (column === 0 ? 10 : 130);
 
 const pieces = (root: HTMLElement, name: string): (string | null)[] =>
-    [...root.querySelectorAll(`.ex-viewport > .ex-selection > .${name}`)].map(piece => piece.getAttribute('style'));
+    [...root.querySelectorAll(`.ex-viewport > .ex-selection > .${name}`)].map(piece => styleOf(piece));
 
 function listen(): {
     readonly intents: GridFillIntent[]; readonly refusals: GridRefusal[];

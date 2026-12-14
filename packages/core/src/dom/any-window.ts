@@ -3,6 +3,7 @@ interface BrowserInterfaces {
     readonly Node: Node;
     readonly Element: Element;
     readonly HTMLElement: HTMLElement;
+    readonly SVGElement: SVGElement;
     readonly HTMLInputElement: HTMLInputElement;
     readonly HTMLTextAreaElement: HTMLTextAreaElement;
     readonly HTMLSelectElement: HTMLSelectElement;

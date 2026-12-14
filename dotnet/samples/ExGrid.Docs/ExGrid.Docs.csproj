@@ -122,7 +122,7 @@
 
   <ItemGroup>
     <ReactExampleSource Include="Examples/**/*.ts;Examples/**/*.tsx" />
-    <ReactExampleSource Include="$(ReactExamplesProject)src/**/*;$(ReactExamplesProject)index.html;$(ReactExamplesProject)vite.config.ts;$(ReactExamplesProject)tsconfig.json;$(ReactExamplesProject)package.json;$(ReactExamplesWorkspace)package-lock.json;$(ReactExamplesWorkspace)tsconfig.base.json" />
+    <ReactExampleSource Include="$(ReactExamplesProject)src/**/*;$(ReactExamplesProject)index.html;$(ReactExamplesProject)strict.html;$(ReactExamplesProject)vite.config.ts;$(ReactExamplesProject)tsconfig.json;$(ReactExamplesProject)package.json;$(ReactExamplesWorkspace)package-lock.json;$(ReactExamplesWorkspace)tsconfig.base.json" />
     <ReactExampleSource Include="$(ReactExamplesWorkspace)packages/core/src/**/*.ts;$(ReactExamplesWorkspace)packages/react/src/**/*.ts;$(ReactExamplesWorkspace)packages/data/src/**/*.ts;$(ReactExamplesWorkspace)packages/board/src/**/*.ts;$(ReactExamplesWorkspace)packages/board-react/src/**/*.ts" />
     <ReactExampleSource Include="$(ReactExamplesWorkspace)packages/sheet-engine/src/**/*.ts;$(ReactExamplesWorkspace)packages/sheet/src/**/*.ts;$(ReactExamplesWorkspace)packages/sheet-react/src/**/*.ts" />
     <ReactExampleSource Include="$(ReactExamplesWorkspace)packages/mantine/src/**/*.ts;$(ReactExamplesWorkspace)packages/mantine/styles.css;$(ReactExamplesWorkspace)packages/mui/src/**/*.ts;$(ReactExamplesWorkspace)packages/mui/styles.css" />

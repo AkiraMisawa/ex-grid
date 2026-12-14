@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { GridColumn } from '../src/dom/grid-column';
 import type { GridOptions } from '../src/dom/grid-view';
 import { GridView } from '../src/dom/grid-view';
-import { mount, painted, q, scrollTo, Told, trades, unmountAll, type Trade } from './grid-harness';
+import { mount, painted, q, scrollTo, Told, trades, unmountAll, type Trade, styleOf } from './grid-harness';
 
 // Book is pinned in these tests, and both it and Notional edit.
 const columns: readonly GridColumn<Trade>[] = [
@@ -80,16 +80,16 @@ describe('a scroll the browser makes by itself', () => {
         const { root } = mount(options);
         await painted();
         // No edit, no padding: a control of the header's or a Pinned Column's, held in place, is never scrolled for.
-        expect(scroller(root).getAttribute('style')).toBe('width: 300px; height: 240px');
+        expect(styleOf(scroller(root))).toBe('width: 300px; height: 240px');
 
         await editAt(root, notional, 2);
-        expect(scroller(root).getAttribute('style')).toBe('width: 300px; height: 240px; scroll-padding: 30px 0px 0px 120px');
+        expect(styleOf(scroller(root))).toBe('width: 300px; height: 240px; scroll-padding: 30px 0px 0px 120px');
         // One of the two says it at a time: both would clear the band and the Pinned Columns twice.
         expect(keyField(root).style.scrollMargin).toBe('');
 
         key('Escape');
         await painted();
-        expect(scroller(root).getAttribute('style')).toBe('width: 300px; height: 240px');
+        expect(styleOf(scroller(root))).toBe('width: 300px; height: 240px');
         expect(keyField(root).style.scrollMargin).toBe('30px 0px 0px 120px');
     });
 
@@ -98,7 +98,7 @@ describe('a scroll the browser makes by itself', () => {
         await painted();
         await editAt(root, book, 2);
         expect(q(root, '.ex-editor').parentElement?.className).toBe('ex-editor-pinned');
-        expect(scroller(root).getAttribute('style')).toBe('width: 300px; height: 240px; scroll-padding: 30px 0px 0px 0px');
+        expect(styleOf(scroller(root))).toBe('width: 300px; height: 240px; scroll-padding: 30px 0px 0px 0px');
     });
 
     it('ADR-0204 / KB-45b: the padding is the whole band and the lead of the Row Headings with the Pinned Columns', async () => {

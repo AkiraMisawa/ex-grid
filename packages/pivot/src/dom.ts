@@ -12,11 +12,12 @@ const written = new WeakMap<Element, string>();
 
 /** Writes `style` on `target` when it differs from what the pivot last wrote there, as a Razor render writes an
  * attribute only when its own value changed: a style the page set on the element since stays until the pivot's
- * own changes. */
-export function writeStyle(target: Element, style: string): void {
+ * own changes. Written through the CSSOM, never as a `style` attribute, which a Content Security Policy without
+ * 'unsafe-inline' refuses (ADR-0590). */
+export function writeStyle(target: HTMLElement, style: string): void {
     if (written.get(target) === style) return;
     written.set(target, style);
-    target.setAttribute('style', style);
+    target.style.cssText = style;
 }
 
 /** Takes away the style the pivot wrote on `target`, which it no longer draws. */

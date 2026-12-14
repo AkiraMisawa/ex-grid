@@ -107,6 +107,9 @@ export interface ChartOptions {
     readonly onPointClick?: (click: ChartPointClick) => void;
     /** The name a saved file takes, without its extension; the title's when absent, else `chart` (ADR-0282). */
     readonly fileName?: string;
+    /** Whether a saved CSV puts a single quote before a field a spreadsheet would read as a formula, as
+     * `chartCsvWide`'s `sanitizeFormulas` does: off unless set, so the file carries the data as it is (ADR-0591). */
+    readonly sanitizeFormulas?: boolean;
     /** The words of the built-in markup by id (ADR-0370 section 10): the Consumer's, `japaneseChartWords`, or the English. */
     readonly label?: ChartLabel;
     /** The parts a Wrapper's Chrome draws in place of the built-in markup: the toolbar and the context menu's
@@ -400,7 +403,7 @@ export class ChartElement {
         }
         const name = fileName(this.#options.fileName, this.#options.title, format);
         if (format === 'csv') {
-            save(name, mediaType(format), chartCsvWide(definition, metrics, view));
+            save(name, mediaType(format), chartCsvWide(definition, metrics, view, { sanitizeFormulas: this.#options.sanitizeFormulas === true }));
             return true;
         }
         const svg = svgFile({

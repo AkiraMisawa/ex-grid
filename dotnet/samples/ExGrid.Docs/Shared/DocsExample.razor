@@ -69,6 +69,10 @@
                     {
                         <MudText Typo="Typo.caption" Class="docs-muted">Built-in Chrome only</MudText>
                     }
+                    @if (UnderStrictPolicy)
+                    {
+                        <MudText Typo="Typo.caption" Class="docs-muted docs-example-unwrapped">Runs under the policy it shows</MudText>
+                    }
                     <MudSpacer />
                     <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Code"
                                OnClick="@(() => _showCode = !_showCode)" aria-expanded="@(_showCode ? "true" : "false")">
@@ -98,6 +102,11 @@
                     else
                     {
                         <MudText Typo="Typo.caption" Class="docs-muted">Built-in Chrome only</MudText>
+                    }
+                    @if (UnderStrictPolicy)
+                    {
+                        @* The site's own pages use MudBlazor, which writes inline styles, so they send no policy. *@
+                        <MudText Typo="Typo.caption" Class="docs-muted docs-example-unwrapped">Runs here without the policy: this site's MudBlazor needs inline styles. Switch to React to see it under one</MudText>
                     }
                     <MudSpacer />
                     <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Code"
@@ -133,6 +142,11 @@
 
     /// <summary>Whether the code is shown before the reader asks.</summary>
     [Parameter] public bool CodeOpen { get; set; }
+
+    /// <summary>Whether the React Example's frame runs under a strict Content Security Policy (ADR-0590): its page
+    /// is <c>react/strict.html</c>, which declares one. The site's own pages send none, so the Blazor Example runs
+    /// without it, and the toolbar says so.</summary>
+    [Parameter] public bool UnderStrictPolicy { get; set; }
 
     /// <summary>Set while the page is written as text (ADR-0110): the Example then shows its code and runs nothing.</summary>
     [CascadingParameter] public PageAsText? AsText { get; set; }
@@ -191,7 +205,7 @@
     // The frame's page, relative to the site's base, with the Example, the site's scheme and the Chrome in its
     // address. A change of scheme or Chrome is a new address, so the frame runs the Example again.
     private string FrameAddress(ReactExample react) =>
-        $"react/index.html?example={Uri.EscapeDataString(react.Name)}&scheme={(State.Dark ? "dark" : "light")}&chrome={ReactRunsUnder.AddressName()}";
+        $"react/{(UnderStrictPolicy ? "strict" : "index")}.html?example={Uri.EscapeDataString(react.Name)}&scheme={(State.Dark ? "dark" : "light")}&chrome={ReactRunsUnder.AddressName()}";
 
     public void Dispose() => State.Changed -= OnChanged;
 }

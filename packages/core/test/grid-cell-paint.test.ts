@@ -2,7 +2,7 @@
 // Layer 2 (ADR-0350 section 13): a cell's Cell State (ADR-0006), and what a Consumer that holds every cell declares
 // per cell (ADR-0050, items 1, 6, 7, 11 and 15; ADR-0051), as a Sheet declares it: a cell's own kind, alignment and painted text, its Font, Fill
 // and Borders through generated classes, the text an edit opens on, and a header click that selects.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { CellAppearance } from '../src/cells/cell-appearance';
 import type { GridEditIntent } from '../src/cells/edit-intent';
 import type { GridColumn } from '../src/dom/grid-column';
@@ -11,7 +11,7 @@ import type { GridSelection } from '../src/selection/selection';
 import { AppearanceStyles } from '../src/paint/appearance-styles';
 import { checkedAppearance } from '../src/paint/row-appearances';
 import { GridSource } from '../src/source/grid-source';
-import { mount, painted, q } from './grid-harness';
+import { adoptedRules, mount, painted, q } from './grid-harness';
 
 /** A row of a Sheet as the test holds it: each cell its value and how it looks. */
 interface Line {
@@ -127,7 +127,7 @@ describe('Per-cell declarations (ADR-0050)', () => {
         expect(widths[0]).toBeGreaterThan(60);
     });
 
-    it('ADR-0071: a Font and a Fill are interned classes whose rules the generated stylesheet, last in the root, holds', async () => {
+    it('ADR-0071, ADR-0590: a Font and a Fill are interned classes whose rules the generated stylesheet, adopted by the document, holds', async () => {
         const red = 0xff_00_00;
         const yellow = 0xff_ff_00;
         const root = sheet([
@@ -140,10 +140,11 @@ describe('Per-cell declarations (ADR-0050)', () => {
         expect(cellAt(root, 1, 0).className).toBe('ex-cell ex-font-ff0000b');
         expect(cellAt(root, 0, 1).className).toBe('ex-cell ex-fill-ffff00');
         expect(cellAt(root, 0, 2).className).toBe('ex-cell');
-        const style = root.lastElementChild;
-        expect(style?.tagName).toBe('STYLE');
-        expect(style?.textContent).toContain('.ex-cell:not(.ex-state-stale, .ex-state-error).ex-font-ff0000b{color:#ff0000;font-weight:700;}');
-        expect(style?.textContent).toContain('.ex-cell.ex-fill-ffff00{background-color:#ffff00;');
+        // No <style>, which a Content Security Policy refuses: a stylesheet the document adopts (ADR-0590).
+        expect(root.querySelector('style')).toBeNull();
+        const rules = adoptedRules(root);
+        expect(rules).toContain('.ex-cell:not(.ex-state-stale, .ex-state-error).ex-font-ff0000b { color: #ff0000; font-weight: 700; }');
+        expect(rules).toContain('.ex-cell.ex-fill-ffff00 { background-color: #ffff00;');
     });
 
     it('ADR-0490: a Split Fill is one interned class per pair of colours, and covers each gridline in the colour of the half that meets it', async () => {
@@ -161,11 +162,10 @@ describe('Per-cell declarations (ADR-0050)', () => {
         expect(cellAt(root, 0, 1).className).toBe('ex-cell ex-fill-8a63d2-22b8cf ex-lined ex-lr-cover-8a63d2 ex-lb-cover-8a63d2');
         expect(cellAt(root, 0, 2).className).toBe('ex-cell ex-fill-8a63d2-22b8cf');
         expect(cellAt(root, 1, 1).className).toBe('ex-cell ex-fill-8a63d2');
-        const css = root.lastElementChild?.textContent ?? ''; // oxlint-disable-line ex-grid/no-stand-in-default -- a root without the style fails the next line
-        const rule = '.ex-cell.ex-fill-8a63d2-22b8cf{background-color:#8a63d2;'
-            + '--ex-split:linear-gradient(to bottom right,transparent 50%,#22b8cf 50%);--ex-fill-color:#22b8cf;'
-            + '--ex-column-rule-color:transparent;--ex-row-rule:none}';
-        expect(css.split(rule)).toHaveLength(2);
+        const rule = '.ex-cell.ex-fill-8a63d2-22b8cf { background-color: #8a63d2; '
+            + '--ex-split: linear-gradient(to bottom right,transparent 50%,#22b8cf 50%); --ex-fill-color: #22b8cf; '
+            + '--ex-column-rule-color: transparent; --ex-row-rule: none; }';
+        expect(adoptedRules(root).split(rule)).toHaveLength(2);
     });
 
     it('ADR-0490: a Split Fill of one colour twice is the plain Fill it is', async () => {
@@ -196,11 +196,14 @@ describe('Per-cell declarations (ADR-0050)', () => {
         await painted();
         expect(cellAt(root, 0, 0).className).toBe('ex-cell ex-lined ex-lb-thin-000000');
         expect(cellAt(root, 1, 0).className).toBe('ex-cell');
+        // The text written, not the CSSOM's reading of it: happy-dom does not read calc() in a border shorthand.
+        const written = vi.spyOn(CSSStyleSheet.prototype, 'replaceSync');
         const root2 = sheet([{ cells: ['a'], looks: [thick] }, { cells: ['d'] }], { cellAppearance: lookOf });
         await painted();
         expect(cellAt(root2, 0, 0).className).toBe('ex-cell ex-lined ex-lb-thick-0000ff');
         expect(cellAt(root2, 1, 0).className).toBe('ex-cell ex-lined ex-lt-thick-0000ff');
-        expect(root2.lastElementChild?.textContent).toContain('.ex-cell.ex-lb-thick-0000ff{border-bottom:calc(2 * var(--ex-dp)) solid #0000ff}');
+        expect(written.mock.calls.at(-1)?.[0]).toContain('.ex-cell.ex-lb-thick-0000ff{border-bottom:calc(2 * var(--ex-dp)) solid #0000ff}');
+        written.mockRestore();
     });
 
     it('ADR-0003: a row whose instance and declarations did not change is not painted again; a new lookup paints every row again', async () => {

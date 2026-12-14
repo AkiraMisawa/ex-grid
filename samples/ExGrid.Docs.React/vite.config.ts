@@ -55,6 +55,9 @@ export default defineConfig({
         // ExSheet, its engine and the grid are one chunk, shared by every Sheet Example and fetched once.
         chunkSizeWarningLimit: 1024,
         rolldownOptions: {
+            // Two pages, one frame: strict.html is index.html under a strict Content Security Policy, for the Example
+            // that shows the family runs under one (ADR-0590).
+            input: { index: at('index.html'), strict: at('strict.html') },
             // Mantine and MUI mark their modules "use client" for React Server Components; the frame runs only on the
             // client, so the directive has nothing to keep, and its warning, one per module, would bury any other.
             onwarn(warning, warn) {
