@@ -5,23 +5,23 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 | Product | TS line | TS branch | .NET line | .NET branch |
 |---|---|---|---|---|
-| ExGrid | 93.9% | 85.2% | 88.2% | 77.8% |
+| ExGrid | 93.9% | 85.1% | 88.2% | 77.8% |
 | ExSheet | 93.8% | 85.7% | 86.5% | 85.8% |
-| ExPivot | 93% | 82.1% | 85.3% | 81.1% |
+| ExPivot | 92.9% | 81.8% | 85.3% | 81.1% |
 | ExChart | 92.3% | 83.2% | 90.3% | 84.3% |
 | ExBoard | 93.2% | 75.8% | 66.1% | 58.8% |
-| Data | 94.5% | 83.8% | 94.8% | 90.1% |
-| **Total** | **93.6%** | **84.2%** | **86.8%** | **82.4%** |
+| Data | 94.6% | 84.1% | 94.8% | 90.1% |
+| **Total** | **93.6%** | **84.1%** | **86.8%** | **82.4%** |
 
 <details><summary>TypeScript coverage per package</summary>
 
 | Package | Product | Line | Branch | Lines |
 |---|---|---|---|---|
-| `packages/core` | ExGrid | 95.1% | 86.9% | 15116 |
+| `packages/core` | ExGrid | 95.1% | 86.9% | 15051 |
 | `packages/react` | ExGrid | 88.8% | 83.6% | 198 |
 | `packages/mantine` | ExGrid | 83.1% | 71.1% | 95 |
 | `packages/mui` | ExGrid | 85.5% | 73.4% | 104 |
-| `packages/blazor` | ExGrid | 84.1% | 67.3% | 1516 |
+| `packages/blazor` | ExGrid | 84% | 67.2% | 1525 |
 | `packages/sheet` | ExSheet | 88.9% | 78% | 4095 |
 | `packages/sheet-engine` | ExSheet | 96.6% | 89.7% | 9268 |
 | `packages/sheet-xlsx` | ExSheet | 95.4% | 86.8% | 1348 |
@@ -30,7 +30,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 | `packages/sheet-mui` | ExSheet | 83.8% | 74% | 180 |
 | `packages/sheet-blazor` | ExSheet | 86.1% | 65.4% | 664 |
 | `packages/pivot` | ExPivot | 94.3% | 81% | 3240 |
-| `packages/pivot-engine` | ExPivot | 93.6% | 84.2% | 6726 |
+| `packages/pivot-engine` | ExPivot | 93.5% | 83.9% | 6543 |
 | `packages/pivot-react` | ExPivot | 94.1% | 76.6% | 86 |
 | `packages/pivot-mantine` | ExPivot | 87.2% | 74.6% | 94 |
 | `packages/pivot-mui` | ExPivot | 89.5% | 75.5% | 105 |
@@ -43,7 +43,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 | `packages/board` | ExBoard | 93.3% | 77.4% | 1651 |
 | `packages/board-react` | ExBoard | 92.5% | 74.2% | 40 |
 | `packages/board-blazor` | ExBoard | 92.3% | 66.1% | 299 |
-| `packages/data` | Data | 96.5% | 87.1% | 3786 |
+| `packages/data` | Data | 96.5% | 87.5% | 4016 |
 | `packages/data-xlsx` | Data | 91.6% | 78.7% | 2524 |
 
 </details>
@@ -53,19 +53,19 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 |||
 |:---|:---|
-| Generated on: | 12/13/2026 - 22:00:48 |
+| Generated on: | 12/14/2026 - 13:23:20 |
 | Parser: | MultiReport (42x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1153 |
 | Files: | 510 |
-| **Line coverage:** | 86.8% (62589 of 72066) |
-| Covered lines: | 62589 |
+| **Line coverage:** | 86.8% (62602 of 72079) |
+| Covered lines: | 62602 |
 | Uncovered lines: | 9477 |
-| Coverable lines: | 72066 |
-| Total lines: | 108421 |
-| **Branch coverage:** | 82.4% (36850 of 44686) |
-| Covered branches: | 36850 |
-| Total branches: | 44686 |
+| Coverable lines: | 72079 |
+| Total lines: | 108439 |
+| **Branch coverage:** | 82.4% (36852 of 44688) |
+| Covered branches: | 36852 |
+| Total branches: | 44688 |
 | **Method coverage:** | [Feature is only available for sponsors](https://reportgenerator.io/pro) |
 
 </details>
@@ -391,9 +391,9 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExGrid.Components.ExGrid.Heard<TRow>|100%||
 |ExGrid.Components.ExGrid.Turn<TRow>|100%||
 |ExGrid.Components.ExGrid.Work<TRow>|100%||
-|ExGrid.Components.ExGrid<TRow, T>|72.3%|67.6%|
-|ExGrid.Components.ExGrid<TRow>|72.3%|67.6%|
-|ExGrid.Components.ExGrid<TRow>|85%|76.7%|
+|ExGrid.Components.ExGrid<TRow, T>|72.4%|67.6%|
+|ExGrid.Components.ExGrid<TRow>|72.4%|67.6%|
+|ExGrid.Components.ExGrid<TRow>|85%|76.8%|
 |ExGrid.Components.ExGridStylesheet|100%||
 |ExGrid.Components.FormatNames|100%||
 |ExGrid.Components.GridRefusal.Action<TRow>|100%||
