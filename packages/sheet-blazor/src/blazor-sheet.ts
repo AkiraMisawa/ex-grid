@@ -51,12 +51,12 @@ export function labelIds(): readonly string[] {
 type PassedOption =
     | 'showFormulaBar' | 'pinnedColumnCount' | 'showRowHeadings' | 'showColumnHeadings' | 'showSheetTabs' | 'showToolbar'
     | 'showSelectionSummary' | 'summaryFigures' | 'allowCopyWithHeaders' | 'rowHeight' | 'viewportWidth' | 'viewportHeight'
-    | 'today' | 'timeZone' | 'sheetSize';
+    | 'today' | 'timeZone' | 'sheetSize' | 'ariaLabel';
 
 const passedOptions: readonly PassedOption[] = Object.freeze([
     'showFormulaBar', 'pinnedColumnCount', 'showRowHeadings', 'showColumnHeadings', 'showSheetTabs', 'showToolbar',
     'showSelectionSummary', 'summaryFigures', 'allowCopyWithHeaders', 'rowHeight', 'viewportWidth', 'viewportHeight',
-    'today', 'timeZone', 'sheetSize',
+    'today', 'timeZone', 'sheetSize', 'ariaLabel',
 ]);
 
 /** The component's parameters, as the Script Core's options are spelt. .NET sends what the Razor component defaults,
@@ -72,6 +72,8 @@ export interface WireOptions {
     readonly showSelectionSummary?: boolean;
     readonly summaryFigures?: readonly SummaryFigure[];
     readonly allowCopyWithHeaders?: boolean;
+    /** The Sheet's accessible name, where the Consumer set one (ADR-0620). */
+    readonly ariaLabel?: string;
     readonly rowHeight?: number;
     /** The Sheet Size (ADR-0460); Excel's when not sent. */
     readonly sheetSize?: { readonly rows: number; readonly columns: number };

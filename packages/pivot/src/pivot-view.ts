@@ -115,6 +115,10 @@ export interface PivotViewOptions {
     /** The Consumer's word for an id, or `undefined` to keep the English (ADR-0370 section 10).
      * `japanesePivotWords` gives Excel's Japanese edition's words in one line. */
     readonly label?: PivotLabel;
+    /** The report's accessible name, in the Consumer's words, which its grid carries on its root (ADR-0620); unless
+     * given, the grid's words for `gridLabelIds.grid`, through `label`. A blank name is refused. A details view's grid
+     * keeps the grid's words. */
+    readonly ariaLabel?: string;
     /** Whether the Field List stands beside the report; true unless given. */
     readonly showFieldList?: boolean;
     /** Raised when the report's selection changes, with what its cells stand for: what a Board reads its links
@@ -1572,6 +1576,7 @@ export class PivotView {
             onRefused: this.#gridRefused,
             copyAnswerAsync: this.#copyReport,
             commandLabel: this.#commandLabel,
+            ...(this.#options.ariaLabel === undefined ? {} : { ariaLabel: this.#options.ariaLabel }),
             cellChangedAt: this.#cellChangedAt,
             changeHighlightDuration: this.#changeHighlightMs,
             showSelectionSummary: this.#options.showSelectionSummary !== false,

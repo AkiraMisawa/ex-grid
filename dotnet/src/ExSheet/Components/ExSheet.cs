@@ -166,6 +166,11 @@ public sealed partial class ExSheet : ComponentBase, IAsyncDisposable
     /// ADR-0005). Off by default: a Sheet's column letters are addresses, not headers (ADR-0050 item 13).</summary>
     [Parameter] public bool AllowCopyWithHeaders { get; set; }
 
+    /// <summary>The Sheet's accessible name, in the Consumer's words, which its grid carries on its root and its
+    /// Keyboard Field (ADR-0620). Unless set, the words <see cref="CommandLabel"/> answers for the grid's id
+    /// <c>grid</c>, else "Grid". A blank name is refused.</summary>
+    [Parameter] public string? AriaLabel { get; set; }
+
     /// <summary>Raised when <see cref="IsEditing"/> changes (ADR-0048).</summary>
     [Parameter] public EventCallback<bool> EditingChanged { get; set; }
 
@@ -661,6 +666,8 @@ public sealed partial class ExSheet : ComponentBase, IAsyncDisposable
             json.WriteStringValue(figure);
         json.WriteEndArray();
         json.WriteBoolean("allowCopyWithHeaders", AllowCopyWithHeaders);
+        if (AriaLabel is { } ariaLabel)
+            json.WriteString("ariaLabel", ariaLabel);
         json.WriteNumber("rowHeight", RowHeight);
         if (SheetSize is { } size)
         {

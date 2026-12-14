@@ -524,6 +524,19 @@ describe('the grid', () => {
         expect([display(), body !== null && root.querySelector('.ex-scroller') === body]).toEqual([null, true]);
     });
 
+    it('ADR-0620, A11Y-26: the name .NET sends names the grid, an update renames it, and none leaves the Chrome\'s words', async () => {
+        const { root, grid } = mount({ options: options({ ariaLabel: 'Rates' }) });
+        const named = root.querySelector('.ex-table')?.getAttribute('aria-label');
+        grid.update(JSON.stringify({
+            options: options({ ariaLabel: 'Rates, London' }), source: { generation: 1, rowKey: false, vouchesDistinctRows: false, finds: false },
+            state: state(2, [rates, credit]),
+        }));
+        await Promise.resolve();
+        const renamed = root.querySelector('.ex-table')?.getAttribute('aria-label');
+        const unnamed = mount();
+        expect([named, renamed, unnamed.root.querySelector('.ex-table')?.getAttribute('aria-label')]).toEqual(['Rates', 'Rates, London', 'Grid']);
+    });
+
     it('ADR-0142: another source .NET sends replaces the one the grid reads, with its own state', async () => {
         const { root, grid } = mount();
         grid.update(JSON.stringify({

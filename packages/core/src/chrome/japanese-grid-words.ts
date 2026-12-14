@@ -15,6 +15,7 @@ export const japaneseGridWordTable: ReadonlyMap<string, string> = new Map([
     ['size-to-fit', '列の幅の自動調整'],
     ['copy', 'コピー'],
     ['copy-with-headers', '見出しを含めてコピー'],
+    ['grid', 'グリッド'],
     ['name-box', '名前ボックス'],
     ['formula-bar', '数式バー'],
     ['column-menu', '列のメニュー'],

@@ -487,6 +487,15 @@ public class ScriptPivotTests : BunitContext
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 
+    [Fact] // ADR-0620: the report's name crosses as the Consumer set it
+    public void ADR0620_the_reports_name_crosses_as_set()
+    {
+        Pivot(SalesData.Bundled(), ps => ps.Add(p => p.AriaLabel, "Sales by region"));
+
+        var options = Parsed(Assert.Single(_module.Invocations["attach"]).Arguments[2]).GetProperty("options");
+        Assert.Equal("Sales by region", options.GetProperty("ariaLabel").GetString());
+    }
+
     [Fact] // ADR-0511: the pivot tells its Script Core the culture by the name that carries a Consumer's own conventions
     public void ADR0511_the_locale_carries_the_cultures_own_conventions()
     {

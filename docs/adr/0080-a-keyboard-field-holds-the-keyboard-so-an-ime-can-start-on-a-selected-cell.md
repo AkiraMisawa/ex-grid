@@ -157,6 +157,11 @@ carries it now, and the root does not while its field holds it. ARIA allows the 
 textbox. The root keeps `role="grid"` and everything else ADR-0033's table emits. Like the Cell Editor,
 which is also a text field inside the grid, the field cannot be `aria-hidden`, since it holds focus.
 
+*(2026-12-14, decided with the user, [ADR-0620](./0620-a-grid-is-named-and-its-keyboard-field-carries-the-name.md):
+the field also carries `aria-label`, the grid's name, which the root carries too. axe-core reported the field as
+a form element with no name (issue #629), and a reader landing on it heard "edit text" and no grid. It is the
+grid's name, not the Focus cell's, which the active descendant already says.)*
+
 Whether Chromium's accessibility tree resolves the field's active descendant to the cell is checked
 over the DevTools protocol, as ADR-0037's button was. If it does not, this stops and goes back to the
 user. What a screen reader then says is still owed a real one, as ADR-0033 already records.

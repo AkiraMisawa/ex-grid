@@ -53,7 +53,8 @@
             <code>SelectionChanged</code> hands over a <code>GridSelection</code>: its ranges, the Focus, and the cell
             count. Select one cell, then Shift+click another to compare the marked headers. Press Ctrl+Space to
             select the whole column and see its different shade, then Ctrl+A to select every cell. Try Ctrl+click,
-            then Ctrl+Shift+↓, and compare both Chromes.
+            then Ctrl+Shift+↓, and compare both Chromes. The grid is named "Trades" with <code>AriaLabel</code>,
+            the name a screen reader says as the keyboard arrives (see "The keyboard" below).
         </DocsExample>
         <p>
             <code>SelectionChanged</code> is raised after the render that paints the selection, which on the Server
@@ -126,6 +127,14 @@
             them; with <code>HideHeader</code>, the first row of data is row 1.
         </p>
         <p>
+            The grid has a name, which a screen reader says as the keyboard arrives: give it with
+            <code>AriaLabel</code> (<code>ariaLabel</code> in React), as "Reading the selection" above names its grid
+            "Trades". The grid and, on a grid that edits, the field that holds its keyboard both carry the name, and
+            the Focus cell is given after it. Without
+            it the grid is called "Grid", in the words <code>CommandLabel</code> answers for the id
+            <code>grid</code> (<code>GridLabelIds.Grid</code>), so a page with several grids names each. The name
+            stays the grid's as the Focus moves: the cell is what the reader says at each arrow. A blank name is
+            refused. ExSheet and ExPivot take <code>AriaLabel</code> too.
             The table is an element of its own inside the grid, which holds the rows and nothing else: the scroller,
             the field that takes the keyboard, the Cell Editor and the line that says what is selected sit beside it,
             so a checker such as axe finds a grid that owns only rows. The grid's outer element is a frame with no

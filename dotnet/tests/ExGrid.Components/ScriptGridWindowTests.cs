@@ -73,6 +73,19 @@ public class ScriptGridWindowTests : BunitContext
         Assert.Single(_module.Invocations["attach"]);
     }
 
+    [Fact] // ADR-0620: the grid's name crosses as the Consumer set it, none crosses when unset, and a change is an update
+    public void ADR0620_the_grids_name_crosses_only_when_set_and_a_change_is_an_update()
+    {
+        var cut = Grid(100);
+        var attached = Parsed(Assert.Single(_module.Invocations["attach"]).Arguments[2]).GetProperty("options");
+        Assert.False(attached.TryGetProperty("ariaLabel", out _));
+
+        cut.Render(ps => ps.Add(g => g.AriaLabel, "Trades"));
+
+        var updated = Parsed(_grid.Invocations["update"][^1].Arguments[0]).GetProperty("options");
+        Assert.Equal("Trades", updated.GetProperty("ariaLabel").GetString());
+    }
+
     [Fact] // ADR-0004: before the grid asks, the first screens cross, and the count says how many rows there are
     public void ADR0350_the_attach_sends_the_first_rows_and_the_whole_count()
     {

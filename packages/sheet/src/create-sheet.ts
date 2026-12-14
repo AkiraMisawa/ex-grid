@@ -174,6 +174,10 @@ export interface SheetOptions {
      * announcement of a refusal. The Sheet's own ids are worded through `label`.
      */
     readonly commandLabel?: (id: string) => string | undefined;
+    /** The Sheet's accessible name, in the Consumer's words, which its grid carries on its root and its Keyboard Field
+     * (ADR-0620); unless given, the grid's words for `gridLabelIds.grid`, through `commandLabel`. A blank name is
+     * refused. */
+    readonly ariaLabel?: string;
     /** Shows the Selection Summary under the Sheet, as Excel's status bar does (ADR-0130); shown unless `false`.
      * `onSelectionSummaryChanged` still hears it while hidden. */
     readonly showSelectionSummary?: boolean;
@@ -1275,6 +1279,7 @@ class SheetView {
             onDeclaredKey: this.#onDeclaredKey,
             contextCommands: this.#contextCommands,
             commandLabel: this.#commandLabel,
+            ...(this.#options.ariaLabel === undefined ? {} : { ariaLabel: this.#options.ariaLabel }),
             // The Selection Summary is the Sheet Source's (ADR-0130); the Sheet holds the figures chosen in its menu.
             ...(this.#options.showSelectionSummary === undefined ? {} : { showSelectionSummary: this.#options.showSelectionSummary }),
             ...this.#summaryFiguresShown(),

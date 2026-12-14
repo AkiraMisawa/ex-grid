@@ -629,3 +629,19 @@ does what a scroll's report would have done, and then the press maps the pointer
 nothing has moved. This is the same read, made earlier. It is a read of the scroll offsets, which
 ADR-0021 allows, and not a measurement. A key needs no such read, because a key moves the Focus through
 the model rather than through the pointer.
+
+## Added later: a press the browser aimed at the scroll content *(2026-12-14)*
+
+Reading the scroll first is not enough when the scroll is far. The browser hit-tests a press before any
+script runs, so a press made at once after a script wrote a far offset is aimed at the layout the grid last
+painted: the rows' box still stands at the old slice, and what lies under the pointer is the scroll content
+itself, not the rows' box. The grid answered only a press on the rows' box, so this press was dropped: it
+set no Focus and selected nothing. Whether it landed depended on whether the browser's frame came before
+the press. It was found on Pinned Rows (ADR-0600), whose layer-3 test pressed a band right after writing
+the offset and failed one run in three behind another spec file, but it holds for any row.
+
+**A press on the scroll content is read as a press on the rows.** The content is the scroll container's
+own coordinate space: the press's offset in it, less the scroll offset and the header band, is its place
+in the readable box, which is what the rows' box's offsets give after the arithmetic. Outside the readable
+box it is no press on a cell. These are the browser's facts about the event, as the offsets of a press on
+the rows' box are, and no layout is read.
