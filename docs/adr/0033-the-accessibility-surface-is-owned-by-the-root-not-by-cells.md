@@ -293,3 +293,14 @@ Definition of Done's §21.11 row on the Cell Editor's own ARIA semantics leaves 
 - The richer announced contract — the mode announcements — stays out of `0.1.0`'s scope, as decided
   on 2026-10-11.
 - A later version that takes it up specifies it as a tree and checks it in layer 3.
+
+## Amended: the grid is an element of its own *(2026-12-15, [ADR-0610](./0610-the-grid-is-an-element-of-its-own-that-owns-the-rows-and-the-root-is-its-frame.md))*
+
+The table above put `role="grid"`, the totals, the tab stop and `aria-activedescendant` on the root,
+reasoning that DOM focus already lived there with the key listener. It made everything else the root holds
+(the scroller, the status region, the Keyboard Field, the Cell Editor, the layers, a Sheet's Name Box and
+Formula Bar) the grid's child, which WAI-ARIA does not allow: axe-core reported `aria-required-children` on
+every grid (issue #628). Those attributes are now written on the **Grid Element**, a sizeless element that
+owns the header and the rows by `aria-owns`; the root keeps the listeners and has no role. "Owned by the
+root" in this ADR's title now reads "owned by the grid", the root's or not: the decision it records, that
+no cell carries selection, is unchanged.

@@ -125,6 +125,14 @@
             tier of Header Groups is a row of its own above the header row, and the rows of data are counted after
             them; with <code>HideHeader</code>, the first row of data is row 1.
         </p>
+        <p>
+            The table is an element of its own inside the grid, which holds the rows and nothing else: the scroller,
+            the field that takes the keyboard, the Cell Editor and the line that says what is selected sit beside it,
+            so a checker such as axe finds a grid that owns only rows. The grid's outer element is a frame with no
+            role. Focus given to it in a script is handed on to whatever holds the keyboard, and a page that reads
+            <code>role</code>, <code>aria-rowcount</code> or <code>aria-activedescendant</code> finds them on the
+            element with <code>role="grid"</code>, not on the frame.
+        </p>
         @* The rows the Keyboard reference lists for this section, so the two are one list (ADR-0110). *@
         <MudSimpleTable Dense="true" Outlined="true" Class="docs-api-table">
             <thead><tr><th style="width: 34%">Keys</th><th>What they do</th></tr></thead>
