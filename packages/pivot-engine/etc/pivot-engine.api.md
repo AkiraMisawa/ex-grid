@@ -4,6 +4,7 @@
 
 ```ts
 
+import { Aggregation } from '@ex-grid/data';
 import { ChangeBatch } from '@ex-grid/data';
 import { Snapshot } from '@ex-grid/data';
 import { SnapshotChange } from '@ex-grid/data';
@@ -156,7 +157,7 @@ export function moveEntry(layout: PivotLayout, entry: PivotEntry, area: PivotAre
 export function numberItemKey(number: number): PivotItemKey;
 
 // @public
-export type PivotAggregation = 'sum' | 'count' | 'average' | 'max' | 'min' | 'product' | 'countNumbers' | 'stdDev' | 'stdDevp' | 'var' | 'varp';
+export type PivotAggregation = Aggregation;
 
 // @public
 export function pivotAggregationNameId(aggregation: PivotAggregation): string;

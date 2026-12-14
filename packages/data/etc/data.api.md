@@ -5,6 +5,99 @@
 ```ts
 
 // @public
+export function addCompensated(sum: AggregateSum, value: number): void;
+
+// @public
+export function addDoubleToExtremes(extremes: AggregateExtremes, value: number, first: boolean): void;
+
+// @public
+export function addDoubleToSum(sum: AggregateSum, value: number, first: boolean): void;
+
+// @public
+export function addExactToExtremes(extremes: AggregateExtremes, value: SnapshotDecimal, first: boolean): void;
+
+// @public
+export function addExactToSum(sum: AggregateSum, value: SnapshotDecimal, first: boolean): void;
+
+// @public
+export function addToVariance(variance: AggregateVariance, value: number, count: number): void;
+
+// @public
+export class AggregateAccumulator {
+    constructor(parts?: number);
+    addDouble(value: number): void;
+    addError(): void;
+    addExact(value: SnapshotDecimal): void;
+    addOther(): void;
+    get numbers(): number;
+    read(aggregation: Aggregation): AggregateResult;
+    get values(): number;
+}
+
+// @public
+export interface AggregateCounts {
+    nonFinite: boolean;
+    numbers: number;
+    values: number;
+}
+
+// @public
+export type AggregateErrorKind = 'divideByZero' | 'notANumber' | 'errorAmongValues';
+
+// @public
+export interface AggregateExtremes {
+    exactMax: SnapshotDecimal;
+    exactMin: SnapshotDecimal;
+    inexact: boolean;
+    max: number;
+    min: number;
+}
+
+// @public
+export const aggregateParts: Readonly<{
+    sum: 1;
+    extremes: 2;
+    product: 4;
+    variance: 8;
+    all: 15;
+}>;
+
+// @public
+export function aggregatePartsOf(aggregation: Aggregation): number;
+
+// @public
+export type AggregateResult = {
+    readonly kind: 'empty';
+} | {
+    readonly kind: 'error';
+    readonly error: AggregateErrorKind;
+} | {
+    readonly kind: 'number';
+    readonly number: number;
+    readonly exact: SnapshotDecimal | undefined;
+};
+
+// @public
+export interface AggregateSum {
+    compensation: number;
+    double: number;
+    exact: SnapshotDecimal;
+    inexact: boolean;
+}
+
+// @public
+export interface AggregateVariance {
+    m2: number;
+    mean: number;
+}
+
+// @public
+export type Aggregation = 'sum' | 'count' | 'average' | 'max' | 'min' | 'product' | 'countNumbers' | 'stdDev' | 'stdDevp' | 'var' | 'varp';
+
+// @public
+export const aggregations: readonly Aggregation[];
+
+// @public
 export function applyChangeBatch(snapshot: Snapshot, batch: ChangeBatch): SnapshotChange;
 
 // @public
@@ -161,18 +254,45 @@ export interface DateConventions extends Partial<Omit<HeldDateConventions, 'era'
 }
 
 // @public
+export function decimalAdd(a: SnapshotDecimal, b: SnapshotDecimal): SnapshotDecimal | undefined;
+
+// @public
+export function decimalCanonical(value: SnapshotDecimal): SnapshotDecimal;
+
+// @public
 export type DecimalColumn = SnapshotColumnBase<'decimal', SnapshotDecimal>;
+
+// @public
+export function decimalCompare(a: SnapshotDecimal, b: SnapshotDecimal): number;
+
+// @public
+export function decimalDivide(a: SnapshotDecimal, count: number): SnapshotDecimal;
 
 // @public
 export function decimalFromText(text: string): SnapshotDecimal;
 
 // @public
+export function decimalOfWhole(value: bigint): SnapshotDecimal;
+
+// @public
 export function decimalText(value: SnapshotDecimal): string;
+
+// @public
+export function decimalToNumber(value: SnapshotDecimal): number;
+
+// @public
+export const decimalZero: SnapshotDecimal;
 
 // @public
 export interface DoubleColumn extends SnapshotColumnBase<'double', number> {
     bitsAt(row: number): bigint;
 }
+
+// @public
+export function finishExtremes(extremes: AggregateExtremes): void;
+
+// @public
+export function finishSum(sum: AggregateSum): void;
 
 // @public
 export function heldCulture(locale: string): HeldCultureConventions | undefined;
@@ -294,7 +414,31 @@ export function localeWith(locale: string, conventions: CultureConventions): str
 export function machineLocale(locale: string): string;
 
 // @public
+export function mergeExtremes(extremes: AggregateExtremes, other: AggregateExtremes, first: boolean): void;
+
+// @public
+export function mergeSum(sum: AggregateSum, other: AggregateSum, first: boolean): void;
+
+// @public
+export function mergeVariance(variance: AggregateVariance, other: AggregateVariance, count: number, otherCount: number): void;
+
+// @public
+export function noCounts(): AggregateCounts;
+
+// @public
+export function noExtremes(): AggregateExtremes;
+
+// @public
+export function noSum(): AggregateSum;
+
+// @public
+export function noVariance(): AggregateVariance;
+
+// @public
 export type NumberConventions = Partial<HeldNumberConventions>;
+
+// @public
+export function readAggregate(aggregation: Aggregation, counts: AggregateCounts, sum: AggregateSum | undefined, extremes: AggregateExtremes | undefined, product: number | undefined, variance: AggregateVariance | undefined): AggregateResult;
 
 // @public
 export function readArrowShape(arrow: Uint8Array | ArrayBuffer): DataShape;
@@ -418,6 +562,9 @@ export interface SnapshotReadOptions {
 
 // @public
 export function suggestCsvSchema(file: Uint8Array | ArrayBuffer | Blob, options?: CsvSuggestionOptions): Promise<CsvSuggestion>;
+
+// @public
+export function sumToInexact(sum: AggregateSum): void;
 
 // @public
 export interface TemporalPlainDateLike {

@@ -4,7 +4,9 @@
 
 ```ts
 
-import type { SnapshotDecimal } from '@ex-grid/data';
+import { AggregateErrorKind } from '@ex-grid/data';
+import { AggregateResult } from '@ex-grid/data';
+import { SnapshotDecimal } from '@ex-grid/data';
 
 // @public
 export function actionColumn<Row>(name: string, actions: readonly GridAction[], options?: ActionColumnOptions<Row>): GridColumn<Row>;
@@ -19,20 +21,9 @@ export interface ActionColumnOptions<Row> {
 // @public
 export type ActionRefusalReason = 'rowLeftTheWindow' | 'orderMoved' | 'sourceChanged' | 'actionWithheld';
 
-// @public
-export type AggregateErrorKind = 'divideByZero' | 'notANumber' | 'errorAmongValues';
+export { AggregateErrorKind }
 
-// @public
-export type AggregateResult = {
-    readonly kind: 'empty';
-} | {
-    readonly kind: 'error';
-    readonly error: AggregateErrorKind;
-} | {
-    readonly kind: 'number';
-    readonly number: number;
-    readonly exact: ExactDecimal | undefined;
-};
+export { AggregateResult }
 
 // @public
 export function answeredSummary(figures: Readonly<Partial<Record<SummaryFigure, AggregateResult>>>, texts?: Readonly<Partial<Record<SummaryFigure, string>>>): GridSummaryResult;
@@ -415,10 +406,7 @@ export const errorCountLabelIds: Readonly<{
 }>;
 
 // @public
-export interface ExactDecimal {
-    readonly mantissa: bigint;
-    readonly scale: number;
-}
+export type ExactDecimal = SnapshotDecimal;
 
 // @public
 export const exactDecimalDigits = 15;

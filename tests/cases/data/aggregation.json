@@ -1,0 +1,193 @@
+{
+  "about": "The eleven Aggregations' one definition (ADR-0060, ADR-0130, DA-18): a set of values, each an exact number, a double, another value or an error, folded into ExGrid.Data's AggregateAccumulator and @ex-grid/data's, and what every Aggregation answers. ExGrid's Selection Summary and ExPivot both answer through it, and their runners hold their figures to these. Written by dotnet/tests/ExGrid.Data.Tests/Cases/AggregationCaseTests.cs with EXGRID_WRITE_DATA_CASES=1.",
+  "kind": "aggregation",
+  "cases": [
+    {
+      "name": "ADR-0060 / DA-18: the table over exact numbers",
+      "values": [{"exact": "2"}, {"exact": "4"}, {"exact": "6"}, {"exact": "8"}],
+      "is": {
+        "sum": {"exact": "20"},
+        "count": {"exact": "4"},
+        "average": {"exact": "5"},
+        "max": {"exact": "8"},
+        "min": {"exact": "2"},
+        "product": {"double": 384},
+        "countNumbers": {"exact": "4"},
+        "stdDev": {"double": 2.581988897471611},
+        "stdDevp": {"double": 2.23606797749979},
+        "var": {"double": 6.666666666666667},
+        "varp": {"double": 5}
+      }
+    },
+    {
+      "name": "ADR-0060 / ADR-0130 / DA-18: money is summed exactly, and an Average of it is a decimal",
+      "values": [{"exact": "0.1"}, {"exact": "0.2"}, {"exact": "1000.25"}],
+      "is": {
+        "sum": {"exact": "1000.55"},
+        "count": {"exact": "3"},
+        "average": {"exact": "333.51666666666666666666666667"},
+        "max": {"exact": "1000.25"},
+        "min": {"exact": "0.1"},
+        "product": {"double": 20.005000000000003},
+        "countNumbers": {"exact": "3"},
+        "stdDev": {"double": 577.4080063813917},
+        "stdDevp": {"double": 471.451663010701},
+        "var": {"double": 333400.00583333336},
+        "varp": {"double": 222266.67055555558}
+      }
+    },
+    {
+      "name": "ADR-0060 / DA-18: an exact sum keeps no trailing zero once read",
+      "values": [{"exact": "1.50"}, {"exact": "2.50"}],
+      "is": {
+        "sum": {"exact": "4"},
+        "count": {"exact": "2"},
+        "average": {"exact": "2"},
+        "max": {"exact": "2.5"},
+        "min": {"exact": "1.5"},
+        "product": {"double": 3.75},
+        "countNumbers": {"exact": "2"},
+        "stdDev": {"double": 0.7071067811865476},
+        "stdDevp": {"double": 0.5},
+        "var": {"double": 0.5},
+        "varp": {"double": 0.25}
+      }
+    },
+    {
+      "name": "ADR-0060 / DA-18: one double takes the sum and the extremes into Excel's arithmetic, compensated",
+      "values": [{"exact": "1.5"}, {"double": 0.1}, {"double": 0.2}],
+      "is": {
+        "sum": {"double": 1.8},
+        "count": {"exact": "3"},
+        "average": {"double": 0.6},
+        "max": {"double": 1.5},
+        "min": {"double": 0.1},
+        "product": {"double": 0.030000000000000006},
+        "countNumbers": {"exact": "3"},
+        "stdDev": {"double": 0.7810249675906654},
+        "stdDevp": {"double": 0.6377042156569663},
+        "var": {"double": 0.61},
+        "varp": {"double": 0.4066666666666667}
+      }
+    },
+    {
+      "name": "ADR-0060 / DA-18: negative numbers, their extremes and their spread",
+      "values": [{"exact": "-3.25"}, {"exact": "7"}, {"exact": "-0.5"}, {"exact": "12.125"}, {"exact": "0"}],
+      "is": {
+        "sum": {"exact": "15.375"},
+        "count": {"exact": "5"},
+        "average": {"exact": "3.075"},
+        "max": {"exact": "12.125"},
+        "min": {"exact": "-3.25"},
+        "product": {"double": 0},
+        "countNumbers": {"exact": "5"},
+        "stdDev": {"double": 6.315655152080424},
+        "stdDevp": {"double": 5.6488936969994406},
+        "var": {"double": 39.8875},
+        "varp": {"double": 31.910000000000004}
+      }
+    },
+    {
+      "name": "ADR-0060 / ADR-0130 / DA-18: text, Booleans and dates are counted and never a number",
+      "values": ["other", "other", "other"],
+      "is": {
+        "sum": {"exact": "0"},
+        "count": {"exact": "3"},
+        "average": {"error": "divideByZero"},
+        "max": {"exact": "0"},
+        "min": {"exact": "0"},
+        "product": {"exact": "0"},
+        "countNumbers": {"exact": "0"},
+        "stdDev": {"error": "divideByZero"},
+        "stdDevp": {"error": "divideByZero"},
+        "var": {"error": "divideByZero"},
+        "varp": {"error": "divideByZero"}
+      }
+    },
+    {
+      "name": "ADR-0060 / DA-18: one number has no sample deviation or variance",
+      "values": [{"exact": "42.5"}],
+      "is": {
+        "sum": {"exact": "42.5"},
+        "count": {"exact": "1"},
+        "average": {"exact": "42.5"},
+        "max": {"exact": "42.5"},
+        "min": {"exact": "42.5"},
+        "product": {"double": 42.5},
+        "countNumbers": {"exact": "1"},
+        "stdDev": {"error": "divideByZero"},
+        "stdDevp": {"double": 0},
+        "var": {"error": "divideByZero"},
+        "varp": {"double": 0}
+      }
+    },
+    {
+      "name": "ADR-0060 / DA-18: a number that is not finite makes every Aggregation that reads numbers #NUM!, and the counts still answer",
+      "values": [{"exact": "1"}, {"double": "Infinity"}, "other"],
+      "is": {
+        "sum": {"error": "notANumber"},
+        "count": {"exact": "3"},
+        "average": {"error": "notANumber"},
+        "max": {"error": "notANumber"},
+        "min": {"error": "notANumber"},
+        "product": {"error": "notANumber"},
+        "countNumbers": {"exact": "2"},
+        "stdDev": {"error": "notANumber"},
+        "stdDevp": {"error": "notANumber"},
+        "var": {"error": "notANumber"},
+        "varp": {"error": "notANumber"}
+      }
+    },
+    {
+      "name": "ADR-0130 / DA-18: an error among the values leaves only the counts, as Excel's status bar does",
+      "values": [{"exact": "1"}, {"exact": "2"}, "error", "other"],
+      "is": {
+        "sum": {"error": "errorAmongValues"},
+        "count": {"exact": "4"},
+        "average": {"error": "errorAmongValues"},
+        "max": {"error": "errorAmongValues"},
+        "min": {"error": "errorAmongValues"},
+        "product": {"error": "errorAmongValues"},
+        "countNumbers": {"exact": "2"},
+        "stdDev": {"error": "errorAmongValues"},
+        "stdDevp": {"error": "errorAmongValues"},
+        "var": {"error": "errorAmongValues"},
+        "varp": {"error": "errorAmongValues"}
+      }
+    },
+    {
+      "name": "ADR-0060 / DA-18: no value at all is empty in every Aggregation",
+      "values": [],
+      "is": {
+        "sum": "empty",
+        "count": "empty",
+        "average": "empty",
+        "max": "empty",
+        "min": "empty",
+        "product": "empty",
+        "countNumbers": "empty",
+        "stdDev": "empty",
+        "stdDevp": "empty",
+        "var": "empty",
+        "varp": "empty"
+      }
+    },
+    {
+      "name": "ADR-0060 / DA-18: a sum that outgrows a decimal is Excel's double from there on",
+      "values": [{"exact": "79228162514264337593543950335"}, {"exact": "1"}, {"exact": "0.5"}],
+      "is": {
+        "sum": {"double": 7.922816251426434e+28},
+        "count": {"exact": "3"},
+        "average": {"double": 2.6409387504754778e+28},
+        "max": {"exact": "79228162514264337593543950335"},
+        "min": {"exact": "0.5"},
+        "product": {"double": 3.961408125713217e+28},
+        "countNumbers": {"exact": "3"},
+        "stdDev": {"double": 4.574240095500994e+28},
+        "stdDevp": {"double": 3.734851398319076e+28},
+        "var": {"double": 2.0923672451288938e+57},
+        "varp": {"double": 1.3949114967525958e+57}
+      }
+    }
+  ]
+}

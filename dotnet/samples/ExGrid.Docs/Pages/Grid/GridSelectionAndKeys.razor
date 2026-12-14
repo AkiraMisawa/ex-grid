@@ -330,9 +330,10 @@
                 A cell under two ranges counts once. An answerer that holds error values — a Sheet, a pivot report,
                 your own through <code>GridSummaryCells</code> — counts an error in Count and never in Numerical
                 Count, and Average, Min, Max and Sum are then shown nowhere, as in Excel. Those four wear the format of
-                the Focus's column, as Excel's wear the active cell's. The grid's figures and ExPivot's totals each
-                compute the Aggregations in their own code, where one definition both answer through is meant: a known
-                limitation of <code>0.2.0</code>.
+                the Focus's column, as Excel's wear the active cell's. The figures and ExPivot's totals are computed by
+                one definition of the Aggregations, <code>ExGrid.Data</code>'s <code>AggregateAccumulator</code>
+                (<code>@ex-grid/data</code>'s under React), so the status bar and a pivot cell over the same values
+                cannot disagree.
             </li>
             <li>
                 <strong>Never the wrong total.</strong> Change the selection and the figures go at once; they come
