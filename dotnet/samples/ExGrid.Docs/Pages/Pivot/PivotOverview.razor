@@ -108,7 +108,9 @@
             cell is one combination of Items. It is computed, as every subtotal and the grand total are, from the
             Leaf Aggregates: for each combination of Items that has records, the counts, sums and extremes that
             the Value Fields' Aggregations are computed from. For a screen reader the report's header rows come before
-            its first row: a row for each tier of column Items, then the row of column headers.
+            its first row: a row for each tier of column Items, then the row of column headers. Name the report with
+            <code>AriaLabel</code> (<code>ariaLabel</code> in React), which a screen reader says as it reaches the
+            report; without it the report is called "Grid", as an unnamed grid is.
         </p>
         <DocsFigure Name="pivot-anatomy">
             2025's sales by region and country, with Europe open. A script draws the figure from

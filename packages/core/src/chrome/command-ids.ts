@@ -39,6 +39,8 @@ export const reloadNoticeLabelIds = Object.freeze({
  * `commandLabel` answers them in its own words, as it answers a command's.
  */
 export const gridLabelIds = Object.freeze({
+    /** The grid's own name, on its root and its Keyboard Field, where the Consumer gave it no `ariaLabel` (ADR-0620). */
+    grid: 'grid',
     /** The Formula Bar's Name Box. */
     nameBox: 'name-box',
     /** The Formula Bar's text field. */

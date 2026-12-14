@@ -57,6 +57,11 @@ public sealed class ExPivot : ComponentBase, IAsyncDisposable
     /// <summary>Whether the Field List stands beside the report; true unless set.</summary>
     [Parameter] public bool ShowFieldList { get; set; } = true;
 
+    /// <summary>The report's accessible name, in the Consumer's words, which its grid carries on its root (ADR-0620).
+    /// Unless set, the grid's words for its id <c>grid</c>, through <c>Label</c>, else "Grid". A blank name is
+    /// refused.</summary>
+    [Parameter] public string? AriaLabel { get; set; }
+
     /// <summary>Raised when the user shows or hides the Field List.</summary>
     [Parameter] public EventCallback<bool> ShowFieldListChanged { get; set; }
 
@@ -571,6 +576,8 @@ public sealed class ExPivot : ComponentBase, IAsyncDisposable
         var culture = global::ExGrid.Data.HeldCultures.NameOf(Culture ?? CultureInfo.CurrentCulture);
         json.WriteString("locale", culture.Length == 0 ? "invariant" : culture);
         json.WriteBoolean("showFieldList", ShowFieldList);
+        if (AriaLabel is { } ariaLabel)
+            json.WriteString("ariaLabel", ariaLabel);
         if (FieldListWidth is { } fieldListWidth)
             json.WriteNumber("fieldListWidth", fieldListWidth);
         if (ViewportHeight is { } height)

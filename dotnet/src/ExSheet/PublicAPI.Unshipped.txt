@@ -1,1 +1,3 @@
 #nullable enable
+ExSheet.Components.ExSheet.AriaLabel.get -> string?
+ExSheet.Components.ExSheet.AriaLabel.set -> void

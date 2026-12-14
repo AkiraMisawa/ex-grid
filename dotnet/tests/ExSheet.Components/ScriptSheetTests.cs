@@ -75,6 +75,14 @@ public class ScriptSheetTests : BunitContext
     private static string Whole(WorkbookDocument document) =>
         $$"""{"number":1,"workbook":{{document.ToJson()}},"emptied":[{{string.Join(",", document.Sheets.Select(_ => "null"))}}]}""";
 
+    [Fact] // ADR-0620: the Sheet's name crosses as the Consumer set it, and none crosses when unset
+    public void ADR0620_the_sheets_name_crosses_only_when_set()
+    {
+        Sheet(ps => ps.Add(p => p.AriaLabel, "Budget"));
+
+        Assert.Equal("Budget", Attach().GetProperty("options").GetProperty("ariaLabel").GetString());
+    }
+
     [Fact] // ADR-0370 section 1: the component's defaults cross, and only the handlers the Consumer bound are heard
     public void ADR0370_the_attach_carries_the_components_defaults_and_the_handlers_bound()
     {

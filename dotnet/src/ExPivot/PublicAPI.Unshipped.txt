@@ -1,1 +1,3 @@
 #nullable enable
+ExPivot.Components.ExPivot.AriaLabel.get -> string?
+ExPivot.Components.ExPivot.AriaLabel.set -> void
