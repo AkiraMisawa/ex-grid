@@ -716,6 +716,8 @@ const INTERNAL_CLASSES = [
     'ex-header-state',
     // An error's message, told from a description (ADR-0034 of 2026-12-08, entered in ADR-0029).
     'ex-message-error',
+    // The Grid Element and the rowgroup boxes it owns (ADR-0610, entered in ADR-0029).
+    'ex-table', 'ex-rows',
 ];
 
 /** The same section's prefixes: every popover part not named above, and every part of Find. */
