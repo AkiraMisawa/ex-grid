@@ -18,7 +18,7 @@ const status = (root: HTMLElement): string => {
     const line = root.querySelector('.ex-status');
     return line === null ? '' : line.textContent;
 };
-const focus = (root: HTMLElement): string | null => root.querySelector('.ex-table')?.getAttribute('aria-activedescendant');
+const focus = (root: HTMLElement): string | null => q(root, '.ex-table').getAttribute('aria-activedescendant');
 const firstRow = (root: HTMLElement): string | undefined => rowsOf(root)[0]?.querySelector('[role="gridcell"]')?.id;
 const paintedRow = (root: HTMLElement, row: number): boolean => root.querySelector(`[id="${prefix(root)}r${row}c0"]`) !== null;
 

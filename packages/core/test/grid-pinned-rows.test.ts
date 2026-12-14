@@ -20,7 +20,7 @@ const rowsIn = (root: HTMLElement, selector: string): number[] => [...root.query
 const top = (root: HTMLElement): number[] => rowsIn(root, '.ex-pinned-rows-top');
 const bottom = (root: HTMLElement): number[] => rowsIn(root, '.ex-pinned-rows-bottom');
 const scrolling = (root: HTMLElement): number[] => rowsIn(root, '.ex-viewport');
-const focus = (root: HTMLElement): string | null => root.querySelector('.ex-table')?.getAttribute('aria-activedescendant');
+const focus = (root: HTMLElement): string | null => q(root, '.ex-table').getAttribute('aria-activedescendant');
 
 function key(root: HTMLElement, name: string, init: KeyboardEventInit = {}): void {
     root.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...init }));

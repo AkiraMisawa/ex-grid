@@ -392,7 +392,7 @@ describe('An action a row withholds (ADR-0020\'s note of 2026-12-10)', () => {
         const listener = heard();
         const { root } = mount({ columns: [...columns, openSome, reviewSome], rows: trades(50), rowHeight: 24, viewportHeight: 480, ...listener });
         await painted();
-        const active = (): string | null => root.querySelector('.ex-table')?.getAttribute('aria-activedescendant');
+        const active = (): string | null => q(root, '.ex-table').getAttribute('aria-activedescendant');
         const cell = (row: number): string => `${prefix(root)}r${row}c3`;
         // The first action withheld: entered on the second, which Home and a left arrow keep.
         press(root, x.review, 2);
