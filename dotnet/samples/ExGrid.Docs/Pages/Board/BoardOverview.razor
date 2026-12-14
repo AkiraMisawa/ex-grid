@@ -277,7 +277,8 @@ const output = bound.confirm('chosen');                         // the values ch
             layout, links, the confirm and the Board Diff run in the browser on both hosting models, so on Blazor Server
             a selection, a narrowing or a sort never crosses the circuit. It takes a <code>BoardReading</code>,
             <code>Data</code>, <code>Width</code>, <code>Culture</code>, <code>OnOutput</code>, <code>Diff</code> and
-            <code>OnDiff</code>. The Board crosses as its JSON. Each Snapshot crosses once, as the Arrow stream
+            <code>OnDiff</code>, and <code>SanitizeFormulas</code>, which every chart it draws takes for the CSV it saves
+            (<MudLink Href="exchart/export">Reading and export</MudLink>). The Board crosses as its JSON. Each Snapshot crosses once, as the Arrow stream
             <code>ExGrid.Data.Arrow</code> writes; a new <code>Data</code> holding the same Snapshot sends nothing again. An
             output comes back to .NET read against the very Snapshot it was taken from, so <code>Take</code> holds it to
             that data's version, and a Diff the Board raised and you hand back binds nothing again. The script it runs is

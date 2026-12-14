@@ -1,1 +1,3 @@
 #nullable enable
+ExChart.Components.ExChart.SanitizeFormulas.get -> bool
+ExChart.Components.ExChart.SanitizeFormulas.set -> void

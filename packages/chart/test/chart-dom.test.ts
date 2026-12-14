@@ -654,6 +654,28 @@ describe('createChart', () => {
         expect(() => mount({ definition: definition(), chrome: { legend: menu } as unknown as ChartChrome })).toThrow(/no slot 'legend'/);
     });
 
+    it('ADR-0591: the saved CSV writes a formula-like name after a single quote only when sanitizeFormulas is set', async () => {
+        const saved: Blob[] = [];
+        const created = vi.spyOn(URL, 'createObjectURL').mockImplementation((blob: Blob | MediaSource) => {
+            if (blob instanceof Blob) {
+                saved.push(blob);
+            }
+            return 'blob:chart';
+        });
+        vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+        const anchor = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+        const named = definition({ series: [{ id: 'epe', name: '=HYPERLINK("x")', kind: 'level', points: points([-5, 5, 9]) }] });
+        const { chart } = mount({ definition: named });
+        await expect(chart.download('csv')).resolves.toBe(true);
+        chart.update({ definition: named, sanitizeFormulas: true });
+        await expect(chart.download('csv')).resolves.toBe(true);
+        const [plain, safe] = await Promise.all(saved.map(s => s.text()));
+        expect(plain).toBe('\ufeffYears,"=HYPERLINK(""x"")"\r\n0,-5\r\n1,5\r\n2,9\r\n');
+        expect(safe).toBe('\ufeffYears,"\'=HYPERLINK(""x"")"\r\n0,-5\r\n1,5\r\n2,9\r\n');
+        created.mockRestore();
+        anchor.mockRestore();
+    });
+
     it('ADR-0282: the CSV and SVG are saved on the click, the SVG being the drawing with its stylesheet and no pointer', async () => {
         const saved: { name: string; blob: Blob }[] = [];
         const created = vi.spyOn(URL, 'createObjectURL').mockImplementation((blob: Blob | MediaSource) => {

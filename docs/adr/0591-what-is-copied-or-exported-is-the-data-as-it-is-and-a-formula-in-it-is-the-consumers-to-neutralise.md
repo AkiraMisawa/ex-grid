@@ -5,6 +5,11 @@ a decision card how the family treats formula injection, a cell beginning with `
 copied or exported, and chose "write the data as it is" (データはそのまま書き出す), which was recommended, over an
 option that neutralises such cells when the Consumer asks and one that neutralises them always.*
 
+*Amended the same day, with the user: shown how other grids treat it, the user asked that the family match AG Grid
+("AG Gridとは同じくらいにしておいてほしい"). AG Grid writes the data as it is by default and offers `sanitizeFormulas`
+on its CSV export, off unless set; it has no such option on the clipboard. So the one file the family exports as CSV,
+ExChart's, takes the same opt-in, and the copy stays as decided below. See "The opt-in on a chart's CSV".*
+
 ## Context
 
 Formula injection (also called CSV injection) is the attack OWASP describes: text an untrusted person typed, such as
@@ -44,12 +49,38 @@ return.
   which the grid reads as the cells' values and never evaluates in ExGrid, and which ExSheet reads as an Entry as
   Excel does (a pasted `=` is a Formula there, by design).
 
+## The opt-in on a chart's CSV
+
+*(2026-12-14, the amendment above.)*
+
+- **A chart's saved CSV can be made safe for a spreadsheet when the Consumer asks.** `sanitizeFormulas` on ExChart
+  (`sanitizeFormulas` in the Script Core's options and React's props, `SanitizeFormulas` on the Blazor component), on
+  ExBoard for every chart it draws, and as an argument of the writers themselves (`chartCsvLong`, `chartCsvWide`, and
+  `ChartCsv.Long` and `ChartCsv.Wide` in `ExChart.Engine`). **Off unless set**, as AG Grid's is.
+- **What it does, as AG Grid's does.** A field that begins with `=`, `+`, `-` or `@`, their full-width forms (`＝`,
+  `＋`, `－`, `＠`), a tab, a carriage return or a line feed is written after a single quote, and then quoted as CSV
+  quotes any field. A number is left as it is whatever its sign, as AG Grid leaves `-5`: the file writes a number in
+  invariant digits (`-5`, `1.5E-06`), so a field that reads whole as one is a value, never a formula. Headers, series
+  names, axis labels and point names are fields like any other.
+- **Verified as far as this repository can.** The shared cases (`tests/cases/chart/csv.json`) hold the C# and the
+  TypeScript writers to the same bytes, and a layer-2 test holds the saved file to them. What Excel does with the
+  quote is OWASP's and AG Grid's description, not checked here (no runner has Excel); OWASP notes that a quote can be
+  lost when Excel saves the file again, which is why it stays the Consumer's choice and not a default.
+- **The copy is unchanged.** AG Grid's clipboard has no such option either; its `processCellForClipboard` is the
+  family's `copyAnswer`, where a Consumer neutralises as the Decision says. The view "View as table" shows is not a
+  file, and is unchanged.
+- **`ChartCsv.Long` and `ChartCsv.Wide` gain a parameter.** Each takes `bool sanitizeFormulas = false` after `view`,
+  in place of the signature without it: source-compatible, so a Consumer that compiles against the new version
+  changes nothing.
+
 ## Rejected
 
 - **Neutralise when the Consumer asks** (an option on the copy and on ExChart's CSV that writes a leading `'`). It
   keeps the data intact by default, but what `'` does in Excel's HTML paste, which is the flavour Excel reads, could
   not be checked here: no runner of this repository has Excel. Shipping a defence nobody verified is the quietly
-  wrong option. It can be taken later, with that check, by a new decision.
+  wrong option. It can be taken later, with that check, by a new decision. *(2026-12-14: taken for a chart's CSV,
+  see "The opt-in on a chart's CSV", where the bytes written are what the tests hold; still rejected for the copy,
+  where it would change the HTML flavour Excel reads, which nothing here can check.)*
 - **Neutralise always.** Every copy and every CSV would differ from the cells, and a negative number written as text
   would be changed along with an attack.
 
@@ -57,4 +88,6 @@ return.
 
 - SECURITY.md says it under "What is copied or exported is your data as it is", citing this ADR; the Docs Site's
   Security page says it with the three places to neutralise.
-- No code changes, no Change Note: the behaviour is the one every version shipped.
+- No code changes, no Change Note: the behaviour is the one every version shipped. *(2026-12-14: the opt-in on a
+  chart's CSV is a code change, with a Change Note for ExChart and one for ExBoard; the Docs Site's "Reading and
+  export" page for ExChart says it, and the Security page and SECURITY.md name it.)*

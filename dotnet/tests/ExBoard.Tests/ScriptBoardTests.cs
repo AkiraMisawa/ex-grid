@@ -582,4 +582,17 @@ public sealed class ScriptBoardTests : BunitContext
         var options = Parsed(Assert.Single(_module.Invocations["attach"]).Arguments[2]).GetProperty("options");
         Assert.Equal("de-CH-x-exgrid-pmrg45ln-mjsxeir2-pmrgo4tp-ovyceorc-e4rh27i", options.GetProperty("locale").GetString());
     }
+
+    [Fact] // ADR-0591: the Board tells its Script Core whether its charts' CSV is made safe for a spreadsheet, off unless set
+    public void ADR0591_the_Board_hands_SanitizeFormulas_to_its_charts_off_unless_set()
+    {
+        var data = new Dictionary<string, Snapshot> { ["trades"] = Trades("""[{"desk": "Rates", "day": "2026-10-19"}]""") };
+        var cut = Draw(data);
+        var options = Parsed(Assert.Single(_module.Invocations["attach"]).Arguments[2]).GetProperty("options");
+        Assert.False(options.GetProperty("sanitizeFormulas").GetBoolean());
+
+        cut.Render(ps => ps.Add(p => p.SanitizeFormulas, true));
+        var update = Parsed(_view.Invocations["update"][^1].Arguments[0]).GetProperty("options");
+        Assert.True(update.GetProperty("sanitizeFormulas").GetBoolean());
+    }
 }

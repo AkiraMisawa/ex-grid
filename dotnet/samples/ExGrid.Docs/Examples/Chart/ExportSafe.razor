@@ -1,0 +1,19 @@
+@using ExChart
+@using ExChart.Components
+@using ExChart.Engine
+
+<ExChart Definition="Definition" Title="P&L by desk" FileName="pnl-by-desk" SanitizeFormulas="true" Width="720" Height="320" />
+<p>The CSV the toolbar's CSV button saves:</p>
+<pre>@Csv</pre>
+
+@code {
+    // Desk names as people typed them: two would be formulas in a spreadsheet, and the P&L of one is negative.
+    private static readonly ChartDefinition Definition = new(
+        ChartAxis.Categories(["Rates", "=HYPERLINK(\"x.io\")", "-Credit"], "Desk"),
+        [ChartSeries.Of("pnl", "P&L", SeriesKind.Level, [new(0, 120_500m), new(1, -42_000m), new(2, 15_400m)])]);
+
+    // The same file, written by the engine with the same option, shown here without its byte-order mark. The size
+    // decides only the points a sampled series shows.
+    private static readonly string Csv =
+        ChartCsv.Wide(Definition, new ChartMetrics(720, 320), sanitizeFormulas: true).TrimStart('﻿');
+}

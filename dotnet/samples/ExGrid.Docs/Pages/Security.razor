@@ -102,9 +102,9 @@
         <p>
             A cell whose text begins with <code>=</code>, <code>+</code>, <code>-</code> or <code>@@</code> is a
             formula to Excel. If your users copy or export data that people you do not trust have written, and open
-            it in a spreadsheet, such a cell could run there. No package rewrites it: the grid copies and the chart
-            exports your data as it is, because a value changed on its way out, a negative number given a quote in
-            front, is a figure no longer the one shown. An <code>.xlsx</code> file ExSheet saves writes text as text,
+            it in a spreadsheet, such a cell could run there. Unless you ask, no package rewrites it: the grid copies and the chart
+            exports your data as it is, because a value changed on its way out, a negative number given a
+            quote in front, is a figure no longer the one shown. An <code>.xlsx</code> file ExSheet saves writes text as text,
             which Excel does not evaluate.
         </p>
         <p>
@@ -120,6 +120,13 @@
             </li>
             <li><strong>In your own export</strong>, when your application writes the file.</li>
         </ul>
+        <p>
+            A chart's CSV, the one file the packages write as CSV, can do it for you, as AG Grid's CSV export can: set
+            <code>SanitizeFormulas</code> (<code>sanitizeFormulas</code> in React, and on <code>ExBoard</code>), and a
+            field a spreadsheet would read as a formula is written after a single quote. It is off unless set, for the
+            reason above. <MudLink Href="exchart/export">Reading and export</MudLink> shows it. The copy has no such
+            option, as AG Grid's has none: answer the copy yourself.
+        </p>
     </DocsSection>
 
     <DocsSection Title="The rest of a review">

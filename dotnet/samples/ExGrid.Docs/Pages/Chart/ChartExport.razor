@@ -32,4 +32,25 @@
         </p>
         <DocsExample Builtin="typeof(Export)" Mud="typeof(ExportMud)" Files="@(["Examples/Chart/ChartData.cs"])" CodeOpen="true" />
     </DocsSection>
+
+    <DocsSection Title="Formulas in the CSV">
+        <p>
+            The CSV carries the data as it is. A series name, an axis label or a point name that begins with
+            <code>=</code>, <code>+</code>, <code>-</code> or <code>@@</code> is written unchanged, and a spreadsheet
+            that opens the file reads it as a formula. If the names come from people you do not trust, set
+            <code>SanitizeFormulas</code> (<code>sanitizeFormulas</code> in React, and on <code>ExBoard</code> for every
+            chart it draws): every such field, the full-width <code>＝</code> <code>＋</code> <code>－</code>
+            <code>＠</code>, a tab, a carriage return or a line feed at its start included, is written after a single
+            quote, which a spreadsheet shows as text. A number keeps its sign: <code>-42000</code> is written as it is.
+            It is off unless set, as AG Grid's <code>sanitizeFormulas</code> is, because it changes what the file
+            says, and a program that reads the file back keeps the quote. <code>ChartCsv.Long</code> and
+            <code>ChartCsv.Wide</code> take the same option, and so do <code>chartCsvLong</code> and
+            <code>chartCsvWide</code>. The <MudLink Href="security">Security</MudLink> page says where a copy is made
+            safe.
+        </p>
+        <DocsExample Title="Names a spreadsheet would run" Builtin="typeof(ExportSafe)">
+            The desks' names came from a form. With <code>SanitizeFormulas</code> set, the CSV the toolbar saves
+            writes the second and third name after a quote, and the negative P&amp;L as the number it is.
+        </DocsExample>
+    </DocsSection>
 </DocsPage>

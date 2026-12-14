@@ -2169,6 +2169,162 @@
           "has": "\r\nLine,,2,2,quoted,\r\n"
         }
       ]
+    },
+    {
+      "name": "ADR-0591: asked, a field a spreadsheet reads as a formula is written after a single quote, and a number whatever its sign is not",
+      "definition": {
+        "axis": {
+          "values": "labels",
+          "labels": [
+            "=1+2",
+            "-5",
+            "＠A1",
+            "\tx"
+          ],
+          "title": "+Tenor"
+        },
+        "series": [
+          {
+            "id": "a",
+            "name": "-EPE",
+            "kind": "level",
+            "points": [
+              [
+                0,
+                -5
+              ],
+              [
+                1,
+                1.5e-06
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                -0.5
+              ]
+            ]
+          }
+        ]
+      },
+      "csv": {
+        "form": "wide",
+        "metrics": {
+          "width": 800,
+          "height": 400
+        },
+        "view": {},
+        "sanitizeFormulas": true
+      },
+      "expect": [
+        {
+          "at": "$",
+          "is": "\ufeff'+Tenor,'-EPE\r\n'=1+2,-5\r\n-5,1.5E-06\r\n'＠A1,3\r\n'\tx,-0.5\r\n"
+        }
+      ]
+    },
+    {
+      "name": "ADR-0591: unasked, the file carries every field as it is",
+      "definition": {
+        "axis": {
+          "values": "labels",
+          "labels": [
+            "=1+2",
+            "-5",
+            "＠A1",
+            "\tx"
+          ],
+          "title": "+Tenor"
+        },
+        "series": [
+          {
+            "id": "a",
+            "name": "-EPE",
+            "kind": "level",
+            "points": [
+              [
+                0,
+                -5
+              ],
+              [
+                1,
+                1.5e-06
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                -0.5
+              ]
+            ]
+          }
+        ]
+      },
+      "csv": {
+        "form": "wide",
+        "metrics": {
+          "width": 800,
+          "height": 400
+        },
+        "view": {}
+      },
+      "expect": [
+        {
+          "at": "$",
+          "is": "\ufeff+Tenor,-EPE\r\n=1+2,-5\r\n-5,1.5E-06\r\n＠A1,3\r\n\tx,-0.5\r\n"
+        }
+      ]
+    },
+    {
+      "name": "ADR-0591: the long form makes a name safe before it quotes it, and leaves its own words alone",
+      "definition": {
+        "axis": {
+          "values": "numbers"
+        },
+        "series": [
+          {
+            "id": "a",
+            "name": "\r\n=cmd",
+            "kind": "level",
+            "points": [
+              [
+                1,
+                2
+              ]
+            ]
+          },
+          {
+            "id": "b",
+            "name": "＝B",
+            "kind": "level",
+            "points": [
+              [
+                1,
+                -3
+              ]
+            ]
+          }
+        ]
+      },
+      "csv": {
+        "form": "long",
+        "metrics": {
+          "width": 800,
+          "height": 400
+        },
+        "view": {},
+        "sanitizeFormulas": true
+      },
+      "expect": [
+        {
+          "at": "$",
+          "is": "\ufeffSeries,X,Value,Kind,Method\r\n\"'\r\n=cmd\",1,2,quoted,\r\n'＝B,1,-3,quoted,\r\n"
+        }
+      ]
     }
   ]
 }
