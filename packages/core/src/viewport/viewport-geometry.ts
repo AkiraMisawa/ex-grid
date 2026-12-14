@@ -52,6 +52,20 @@ export class ViewportGeometry {
     readonly compression: number;
     /** Whether scroll and content offsets differ at all (ADR-0053). */
     readonly isCompressed: boolean;
+    /** How many leading rows of the result are held under the header (ADR-0600): zero while pinning is
+     * suspended, and every other member reads this, so they all agree on it. */
+    readonly leadingPinnedCount: number;
+    /** How many trailing rows of the result are held at the Viewport's bottom edge (ADR-0600): zero while
+     * pinning is suspended. A result shorter than both counts together gives the leading rows what it has first,
+     * and never holds a row at both edges. */
+    readonly trailingPinnedCount: number;
+    /** How many leading rows the grid was asked to pin, whether or not they are pinned now. */
+    readonly requestedLeadingCount: number;
+    /** How many trailing rows the grid was asked to pin, whether or not they are pinned now. */
+    readonly requestedTrailingCount: number;
+    /** Whether the Pinned Rows asked for are suspended because the room between their bands would be less than
+     * one row, so every row scrolls together (ADR-0600, as ADR-0045 suspends Pinned Columns). */
+    readonly isPinningSuspended: boolean;
 
     readonly #scrollReachPx: number;
 
@@ -63,12 +77,17 @@ export class ViewportGeometry {
      * past {@link ViewportGeometry.maxScrollHeightPx} is refused whatever the room, counted with `headerBandPx`,
      * the header band that stands in the same scroll content above the rows (VZ-8).
      */
-    constructor({ rowHeightPx, viewportHeightPx, totalRowCount, scrollRoomPx = Number.POSITIVE_INFINITY, headerBandPx = 0 }: {
+    constructor({
+        rowHeightPx, viewportHeightPx, totalRowCount, scrollRoomPx = Number.POSITIVE_INFINITY, headerBandPx = 0,
+        leadingPinnedCount = 0, trailingPinnedCount = 0,
+    }: {
         readonly rowHeightPx: number;
         readonly viewportHeightPx: number;
         readonly totalRowCount: number;
         readonly scrollRoomPx?: number;
         readonly headerBandPx?: number;
+        readonly leadingPinnedCount?: number;
+        readonly trailingPinnedCount?: number;
     }) {
         finitePositive(rowHeightPx, 'rowHeightPx', 'RowHeight is a finite, positive number of pixels (ADR-0013).');
         finitePositive(viewportHeightPx, 'viewportHeightPx', 'ViewportHeight is a finite, positive number of pixels (ADR-0013).');
@@ -80,6 +99,8 @@ export class ViewportGeometry {
         if (!(headerBandPx >= 0) || !Number.isFinite(headerBandPx)) {
             throw new RangeError(`The header band is a finite number of pixels, not negative (ADR-0013). (headerBandPx: ${headerBandPx})`);
         }
+        wholeAtLeast(leadingPinnedCount, 0, 'leadingPinnedCount');
+        wholeAtLeast(trailingPinnedCount, 0, 'trailingPinnedCount');
         const contentHeightPx = totalRowCount * rowHeightPx;
         if (contentHeightPx + headerBandPx > ViewportGeometry.maxScrollHeightPx) {
             throw new Error(
@@ -93,6 +114,19 @@ export class ViewportGeometry {
         this.viewportHeightPx = viewportHeightPx;
         this.totalRowCount = totalRowCount;
         this.contentHeightPx = contentHeightPx;
+        // The leading rows take what the result has first, and a row is never held at both edges (ADR-0600).
+        const leading = Math.min(leadingPinnedCount, totalRowCount);
+        const trailing = Math.min(trailingPinnedCount, totalRowCount - leading);
+        this.requestedLeadingCount = leadingPinnedCount;
+        this.requestedTrailingCount = trailingPinnedCount;
+        // Bands that would leave the rows between them less than one row show only pinned rows, and a Focus moved
+        // into a scrolling row would stand under a band, unseen (ADR-0012). So every row scrolls together until the
+        // box grows back; the counts asked for stand (ADR-0600, as ADR-0045 suspends Pinned Columns). A result held
+        // whole by the bands has nothing to scroll between them, and is held as asked.
+        this.isPinningSuspended = leading + trailing > 0 && leading + trailing < totalRowCount
+            && viewportHeightPx - ((leading + trailing) * rowHeightPx) < rowHeightPx;
+        this.leadingPinnedCount = this.isPinningSuspended ? 0 : leading;
+        this.trailingPinnedCount = this.isPinningSuspended ? 0 : trailing;
         if (contentHeightPx <= scrollRoomPx) {
             this.scrollHeightPx = contentHeightPx;
             this.compression = 1;
@@ -125,6 +159,41 @@ export class ViewportGeometry {
     /** The furthest the browser scrolls the rows: the scrollbar's length less the readable height, or 0. */
     get maxScrollTopPx(): number {
         return Math.max(0, this.scrollHeightPx - this.viewportHeightPx);
+    }
+
+    /** The height of the band of leading Pinned Rows under the header (ADR-0600), or 0. */
+    get leadingBandPx(): number {
+        return this.leadingPinnedCount * this.rowHeightPx;
+    }
+
+    /** The height of the band of trailing Pinned Rows at the Viewport's bottom edge (ADR-0600), or 0. */
+    get trailingBandPx(): number {
+        return this.trailingPinnedCount * this.rowHeightPx;
+    }
+
+    /**
+     * Where the band of trailing Pinned Rows stands in the readable area (ADR-0600): against the Viewport's bottom
+     * edge, or, where the whole result is shorter than the Viewport, just after the rows before it, where its sticky
+     * offset leaves it. Independent of the scroll offset: a result that overflows is scrolled no further than its end,
+     * where the band's place in the flow is the bottom edge.
+     */
+    get trailingBandTopPx(): number {
+        return Math.min(this.firstTrailingRow * this.rowHeightPx, this.viewportHeightPx - this.trailingBandPx);
+    }
+
+    /** The first trailing Pinned Row: the total while none is pinned. */
+    get firstTrailingRow(): number {
+        return this.totalRowCount - this.trailingPinnedCount;
+    }
+
+    /** Whether a row is held at an edge while the others scroll (ADR-0600). */
+    isPinnedRow(rowIndex: number): boolean {
+        return rowIndex < this.leadingPinnedCount || (rowIndex >= this.firstTrailingRow && rowIndex < this.totalRowCount);
+    }
+
+    /** How many whole rows the room between the two bands holds: what PageUp and PageDown move by (ADR-0012). */
+    get scrollingRowsShown(): number {
+        return Math.floor((this.viewportHeightPx - this.leadingBandPx - this.trailingBandPx) / this.rowHeightPx);
     }
 
     /** The scroll offset from which the content offset is at its end: the maximum less
@@ -191,10 +260,24 @@ export class ViewportGeometry {
             : rowIndex * this.rowHeightPx;
     }
 
-    /** Where a row's top edge stands relative to the top of the readable area at a scroll offset:
-     * `row × rowHeight − c(s)`, what popovers, edge bands and context menus are laid out from (ADR-0053). */
+    /** Where a row's top edge stands relative to the top of the readable area at a scroll offset as the rows scroll,
+     * `row × rowHeight − c(s)` (ADR-0053), whether or not a band holds the row (ADR-0600): where the scrolling layer
+     * puts the row's room. */
+    scrolledTopPxOf(rowIndex: number, scrollTopPx: number): number {
+        wholeAtLeast(rowIndex, 0, 'rowIndex');
+        return (rowIndex * this.rowHeightPx) - this.contentOffsetAt(scrollTopPx);
+    }
+
+    /** Where a row's top edge stands relative to the top of the readable area at a scroll offset, as the rows'
+     * scrolling layer places it: `scrolledTopPxOf`, except that a Pinned Row stands where its band holds it
+     * (ADR-0600). What a cell's box is laid out from: a popover, a message, an edge band. */
     viewportTopPxOf(rowIndex: number, scrollTopPx: number): number {
         wholeAtLeast(rowIndex, 0, 'rowIndex');
+        // A Pinned Row stands where its band holds it, whatever the offset (ADR-0600).
+        if (rowIndex < this.leadingPinnedCount) return rowIndex * this.rowHeightPx;
+        if (this.trailingPinnedCount > 0 && rowIndex >= this.firstTrailingRow && rowIndex < this.totalRowCount) {
+            return this.trailingBandTopPx + ((rowIndex - this.firstTrailingRow) * this.rowHeightPx);
+        }
         return (rowIndex * this.rowHeightPx) - this.contentOffsetAt(scrollTopPx);
     }
 
@@ -208,6 +291,9 @@ export class ViewportGeometry {
      * the first row height of the Viewport, so top-aligning row r is `r × rowHeight` exactly. A Pinned
      * Column covers the Viewport's edge without occupying anything ahead of the content, so do not read
      * one axis as the template for the other.
+     *
+     * Pinned Rows cover the Viewport's top and bottom edges as a Pinned Column covers its left (ADR-0600): a row
+     * is revealed clear of both bands, and a Pinned Row, held in view already, moves nothing.
      */
     scrollTopToReveal(rowIndex: number, currentScrollTopPx: number): number {
         wholeAtLeast(rowIndex, 0, 'rowIndex');
@@ -218,8 +304,9 @@ export class ViewportGeometry {
 
         const maxScrollTopPx = this.maxScrollTopPx;
         const current = clamp(currentScrollTopPx, 0, maxScrollTopPx);
-        const alignTop = rowIndex * this.rowHeightPx;
-        const alignBottom = alignTop + this.rowHeightPx - this.viewportHeightPx;
+        if (this.isPinnedRow(rowIndex)) return current;
+        const alignTop = (rowIndex * this.rowHeightPx) - this.leadingBandPx;
+        const alignBottom = (rowIndex * this.rowHeightPx) + this.rowHeightPx - (this.viewportHeightPx - this.trailingBandPx);
         if (!this.isCompressed) {
             // A Viewport shorter than one row cannot show a row whole; top-aligning shows where the value
             // starts.
@@ -260,6 +347,37 @@ export class ViewportGeometry {
             return undefined;
         }
         return clamp(Math.floor(contentYPx / this.rowHeightPx), 0, this.totalRowCount - 1);
+    }
+
+    /**
+     * Which row a pixel of the readable area belongs to, `readableYPx` down from the top of the rows (under the
+     * header), at a scroll offset; `undefined` when there are no rows. A Pinned Row covers the band it stands in,
+     * so the pixels there belong to it and not to the row scrolled beneath (ADR-0600), as a Pinned Column's do
+     * (ADR-0004). A position outside the readable area is clamped, as `rowAt` clamps one outside the content.
+     */
+    rowAtReadable(readableYPx: number, scrollTopPx: number): number | undefined {
+        finite(readableYPx, 'readableYPx', 'A pointer position is a finite number of pixels.');
+        finite(scrollTopPx, 'scrollTopPx', 'A scroll offset is a finite number of pixels.');
+        if (this.totalRowCount === 0) return undefined;
+        const h = this.rowHeightPx;
+        if (this.leadingPinnedCount > 0 && readableYPx < this.leadingBandPx) {
+            return clamp(Math.floor(Math.max(0, readableYPx) / h), 0, this.leadingPinnedCount - 1);
+        }
+        const trailingTop = this.trailingBandTopPx;
+        if (this.trailingPinnedCount > 0 && readableYPx >= trailingTop) {
+            // Past the band's last row: below the Viewport, a pointer dragged out of it, the last row; and where a
+            // result shorter than the Viewport ends, no row.
+            const index = Math.floor((readableYPx - trailingTop) / h);
+            if (index < this.trailingPinnedCount) return this.firstTrailingRow + index;
+            return trailingTop < this.firstTrailingRow * h ? this.totalRowCount - 1 : undefined;
+        }
+        // No row scrolls between the bands of a result they hold whole.
+        if (this.leadingPinnedCount + this.trailingPinnedCount > 0 && this.leadingPinnedCount >= this.firstTrailingRow) return undefined;
+        const row = this.rowAt(this.contentOffsetAt(scrollTopPx) + readableYPx);
+        // Between the bands only a scrolling row is read: one still under a band is the band's (a pager's geometry
+        // pins nothing and answers its own positions, so it is never clamped here).
+        if (row === undefined || this.leadingPinnedCount + this.trailingPinnedCount === 0) return row;
+        return clamp(row, Math.min(this.leadingPinnedCount, this.totalRowCount - 1), Math.max(0, this.firstTrailingRow - 1));
     }
 
     /** Whether a move from one painted position to another is a fling: more than one Viewport at once, so

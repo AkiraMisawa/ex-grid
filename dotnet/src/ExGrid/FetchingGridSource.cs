@@ -31,7 +31,7 @@ namespace ExGrid;
 /// server's data moved under the write — a row changed upstream since that answer — is the
 /// Consumer's server's to judge when it takes the write (ADR-0141).</para>
 /// </summary>
-public sealed class FetchingGridSource<TRow> : IGridSource<TRow>, IDisposable, IBindsToOneCircuit, Data.IShapedSource
+public sealed class FetchingGridSource<TRow> : IGridSource<TRow>, IPinnedRowsSource<TRow>, IDisposable, IBindsToOneCircuit, Data.IShapedSource
 {
     CircuitBinding IBindsToOneCircuit.Binding { get; } = new();
 
@@ -93,6 +93,15 @@ public sealed class FetchingGridSource<TRow> : IGridSource<TRow>, IDisposable, I
     // The keys named as added, each with the last notice that named it, not yet let go: a carrying
     // answer that lands applies them all, and lets go of the ones its question was asked after.
     private Dictionary<object, long>? _named;
+
+    // ---- Pinned Rows (ADR-0600). ------------------------------------------------------------------------------
+    // The counts the grid asked for, and the epoch the Pinned Rows held were read in: a restart, an answer that moved
+    // the order or the total, or one that carried a change of data starts another, and a Pinned Row read in an earlier
+    // one is neither kept nor taken. The ranges asked for in this epoch and not yet answered, by their start.
+    private (int Leading, int Trailing) _pinnedCounts;
+    private int _pinnedEpoch;
+    private readonly HashSet<int> _pinnedAsked = [];
+    private IReadOnlyList<GridPinnedRow<TRow>> _pinnedRows = [];
 
     internal FetchingGridSource(
         Func<GridQuery, CancellationToken, ValueTask<GridPage<TRow>>> fetch,
@@ -575,6 +584,7 @@ public sealed class FetchingGridSource<TRow> : IGridSource<TRow>, IDisposable, I
         // wasted round trip and a loading flash on every page that pre-seeds a query.
         _started = true;
         RowSequenceVersion++;
+        StartPinnedEpoch();
         Window = [];
         WindowStart = 0;
         TotalCount = 0;
@@ -757,6 +767,9 @@ public sealed class FetchingGridSource<TRow> : IGridSource<TRow>, IDisposable, I
         _answered = true;
 
         var totalMoved = TotalCount != page.TotalCount;
+        // The Pinned Rows held stand while the order, the total and the data stand; otherwise they are read again.
+        if (moved || carries || totalMoved)
+            StartPinnedEpoch();
         _inFlight = null;
         _inFlightNeeded = null;
         IsLoading = false;
@@ -764,10 +777,114 @@ public sealed class FetchingGridSource<TRow> : IGridSource<TRow>, IDisposable, I
         Window = page.Rows;
         WindowStart = page.Start;
         TotalCount = page.TotalCount;
+        FetchPinned();
         StateChanged?.Invoke();
         // A result that grew or shrank changed what the counts are made of.
         if (totalMoved)
             Recount();
+    }
+
+    /// <summary>
+    /// The grid holds the result's first <paramref name="leading"/> and last <paramref name="trailing"/> rows at the
+    /// Viewport's edges (ADR-0600): the source fetches the ones its Window does not hold, under the Sort and Filter in
+    /// force, and hands them in <see cref="PinnedRows"/> wherever the Window stands. They are read again when the
+    /// order or the total moves, or the data moved on, and until they land the grid paints Placeholders for them. An
+    /// answer whose total is not the Window's is not taken: its rows would stand at positions the Window does not
+    /// agree with. Counts below 0 are refused.
+    /// </summary>
+    /// <param name="leading">How many of the result's first rows the grid holds.</param>
+    /// <param name="trailing">How many of the result's last rows the grid holds.</param>
+    public void OnPinnedRowsChanged(int leading, int trailing)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(leading);
+        ArgumentOutOfRangeException.ThrowIfNegative(trailing);
+        if (_pinnedCounts == (leading, trailing))
+            return;
+        _pinnedCounts = (leading, trailing);
+        StartPinnedEpoch();
+        if (!_answered)
+            return;
+        FetchPinned();
+        StateChanged?.Invoke();
+    }
+
+    /// <summary>The Pinned Rows fetched for the Sort, Filter and data in force that the Window may not hold, each at
+    /// its place in the result (ADR-0600).</summary>
+    public IReadOnlyList<GridPinnedRow<TRow>> PinnedRows => _pinnedRows;
+
+    private void StartPinnedEpoch()
+    {
+        _pinnedEpoch++;
+        _pinnedAsked.Clear();
+        _pinnedRows = [];
+    }
+
+    // The ranges of Pinned Rows the Window does not hold and none holds yet, fetched once each in this epoch.
+    private void FetchPinned()
+    {
+        var (leading, trailing) = _pinnedCounts;
+        if ((leading == 0 && trailing == 0) || TotalCount is not { } total || total == 0 || _disposed)
+            return;
+        var first = Math.Min(leading, total);
+        var last = Math.Max(first, total - trailing);
+        foreach (var range in new[] { new RowRange(0, Math.Max(first, 1)), new RowRange(last, Math.Max(total - last, 1)) })
+        {
+            var wanted = range.Start == 0 ? first : total - last;
+            if (wanted == 0 || _pinnedAsked.Contains(range.Start))
+                continue;
+            var missing = false;
+            for (var at = range.Start; at < range.Start + range.Count && !missing; at++)
+                missing = !(at >= WindowStart && at < WindowStart + Window.Count) && !_pinnedRows.Any(each => each.Position == at);
+            if (!missing)
+                continue;
+            _pinnedAsked.Add(range.Start);
+            _ = SurfaceAsync(FetchPinnedAsync(range, _pinnedEpoch, total));
+        }
+    }
+
+    private async Task FetchPinnedAsync(RowRange range, int epoch, int total)
+    {
+        GridPage<TRow> page;
+        try
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            page = await _fetch(new GridQuery(range, Sorts, Filter), CancellationToken.None).ConfigureAwait(true);
+            ArgumentNullException.ThrowIfNull(page);
+        }
+        catch (Exception ex)
+        {
+            if (epoch != _pinnedEpoch || _disposed)
+                return;
+            _pinnedAsked.Remove(range.Start);
+            LastError = ex;
+            StateChanged?.Invoke();
+            if (FetchFailed is { } handler)
+            {
+                handler(ex);
+                return;
+            }
+            throw;
+        }
+        // Late: the order, the total or the data moved since it was asked, and the rows it holds may stand elsewhere.
+        if (epoch != _pinnedEpoch || _disposed || page.TotalCount != total || TotalCount != total)
+            return;
+        if (page.Start > range.Start || (range.Start < page.TotalCount && page.Start + page.Rows.Count <= range.Start))
+        {
+            throw new InvalidOperationException(
+                $"The grid holds {range.Count} Pinned Rows at {range.Start} and the answer is {page.Rows.Count} rows at {page.Start} " +
+                $"of {page.TotalCount}, which does not reach them (ADR-0600, ADR-0025).");
+        }
+        if (_key is not null)
+            KeysOf(page);
+        var added = new List<GridPinnedRow<TRow>>();
+        for (var i = 0; i < page.Rows.Count; i++)
+        {
+            var position = page.Start + i;
+            if (position >= range.Start && position < range.Start + range.Count)
+                added.Add(new GridPinnedRow<TRow>(position, page.Rows[i]));
+        }
+        _pinnedRows = [.. _pinnedRows.Where(each => !added.Any(other => other.Position == each.Position)), .. added];
+        StateChanged?.Invoke();
     }
 
     /// <summary>A question landed — answered, refused or failed. One that carried a change of data

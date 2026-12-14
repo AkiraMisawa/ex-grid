@@ -125,6 +125,8 @@ export const japaneseGridWordTable: ReadonlyMap<string, string> = new Map([
     ['key-refusal-row-command-target-left', 'その行はもうありません。現在のデータでもう一度実行してください。'],
     ['key-refusal-action-withheld', '何も実行されませんでした: その行ではこの操作はもう使えません。'],
     ['edit-commit-cancelled', '何も変更されませんでした: 確認中に編集が取り消されました。'],
+    ['edit-commit-already-landed', '編集はすでに済んでいたため、取り消されませんでした。'],
+    ['paste-already-landed', '貼り付けはすでに済んでいたため、取り消されませんでした。'],
     ['replace-cell-changed', '何も置換されませんでした: 確認中にセルが変更されました。'],
     ['pending-input-lost', '編集の確認中の入力を受け付けられませんでした。もう一度入力してください。'],
     ['paste-under-way', '貼り付けています。Esc キーで取り消せます。'],

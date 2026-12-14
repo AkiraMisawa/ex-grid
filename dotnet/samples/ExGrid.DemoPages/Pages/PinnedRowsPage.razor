@@ -1,0 +1,87 @@
+@page "/pinned-rows"
+@using System.Globalization
+
+<DemoNav />
+
+<h1>Pinned Rows</h1>
+
+<p>
+    Two thousand trades and a totals line the source puts after them. The first @Top rows stay under the header and
+    the last @Bottom at the bottom edge while the others scroll between them (ADR-0600). They are rows of the result:
+    a press, a drag, a copy and the keys reach them as any other row, Ctrl+Home and Ctrl+End take the scrolling rows to
+    their start and end, and a Sort or a Filter changes which rows they are. The totals line is asked again from the
+    result whenever it changes.
+</p>
+
+<p class="demo-status">
+    <span id="edit-status">Edited: @_editStatus</span>
+</p>
+
+<ExGrid TRow="BlotterLine"
+        Source="_source"
+        Columns="Columns"
+        OnEdit="OnEdit"
+        RowKind="KindOf"
+        PinnedRowCount="Top"
+        PinnedTrailingRowCount="Bottom"
+        RowHeight="28"
+        ViewportHeight="360"
+        ViewportWidth="600" />
+
+@code {
+    /// <summary>How many of the result's first rows are held under the header: 2 unless the address says.</summary>
+    [SupplyParameterFromQuery(Name = "top")] public int? TopAsked { get; set; }
+
+    /// <summary>How many of the result's last rows are held at the bottom edge: 1 unless the address says.</summary>
+    [SupplyParameterFromQuery(Name = "bottom")] public int? BottomAsked { get; set; }
+
+    private int Top => TopAsked ?? 2;
+    private int Bottom => BottomAsked ?? 1;
+
+    /// <summary>A line of the page's blotter: a trade, or the totals line the source puts after the result.</summary>
+    public sealed record BlotterLine(int Id, RowKind Kind, string Desk, string Instrument, long Notional, long PnL)
+    {
+        public bool IsTrade => Kind == RowKind.Detail;
+    }
+
+    private static readonly string[] Desks = ["Rates", "Credit", "FX", "Equity", "Commodity"];
+    private static readonly string[] Instruments = ["UST 10Y", "Bund 5Y", "CDX IG", "EURUSD 3M", "SPX Dec", "Brent Feb", "Gilt 30Y", "USDJPY 1M"];
+
+    // Grouped whole numbers, a minus before a loss, as pinned-rows.tsx writes them.
+    private static string Grouped(object value) => Convert.ToInt64(value, CultureInfo.InvariantCulture).ToString("#,##0", CultureInfo.InvariantCulture);
+
+    // Held once, never rebuilt per render (ADR-0003).
+    private static readonly GridColumn<BlotterLine>[] Columns =
+    [
+        new("Id", ColumnType.Number, l => l.IsTrade ? l.Id : null, width: Fixed(60), align: CellAlign.Left),
+        new("Desk", ColumnType.Text, l => l.Desk, width: Fixed(120)),
+        new("Instrument", ColumnType.Text, l => l.Instrument, width: Fixed(120)),
+        new("Notional", ColumnType.Number, l => l.Notional, width: Fixed(150), editable: true, format: Grouped) { EditableWhen = l => l.IsTrade },
+        new("PnL", ColumnType.Number, l => l.PnL, width: Fixed(100), format: Grouped),
+    ];
+
+    private static readonly Func<BlotterLine, RowKind> KindOf = line => line.Kind;
+
+    // 2000 trades, every value computed from the line's number, as pinned-rows.tsx makes them, and the totals line
+    // after whatever the Filter and the Sort leave, in their order (ADR-0600, section 7).
+    private readonly InMemoryGridSource<BlotterLine> _source = GridSource.From<BlotterLine>(
+        Enumerable.Range(0, 2000).Select(at => new BlotterLine(
+            at + 1, RowKind.Detail, Desks[at % Desks.Length], Instruments[at * 3 % Instruments.Length],
+            1_000_000 + at * 7919 % 50 * 250_000L, at * 4513 % 2001 - 1000)).ToArray(),
+        result => [new BlotterLine(0, RowKind.Total, $"Total ({result.Count})", "", result.Sum(l => l.Notional), result.Sum(l => l.PnL))]);
+
+    private string _editStatus = "—";
+
+    private void OnEdit(GridEditIntent<BlotterLine> edit)
+    {
+        if (edit.Column != "Notional" || !long.TryParse(edit.Value, NumberStyles.None, CultureInfo.InvariantCulture, out var notional))
+        {
+            edit.Refuse($"'{edit.Value}' is not a notional.");
+            return;
+        }
+        _source.ReplaceRow(edit.Row, edit.Row with { Notional = notional });
+        _editStatus = $"trade {edit.Row.Id} Notional={edit.Value}";
+    }
+
+    private static ColumnWidthSpec Fixed(double px) => new(ColumnWidth.Fixed(px));
+}

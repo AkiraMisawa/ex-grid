@@ -1,7 +1,7 @@
 # 03: One definition of the Aggregations, in `@ex-grid/data` (DA-18)
 
-Status: ready-for-agent
-Roadmap: ExGrid, ExPivot, Data — The status bar's figures and a pivot's totals are computed by one definition of each Aggregation, so the two can never disagree.
+Status: done — built on 2026-12-14: `packages/data/src/aggregates/`, held by `tests/cases/data/aggregation.json` and
+`packages/data/test/one-aggregation-definition.test.ts`
 
 **Why:** DA-18 asks that the Selection Summary and ExPivot answer through one definition of the Aggregations. The
 Script Core defines them twice: `packages/core/src/summary/summary-accumulator.ts` for the Selection Summary and

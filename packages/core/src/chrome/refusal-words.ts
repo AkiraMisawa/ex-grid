@@ -132,6 +132,16 @@ export const rowCommandRefusalWords: readonly (readonly [string, string])[] = Ob
  * cancelled so names its cell with these words. */
 export const commitCancelledId = 'edit-commit-cancelled';
 
+/** The id of what a commit says when the user's Escape came after its `onEdit` had written it, which a handler that
+ * {@link GridEditIntent.answersCancel} tells the grid (ADR-0380 section 3, ED-34): the write stands. A Replace whose
+ * write stood so says it too. */
+export const commitAlreadyLandedId = 'edit-commit-already-landed';
+
+/** The id of what a paste or a fill says when the user's Escape came after its handler had written it, which a handler
+ * that answers a cancel tells the grid (ADR-0380 section 3, ED-34): the write stands. The C# core's
+ * `GridLabelIds.PasteAlreadyLanded`. */
+export const pasteAlreadyLandedId = 'paste-already-landed';
+
 /** The id of what a Replace says when its cell changed while its verdict was answering (ADR-0380 section 3): the
  * text it would write was made from the entry as it stood before. */
 export const replaceCellChangedId = 'replace-cell-changed';
@@ -161,6 +171,8 @@ export const errorStepWords: readonly (readonly [string, string])[] = Object.fre
 /** The built-in English for a Pending Commit's words. */
 export const pendingCommitWords: readonly (readonly [string, string])[] = Object.freeze([
     [commitCancelledId, 'Nothing was changed: the edit was cancelled while it was being checked.'],
+    [commitAlreadyLandedId, 'The edit had already been made, so it was not cancelled.'],
+    [pasteAlreadyLandedId, 'The paste had already been made, so it was not cancelled.'],
     [replaceCellChangedId, 'Nothing was replaced: the cell changed while the replacement was being checked.'],
     [heldInputLostId, 'An input made while an edit was being checked could not be taken. Make it again.'],
     [pasteUnderWayId, 'Pasting. Press Escape to cancel.'],

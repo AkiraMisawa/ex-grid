@@ -63,7 +63,7 @@ public class ScriptGridFillTests : BunitContext
 
         var answer = await cut.InvokeAsync(() => Bridge().Heard("fill", Fill));
 
-        Assert.Null(answer);
+        Assert.Equal("""{"taken":true}""", answer);
         var intent = Assert.Single(heard);
         Assert.Equal(new SelectionRange(2, 0, 2, 1), intent.Source);
         Assert.Equal(new SelectionRange(0, 0, 2, 1), intent.Target);
@@ -78,7 +78,7 @@ public class ScriptGridFillTests : BunitContext
 
         var answer = await cut.InvokeAsync(() => Bridge().Heard("fill", Fill));
 
-        Assert.Equal("", answer);
+        Assert.Equal("""{"refused":""}""", answer);
         Assert.False(Renderer.UnhandledException.IsCompleted);
     }
 
@@ -97,7 +97,7 @@ public class ScriptGridFillTests : BunitContext
         await cut.InvokeAsync(() => Bridge().CancelAnswer(1));
 
         Assert.True(token.IsCancellationRequested);
-        Assert.Null(await answer);
+        Assert.Equal("""{"cancelled":true}""", await answer);
         Assert.False(Renderer.UnhandledException.IsCompleted);
     }
 }

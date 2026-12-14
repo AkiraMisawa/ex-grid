@@ -1,4 +1,25 @@
 #nullable enable
+ExGrid.Chrome.ColumnWidthLabelIds
+ExGrid.Components.ExGrid<TRow>.PinnedRowCount.get -> int
+ExGrid.Components.ExGrid<TRow>.PinnedRowCount.set -> void
+ExGrid.Components.ExGrid<TRow>.PinnedTrailingRowCount.get -> int
+ExGrid.Components.ExGrid<TRow>.PinnedTrailingRowCount.set -> void
+ExGrid.FetchingGridSource<TRow>.OnPinnedRowsChanged(int leading, int trailing) -> void
+ExGrid.FetchingGridSource<TRow>.PinnedRows.get -> System.Collections.Generic.IReadOnlyList<ExGrid.GridPinnedRow<TRow>>!
+ExGrid.GridPinnedRow<TRow>
+ExGrid.GridPinnedRow<TRow>.Deconstruct(out int Position, out TRow Row) -> void
+ExGrid.GridPinnedRow<TRow>.Equals(ExGrid.GridPinnedRow<TRow> other) -> bool
+ExGrid.GridPinnedRow<TRow>.GridPinnedRow() -> void
+ExGrid.GridPinnedRow<TRow>.GridPinnedRow(int Position, TRow Row) -> void
+ExGrid.GridPinnedRow<TRow>.Position.get -> int
+ExGrid.GridPinnedRow<TRow>.Position.init -> void
+ExGrid.GridPinnedRow<TRow>.Row.get -> TRow
+ExGrid.GridPinnedRow<TRow>.Row.init -> void
+ExGrid.IPinnedRowsSource<TRow>
+ExGrid.IPinnedRowsSource<TRow>.OnPinnedRowsChanged(int leading, int trailing) -> void
+ExGrid.IPinnedRowsSource<TRow>.PinnedRows.get -> System.Collections.Generic.IReadOnlyList<ExGrid.GridPinnedRow<TRow>>!
+ExGrid.InMemoryGridSource<TRow>.OnPinnedRowsChanged(int leading, int trailing) -> void
+ExGrid.InMemoryGridSource<TRow>.PinnedRows.get -> System.Collections.Generic.IReadOnlyList<ExGrid.GridPinnedRow<TRow>>!
 const ExGrid.Chrome.ColumnWidthLabelIds.Apply = "column-width-apply" -> string!
 const ExGrid.Chrome.ColumnWidthLabelIds.Cancel = "column-width-cancel" -> string!
 const ExGrid.Chrome.ColumnWidthLabelIds.ColumnPlaceholder = "{column}" -> string!
@@ -16,4 +37,10 @@ const ExGrid.Chrome.GridLabelIds.EditorModeEdit = "editor-mode-edit" -> string!
 const ExGrid.Chrome.GridLabelIds.EditorModeEnter = "editor-mode-enter" -> string!
 const ExGrid.Chrome.GridLabelIds.EditorModePoint = "editor-mode-point" -> string!
 const ExGrid.Chrome.GridLabelIds.RowPlaceholder = "{row}" -> string!
-ExGrid.Chrome.ColumnWidthLabelIds
+~override ExGrid.GridPinnedRow<TRow>.Equals(object obj) -> bool
+override ExGrid.GridPinnedRow<TRow>.GetHashCode() -> int
+~override ExGrid.GridPinnedRow<TRow>.ToString() -> string
+static ExGrid.GridPinnedRow<TRow>.operator !=(ExGrid.GridPinnedRow<TRow> left, ExGrid.GridPinnedRow<TRow> right) -> bool
+static ExGrid.GridPinnedRow<TRow>.operator ==(ExGrid.GridPinnedRow<TRow> left, ExGrid.GridPinnedRow<TRow> right) -> bool
+static ExGrid.GridSource.From<TRow>(System.Collections.Generic.IReadOnlyList<TRow>! rows, System.Func<System.Collections.Generic.IReadOnlyList<TRow>!, System.Collections.Generic.IReadOnlyList<TRow>!>! trailingRows) -> ExGrid.InMemoryGridSource<TRow>!
+static ExGrid.GridSource.From<TRow>(System.Collections.Generic.IReadOnlyList<TRow>! rows, System.Func<TRow, object!>! rowKey, System.Func<System.Collections.Generic.IReadOnlyList<TRow>!, System.Collections.Generic.IReadOnlyList<TRow>!>! trailingRows, System.TimeProvider? clock = null) -> ExGrid.InMemoryGridSource<TRow>!

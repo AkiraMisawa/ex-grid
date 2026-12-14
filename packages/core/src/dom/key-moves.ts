@@ -18,6 +18,12 @@ export interface KeyReveal {
     readonly rowStart: boolean;
     /** The rows PageUp and PageDown move the Viewport by, alongside the Focus; 0 for every other key. */
     readonly stepRows: number;
+    /**
+     * Whether the key goes to the result's first or last row (Ctrl+Home, Ctrl+End, Ctrl+Up and Ctrl+Down to the end):
+     * the scrolling rows go to their start or end with it, even where the row it reaches is a Pinned Row and already
+     * shown (ADR-0600, section 4). Absent for every other key.
+     */
+    readonly resultEdge?: 'start' | 'end';
 }
 
 /** A key's answer: the Selection it leaves and what to keep in view. */
@@ -81,8 +87,19 @@ export function moveByKey(
             // PageUp and PageDown move the Viewport by the rows the Focus moved (ADR-0012); a press that
             // only placed the Focus moves nothing.
             stepRows: !fromEmpty && (action.kind === 'moveByViewport' || action.kind === 'extendByViewport') ? rows : 0,
+            ...resultEdgeOf(action, target, extent),
         },
     };
+}
+
+// Whether a key that goes to an edge reached the result's first or last row (ADR-0600, section 4).
+function resultEdgeOf(action: GridKeyAction, target: CellPosition, extent: GridExtent): { readonly resultEdge?: 'start' | 'end' } {
+    const toEdge = action.kind === 'moveToCorner'
+        || ((action.kind === 'moveToEdge' || action.kind === 'extendToEdge') && (action.direction === 'up' || action.direction === 'down'));
+    if (!toEdge) return {};
+    if (target.row === 0) return { resultEdge: 'start' };
+    if (target.row === extent.rowCount - 1) return { resultEdge: 'end' };
+    return {};
 }
 
 function focusOf(selection: Selection): CellPosition {

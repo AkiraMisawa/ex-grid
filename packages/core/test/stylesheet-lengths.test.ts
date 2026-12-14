@@ -66,7 +66,7 @@ const bareLengths = new Map<string, string>([
     ['[data-ex-notice] | outline-offset | -1px', outline],
     ['.ex-size-tip | outline-offset | -1px', outline],
     ['.ex-editor | outline-offset | -1px', outline],
-    ['.ex-grid:not(:focus-within) .ex-viewport .ex-editor | outline-width | 1px', outline],
+    ['.ex-grid:not(:focus-within) :is(.ex-viewport, .ex-pinned-rows) .ex-editor | outline-width | 1px', outline],
     ['.ex-key-field.ex-key-field-composing | outline-offset | -1px', outline],
     // The forced-colors block restates states and bands as outlines (ADR-0027).
     ['.ex-cell.ex-changed | outline | 2px', outline],

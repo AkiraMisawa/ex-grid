@@ -15,10 +15,21 @@ import { valueKey, valueOf } from '../src/wire-values';
 import { WriteGate, type Sent } from '../src/write-gate';
 import { InputNumbers } from '../src/input-numbers';
 
-/** .NET, as the bridge calls it: every call recorded, and answered by `answer` where the test gives one. */
+/** What .NET answers an edit, a paste or a fill it took, refused or kept from being written (ADR-0380, ED-34). */
+const takenAnswer = '{"taken":true}';
+const refusedAnswer = (sentence: string): string => JSON.stringify({ refused: sentence });
+const cancelledAnswer = '{"cancelled":true}';
+
+/** Whether a call is an edit, a paste or a fill, which .NET answers with its outcome. */
+function isWrite(method: string, args: readonly unknown[]): boolean {
+    return method === 'Heard' && (args[0] === 'edit' || args[0] === 'paste' || args[0] === 'fill');
+}
+
+/** .NET, as the bridge calls it: every call recorded, and answered by `answer` where the test gives one; an edit, a
+ * paste or a fill is taken unless it says otherwise. */
 class FakeDotNet implements DotNetHandle {
     readonly calls: { readonly method: string; readonly args: readonly unknown[] }[] = [];
-    answer: (method: string, args: readonly unknown[]) => unknown = () => null;
+    answer: (method: string, args: readonly unknown[]) => unknown = (method, args) => (isWrite(method, args) ? takenAnswer : null);
 
     /** The numbers the numbered calls crossed under, in the order they crossed (ADR-0240 section 11). */
     readonly numbers: number[] = [];
@@ -769,7 +780,7 @@ describe('fills (ADR-0050 item 5)', () => {
 
     it('DC-27 / ADR-0380 section 5: a fill .NET refuses leaves the Selection on the source', async () => {
         const dotnet = new FakeDotNet();
-        dotnet.answer = (method, args) => (method === 'Heard' && args[0] === 'fill' ? '' : null);
+        dotnet.answer = (method, args) => (method === 'Heard' && args[0] === 'fill' ? refusedAnswer('') : null);
         const { root } = mount({ options: options({ rowHeight: 24, showFillHandle: true, hears: ['fill', 'selectionChanged'] }) }, dotnet);
         await turns();
         await fillDown(root);
@@ -778,6 +789,26 @@ describe('fills (ADR-0050 item 5)', () => {
         expect(lastRanges(dotnet)).toEqual([{ topRow: 0, leftColumn: 0, rowCount: 1, columnCount: 1 }]);
     });
 });
+
+// ED-34: an Escape while .NET hears the edit waits for .NET to say whether it came in time, and says which happened.
+async function escapedEdit(outcome: string): Promise<{ readonly root: HTMLElement; readonly dotnet: FakeDotNet }> {
+    const dotnet = new FakeDotNet();
+    const answers: ((json: string) => void)[] = [];
+    dotnet.answer = (method, args) => (isWrite(method, args) ? new Promise(resolve => { answers.push(resolve); }) : null);
+    const { root } = mount({ options: options({ rowHeight: 24, hears: ['edit'] }) }, dotnet);
+    await turns();
+    press(root, 10, 5);
+    type('Delta');
+    key('Enter');
+    await turns();
+    key('Escape');
+    await turns();
+    expect(dotnet.calls.filter(call => call.method === 'CancelAnswer').map(call => call.args)).toEqual([[1]]);
+    expect([root.hasAttribute('data-ex-pending-commit'), editorOf(root)?.readOnly]).toEqual([true, true]);
+    answers[0]?.(outcome);
+    await turns();
+    return { root, dotnet };
+}
 
 describe('answers .NET gives later (ADR-0380 section 5)', () => {
     const validated: WireColumn = { ...book, validates: true };
@@ -819,7 +850,7 @@ describe('answers .NET gives later (ADR-0380 section 5)', () => {
     it('ED-35: an edit .NET refuses holds the editor with the Consumer\'s sentence, and one it takes ends the edit', async () => {
         const dotnet = new FakeDotNet();
         dotnet.answer = (method, args) => (method === 'Heard' && args[0] === 'edit'
-            ? (Reflect.get(args[1] as object, 'value') === 'Delta' ? 'Trade is locked.' : null)
+            ? (Reflect.get(args[1] as object, 'value') === 'Delta' ? refusedAnswer('Trade is locked.') : takenAnswer)
             : null);
         const { root } = mount({ options: options({ rowHeight: 24, hears: ['edit'] }) }, dotnet);
         await turns();
@@ -836,6 +867,23 @@ describe('answers .NET gives later (ADR-0380 section 5)', () => {
         await turns();
         expect(dotnet.heard('edit')).toHaveLength(2);
         expect(editorOf(root)).toBeNull();
+    });
+
+    it('ED-34: an Escape that reached .NET before the Consumer\'s handler wrote is said as cancelled, and the editor stays with the text', async () => {
+        const { root } = await escapedEdit(cancelledAnswer);
+        expect([root.hasAttribute('data-ex-pending-commit'), editorOf(root)?.value, editorOf(root)?.readOnly, root.querySelector('.ex-announce')?.textContent])
+            .toEqual([false, 'Delta', false, 'Nothing was changed: the edit was cancelled while it was being checked.']);
+    });
+
+    it('ED-34: an Escape that reached .NET after the Consumer\'s handler wrote is said as too late, and the edit ends as made', async () => {
+        const { root } = await escapedEdit(takenAnswer);
+        expect([root.hasAttribute('data-ex-pending-commit'), editorOf(root), root.querySelector('.ex-announce')?.textContent])
+            .toEqual([false, null, 'The edit had already been made, so it was not cancelled.']);
+    });
+
+    it('ED-34: an Escape that reached .NET after the Consumer refused the edit says the Consumer\'s sentence, and the editor stays', async () => {
+        const { root } = await escapedEdit(refusedAnswer('Trade is locked.'));
+        expect([editorOf(root)?.value, root.querySelector('.ex-announce')?.textContent]).toEqual(['Delta', 'Trade is locked.']);
     });
 
     it('ED-35: a cell\'s Error comes with its row, and its message is asked of .NET as it opens', async () => {

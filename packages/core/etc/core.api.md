@@ -4,7 +4,9 @@
 
 ```ts
 
-import type { SnapshotDecimal } from '@ex-grid/data';
+import { AggregateErrorKind } from '@ex-grid/data';
+import { AggregateResult } from '@ex-grid/data';
+import { SnapshotDecimal } from '@ex-grid/data';
 
 // @public
 export function actionColumn<Row>(name: string, actions: readonly GridAction[], options?: ActionColumnOptions<Row>): GridColumn<Row>;
@@ -19,20 +21,9 @@ export interface ActionColumnOptions<Row> {
 // @public
 export type ActionRefusalReason = 'rowLeftTheWindow' | 'orderMoved' | 'sourceChanged' | 'actionWithheld';
 
-// @public
-export type AggregateErrorKind = 'divideByZero' | 'notANumber' | 'errorAmongValues';
+export { AggregateErrorKind }
 
-// @public
-export type AggregateResult = {
-    readonly kind: 'empty';
-} | {
-    readonly kind: 'error';
-    readonly error: AggregateErrorKind;
-} | {
-    readonly kind: 'number';
-    readonly number: number;
-    readonly exact: ExactDecimal | undefined;
-};
+export { AggregateResult }
 
 // @public
 export function answeredSummary(figures: Readonly<Partial<Record<SummaryFigure, AggregateResult>>>, texts?: Readonly<Partial<Record<SummaryFigure, string>>>): GridSummaryResult;
@@ -424,10 +415,7 @@ export const errorCountLabelIds: Readonly<{
 }>;
 
 // @public
-export interface ExactDecimal {
-    readonly mantissa: bigint;
-    readonly scale: number;
-}
+export type ExactDecimal = SnapshotDecimal;
 
 // @public
 export const exactDecimalDigits = 15;
@@ -457,6 +445,7 @@ export class FetchingGridSource<Row> implements GridSource<Row> {
     rows(range: RowRange, signal: AbortSignal): Promise<readonly Row[]>;
     setColumns(columns: readonly QueryColumn<Row>[]): void;
     setFilter(filter: GridFilter | undefined): void;
+    setPinnedRows(leading: number, trailing: number): void;
     setSorts(sorts: readonly SortSpec[]): void;
     snapshot(): FetchingSourceState<Row>;
     subscribe(listener: () => void): () => void;
@@ -970,6 +959,9 @@ export type GridDirection = 'up' | 'down' | 'left' | 'right';
 export class GridEditIntent<Row> {
     // @internal
     constructor(row: Row, column: string, value: string, seenText: string, replacedText: string, signal: AbortSignal);
+    // @internal
+    get answeringCancel(): boolean;
+    answersCancel(): void;
     readonly column: string;
     get refusalMessage(): string | undefined;
     refuse(message: string): void;
@@ -1038,6 +1030,9 @@ export interface GridExtent {
 export class GridFillIntent {
     // @internal
     constructor(source: SelectionRange, target: SelectionRange, direction: GridDirection, rowSequenceVersion: number, signal: AbortSignal);
+    // @internal
+    get answeringCancel(): boolean;
+    answersCancel(): void;
     readonly direction: GridDirection;
     refuse(): void;
     get refused(): boolean;
@@ -1381,6 +1376,8 @@ export interface GridOptions<Row> extends CellPaintOptions<Row>, FormulaBarOptio
     readonly pasteByteCap?: number;
     readonly pasteMaySpill?: boolean;
     readonly pinnedColumnCount?: number;
+    readonly pinnedRowCount?: number;
+    readonly pinnedTrailingRowCount?: number;
     readonly pointAt?: (text: string, caret: number) => boolean;
     readonly pointedAt?: GridPointedAt<Row>;
     readonly presentationDefaults?: GridPresentationDefaults;
@@ -1429,6 +1426,9 @@ export interface GridPage<Row> {
 export class GridPasteIntent {
     // @internal
     constructor(plan: PastePlan, values: readonly (readonly string[])[], origins: readonly (readonly PasteFieldOrigin[])[], rowSequenceVersion: number, marks: readonly (readonly (string | undefined)[])[] | undefined, signal: AbortSignal, enteredAt?: CellPosition, fillSource?: SelectionRange);
+    // @internal
+    get answeringCancel(): boolean;
+    answersCancel(): void;
     get cellCount(): number;
     readonly enteredAt: CellPosition | undefined;
     readonly fillSource: SelectionRange | undefined;
@@ -1703,6 +1703,7 @@ export interface GridSource<Row> {
     rows(range: RowRange, signal: AbortSignal): Promise<readonly Row[]>;
     setColumns(columns: readonly QueryColumn<Row>[]): void;
     setFilter(filter: GridFilter | undefined): void;
+    setPinnedRows?(leading: number, trailing: number): void;
     setSorts(sorts: readonly SortSpec[]): void;
     snapshot(): GridSourceState<Row>;
     subscribe(listener: () => void): () => void;
@@ -1721,6 +1722,7 @@ export interface GridSourceState<Row> {
     readonly beyond?: readonly BeyondRow<Row>[];
     readonly filter: GridFilter | undefined;
     readonly loading: boolean;
+    readonly pinned?: readonly BeyondRow<Row>[];
     readonly rowSequenceVersion: number;
     readonly sorts: readonly SortSpec[];
     readonly totalCount: number | undefined;
@@ -1879,6 +1881,7 @@ export class InMemoryGridSource<Row> implements GridSource<Row> {
     rows(range: RowRange, signal: AbortSignal): Promise<readonly Row[]>;
     setColumns(columns: readonly QueryColumn<Row>[]): void;
     setFilter(filter: GridFilter | undefined): void;
+    setPinnedRows(leading: number, trailing: number): void;
     setSorts(sorts: readonly SortSpec[]): void;
     snapshot(): GridSourceState<Row>;
     subscribe(listener: () => void): () => void;
@@ -1907,6 +1910,7 @@ export interface InMemorySourceOptions<Row> {
     readonly clock?: GridClock;
     readonly findAllRowLabel?: (row: Row) => string;
     readonly rowKey?: RowKeyOf<Row>;
+    readonly trailingRows?: (result: readonly Row[]) => readonly Row[];
 }
 
 // @public

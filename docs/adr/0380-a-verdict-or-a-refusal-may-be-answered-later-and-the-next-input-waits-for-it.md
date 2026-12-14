@@ -124,6 +124,16 @@ source as ADR-0050 item 5 has it. On Blazor it crosses as a paste's answer does 
   already answered. An Escape whose keydown sees no stamp is an ordinary key. Since the stamp is set in
   the commit's own handler (above), an Escape typed after the commit always sees it. Without this, a Consumer that never answered
   would hold the grid, and the grid will not end it on a clock (ADR-0240 section 4).
+  *Note of 2026-12-14 (ED-34), decided with the user:* "already answered" could not be said where the handler's write
+  is made somewhere the Escape reaches late, a server or .NET over a circuit: the Escape cancelled in the browser at
+  once and said so, while the write had stood. An intent (edit, paste, fill) now takes `answersCancel()`, which its
+  handler calls before returning its promise: the Escape then aborts the signal and the commit stays pending, the
+  inputs after it held, until the promise settles. Rejected with the signal's `reason`, the cancel came in time and is
+  said as one; fulfilled, or refused, the write was made first: it is taken as any answer is, the gesture that made
+  the commit keeps no meaning, and the grid says the write had already been made (or the refusal's sentence). A
+  handler that never settles holds the grid, as it would without an Escape, so only a handler that can say calls it.
+  Chosen over a hook only Blazor's adapter could reach, because a Consumer whose `onEdit` writes to a server meets
+  the same wrong sentence.
 
 ### 4. A domain object is judged by the Consumer composing it
 

@@ -138,7 +138,7 @@ public class PaperStylesheetTests
         var rule = Assert.Single(Regex.Matches(sheet, @"(?<selectors>[^{}]+)\{(?<body>[^{}]*)\}"),
             match => match.Groups["selectors"].Value.Trim() == ".ex-sheet .ex-viewport .ex-editor");
         Assert.Equal("outline-width: 0;", rule.Groups["body"].Value.Trim());
-        Assert.Matches(new Regex(@"\.ex-grid:not\(:focus-within\) \.ex-viewport \.ex-editor \{\s*outline-width: 1px;\s*\}"), core);
+        Assert.Matches(new Regex(@"\.ex-grid:not\(:focus-within\) :is\(\.ex-viewport, \.ex-pinned-rows\) \.ex-editor \{\s*outline-width: 1px;\s*\}"), core);
         // The core grid keeps its outline at the token's width.
         Assert.Matches(new Regex(@"\.ex-editor \{[^}]*outline: var\(--ex-editor-outline, 2px solid Highlight\);"), core);
         Assert.DoesNotMatch(new Regex(@"\.ex-sheet[^{}]*\.ex-editor[^{}]*\{[^}]*outline(-style|-color)?:"), sheet);
