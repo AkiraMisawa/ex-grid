@@ -71,7 +71,9 @@ bare between the label's room and the button, so the band covers no label, moves
 arithmetic: the Auto header estimate already charges the padding and the button. At the default metrics (a 16
 pixel button, 8 pixels of padding, a 28 pixel header) the press is 24 by 28. A press there opens the menu where it
 used to fall on the header cell. A compact header (ADR-0500) has no padding beside its Header Box, so it takes no
-band and its ▾ stays 16 pixels wide.
+band and its ▾ stays 16 pixels wide. Nor does a header cell holding a control of its own besides its label: the
+Mark Column's box stands centred in a cell 40 pixels wide and overflows into the padding, and the band took its
+presses (found by CI's MK-6 on 2026-12-15, a click on the box that never landed).
 
 ### 6. The resize grip meets 2.5.8 through its equivalent
 

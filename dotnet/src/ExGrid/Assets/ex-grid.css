@@ -1020,6 +1020,9 @@
     left: calc(0px - max(0px, min(var(--ex-cell-padding-x, 8px), 24px - var(--ex-menu-button-width, 16px))));
 }
 .ex-header[data-ex-header-display="compact"] .ex-menu-button::before { content: none; }
+/* Nor where the cell holds a control of its own besides its label (the Mark Column's box, which stands centred in a
+   narrow cell and overflows into the padding): the band would take that control's presses. */
+.ex-header-cell:has(> :not(.ex-menu-button, .ex-resize-grip, .ex-header-state)) > .ex-menu-button::before { content: none; }
 /* A filtered column's ▾ is a funnel, under either Header Display (ADR-0501): the core marks the
    header cell while the Filter holds a spec for its column, and the picture takes the ▾'s place in
    the button's own box, in the header's colour and at full strength, where the ▾ is faint. It is
