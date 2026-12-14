@@ -1,0 +1,138 @@
+@page "/security"
+@using ExGrid.Docs.Examples.Grid
+
+@* Security (ADR-0590, ADR-0591, added 2026-12-14): the Content Security Policy the family runs under and what a
+   host adds to it, what is copied or exported and who neutralises a formula in it, and where the rest of a
+   review's questions are answered (SECURITY.md). *@
+<DocsPage Title="Security"
+          Lead="The packages run under a strict Content Security Policy, with no inline style and no inline script of their own. What is copied or exported is your data as it is. This page says what a policy needs, what meets it and what does not, and what your application does about formulas in exported data.">
+
+    <DocsSection Title="A strict Content Security Policy">
+        <p>
+            A Content Security Policy tells the browser what a page may load and run. A strict one refuses inline
+            styles: a <code>style</code> attribute written into the page and a <code>&lt;style&gt;</code> element
+            both are refused under <code>style-src 'self'</code>. The grid, the sheet, the pivot, the chart and the board
+            write every style they need through the browser's style objects instead, which such a policy allows, and the
+            sheets they need are adopted by the document, not written into it. Nothing your application configures
+            turns this on: it is how the packages write.
+        </p>
+        <CodeBlock Path="Examples/Setup/strict-policy.html" />
+        <ul>
+            <li>
+                <strong>React needs nothing beyond <code>'self'</code></strong>. The grid, the pivot and the sheet's
+                grid meet Trusted Types too (<code>require-trusted-types-for 'script'</code>); the chart and the
+                sheet's toolbar write markup as a string and do not yet, as the table below says.
+            </li>
+            <li>
+                <strong>Blazor adds what Blazor itself needs.</strong> The import map is an inline script, so
+                <code>script-src</code> allows it by its hash or a nonce, and under WebAssembly the runtime needs
+                <code>'wasm-unsafe-eval'</code>. Microsoft's article
+                <MudLink Href="https://learn.microsoft.com/aspnet/core/blazor/security/content-security-policy" Target="_blank">Enforce a Content Security Policy for ASP.NET Core Blazor</MudLink>
+                says how to compute the hash or make the nonce. Blazor's own renderer writes markup with
+                <code>innerHTML</code>, so a Blazor page cannot ask for Trusted Types, with or without the grid.
+            </li>
+            <li>
+                <strong>The browser tests hold it.</strong> Every change runs the grid under this policy on the React
+                host and on both Blazor hosts, WebAssembly and Server, and fails if the browser refuses anything, or
+                if the grid's rows, a press on a cell or its menu land anywhere but where they belong.
+            </li>
+        </ul>
+
+        <DocsExample Title="A grid under a strict policy" Builtin="typeof(StrictPolicy)" UnderStrictPolicy="true">
+            Read for React, this Example runs in a frame whose page declares the policy above the grid. Sort, filter,
+            select, resize a column or open a menu: the line under the grid counts what the browser has refused, and
+            stays at zero. Read for Blazor, it runs on this site's own page, which sends no policy, because the site
+            itself is drawn with MudBlazor.
+        </DocsExample>
+    </DocsSection>
+
+    <DocsSection Title="What meets the policy, and what does not">
+        <MudSimpleTable Dense="true" Outlined="true" Class="docs-reference-table">
+            <thead>
+                <tr><th>Part</th><th>Under <code>style-src 'self'</code></th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>ExGrid, ExSheet and ExPivot under the built-in Chrome, React and Blazor</td>
+                    <td>Nothing is refused: the grid's geometry, Row Stripes, Cell Appearance, Pinned Columns, the Formula
+                        Bar, the sheet tabs, the field list and the pivot's details.</td>
+                </tr>
+                <tr>
+                    <td>ExSheet's toolbar under Trusted Types</td>
+                    <td>Its icons are written as markup, so <code>require-trusted-types-for 'script'</code> refuses them.
+                        A policy without Trusted Types is met.</td>
+                </tr>
+                <tr>
+                    <td>ExChart, and ExBoard where a Board holds a chart</td>
+                    <td>Nothing is refused under <code>style-src 'self'</code>. A chart writes its SVG as markup, so
+                        <code>require-trusted-types-for 'script'</code> refuses it.</td>
+                </tr>
+                <tr>
+                    <td>The Mantine Wrappers</td>
+                    <td>Mantine writes its theme's variables into a <code>&lt;style&gt;</code> element: give it a nonce
+                        through <code>getStyleNonce</code> on <code>MantineProvider</code>
+                        (<MudLink Href="https://mantine.dev/theming/mantine-provider/" Target="_blank">Mantine's documentation</MudLink>).</td>
+                </tr>
+                <tr>
+                    <td>The MUI Wrappers</td>
+                    <td>Emotion writes MUI's styles into <code>&lt;style&gt;</code> elements: give its cache a nonce
+                        (<MudLink Href="https://mui.com/material-ui/guides/content-security-policy/" Target="_blank">MUI's guide</MudLink>).</td>
+                </tr>
+                <tr>
+                    <td>The MudBlazor Wrappers</td>
+                    <td>MudBlazor writes inline styles and <code>&lt;style&gt;</code> elements of its own, so a MudBlazor
+                        application allows <code>'unsafe-inline'</code> styles whatever grid it shows.</td>
+                </tr>
+                <tr>
+                    <td>Your own markup</td>
+                    <td>A Razor <code>style="…"</code> attribute in your page, a Template Column's or a Chrome you
+                        supply, is yours, and the policy refuses it as it would anywhere.</td>
+                </tr>
+            </tbody>
+        </MudSimpleTable>
+        <p>
+            Read back, a grid element's <code>style</code> attribute is the browser's own spelling of what was
+            written: <code>0</code> reads <code>0px</code>, and a length past six significant digits reads in
+            exponent form. A test or a script that reads the spacer's height, the full height of every row, reads
+            the <code>--ex-spacer-height</code> property it carries, which keeps every digit.
+        </p>
+    </DocsSection>
+
+    <DocsSection Title="Formulas in copied and exported data">
+        <p>
+            A cell whose text begins with <code>=</code>, <code>+</code>, <code>-</code> or <code>@@</code> is a
+            formula to Excel. If your users copy or export data that people you do not trust have written, and open
+            it in a spreadsheet, such a cell could run there. No package rewrites it: the grid copies and the chart
+            exports your data as it is, because a value changed on its way out, a negative number given a quote in
+            front, is a figure no longer the one shown. An <code>.xlsx</code> file ExSheet saves writes text as text,
+            which Excel does not evaluate.
+        </p>
+        <p>
+            Where your data can carry such text, neutralise it where you know which values to trust:
+        </p>
+        <ul>
+            <li><strong>In your source</strong>, before the grid is handed the rows.</li>
+            <li>
+                <strong>In the copy</strong>, by answering it yourself: <code>copyAnswer</code> in React,
+                <code>CopyAnswer</code> or <code>CopyAnswerAsync</code> in Blazor, as
+                <MudLink Href="exgrid/clipboard">Clipboard</MudLink> describes. The grid writes exactly what your
+                answer returns.
+            </li>
+            <li><strong>In your own export</strong>, when your application writes the file.</li>
+        </ul>
+    </DocsSection>
+
+    <DocsSection Title="The rest of a review">
+        <p>
+            How to report a vulnerability, which versions take a fix, where the packages come from, and what they
+            send (nothing) and hold (nothing of your data) are in the repository's
+            <MudLink Href="@DocsBuild.BlobUrl("SECURITY.md")" Target="_blank">security policy</MudLink>. Which
+            versions of .NET, React, the design systems and the browsers are supported, and what may change between
+            versions, is <MudLink Href="stability">Stability and supported versions</MudLink>. The decisions behind
+            this page are
+            <MudLink Href="@DocsBuild.BlobUrl("docs/adr/0590-the-familys-scripts-write-every-style-through-the-cssom-so-a-content-security-policy-refuses-none.md")" Target="_blank">ADR-0590</MudLink>
+            and
+            <MudLink Href="@DocsBuild.BlobUrl("docs/adr/0591-what-is-copied-or-exported-is-the-data-as-it-is-and-a-formula-in-it-is-the-consumers-to-neutralise.md")" Target="_blank">ADR-0591</MudLink>.
+        </p>
+    </DocsSection>
+</DocsPage>

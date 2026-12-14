@@ -5,7 +5,7 @@
 // RR-11, UX-13).
 import { describe, expect, it } from 'vitest';
 import { defined } from '../src/must';
-import { columns, mount, painted, q, rowsOf, scrollTo, trades } from './grid-harness';
+import { columns, mount, painted, q, rowsOf, scrollTo, trades, styleOf } from './grid-harness';
 
 function pointer(root: HTMLElement, type: string, x: number, y: number, init: MouseEventInit = {}): void {
     const event = new MouseEvent(type, { bubbles: true, cancelable: true, ...init });
@@ -30,13 +30,13 @@ describe('the hover band', () => {
         pointer(root, 'mousemove', 10, rowY(3));
         await painted();
         const first = band(root);
-        expect(first?.getAttribute('style')).toContain('top: 72px');
+        expect(styleOf(first)).toContain('top: 72px');
         pointer(root, 'mousemove', 150, rowY(3) + 10);
         await painted();
         expect(band(root)).toBe(first);
         pointer(root, 'mousemove', 10, rowY(5));
         await painted();
-        expect([band(root)?.getAttribute('style')?.includes('top: 120px'), paintId(root)]).toEqual([true, paint]);
+        expect([styleOf(band(root))?.includes('top: 120px'), paintId(root)]).toEqual([true, paint]);
         root.dispatchEvent(new MouseEvent('mouseleave'));
         await painted();
         expect(band(root)).toBeNull();
@@ -133,7 +133,7 @@ describe('the Focus band', () => {
         pointer(root, 'mousedown', 10, rowY(2), { button: 0, buttons: 1 });
         pointer(root, 'mouseup', 10, rowY(2), { button: 0 });
         await painted();
-        expect(root.querySelector('.ex-viewport > .ex-selection > .ex-focus-row')?.getAttribute('style')).toContain('top: 48px');
+        expect(styleOf(root.querySelector('.ex-viewport > .ex-selection > .ex-focus-row'))).toContain('top: 48px');
     });
 });
 

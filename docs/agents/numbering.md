@@ -69,7 +69,8 @@ block on `main` before it uses the first number.
 | 0540–0549 | `claude/project-thread-y4rqvy` | What the family gives a coding agent beyond the site's text: skills for a Consumer's agent, kept in `skills/` (ADR-0541, asked for by the user 2026-12-11), and a key-less MCP server on npm and on nuget.org (ADR-0540, of which the user chose both forms 2026-12-11; it follows in its own pull request). Reserved in the branch's own pull request: a session cannot push to `main` |
 | 0550–0559 | `claude/project-thread-byac09` | The Starters: `dotnet new exgrid` and `npm create @ex-grid` write a first application and ship on the train (ADR-0550, the user chose a Starter for React beside the Blazor one on 2026-12-11). Reserved in the branch's own pull request: a session cannot push to `main`. |
 | 0560–0569 | `claude/project-thread-243fcz` | What the packages compute does not move with the .NET they run on: the family's own reading of a double as a decimal, an hour written 24 refused, and what it takes to say a .NET is supported (ADR-0560, asked for by the user 2026-12-11). Reserved in the branch's own pull request: a session cannot push to `main` |
-| 0570– | free | reserve a block of ten |
+| 0590–0599 | `claude/project-thread-7pe7r8` | Security and stability: the family's scripts write every style through the CSSOM so a Content Security Policy refuses none (ADR-0590, asked for by the user 2026-12-14), and what is copied or exported is the data as it is (ADR-0591, decided with the user the same day). Reserved in the branch's own pull request: a session cannot push to `main`. Taken as the coordinator named it; 0570–0589 were left to the threads started beside it |
+| 0570–0589, 0600– | free | reserve a block of ten |
 
 ## ExSheet tickets (`docs/specs/exsheet/issues/`)
 

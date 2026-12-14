@@ -70,7 +70,7 @@ class Records {
         // report's, which hears the rest of the pivot.
         this.box = element(host.document, 'div');
         this.box.setAttribute('data-ex-input-root', '');
-        this.box.setAttribute('style', 'display: contents');
+        this.box.style.cssText = 'display: contents';
     }
 
     /** Draws the records, once their box stands in the document. */
@@ -203,7 +203,7 @@ export class DetailsSheets {
         this.#tabsSlot = new StandingSlot('detailsTabs', document, Object.freeze({ name: '', tabs: Object.freeze([]) }));
         this.#dialogSlot = new StandingSlot('detailsDialog', document, Object.freeze({ title: '', closeLabel: '' }));
         // The slot draws nothing (`display: contents`): the contents lay themselves out in the dialog's frame.
-        this.#dialogSlot.element.setAttribute('style', 'display: contents');
+        this.#dialogSlot.element.style.cssText = 'display: contents';
         // The report's own tab, first: selecting it uncovers the report.
         const { tab, button } = this.#tab(`${this.#idPrefix}-report`, () => { this.#select(undefined); });
         this.#reportTab = tab;

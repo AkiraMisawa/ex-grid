@@ -7,7 +7,7 @@ import { defined } from '../src/must';
 import type { GridColumn } from '../src/dom/grid-column';
 import type { GridHeaderGroup } from '../src/dom/grid-view';
 import { GridSource } from '../src/source/grid-source';
-import { mount, painted, q, rowsOf, trades, type Trade } from './grid-harness';
+import { mount, painted, q, rowsOf, trades, type Trade, styleOf } from './grid-harness';
 
 // Book 110, Notional 140 and Quantity 120 wide, as the Features page's first columns are.
 const columns: readonly GridColumn<Trade>[] = [
@@ -30,7 +30,7 @@ function onHeader(root: HTMLElement, type: string, x: number, y: number): void {
 const moneyGroups = (): GridHeaderGroup[] => [{ label: 'Money', columns: ['Notional', 'Quantity'] }];
 
 const attributes = (element: Element, names: readonly string[]): Record<string, string | null> =>
-    Object.fromEntries(names.map(name => [name, element.getAttribute(name)]));
+    Object.fromEntries(names.map(name => [name, name === 'style' ? styleOf(element) : element.getAttribute(name)]));
 
 describe('Header Groups', () => {
     it('ADR-0032/0033: the header is a group of rows, a tier of rectangles over the leaf row, as the C# core writes it', async () => {
@@ -52,14 +52,14 @@ describe('Header Groups', () => {
         ]);
         expect(attributes(defined(leaves, 'the leaf row'), ['role', 'aria-rowindex', 'style']))
             .toEqual({ role: 'row', 'aria-rowindex': '2', style: 'display: contents' });
-        expect([...defined(leaves, 'the leaf row').children].map(cell => [cell.textContent, cell.getAttribute('style')])).toEqual([
+        expect([...defined(leaves, 'the leaf row').children].map(cell => [cell.textContent, styleOf(cell)])).toEqual([
             ['Book', 'width: 110px; align-self: flex-end; height: 28px; line-height: 28px'],
             ['Notional', 'width: 140px; align-self: flex-end; height: 28px; line-height: 28px'],
             ['Quantity', 'width: 120px; align-self: flex-end; height: 28px; line-height: 28px'],
         ]);
         // The band moves where the rows begin, and counts in the accessibility tree ahead of them.
-        expect(q(root, '.ex-viewport').getAttribute('style')).toBe('top: 56px; transform: translateY(round(nearest, 0px, var(--ex-dp, 1px)))');
-        expect(q(root, '.ex-spacer').getAttribute('style')).toBe('width: 370px; height: 24056px');
+        expect(styleOf(q(root, '.ex-viewport'))).toBe('top: 56px; transform: translateY(round(nearest, 0px, var(--ex-dp, 1px)))');
+        expect(styleOf(q(root, '.ex-spacer'))).toBe('width: 370px; --ex-spacer-height: 24056px; height: var(--ex-spacer-height)');
         expect(root.getAttribute('aria-rowcount')).toBe('1002');
         expect(defined(rowsOf(root)[0], 'the first row').getAttribute('aria-rowindex')).toBe('3');
         // The rows have what the band leaves: 320 - 56 = 264 px, eleven rows, and the slice's one beyond.
@@ -71,14 +71,14 @@ describe('Header Groups', () => {
             { label: 'Money', columns: ['Notional', 'Quantity'], tier: 2, tierSpan: 2 },
         ] });
         await painted();
-        expect(q(root, '.ex-header').getAttribute('style')).toBe('height: 84px; line-height: 28px');
+        expect(styleOf(q(root, '.ex-header'))).toBe('height: 84px; line-height: 28px');
         const group = q(root, '.ex-header-group');
         expect(attributes(group, ['style', 'aria-rowspan']))
             .toEqual({ style: 'left: 110px; top: 0px; width: 260px; height: 56px; line-height: 56px', 'aria-rowspan': '2' });
         // Two tiers' rows, the lower one holding nothing, then the leaves.
         expect([...q(root, '.ex-header').children].map(row => [row.getAttribute('aria-rowindex'), row.children.length]))
             .toEqual([['1', 1], ['2', 0], ['3', 3]]);
-        expect([...root.querySelectorAll('.ex-header-cell')].map(cell => cell.getAttribute('style'))).toEqual([
+        expect([...root.querySelectorAll('.ex-header-cell')].map(cell => styleOf(cell))).toEqual([
             'width: 110px; align-self: flex-end; height: 84px; line-height: 84px',
             'width: 140px; align-self: flex-end; height: 28px; line-height: 28px',
             'width: 120px; align-self: flex-end; height: 28px; line-height: 28px',
@@ -159,7 +159,7 @@ describe('Header Groups', () => {
         view.update({ ...options, rows });
         await painted();
         expect(attributes(q(root, '.ex-header'), ['role', 'aria-rowindex', 'style'])).toEqual({ role: 'row', 'aria-rowindex': '1', style: null });
-        expect(q(root, '.ex-viewport').getAttribute('style')).toBe('transform: translateY(round(nearest, 0px, var(--ex-dp, 1px)))');
+        expect(styleOf(q(root, '.ex-viewport'))).toBe('transform: translateY(round(nearest, 0px, var(--ex-dp, 1px)))');
         expect(defined(rowsOf(root)[0], 'the first row').getAttribute('aria-rowindex')).toBe('2');
     });
 });

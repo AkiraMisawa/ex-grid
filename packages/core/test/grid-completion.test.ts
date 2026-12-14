@@ -12,7 +12,7 @@ import type { GridColumn } from '../src/dom/grid-column';
 import type { GridOptions } from '../src/dom/grid-view';
 import { defined } from '../src/must';
 import type { SelectionRange } from '../src/selection/range';
-import { mount, painted, q, trades, unmountAll, type Trade } from './grid-harness';
+import { mount, painted, q, trades, unmountAll, type Trade, styleOf } from './grid-harness';
 
 const columns: readonly GridColumn<Trade>[] = [
     { name: 'Book', type: 'text', value: trade => trade.book, width: 120, editable: true },
@@ -133,7 +133,7 @@ describe('Completion and the argument hint (ADR-0051)', () => {
         expect(labels(root)).toEqual(['SUM', 'SUMIF']);
         expect(chosen(root)).toBe('SUM');
         // Beneath the cell: the header band and the pressed row, at a 24px row.
-        expect(box(root)?.getAttribute('style')).toContain('top: 72px');
+        expect(styleOf(box(root))).toContain('top: 72px');
         const list = q(root, '.ex-completion-list');
         expect([editor(root).getAttribute('aria-autocomplete'), editor(root).getAttribute('aria-controls')]).toEqual(['list', list.id]);
         expect(editor(root).getAttribute('aria-activedescendant')).toBe(q(root, '.ex-completion-selected').id);
@@ -231,7 +231,7 @@ describe('Completion and the argument hint (ADR-0051)', () => {
         type(bar, '=SU');
         await painted();
         expect(labels(root)).toEqual(['SUM', 'SUMIF']);
-        expect(box(root)?.getAttribute('style')).toContain(`top: ${q(root, '.ex-formula-bar').style.height}`);
+        expect(styleOf(box(root))).toContain(`top: ${q(root, '.ex-formula-bar').style.height}`);
         expect(bar.getAttribute('aria-controls')).toBe(q(root, '.ex-completion-list').id);
         // In Caret ← is the field's, the list open or not: it moves the caret, and the list is asked again there.
         expect(key('ArrowLeft').defaultPrevented).toBe(false);
@@ -258,7 +258,7 @@ describe('Completion and the argument hint (ADR-0051)', () => {
         press(root, 3, 0);
         await painted();
         await typeFormula(root, 'SU');
-        const style = box(root)?.getAttribute('style');
+        const style = styleOf(box(root));
         expect(style).toContain('transform: translateY(-100%)');
         expect(style).toContain('top: 96px');
         expect(style).toContain('max-height: 96px');
