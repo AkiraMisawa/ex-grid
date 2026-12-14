@@ -42,6 +42,9 @@ export interface WireState {
     /** The row of the key the grid holds, where .NET's Window holds it past the rows sent, at its place in the result
      * (ADR-0440 section 5). */
     readonly beyond?: readonly { readonly at: number; readonly row: WireRow }[];
+    /** The Pinned Rows the grid asked for that the rows sent do not hold, each at its place in the result, where .NET's
+     * source has them (ADR-0600). */
+    readonly pinned?: readonly { readonly at: number; readonly row: WireRow }[];
 }
 
 /** Row Marks' counts, as .NET's `RowMarkCounts` holds them. */
@@ -66,6 +69,9 @@ export interface WireSourceTraits {
     readonly findsAll?: boolean;
     /** Whether the source answers a Selection Summary (`IGridSource.CanSummarize`, ADR-0130). */
     readonly summarizes?: boolean;
+    /** Whether the source hands Pinned Rows wherever its Window stands (`IPinnedRowsSource`, ADR-0600): where it does
+     * not, the grid refuses Pinned Rows by name. */
+    readonly pinsRows?: boolean;
 }
 
 /** A Find step asked of .NET's source, the one numbered `generation` (ADR-0055). */
@@ -106,6 +112,9 @@ export class DotNetSource implements GridSource<BlazorRow> {
     /** A Selection Summary, answered by .NET's source where it summarises: none is asked where this is absent. */
     readonly summarize?: (request: GridSummaryRequest, signal: AbortSignal) => Promise<GridSummaryResult>;
     #markCounts: RowMarkCounts | undefined;
+    /** Tells .NET the Pinned Rows the grid holds, where .NET's source hands them (ADR-0600): the core refuses Pinned
+     * Rows where this is absent. */
+    readonly setPinnedRows?: (leading: number, trailing: number) => void;
 
     constructor(dotnet: DotNetHandle, rows: RowSet, columns: ColumnSet, traits: WireSourceTraits, find: FindOf, summarize?: SummarizeOf, findAll?: FindAllOf) {
         this.#dotnet = dotnet;
@@ -122,6 +131,11 @@ export class DotNetSource implements GridSource<BlazorRow> {
         if (traits.summarizes === true) {
             if (summarize === undefined) throw new TypeError('Internal: .NET said its source summarises, and nothing here asks it.');
             this.summarize = (request, signal) => summarize(this.generation, request, signal);
+        }
+        if (traits.pinsRows === true) {
+            this.setPinnedRows = (leading, trailing) => {
+                void this.#dotnet.invokeMethodAsync('SetPinnedRows', this.generation, leading, trailing);
+            };
         }
         this.#sent = Object.freeze({
             window: Object.freeze([]), windowStart: 0, totalCount: undefined, loading: true, rowSequenceVersion: 0, sorts: Object.freeze([]), filter: undefined,
@@ -141,18 +155,19 @@ export class DotNetSource implements GridSource<BlazorRow> {
         this.#markCounts = counts === undefined || counts === null ? undefined : new RowMarkCounts(counts);
         // The rows past the slice are read in the same message as the slice, so each row is one object whichever it is in.
         const beyond = state.beyond ?? []; // oxlint-disable-line ex-grid/no-stand-in-default -- .NET sends none while no edit holds a key past the rows sent
-        const read = this.#rows.readState([...state.window, ...beyond.map(held => held.row)], state.seq, this.#columns, clockOffset);
+        const pinned = state.pinned ?? []; // oxlint-disable-line ex-grid/no-stand-in-default -- .NET sends none where no Pinned Row lies past the rows sent
+        const read = this.#rows.readState([...state.window, ...beyond.map(held => held.row), ...pinned.map(held => held.row)], state.seq, this.#columns, clockOffset);
+        const past = (held: { readonly at: number }, i: number): { readonly position: number; readonly row: BlazorRow } => {
+            const row = read[state.window.length + i];
+            if (row === undefined) throw new Error('Internal: a row sent past the slice was not read.');
+            return Object.freeze({ position: held.at, row });
+        };
         if (!Number.isInteger(state.asked) || state.asked > this.#queries) throw new Error(`Internal: .NET took in query ${String(state.asked)}, and the grid asked for ${this.#queries}.`);
         this.#requests = this.#requests.filter(request => request.asked > state.asked);
         this.#sent = Object.freeze({
             window: Object.freeze(read.slice(0, state.window.length)),
-            ...(beyond.length === 0 ? {} : {
-                beyond: Object.freeze(beyond.map((held, i) => {
-                    const row = read[state.window.length + i];
-                    if (row === undefined) throw new Error('Internal: a row sent past the slice was not read.');
-                    return Object.freeze({ position: held.at, row });
-                })),
-            }),
+            ...(beyond.length === 0 ? {} : { beyond: Object.freeze(beyond.map((held, i) => past(held, i))) }),
+            ...(pinned.length === 0 ? {} : { pinned: Object.freeze(pinned.map((held, i) => past(held, beyond.length + i))) }),
             windowStart: state.windowStart,
             totalCount: state.totalCount === null ? undefined : state.totalCount,
             loading: state.loading,

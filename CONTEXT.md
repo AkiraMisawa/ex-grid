@@ -1009,6 +1009,17 @@ back where virtualisation found it
 "the leading N" expresses it.
 _Avoid_: frozen, sticky, locked (those name the mechanism or Excel's wording, not the state)
 
+**Pinned Row**:
+One of the result's first rows held under the header, or one of its last rows held against the Viewport's
+bottom edge, while the rows between them scroll. It is **a row of the result at its position**, in index
+space like any other, so the Selection, copy, paste, Find and the Cell Editor reach it as they reach the
+rest; which rows are pinned is the Consumer's order and two counts, "the leading N" and "the trailing M".
+Like a Pinned Column it stands outside virtualisation and costs directly. The source hands the Pinned Rows
+wherever its Window stands. A totals row is pinned by being last: `GridSource.from` can put one after the
+result (`trailingRows`)
+([ADR-0600](./docs/adr/0600-pinned-rows-are-the-leading-and-trailing-rows-of-the-result.md)).
+_Avoid_: frozen, sticky, floating, footer, summary row (the mechanism, Excel's wording, or one use of it)
+
 **Header Group**:
 A labelled rectangle over adjacent leaf columns in the tiers above the header row, declared by
 **member column names** — `colspan`/`rowspan` expressiveness without a column tree. It paints, and

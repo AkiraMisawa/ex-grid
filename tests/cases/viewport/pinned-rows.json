@@ -1,0 +1,96 @@
+{
+  "about": "ADR-0600: the vertical arithmetic with Pinned Rows, the leading and trailing rows of the result held against the Viewport's top and bottom edges. Rows of 20px in a 100px Viewport unless a case says otherwise. The Script Core's alone: the C# grid it would mirror was removed (ADR-0370), and the C# ViewportGeometry takes no Pinned Rows.",
+  "kind": "scriptCalls",
+  "subject": "ViewportGeometry",
+  "defaults": {"rowHeightPx": 20, "viewportHeightPx": 100},
+  "cases": [
+    {
+      "name": "ADR-0600: Pinned Rows leave the scrollbar's length as it was",
+      "create": {"totalRowCount": 1000, "leadingPinnedCount": 2, "trailingPinnedCount": 1},
+      "expect": [
+        {"get": "scrollHeightPx", "is": 20000},
+        {"get": "leadingBandPx", "is": 40},
+        {"get": "trailingBandPx", "is": 20},
+        {"get": "firstTrailingRow", "is": 999},
+        {"get": "isPinningSuspended", "is": false}
+      ]
+    },
+    {
+      "name": "ADR-0600: a Pinned Row stands where its band holds it at every offset; a scrolling row moves",
+      "create": {"totalRowCount": 1000, "leadingPinnedCount": 2, "trailingPinnedCount": 1},
+      "expect": [
+        {"call": "viewportTopPxOf", "args": [1, 0], "is": 20},
+        {"call": "viewportTopPxOf", "args": [1, 5000], "is": 20},
+        {"call": "viewportTopPxOf", "args": [999, 0], "is": 80},
+        {"call": "viewportTopPxOf", "args": [999, 5000], "is": 80},
+        {"call": "viewportTopPxOf", "args": [300, 5000], "is": 1000}
+      ]
+    },
+    {
+      "name": "ADR-0600: the pixels a band covers belong to its Pinned Row, not to the row scrolled beneath",
+      "create": {"totalRowCount": 1000, "leadingPinnedCount": 2, "trailingPinnedCount": 1},
+      "expect": [
+        {"call": "rowAtReadable", "args": [5, 5000], "is": 0},
+        {"call": "rowAtReadable", "args": [39, 5000], "is": 1},
+        {"call": "rowAtReadable", "args": [40, 5000], "is": 252},
+        {"call": "rowAtReadable", "args": [79, 5000], "is": 253},
+        {"call": "rowAtReadable", "args": [80, 5000], "is": 999},
+        {"call": "rowAtReadable", "args": [500, 5000], "is": 999},
+        {"call": "rowAtReadable", "args": [-30, 5000], "is": 0}
+      ]
+    },
+    {
+      "name": "ADR-0600: a row is revealed clear of both bands",
+      "create": {"totalRowCount": 1000, "leadingPinnedCount": 2, "trailingPinnedCount": 1},
+      "expect": [
+        {"call": "scrollTopToReveal", "args": [2, 5000], "is": 0},
+        {"call": "scrollTopToReveal", "args": [250, 0], "is": 4940},
+        {"call": "scrollTopToReveal", "args": [100, 5000], "is": 1960},
+        {"call": "scrollTopToReveal", "args": [253, 4960], "is": 5000},
+        {"call": "scrollTopToReveal", "args": [253, 5000], "is": 5000}
+      ]
+    },
+    {
+      "name": "ADR-0600: a Pinned Row is in view already, and revealing it moves nothing",
+      "create": {"totalRowCount": 1000, "leadingPinnedCount": 2, "trailingPinnedCount": 1},
+      "expect": [
+        {"call": "scrollTopToReveal", "args": [0, 5000], "is": 5000},
+        {"call": "scrollTopToReveal", "args": [999, 300], "is": 300}
+      ]
+    },
+    {
+      "name": "ADR-0600: PageUp and PageDown move by the whole rows between the bands",
+      "create": {"totalRowCount": 1000, "leadingPinnedCount": 2, "trailingPinnedCount": 1},
+      "expect": [
+        {"get": "scrollingRowsShown", "is": 2}
+      ]
+    },
+    {
+      "name": "ADR-0600: bands that would leave less than one row between them are suspended, and the counts asked for stand",
+      "create": {"totalRowCount": 1000, "leadingPinnedCount": 3, "trailingPinnedCount": 2},
+      "expect": [
+        {"get": "isPinningSuspended", "is": true},
+        {"get": "leadingPinnedCount", "is": 0},
+        {"get": "trailingPinnedCount", "is": 0},
+        {"get": "requestedLeadingCount", "is": 3},
+        {"get": "requestedTrailingCount", "is": 2},
+        {"call": "viewportTopPxOf", "args": [0, 5000], "is": -5000}
+      ]
+    },
+    {
+      "name": "ADR-0600: a result shorter than both counts gives the leading rows what it has first, and holds no row twice",
+      "create": {"totalRowCount": 3, "leadingPinnedCount": 2, "trailingPinnedCount": 2},
+      "expect": [
+        {"get": "leadingPinnedCount", "is": 2},
+        {"get": "trailingPinnedCount", "is": 1},
+        {"get": "firstTrailingRow", "is": 2},
+        {"get": "isPinningSuspended", "is": false}
+      ]
+    },
+    {
+      "name": "ADR-0600: a count is a whole number of at least 0",
+      "create": {"totalRowCount": 10, "leadingPinnedCount": -1},
+      "throws": "outOfRange"
+    }
+  ]
+}

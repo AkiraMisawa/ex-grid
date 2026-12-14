@@ -1,0 +1,28 @@
+@* Three hundred positions and a totals line the source puts after them. The totals line is held at the bottom edge,
+   and the first rows of the result under the header as many as the list says (ADR-0600). *@
+<MudExGridPaper Class="docs-stretch-paper" Elevation="0" Outlined="true">
+    <ToolBarContent>
+        <MudSelect T="int" @bind-Value="_leading" Label="Rows held under the header" Dense="true" Margin="Margin.Dense"
+                   Variant="Variant.Outlined" Style="max-width: 220px">
+            @foreach (var count in Counts)
+            {
+                <MudSelectItem Value="@count">@count</MudSelectItem>
+            }
+        </MudSelect>
+    </ToolBarContent>
+    <ChildContent>
+        <ExGrid TRow="DeskTotal" Source="_source" Columns="DeskTotal.Columns" RowKind="DeskTotal.KindOf" Chrome="_chrome"
+                PinnedRowCount="_leading" PinnedTrailingRowCount="1"
+                ViewportHeight="360" ViewportWidth="ViewportSize.Stretch" />
+    </ChildContent>
+</MudExGridPaper>
+
+@code {
+    private static readonly MudGridChrome _chrome = new();
+    private static readonly int[] Counts = [0, 1, 2, 3];
+
+    // The totals line is asked again whenever the result changes: a Filter or a Sort, or a row replaced.
+    private readonly InMemoryGridSource<DeskTotal> _source = GridSource.From(DeskTotal.Sample(), DeskTotal.TotalsOf);
+
+    private int _leading = 1;
+}

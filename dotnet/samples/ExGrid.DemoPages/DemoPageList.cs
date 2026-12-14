@@ -24,6 +24,8 @@ public static class DemoPageList
             "100,000 rows the grid never holds: Range Requests, Placeholders and a Consumer that answers late (ADR-0001, ADR-0004)."),
         new("wide", "Wide", "Rows and data",
             "Rows and 100 columns virtualised on both axes, with pinned columns; compare with horizontal virtualisation off (ADR-0004)."),
+        new("pinned-rows", "Pinned Rows", "Rows and data",
+            "The result's first rows held under the header and its last rows, a totals line the source puts after the result, held at the bottom edge while the rest scroll between them (ADR-0600)."),
         new("fetch", "Fetching source", "Rows and data",
             "GridSource.Fetch over a slow server: only the range you land on is painted, stale answers are discarded (ADR-0025)."),
         new("shared", "Shared data", "Rows and data",

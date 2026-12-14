@@ -436,6 +436,7 @@ export class FetchingGridSource<Row> implements GridSource<Row> {
     rows(range: RowRange, signal: AbortSignal): Promise<readonly Row[]>;
     setColumns(columns: readonly QueryColumn<Row>[]): void;
     setFilter(filter: GridFilter | undefined): void;
+    setPinnedRows(leading: number, trailing: number): void;
     setSorts(sorts: readonly SortSpec[]): void;
     snapshot(): FetchingSourceState<Row>;
     subscribe(listener: () => void): () => void;
@@ -1359,6 +1360,8 @@ export interface GridOptions<Row> extends CellPaintOptions<Row>, FormulaBarOptio
     readonly pasteByteCap?: number;
     readonly pasteMaySpill?: boolean;
     readonly pinnedColumnCount?: number;
+    readonly pinnedRowCount?: number;
+    readonly pinnedTrailingRowCount?: number;
     readonly pointAt?: (text: string, caret: number) => boolean;
     readonly pointedAt?: GridPointedAt<Row>;
     readonly presentationDefaults?: GridPresentationDefaults;
@@ -1684,6 +1687,7 @@ export interface GridSource<Row> {
     rows(range: RowRange, signal: AbortSignal): Promise<readonly Row[]>;
     setColumns(columns: readonly QueryColumn<Row>[]): void;
     setFilter(filter: GridFilter | undefined): void;
+    setPinnedRows?(leading: number, trailing: number): void;
     setSorts(sorts: readonly SortSpec[]): void;
     snapshot(): GridSourceState<Row>;
     subscribe(listener: () => void): () => void;
@@ -1702,6 +1706,7 @@ export interface GridSourceState<Row> {
     readonly beyond?: readonly BeyondRow<Row>[];
     readonly filter: GridFilter | undefined;
     readonly loading: boolean;
+    readonly pinned?: readonly BeyondRow<Row>[];
     readonly rowSequenceVersion: number;
     readonly sorts: readonly SortSpec[];
     readonly totalCount: number | undefined;
@@ -1860,6 +1865,7 @@ export class InMemoryGridSource<Row> implements GridSource<Row> {
     rows(range: RowRange, signal: AbortSignal): Promise<readonly Row[]>;
     setColumns(columns: readonly QueryColumn<Row>[]): void;
     setFilter(filter: GridFilter | undefined): void;
+    setPinnedRows(leading: number, trailing: number): void;
     setSorts(sorts: readonly SortSpec[]): void;
     snapshot(): GridSourceState<Row>;
     subscribe(listener: () => void): () => void;
@@ -1888,6 +1894,7 @@ export interface InMemorySourceOptions<Row> {
     readonly clock?: GridClock;
     readonly findAllRowLabel?: (row: Row) => string;
     readonly rowKey?: RowKeyOf<Row>;
+    readonly trailingRows?: (result: readonly Row[]) => readonly Row[];
 }
 
 // @public

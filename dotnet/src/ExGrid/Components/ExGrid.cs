@@ -73,6 +73,19 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
     /// <summary>How many leading columns stay in place while the rest scroll (ADR-0007).</summary>
     [Parameter] public int PinnedColumnCount { get; set; }
 
+    /// <summary>How many of the result's first rows stay under the header while the rest scroll (ADR-0600): rows of
+    /// the result, which a press, a drag, a copy and the keys reach as any other. The source must hand them wherever
+    /// its Window stands (<see cref="IPinnedRowsSource{TRow}"/>), or they are refused by name, and so are they under a
+    /// pager. Where the Viewport has less than a row of room between the bands, the rows scroll with the others
+    /// until it has (ADR-0600, section 5).</summary>
+    [Parameter] public int PinnedRowCount { get; set; }
+
+    /// <summary>How many of the result's last rows stay at the Viewport's bottom edge while the rest scroll (ADR-0600):
+    /// a totals row a source puts after the result, say
+    /// (<see cref="GridSource.From{TRow}(IReadOnlyList{TRow}, Func{IReadOnlyList{TRow}, IReadOnlyList{TRow}})"/>). Held
+    /// as <see cref="PinnedRowCount"/> is.</summary>
+    [Parameter] public int PinnedTrailingRowCount { get; set; }
+
     /// <summary>Whether only the columns in view are drawn (ADR-0004); on unless set off.</summary>
     [Parameter] public bool VirtualiseColumns { get; set; } = true;
 
@@ -1122,6 +1135,7 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
         json.WriteBoolean("findsAll", source.CanFind && source.CanFindAll);
         // Over Rows, OnSummarize answers in place of the source the grid made (ADR-0440).
         json.WriteBoolean("summarizes", source.CanSummarize && !(Rows is not null && OnSummarize is not null));
+        json.WriteBoolean("pinsRows", source is IPinnedRowsSource<TRow>);
         json.WriteEndObject();
     }
 
@@ -1141,6 +1155,7 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
                 _rows.Write(json, window[at - source.WindowStart], TakenColumns, source.RowKey, Paint, _pointedAt?.TableRow);
             json.WriteEndArray();
             WriteBeyond(json, source, window, from, to);
+            WritePinned(json, source, window, from, to);
             json.WriteNumber("windowStart", to > from ? from : source.WindowStart);
             if (source.TotalCount is { } total)
                 json.WriteNumber("totalCount", total);
@@ -1175,6 +1190,8 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
         if (ViewportWidth is { } width)
             WriteSize(json, "viewportWidth", width);
         json.WriteNumber("pinnedColumnCount", PinnedColumnCount);
+        json.WriteNumber("pinnedRowCount", PinnedRowCount);
+        json.WriteNumber("pinnedTrailingRowCount", PinnedTrailingRowCount);
         json.WriteBoolean("virtualiseColumns", VirtualiseColumns);
         // Written only where the Consumer wrote them, so a Wrapper's stand where it did not (ADR-0030).
         if (_stripesSupplied)
@@ -1455,6 +1472,67 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
         _rows.Write(json, window[at - source.WindowStart], TakenColumns, source.RowKey, Paint, _pointedAt?.TableRow);
         json.WriteEndObject();
         json.WriteEndArray();
+    }
+
+    // The Pinned Rows the browser holds, of the source numbered _pinnedGeneration (ADR-0600).
+    private (int Leading, int Trailing) _pinnedRows;
+    private int _pinnedGeneration;
+
+    /// <summary>The browser holds the result's first <paramref name="leading"/> and last <paramref name="trailing"/>
+    /// rows at the Viewport's edges (ADR-0600): the source is told, and the state names each of those rows past the
+    /// rows sent wherever the source has it.</summary>
+    internal async Task SetPinnedRowsAsync(int generation, int leading, int trailing)
+    {
+        if (SourceOf(generation) is not IPinnedRowsSource<TRow> source)
+            return;
+        _pinnedRows = (leading, trailing);
+        _pinnedGeneration = generation;
+        await Telling(() => source.OnPinnedRowsChanged(leading, trailing));
+        _stateOwed = true;
+        if (_attached)
+            await SendStateAsync();
+    }
+
+    // The Pinned Rows outside the rows sent, from the Window where it holds them and otherwise from the source's own
+    // (ADR-0600). One the source has not got is not sent, and the browser paints a Placeholder for it.
+    private void WritePinned(Utf8JsonWriter json, IGridSource<TRow> source, IReadOnlyList<TRow> window, int from, int to)
+    {
+        var (leading, trailing) = _pinnedRows;
+        if (_pinnedGeneration != _generation || (leading == 0 && trailing == 0) || source.TotalCount is not { } total || total == 0)
+            return;
+        var first = Math.Min(leading, total);
+        var last = Math.Max(first, total - trailing);
+        var held = new Dictionary<int, TRow>();
+        if (source is IPinnedRowsSource<TRow> pins)
+        {
+            foreach (var each in pins.PinnedRows)
+                held[each.Position] = each.Row;
+        }
+        var started = false;
+        foreach (var at in Enumerable.Range(0, first).Concat(Enumerable.Range(last, total - last)))
+        {
+            if (at >= from && at < to)
+                continue;
+            TRow row;
+            if (at >= source.WindowStart && at < source.WindowStart + window.Count)
+                row = window[at - source.WindowStart];
+            else if (held.TryGetValue(at, out var found))
+                row = found;
+            else
+                continue;
+            if (!started)
+            {
+                json.WriteStartArray("pinned");
+                started = true;
+            }
+            json.WriteStartObject();
+            json.WriteNumber("at", at);
+            json.WritePropertyName("row");
+            _rows.Write(json, row, TakenColumns, source.RowKey, Paint, _pointedAt?.TableRow);
+            json.WriteEndObject();
+        }
+        if (started)
+            json.WriteEndArray();
     }
 
     // What the grid tells its source is the Consumer's code running: what it throws fails the component as a
