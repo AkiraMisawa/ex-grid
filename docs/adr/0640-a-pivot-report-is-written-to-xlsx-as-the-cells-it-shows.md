@@ -1,12 +1,11 @@
 # A Pivot Report is written to `.xlsx` as the cells it shows
 
-*Proposed 2026-12-15, in the project thread "Finish ExPivot later rows and Excel output". The user asked
-for the report's Excel output, which no ADR held: it stood neither in
+*Decided with the user, 2026-12-15, in the project thread "Finish ExPivot later rows and Excel output". The
+user asked for the report's Excel output, which no ADR held: it stood neither in
 [ADR-0059](./0059-expivot-is-a-pivot-table-drawn-by-exgrid-as-its-consumer.md)'s first version nor in
-its Later column. Section 1 was put to the user as a choice before any code was written (the report as
-cells, a real Excel PivotTable, or cells now with the PivotTable listed as Later). Status: **proposed**;
-the build follows the recommended option, the report as cells, and this line is replaced by the user's
-choice.*
+its Later column. Section 1 was put to the user as a choice (the report as cells, a real Excel
+PivotTable, or cells now with the PivotTable listed as Later), and the user chose **the report as
+cells**. The writers were built on that option, the one recommended, while the choice was open.*
 
 This amends [ADR-0059](./0059-expivot-is-a-pivot-table-drawn-by-exgrid-as-its-consumer.md)'s packages
 and its table of what ExPivot holds, [ADR-0330](./0330-exsheet-opens-and-saves-xlsx-with-a-reader-and-writer-of-its-own.md)
