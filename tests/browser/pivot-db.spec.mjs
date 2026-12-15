@@ -51,7 +51,7 @@ async function open(page, chrome) {
 /** What a report paints: how many rows it has, and the text of every painted row's cells. Both
  * reports stand under the same header, so the counts compare as ARIA states them (ADR-0033). */
 const painted = (page, side) => report(page, side).evaluate((root) => ({
-    rows: Number(root.getAttribute('aria-rowcount')),
+    rows: Number(root.querySelector(':scope > .ex-scroller > .ex-spacer > .ex-table')?.getAttribute('aria-rowcount')),
     text: [...root.querySelectorAll('.ex-viewport .ex-row')]
         .map((row) => [...row.querySelectorAll('[role=gridcell]')].map((cell) => cell.textContent.trim()).join(' | ')),
 }));

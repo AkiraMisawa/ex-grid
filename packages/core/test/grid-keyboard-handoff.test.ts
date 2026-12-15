@@ -49,7 +49,7 @@ describe('returnKeyboard (DC-61)', () => {
         (document.activeElement as HTMLElement | null)?.blur();
         display.view.returnKeyboard();
 
-        expect([first, document.activeElement]).toEqual([keyField(editing.root), display.root]);
+        expect([first, document.activeElement]).toEqual([keyField(editing.root), display.root.querySelector('.ex-table')]);
         expect([editing.heard, display.heard]).toEqual([[], []]);
     });
 

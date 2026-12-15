@@ -26,7 +26,7 @@ function sheetOf(entries: Readonly<Record<string, string>>, options: SheetOption
 }
 
 const cellText = (element: HTMLElement, row: number, column: number): string | undefined =>
-    element.querySelector(`.ex-viewport > .ex-row[aria-rowindex="${String(row + 2)}"] > [aria-colindex="${String(column + 1)}"]`)?.textContent ?? undefined; // oxlint-disable-line ex-grid/no-stand-in-default -- a cell not painted reads as missing, which the expectation names
+    element.querySelector(`.ex-viewport > .ex-rows > .ex-row[aria-rowindex="${String(row + 2)}"] > [aria-colindex="${String(column + 1)}"]`)?.textContent ?? undefined; // oxlint-disable-line ex-grid/no-stand-in-default -- a cell not painted reads as missing, which the expectation names
 
 /** The Row Headings' width, as the grid emitted it inline, or none where the band does not stand (ADR-0050). */
 function rowHeadingWidthPx(element: HTMLElement): number {

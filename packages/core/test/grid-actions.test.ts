@@ -112,7 +112,7 @@ describe('Action Columns', () => {
         await painted();
         expect(listener.actions).toEqual(['Open.open on Book-3']);
         // Firing moves nothing: the keyboard and the Focus stay.
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r3c2`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r3c2`);
         key(root, 'Enter');
         key(root, 'Tab');
         await painted();
@@ -131,17 +131,17 @@ describe('Action Columns', () => {
         expect(listener.actions).toEqual([]);
         const chosen = (): string[] => buttonsAt(root, 2, 3).map(button => `${button.className}${button.id === '' ? '' : ` #${button.id}`}`);
         expect(chosen()).toEqual([`ex-action ex-action-chosen #${prefix(root)}r2c3a0`, 'ex-action', 'ex-action icon-flag']);
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r2c3a0`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r2c3a0`);
         expect(q(root, '[data-ex-answered]').hasAttribute('data-ex-escape-leaves')).toBe(false);
         // Only the engaged row paints again (ADR-0003).
         expect(rowsOf(root).filter((_, i) => i !== 2)).toEqual(others);
 
         key(root, 'ArrowLeft');
         await painted();
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r2c3a0`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r2c3a0`);
         key(root, 'End');
         await painted();
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r2c3a2`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r2c3a2`);
         key(root, 'ArrowRight');
         key(root, 'ArrowLeft');
         await painted();
@@ -152,7 +152,7 @@ describe('Action Columns', () => {
         key(root, ' ');
         await painted();
         expect(listener.actions).toEqual(['Review.query on Book-2']);
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r2c3`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r2c3`);
         expect(chosen()).toEqual(['ex-action', 'ex-action', 'ex-action icon-flag']);
     });
 
@@ -165,7 +165,7 @@ describe('Action Columns', () => {
         await painted();
         key(root, 'Escape');
         await painted();
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r2c3`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r2c3`);
         expect(q(root, '[data-ex-answered]').hasAttribute('data-ex-escape-leaves')).toBe(true);
         // The next Escape is the way out of the grid, which the first was not: Tab is released only now.
         key(root, ' ');
@@ -173,7 +173,7 @@ describe('Action Columns', () => {
         key(root, 'Enter');
         await painted();
         expect(listener.actions).toEqual([]);
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r3c3`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r3c3`);
         expect(buttonsAt(root, 2, 3).every(button => button.className !== 'ex-action ex-action-chosen')).toBe(true);
     });
 
@@ -187,7 +187,7 @@ describe('Action Columns', () => {
         click(defined(buttonsAt(root, 5, 3)[2], 'Escalate on row 5'));
         await painted();
         expect(listener.actions).toEqual(['Review.escalate on Book-5']);
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r2c3`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r2c3`);
         // A press dragged off its button, the platform's way to cancel, is no click.
         mouse(defined(buttonsAt(root, 6, 2)[0], 'Open on row 6'), 'mousedown');
         mouse(q(root, '.ex-viewport'), 'mouseup');
@@ -375,7 +375,7 @@ describe('An action a row withholds (ADR-0020\'s note of 2026-12-10)', () => {
         await painted();
         expect(listener.actions).toEqual([]);
         expect(listener.refusals).toEqual([]);
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r3c2`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r3c2`);
         key(root, 'ArrowDown');
         key(root, ' ');
         await painted();
@@ -392,7 +392,7 @@ describe('An action a row withholds (ADR-0020\'s note of 2026-12-10)', () => {
         const listener = heard();
         const { root } = mount({ columns: [...columns, openSome, reviewSome], rows: trades(50), rowHeight: 24, viewportHeight: 480, ...listener });
         await painted();
-        const active = (): string | null => root.getAttribute('aria-activedescendant');
+        const active = (): string | null => q(root, '.ex-table').getAttribute('aria-activedescendant');
         const cell = (row: number): string => `${prefix(root)}r${row}c3`;
         // The first action withheld: entered on the second, which Home and a left arrow keep.
         press(root, x.review, 2);
@@ -431,7 +431,7 @@ describe('An action a row withholds (ADR-0020\'s note of 2026-12-10)', () => {
         key(root, ' ');
         await painted();
         expect(listener.actions).toEqual([]);
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r6c3a2`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r6c3a2`);
         key(root, 'Home');
         key(root, 'ArrowLeft');
         key(root, ' ');
@@ -440,7 +440,7 @@ describe('An action a row withholds (ADR-0020\'s note of 2026-12-10)', () => {
         press(root, x.review, 5);
         key(root, ' ');
         await painted();
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r5c3`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r5c3`);
         // Not Interactive: the next Escape is the way out of the grid.
         expect(q(root, '[data-ex-answered]').hasAttribute('data-ex-escape-leaves')).toBe(true);
         key(root, ' ');
@@ -478,16 +478,16 @@ describe('An action a row withholds (ADR-0020\'s note of 2026-12-10)', () => {
         press(root, x.review, 8);
         key(root, ' ');
         await painted();
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r8c3a0`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r8c3a0`);
         // The row becomes one that withholds the action chosen.
         source.replaceRow(defined(rows[8], 'row 8'), { book: 'Book-2', notional: 8 });
         await painted();
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r8c3`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r8c3`);
         expect(shown(root, 8, 3)).toEqual(['ex-action ex-action-withheld', 'ex-action', 'ex-action icon-flag']);
         key(root, ' ');
         await painted();
         expect(listener.actions).toEqual([]);
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r8c3a1`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r8c3a1`);
     });
 });
 
@@ -607,9 +607,9 @@ describe('Template Columns', () => {
         // The control's own keys are its own, and the grid's Focus stays.
         key(input, 'ArrowDown');
         await painted();
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r2c2`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r2c2`);
         expect(key(input, 'Escape').defaultPrevented).toBe(true);
-        expect(document.activeElement).toBe(root);
+        expect(document.activeElement).toBe(root.querySelector('.ex-table'));
         // A held Escape's repeats are the control's: the press brought the keyboard back, and a repeat in the
         // control brings nothing more (KB-44, DC-62).
         input.focus();
@@ -620,6 +620,6 @@ describe('Template Columns', () => {
         source.replaceRow(defined(rows[2], 'row 2'), { book: 'Book-2 (edited)', notional: 2 });
         await painted();
         expect(note.mounts.at(-1)).toEqual({ book: 'Book-2 (edited)', request: 0, connected: true });
-        expect(document.activeElement).toBe(root);
+        expect(document.activeElement).toBe(root.querySelector('.ex-table'));
     });
 });

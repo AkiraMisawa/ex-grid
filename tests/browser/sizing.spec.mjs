@@ -1,4 +1,5 @@
 import { test, expect, circuitQuiet, settled } from './fixtures.mjs';
+import { gridElement } from './keyboard.mjs';
 
 // Column widths and a box that narrows, against the /sizing page (ADR-0016 and ADR-0045,
 // decided 2026-09-25). The estimates are checked against what the browser paints: a
@@ -28,7 +29,7 @@ async function clickCell(page, row, column) {
     await grid(page).locator(`[id$='r${row}c${column}']`).click({ force: true });
     // On a circuit the Focus lands a round trip after the click; the next key or
     // Shift+click is measured from it.
-    await expect(grid(page)).toHaveAttribute('aria-activedescendant', new RegExp(`-r${row}c${column}$`));
+    await expect(gridElement(grid(page))).toHaveAttribute('aria-activedescendant', new RegExp(`-r${row}c${column}$`));
 }
 
 // Whether an element's content overflows its box: what an ellipsis, or a clipped run of
@@ -134,7 +135,7 @@ test('a press that reaches another header selects whole columns, and never sorts
     await page.mouse.move(to.x, to.y, { steps: 8 });
     await expect(page.locator('#selection-status')).toHaveText('Selection: 0,2,120,3');
     // The Focus on the first visible row, where the Viewport already is.
-    await expect(grid(page)).toHaveAttribute('aria-activedescendant', /-r0c2$/);
+    await expect(gridElement(grid(page))).toHaveAttribute('aria-activedescendant', /-r0c2$/);
 
     await page.mouse.move(from.x, from.y, { steps: 8 });
     await page.mouse.up();
@@ -180,11 +181,11 @@ test('Ctrl+click on a header adds the whole column, a second takes it out, and n
     await header(page, 'Notional').click({ modifiers: ['ControlOrMeta'], position: { x: 20, y: 12 }, force: true });
     await expect(page.locator('#selection-status')).toHaveText('Selection: 2,0,1,1;0,2,120,1');
     // The Focus on the added column's first visible row.
-    await expect(grid(page)).toHaveAttribute('aria-activedescendant', /-r0c2$/);
+    await expect(gridElement(grid(page))).toHaveAttribute('aria-activedescendant', /-r0c2$/);
 
     await header(page, 'Notional').click({ modifiers: ['ControlOrMeta'], position: { x: 20, y: 12 }, force: true });
     await expect(page.locator('#selection-status')).toHaveText('Selection: 2,0,1,1');
-    await expect(grid(page)).toHaveAttribute('aria-activedescendant', /-r2c0$/);
+    await expect(gridElement(grid(page))).toHaveAttribute('aria-activedescendant', /-r2c0$/);
     // spec-lint: fixed-wait: the Ctrl+click on the heading is a click Blazor hears on its own, which the Settled Mark does not cover (ADR-0220, As built); circuitQuiet() proves it on the Server host, and on WebAssembly nothing marks that no sort will come
     await page.waitForTimeout(300);
     await circuitQuiet();
@@ -321,7 +322,7 @@ test('a window narrower than the pinned block suspends pinning, and widening res
     await clickCell(page, 0, 0);
     for (let i = 0; i < 3; i++)
         await page.keyboard.press('ArrowRight');
-    await expect(grid(page)).toHaveAttribute('aria-activedescendant', /-r0c3$/);
+    await expect(gridElement(grid(page))).toHaveAttribute('aria-activedescendant', /-r0c3$/);
     // The reveal's scroll lands a frame after the attribute, or a round trip on a circuit. While
     // it flings, the scrollable cells are skipped and the attribute is cleared (ADR-0004,
     // ADR-0033): that is "not yet", not a cell to wait for.

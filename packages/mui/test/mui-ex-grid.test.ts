@@ -36,7 +36,7 @@ async function mounted(props: Partial<MuiExGridProps<Trade>> = {}): Promise<{ re
         { wrapper: themed(variablesTheme) });
     await settled();
     const paper = container.querySelector<HTMLElement>('.mui-ex-grid');
-    const root = container.querySelector<HTMLElement>('[role=grid]');
+    const root = container.querySelector<HTMLElement>('.ex-grid');
     if (paper === null || root === null || !paper.contains(root)) throw new Error('No grid stands inside a Paper.');
     return { paper, root };
 }

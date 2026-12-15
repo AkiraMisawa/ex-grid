@@ -191,7 +191,7 @@ describe('the filter panel\'s slot', () => {
         click(q(root, '.plain-ok'));
         await settle();
         expect([spec(source, 'Trader'), root.querySelector('.ex-popover'), active(), drawn.cleanups]).toEqual([
-            { clauses: [{ operator: 'in', values: ['Novak'] }] }, null, root, 1,
+            { clauses: [{ operator: 'in', values: ['Novak'] }] }, null, root.querySelector('.ex-table'), 1,
         ]);
     });
 
@@ -271,7 +271,7 @@ describe('the filter panel\'s slot', () => {
         expect(root.querySelector('.ex-popover')).not.toBeNull();
         last(drawn).innerPopupChanged(false);
         key(active(), 'Escape');
-        expect([root.querySelector('.ex-popover'), active()]).toEqual([null, root]);
+        expect([root.querySelector('.ex-popover'), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 
     it('ADR-0390: the contents go with the popover, and a choice made after reaches nothing', async () => {
@@ -281,7 +281,7 @@ describe('the filter panel\'s slot', () => {
         const context = last(drawn);
         context.cancel();
         await settle();
-        expect([root.querySelector('.ex-popover'), drawn.cleanups, active()]).toEqual([null, 1, root]);
+        expect([root.querySelector('.ex-popover'), drawn.cleanups, active()]).toEqual([null, 1, root.querySelector('.ex-table')]);
         context.toggleAll();
         context.apply();
         expect(spec(source, 'Trader')).toBeUndefined();
@@ -331,7 +331,7 @@ describe('the filter panel\'s slot', () => {
         await settle();
         await open(root, 0);
         expect(() => { key(active(), 'Escape'); }).toThrow('cleaned nowhere');
-        expect([root.querySelector('.ex-popover'), active()]).toEqual([null, root]);
+        expect([root.querySelector('.ex-popover'), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 
     it('ADR-0350 section 9: contents that cannot be drawn leave no popover standing', async () => {
@@ -339,6 +339,6 @@ describe('the filter panel\'s slot', () => {
         await settle();
         root.focus();
         expect(() => { click(q(root, '.ex-header-cell > .ex-menu-button')); }).toThrow('drawn nowhere');
-        expect([root.querySelector('.ex-popover'), active()]).toEqual([null, root]);
+        expect([root.querySelector('.ex-popover'), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 });

@@ -73,7 +73,7 @@ function buttonOf(panel: Element, words: string): HTMLButtonElement {
 function mounted(chrome: ExGridChrome<unknown>, host: ContractHost): { readonly root: HTMLElement; readonly spec: (column: string) => FilterSpec | undefined } {
     const source = GridSource.from(rows);
     const { container } = render(createElement(ExGrid<Trade>, { columns, source, rowHeight: 24, viewportHeight: 320, viewportWidth: 720, chrome }), host);
-    const root = container.querySelector('[role=grid]'); // a provider may draw beside it
+    const root = container.querySelector('.ex-grid'); // a provider may draw beside it
     if (!(root instanceof HTMLElement)) throw new Error('The grid drew no root.');
     return { root, spec: column => source.snapshot().filter?.columns[column] };
 }
@@ -104,7 +104,7 @@ export function filterPanelSlotContract(name: string, chrome: ExGridChrome<unkno
             buttonOf(panel, ok).click();
             await settled();
             expect([spec('Trader'), root.querySelector('.ex-popover'), active()]).toEqual([
-                { clauses: [{ operator: 'in', values: ['Novak', null, 'Ishikawa'] }] }, null, root,
+                { clauses: [{ operator: 'in', values: ['Novak', null, 'Ishikawa'] }] }, null, root.querySelector('.ex-table'),
             ]);
         });
 
@@ -153,7 +153,7 @@ export function filterPanelSlotContract(name: string, chrome: ExGridChrome<unkno
             expect(key(box, 'x').defaultPrevented).toBe(false);
             expect(key(box, 's').defaultPrevented).toBe(true);
             await settled();
-            expect([root.querySelector('.ex-popover'), root.querySelector('.ex-header-cell')?.getAttribute('aria-sort'), active()]).toEqual([null, 'ascending', root]);
+            expect([root.querySelector('.ex-popover'), root.querySelector('.ex-header-cell')?.getAttribute('aria-sort'), active()]).toEqual([null, 'ascending', root.querySelector('.ex-table')]);
         });
     });
 }

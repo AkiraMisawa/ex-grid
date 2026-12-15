@@ -281,3 +281,10 @@ text (ticket 78), and A11Y-21 resolved over CDP. Decided with the user, or recor
   *(2026-10-13, decided with the user: no screen reader is run to verify a release, and none is owed;
   ADR-0033's "Verified against the accessibility tree, not a screen reader". The notes above are
   records.)*
+
+## Amended: a display-only grid's keyboard is on its Grid Element *(2026-12-15, [ADR-0610](./0610-the-grid-is-an-element-of-its-own-that-owns-the-rows-and-the-root-is-its-frame.md))*
+
+Where this ADR says a display-only grid keeps the keyboard, the tab stop and `aria-activedescendant` on its
+root, read its Grid Element: the root has no role now, and focus given to it is handed on. The Keyboard Field
+is unchanged, the tab stop of a grid that edits, and it stands beside the grid in the accessibility tree,
+not inside it.

@@ -1,6 +1,6 @@
 import { test, expect, setRoundTrip, settled, circuitQuiet, roundTripHost } from './fixtures.mjs';
 import { SERVER } from './hosting.mjs';
-import { expectKeyboardOn } from './keyboard.mjs';
+import { expectKeyboardOn, gridElement } from './keyboard.mjs';
 import {
     sheet, positions, openSheet, cell, clickCell, editor, bar, nameBox, pressCell, boxOf, expectCovers, expectCaretShown,
     stretchesOf,
@@ -226,7 +226,7 @@ test.describe('/sheet', () => {
         // A press on the positions grid is its own now.
         await clickCell(table, 'B2');
         await expectKeyboardOn(table);
-        await expect(table).toHaveAttribute('aria-activedescendant', /-r1c1$/);
+        await expect(gridElement(table)).toHaveAttribute('aria-activedescendant', /-r1c1$/);
         await expect(editor(grid)).toHaveValue('=');
 
         // A press back on the Sheet's rows brings the keyboard back, and points.
@@ -609,7 +609,7 @@ test.describe('/sheets', () => {
         await clickCell(rightPositions, 'C2');
 
         await expectKeyboardOn(rightPositions);
-        await expect(rightPositions).toHaveAttribute('aria-activedescendant', /-r1c2$/);
+        await expect(gridElement(rightPositions)).toHaveAttribute('aria-activedescendant', /-r1c2$/);
         await expect(editor(left)).toHaveValue(LOOKUP_4471);
         await expect(editor(right)).toHaveCount(0);
         // The left no longer holds the keyboard, so its grid is ordinary too.

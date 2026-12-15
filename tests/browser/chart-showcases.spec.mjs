@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect, circuitQuiet, chromeHost } from './fixtures.mjs';
+import { gridElement } from './keyboard.mjs';
 
 // ExChart's Showcases (ADR-0280) on the DemoHost, the components the Docs Site shows at /showcase/exposure,
 // /showcase/curves, /showcase/fx-volatility, /showcase/cds-spread and /showcase/equity-index: each opens with its charts drawn and a clean console (the fixture fails a test on
@@ -278,7 +279,7 @@ for (const [chrome, query] of CHROMES) {
         await page.mouse.down();
         await page.mouse.up();
         await circuitQuiet();
-        await expect.poll(() => grid.getAttribute('aria-activedescendant')).toMatch(/r57c2$/);
+        await expect.poll(() => gridElement(grid).getAttribute('aria-activedescendant')).toMatch(/r57c2$/);
         await expect(grid.locator('[role=row]').filter({ hasText: 'DSTR' })).toContainText('2,400bp');
 
         // A rectangle across the lower left narrows both axes, and the page is handed the range.
@@ -340,8 +341,8 @@ for (const [chrome, query] of CHROMES) {
         await expect(page.locator('.xs-events')).toHaveText(/^Went to \d{4}-\d{2}-\d{2}$/);
         const day = (await page.locator('.xs-events').textContent()).slice('Went to '.length);
         const grid = page.locator('.ex-grid').first();
-        await expect.poll(() => grid.getAttribute('aria-activedescendant')).toMatch(/c4$/);
-        const active = await grid.getAttribute('aria-activedescendant');
+        await expect.poll(() => gridElement(grid).getAttribute('aria-activedescendant')).toMatch(/c4$/);
+        const active = await gridElement(grid).getAttribute('aria-activedescendant');
         await expect(grid.locator(`[id="${active}"]`).locator('xpath=ancestor::*[@role="row"][1]')).toContainText(day);
 
         await page.locator('.xs-reset').click();

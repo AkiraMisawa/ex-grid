@@ -202,7 +202,7 @@ describe('ExGrid\'s chrome', () => {
         // Closed, the contents go with the menu.
         active().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
         await settled();
-        expect([root.querySelector('.plain-item'), active()]).toEqual([null, root]);
+        expect([root.querySelector('.plain-item'), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 
     it('ADR-0390: a slot not given is the built-in Chrome\'s', async () => {

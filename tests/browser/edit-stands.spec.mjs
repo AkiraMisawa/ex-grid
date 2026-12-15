@@ -1,6 +1,6 @@
 import { test, expect, setRoundTrip, alterPage, settled, chromeHost, roundTripHost, BLAZOR } from './fixtures.mjs';
 import { SERVER } from './hosting.mjs';
-import { expectKeyboardOn, expectActiveDescendant } from './keyboard.mjs';
+import { expectKeyboardOn, expectActiveDescendant, gridElement } from './keyboard.mjs';
 import { resolvedColour } from './pixels.mjs';
 import {
     sheet, positions, openSheet, cell, clickCell, clickBarEnd, editor, bar, expectFocusAt, pressCell, typeSteadily,
@@ -72,9 +72,9 @@ for (const chrome of ['builtin', 'mud']) {
             // The positions grid's keys are its own (KB-1): ↓ moves its Focus, Escape releases its
             // Tab and it keeps the keyboard (ADR-0012, rewritten 2026-10-01; KB-8), and the Sheet's
             // edit stands through both.
-            await expect(positions(page)).toHaveAttribute('aria-activedescendant', /-r2c1$/);
+            await expect(gridElement(positions(page))).toHaveAttribute('aria-activedescendant', /-r2c1$/);
             await page.keyboard.press('ArrowDown');
-            await expect(positions(page)).toHaveAttribute('aria-activedescendant', /-r3c1$/);
+            await expect(gridElement(positions(page))).toHaveAttribute('aria-activedescendant', /-r3c1$/);
             await page.keyboard.press('Escape');
             await expectKeyboardOn(positions(page));
             await expect(editor(grid)).toHaveValue('=');
@@ -91,7 +91,7 @@ for (const chrome of ['builtin', 'mud']) {
             await expect(editor(grid)).toHaveCount(0);
             await expect(cell(grid, 'C4')).toHaveText('0.2');
             await expectKeyboardOn(grid);
-            await expect(positions(page)).toHaveAttribute('aria-activedescendant', /-r3c1$/);
+            await expect(gridElement(positions(page))).toHaveAttribute('aria-activedescendant', /-r3c1$/);
         });
 
         test(`ADR-0018/ED-26: an edit last typed in the Formula Bar gets the keyboard back in the bar ${chromeHost(chrome)}`, async ({ page }) => {
@@ -184,7 +184,7 @@ test('ADR-0018/ADR-0021/ED-26: with a 150 ms round trip, the key straight after 
     await page.keyboard.type('=');
     await expect(editor(grid)).toBeFocused();
     await pressPositions(page);
-    await expect(positions(page)).toHaveAttribute('aria-activedescendant', /-r2c1$/);
+    await expect(gridElement(positions(page))).toHaveAttribute('aria-activedescendant', /-r2c1$/);
     await setRoundTrip(150);
 
     // No wait between the two.
@@ -194,7 +194,7 @@ test('ADR-0018/ADR-0021/ED-26: with a 150 ms round trip, the key straight after 
     await expect(editor(grid)).toHaveCount(0);
     await expect(cell(grid, 'C4')).toHaveText('0.2');
     await expectKeyboardOn(grid);
-    await expect(positions(page)).toHaveAttribute('aria-activedescendant', /-r2c1$/);
+    await expect(gridElement(positions(page))).toHaveAttribute('aria-activedescendant', /-r2c1$/);
 });
 
 // A press on the rows of a grid nested in the Sheet is that grid's (ADR-0018): it neither brings

@@ -34,7 +34,7 @@ async function mounted(props: Partial<MantineExGridProps<Trade>> = {}): Promise<
     const { container } = render(createElement(MantineExGrid<Trade>, { columns, ...(props.source === undefined ? { rows } : {}), viewportHeight: 320, viewportWidth: 480, ...props }), { wrapper });
     await settled();
     const paper = container.querySelector<HTMLElement>('.mantine-ex-grid');
-    const root = container.querySelector<HTMLElement>('[role=grid]');
+    const root = container.querySelector<HTMLElement>('.ex-grid');
     if (paper === null || root === null || !paper.contains(root)) throw new Error('No grid stands inside a Paper.');
     return { paper, root };
 }
@@ -42,7 +42,7 @@ async function mounted(props: Partial<MantineExGridProps<Trade>> = {}): Promise<
 /** A source whose rows never come: the loading indicator stays up. */
 const pending = (): ReturnType<typeof GridSource.fetch<Trade>> => GridSource.fetch<Trade>(() => new Promise<never>(() => undefined), { readAheadRows: 0 });
 const mine = (context: GridLoadingIndicatorSlotContext): ReactNode => (context.loading ? createElement('em', { className: 'mine' }) : null);
-const rowsOf = (root: HTMLElement): HTMLElement[] => [...root.querySelectorAll<HTMLElement>('.ex-viewport > .ex-row')];
+const rowsOf = (root: HTMLElement): HTMLElement[] => [...root.querySelectorAll<HTMLElement>('.ex-viewport > .ex-rows > .ex-row')];
 
 describe('MantineExGrid', () => {
     it('ADR-0027: the Paper sets the font whose widths the grid is handed, Mantine\'s default stack unless one is given', async () => {

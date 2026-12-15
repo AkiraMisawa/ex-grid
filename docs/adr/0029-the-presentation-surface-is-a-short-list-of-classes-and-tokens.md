@@ -51,7 +51,11 @@ parameter, never its element `ex-focus-column` (added by
 [ADR-0008](./0008-selection-is-painted-by-an-overlay.md) on 2026-11-03, internal as `ex-focus-row` is); so is
 `ex-action-withheld`, the hidden place of an action its row withholds (added 2026-12-10 by
 [ADR-0020](./0020-action-and-template-columns.md)'s note of that date: it paints nothing, and a style that
-showed it would paint a button that does nothing); the pager and status line are the minimal built-in chrome
+showed it would paint a button that does nothing); so are `ex-table`, the Grid Element that carries
+`role="grid"`, and `ex-rows`, the rowgroup box that holds the painted rows in the Viewport and in each band of
+Pinned Rows (added 2026-12-15 by [ADR-0610](./0610-the-grid-is-an-element-of-its-own-that-owns-the-rows-and-the-root-is-its-frame.md):
+the one is sizeless and paints nothing, and the other is a box the rows lie in, whose place may change with the
+accessibility tree's needs); the pager and status line are the minimal built-in chrome
 ([ADR-0015](./0015-paging-is-another-driver-for-range-requests.md)), replaceable when the Chrome
 seams land ([ADR-0010](./0010-chrome-seams-column-menu-editor-loading.md)).
 

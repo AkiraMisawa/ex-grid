@@ -1005,7 +1005,12 @@ function aimAtWhatTheHostSaid(page) {
         const act = prototype[name];
         prototype[name] = async function (...args) {
             if (racing === 0 && !wire.roundTripSet && !wire.answersHeld && !wire.cut && !wire.streams) {
-                const holds = TYPED_INTO.has(name) && await this.evaluate((element) => element === element.ownerDocument.activeElement);
+                // A grid's root holds the keyboard when its grid element does (ADR-0610): the root hands focus given it on.
+                const holds = TYPED_INTO.has(name) && await this.evaluate((element) => {
+                    const active = element.ownerDocument.activeElement;
+                    return element === active || (element.classList.contains('ex-grid')
+                        && active === element.querySelector(':scope > .ex-scroller > .ex-spacer > .ex-table'));
+                });
                 if (!holds) {
                     await circuitQuiet();
                 }
@@ -1572,7 +1577,7 @@ export const headerRowsOf = (grid) => grid.evaluate((root) => {
 export const dataRowCount = (grid) => grid.evaluate((root) => {
     const header = root.querySelector(':scope > .ex-scroller > .ex-spacer > .ex-header');
     const headerRows = !header ? 0 : header.getAttribute('role') === 'row' ? 1 : header.querySelectorAll(':scope > [role=row]').length;
-    return Number(root.getAttribute('aria-rowcount')) - headerRows;
+    return Number(root.querySelector(':scope > .ex-scroller > .ex-spacer > .ex-table')?.getAttribute('aria-rowcount')) - headerRows;
 });
 
 // The painted row at `row`, 0-based among the data rows, of a grid with `headerRows` header rows
@@ -1617,7 +1622,7 @@ export async function scrollRowToTop(grid, row) {
         const header = spacer.querySelector(':scope > .ex-header');
         const band = header ? header.getBoundingClientRect().height : 0;
         const rowHeight = px(root.getAttribute('style'), '--ex-row-height');
-        const contentHeight = (Number(root.getAttribute('aria-rowcount')) - headerRows) * rowHeight;
+        const contentHeight = (Number(root.querySelector(':scope > .ex-scroller > .ex-spacer > .ex-table')?.getAttribute('aria-rowcount')) - headerRows) * rowHeight;
         const scrollHeight = px(spacer.getAttribute('style'), '--ex-spacer-height') - band;
         const readable = scroller.clientHeight - band;
         const k = contentHeight > scrollHeight ? (contentHeight - readable) / (scrollHeight - readable - 2) : 1;

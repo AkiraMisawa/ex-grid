@@ -37,7 +37,7 @@ function key(name: string, init: KeyboardEventInit = {}): void {
 }
 
 function rootOf(container: HTMLElement): HTMLElement {
-    const root = container.querySelector('[role=grid]'); // a provider may draw beside it
+    const root = container.querySelector('.ex-grid'); // a provider may draw beside it
     if (!(root instanceof HTMLElement)) throw new Error('The grid drew no root.');
     return root;
 }

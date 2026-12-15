@@ -215,13 +215,13 @@ describe('The Mark Column', () => {
         click(boxAt(root, 1));
         press(root, 50, 4);
         await painted();
-        expect(root.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r4c1`);
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toBe(`${prefix(root)}r4c1`);
         source.setSorts([{ column: 'Notional', direction: 'descending' }]);
         await painted();
         // Book-1 is the ninth of ten now.
         expect(checked(root, 10)).toEqual(['false', 'false', 'false', 'false', 'false', 'false', 'false', 'false', 'true', 'false']);
         expect(source.marks.markedRows.map(({ book }) => book)).toEqual(['Book-1']);
-        expect(root.hasAttribute('aria-activedescendant')).toBe(false);
+        expect(root.querySelector('.ex-table')?.hasAttribute('aria-activedescendant')).toBe(false);
         view.destroy();
     });
 

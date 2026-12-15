@@ -12,7 +12,7 @@ import { actionColours, contrast, hueApart, painted, resolvedColour, weakestHead
 test.skip(!REACT, '@ex-grid/mui is React\'s: the Blazor hosts have no /mui');
 
 const paper = (page) => page.locator('.demo-paper-a');
-const grid = (page) => paper(page).locator('[role=grid]');
+const grid = (page) => paper(page).locator('.ex-grid');
 const cell = (page, row, column) => grid(page).locator(`[id$='r${row}c${column}']`);
 
 async function open(page) {
@@ -28,7 +28,7 @@ const press = (page, row, column, modifiers = []) => cell(page, row, column).cli
 test('UX-3 / ADR-0027: under MUI\'s styles the painted geometry is what the grid declared, at either Density, in MUI\'s default stack @behaviour', async ({ page }) => {
     await open(page);
     const measured = () => grid(page).evaluate((g) => {
-        const rows = [...g.querySelectorAll('.ex-viewport > .ex-row')];
+        const rows = [...g.querySelectorAll('.ex-viewport > .ex-rows > .ex-row')];
         return {
             declared: {
                 row: g.style.getPropertyValue('--ex-row-height'),
@@ -153,7 +153,7 @@ test('KB-30 / ADR-0390: a column menu drawn in MUI\'s list item buttons is cross
 // refusals and the slots' commands are the contracts layer 2 runs against MuiChartDock.
 test('ADR-0258, ADR-0390: the MUI Chart Dock opens a chart beside the grid, never over it, and the theme\'s primary and secondary lead its series in light and dark @behaviour', async ({ page }) => {
     await page.goto('/mui-chart');
-    const curves = page.locator('.mui-ex-grid [role=grid]');
+    const curves = page.locator('.mui-ex-grid .ex-grid');
     const at = (row, column) => curves.locator(`[id$='r${row}c${column}']`);
     await expect(at(7, 0)).toBeVisible();
     await at(0, 0).click({ force: true });
@@ -203,7 +203,7 @@ test('ADR-0061, ADR-0390: under MUI the Field List keeps its Areas whole at the 
     await page.goto('/pivot-mui');
     const pivot = page.locator('.mui-ex-pivot');
     const pane = pivot.locator('.ex-pivot-field-list');
-    await expect(pivot.locator('.ex-pivot-sheet [role=grid] .ex-row').first()).toBeVisible();
+    await expect(pivot.locator('.ex-pivot-sheet .ex-grid .ex-row').first()).toBeVisible();
     await expect(pane.locator('.mui-ex-pivot-areas')).toBeVisible();
 
     // The four Areas stand whole inside the pane, under the list of fields, which scrolls on its own.

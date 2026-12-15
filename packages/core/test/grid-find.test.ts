@@ -161,7 +161,7 @@ describe('opening the find panel', () => {
         expect(outcome(root)).toBe('No match');
         key(field(root), 'Escape');
         expect(panel(root)).toBeNull();
-        expect(document.activeElement).toBe(root);
+        expect(document.activeElement).toBe(root.querySelector('.ex-table'));
 
         key(root, 'h', { ctrlKey: true });
         expect(panel(root)?.getAttribute('aria-label')).toBe('Find and Replace');
@@ -419,17 +419,17 @@ describe('the Match Mark (ADR-0332 §4)', () => {
         const { root } = grid({ findsHeaders: false });
         await painted();
         await find(root, 'nova');
-        const rows = [...root.querySelectorAll('.ex-viewport > .ex-row')];
+        const rows = [...root.querySelectorAll('.ex-viewport > .ex-rows > .ex-row')];
         // By identity: an element painted again is another element, however alike.
         const kept = (now: readonly Element[], indices: readonly number[]): boolean[] => indices.map(i => now[i] === rows[i]);
         typeInto(field(root), 'novak');
         await painted();
         const all = rows.map((_, i) => i);
-        expect(kept([...root.querySelectorAll('.ex-viewport > .ex-row')], all)).toEqual(all.map(() => true));
+        expect(kept([...root.querySelectorAll('.ex-viewport > .ex-rows > .ex-row')], all)).toEqual(all.map(() => true));
         typeInto(field(root), 'osei');
         await painted();
         // Rows 0-2 hold Ishikawa, whose marks did not move; rows 3-8 lost or gained one.
-        expect(kept([...root.querySelectorAll('.ex-viewport > .ex-row')], [0, 1, 2, 3, 6, 9])).toEqual([true, true, true, false, false, true]);
+        expect(kept([...root.querySelectorAll('.ex-viewport > .ex-rows > .ex-row')], [0, 1, 2, 3, 6, 9])).toEqual([true, true, true, false, false, true]);
     });
 
     it('ADR-0332 §4: a source that finds by a rule of its own marks nothing, unless the Consumer passes the rule', async () => {

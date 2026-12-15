@@ -1,5 +1,5 @@
 import { test, expect, circuitQuiet, settled } from './fixtures.mjs';
-import { expectKeyboardOn, keyboardIsOn } from './keyboard.mjs';
+import { expectKeyboardOn, keyboardIsOn, gridElement } from './keyboard.mjs';
 
 // Row inspectors on /inspectors (docs/specs/row-inspectors, page A). An Action Column
 // whose action opens that row's inspector — the grid reports the press and does nothing
@@ -80,7 +80,7 @@ async function expectKeyboardIn(page, selector, message) {
 async function spaceOnInspect(page, row) {
     await cell(page, row, 1).click({ force: true });
     await page.keyboard.press('ArrowRight');
-    await expect(grid(page)).toHaveAttribute('aria-activedescendant', new RegExp(`r${row}c2$`));
+    await expect(gridElement(grid(page))).toHaveAttribute('aria-activedescendant', new RegExp(`r${row}c2$`));
     await page.keyboard.press(' ');
 }
 
@@ -262,9 +262,9 @@ test('RI-14: Enter on the Inspect cell moves down and opens nothing (ADR-0020) @
     await open(page);
     await cell(page, 0, 1).click({ force: true });
     await page.keyboard.press('ArrowRight');
-    await expect(grid(page)).toHaveAttribute('aria-activedescendant', /r0c2$/);
+    await expect(gridElement(grid(page))).toHaveAttribute('aria-activedescendant', /r0c2$/);
     await page.keyboard.press('Enter');
-    await expect(grid(page)).toHaveAttribute('aria-activedescendant', /r1c2$/);
+    await expect(gridElement(grid(page))).toHaveAttribute('aria-activedescendant', /r1c2$/);
     await settled(grid(page));
     await circuitQuiet();
     await expect(page.locator('.mud-dialog')).toHaveCount(0);

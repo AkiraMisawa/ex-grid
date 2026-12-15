@@ -39,7 +39,7 @@ function documentOf(entries: Readonly<Record<string, string>>): ReturnType<Workb
 }
 
 const cellAt = (element: HTMLElement, row: number, column: number): HTMLElement | null =>
-    element.querySelector<HTMLElement>(`.ex-viewport > .ex-row[aria-rowindex="${String(row + 2)}"] > [aria-colindex="${String(column + 1)}"]`);
+    element.querySelector<HTMLElement>(`.ex-viewport > .ex-rows > .ex-row[aria-rowindex="${String(row + 2)}"] > [aria-colindex="${String(column + 1)}"]`);
 
 const textAt = (element: HTMLElement, row: number, column: number): string | undefined => cellAt(element, row, column)?.textContent ?? undefined; // oxlint-disable-line ex-grid/no-stand-in-default -- a cell not painted reads as missing, which the expectation names
 
@@ -76,7 +76,7 @@ function key(name: string, init: KeyboardEventInit = {}): void {
 
 /** The names a Sheet's grid and its Keyboard Field carry (ADR-0620). */
 function names(element: HTMLElement): readonly (string | null | undefined)[] {
-    return [element.querySelector('.ex-grid')?.getAttribute('aria-label'), element.querySelector('input.ex-key-field')?.getAttribute('aria-label')];
+    return [element.querySelector('.ex-grid .ex-table')?.getAttribute('aria-label'), element.querySelector('input.ex-key-field')?.getAttribute('aria-label')];
 }
 
 describe('createSheet (ADR-0046, ADR-0370 section 1)', () => {

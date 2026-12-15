@@ -174,7 +174,7 @@ describe('the find panel\'s slot', () => {
         // As under the built-in panel, the field comes back as it was: its text is not selected, so typing adds to it.
         expect([last(drawn).focusRequest, active(), drawn.cleanups, field(root).selectionStart === field(root).selectionEnd]).toEqual([2, field(root), 1, true]);
         key(field(root), 'Escape');
-        expect([root.querySelector('.ex-popover-find'), active(), drawn.cleanups]).toEqual([null, root, 2]);
+        expect([root.querySelector('.ex-popover-find'), active(), drawn.cleanups]).toEqual([null, root.querySelector('.ex-table'), 2]);
         key(root, 'f', { ctrlKey: true });
         const view = last(drawn).view();
         expect([view.text, view.matchCase, field(root).value]).toEqual(['osei', true, 'osei']);
@@ -367,7 +367,7 @@ describe('the find panel\'s slot', () => {
         key(root, 'f', { ctrlKey: true });
         const context = last(drawn);
         context.close();
-        expect([root.querySelector('.ex-popover-find'), active()]).toEqual([null, root]);
+        expect([root.querySelector('.ex-popover-find'), active()]).toEqual([null, root.querySelector('.ex-table')]);
         context.setText('novak');
         context.next();
         await settle();

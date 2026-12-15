@@ -1,5 +1,6 @@
 import { test, expect, dataRowCount, chromeHost } from './fixtures.mjs';
 import { expectCodeIsSource } from './demo-code.mjs';
+import { gridElement } from './keyboard.mjs';
 
 // ExPivot on /pivot-risk (ADR-0060, ADR-0069), under ExPivot's own markup and under
 // ExPivot.MudBlazor's Chrome: a rate-delta report with desks and curves in Rows and tenors in
@@ -35,7 +36,7 @@ async function open(page, chrome) {
  *  column it has, each once: then none is left out of view. Never throws, so it can be polled. */
 async function paintedHeaders(page) {
     const grid = report(page);
-    const count = Number(await grid.getAttribute('aria-colcount'));
+    const count = Number(await gridElement(grid).getAttribute('aria-colcount'));
     const headers = await grid.locator('[role=columnheader]').evaluateAll((cells) => cells
         .map((cell) => ({ index: Number(cell.getAttribute('aria-colindex')), text: cell.textContent.trim() }))
         .sort((a, b) => a.index - b.index));

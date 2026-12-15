@@ -159,7 +159,7 @@ export function dragEvent(type: string): DragEvent {
 
 /** The report's grid. */
 function reportGrid(root: HTMLElement): HTMLElement {
-    const grid = root.querySelector<HTMLElement>('.ex-pivot-sheet [role=grid]');
+    const grid = root.querySelector<HTMLElement>('.ex-pivot-sheet .ex-grid');
     if (grid === null) throw new Error('No report grid stands.');
     return grid;
 }
@@ -286,7 +286,7 @@ export function pivotSlotContract(name: string, chrome: ExPivotChrome, host: Piv
 
         it('ADR-0390: the report\'s grid is dressed by the Chrome\'s grid slots, its Context Menu in the pivot\'s words and run as the pivot runs it', async () => {
             const { root } = await mounted(chrome, host);
-            const grid = root.querySelector<HTMLElement>('.ex-pivot-sheet [role=grid]');
+            const grid = root.querySelector<HTMLElement>('.ex-pivot-sheet .ex-grid');
             const viewport = grid?.querySelector('.ex-viewport');
             if (grid === null || viewport === null || viewport === undefined) throw new Error('No report grid stands.');
             await act(async () => {
@@ -340,7 +340,7 @@ export function pivotSlotContract(name: string, chrome: ExPivotChrome, host: Piv
             expect(root.querySelector('.ex-pivot-details-panel')).toBeNull();
             await press(within(tabs).getByRole('tab', { name: 'Details: EU' }));
             await press(within(tabs).getByRole('button', { name: 'Close Details: EU' }));
-            expect([root.querySelector('[role=tablist]'), document.activeElement]).toEqual([null, reportGrid(root)]);
+            expect([root.querySelector('[role=tablist]'), document.activeElement]).toEqual([null, reportGrid(root).querySelector('.ex-table')]);
         });
 
         it('ADR-0059: in the dialog the records stand where the contents say, Close holds the keyboard, and closing gives it back to the report\'s grid', async () => {
@@ -350,7 +350,7 @@ export function pivotSlotContract(name: string, chrome: ExPivotChrome, host: Piv
             const close = within(dialog).getByRole('button', { name: 'Close' });
             expect([document.activeElement, dialog.querySelector('.ex-pivot-dialog-records [role=grid]') !== null]).toEqual([close, true]);
             await press(close);
-            expect([root.querySelector('[role=dialog]'), document.activeElement]).toEqual([null, reportGrid(root)]);
+            expect([root.querySelector('[role=dialog]'), document.activeElement]).toEqual([null, reportGrid(root).querySelector('.ex-table')]);
         });
 
         it('ADR-0061: Filter… opens under a report filter\'s button too, over the report', async () => {

@@ -62,7 +62,7 @@ async function geometryStands(grid) {
     const applied = await grid.evaluate((root) => {
         const spacer = root.querySelector(':scope > .ex-scroller > .ex-spacer');
         const header = spacer.querySelector(':scope > .ex-header');
-        const row = spacer.querySelector(':scope > .ex-viewport > .ex-row');
+        const row = spacer.querySelector(':scope > .ex-viewport > .ex-rows > .ex-row');
         return {
             rowHeight: getComputedStyle(root).getPropertyValue('--ex-row-height').trim(),
             declared: spacer.style.getPropertyValue('--ex-spacer-height'),

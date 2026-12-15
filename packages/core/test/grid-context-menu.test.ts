@@ -141,7 +141,7 @@ describe('opening the Context Menu', () => {
         expect(active()).toBe(item(root, 'Copy'));
         key(active(), 'Escape');
         await painted();
-        expect([menu(root), active()]).toEqual([null, root]);
+        expect([menu(root), active()]).toEqual([null, root.querySelector('.ex-table')]);
         expect(key(root, 'F10', { shiftKey: true }).defaultPrevented).toBe(true);
         await painted();
         expect(active()).toBe(item(root, 'Copy'));
@@ -167,7 +167,7 @@ describe('inside the Context Menu', () => {
         expect(moves).toEqual(['Copy with headers', 'open-trade', 'Copy', 'open-trade', 'Copy', 'open-trade']);
         key(active(), 'Enter');
         await painted();
-        expect([menu(root), ran, active()]).toEqual([null, ['open-trade, the keyboard on ex-grid'], root]);
+        expect([menu(root), ran, active()]).toEqual([null, ['open-trade, the keyboard on ex-table'], root.querySelector('.ex-table')]);
     });
 
     it('KB-30: Tab closes it as a Cancel, and Space runs the item as Enter does', async () => {
@@ -176,12 +176,12 @@ describe('inside the Context Menu', () => {
         secondary(root, 10, rowY(1));
         key(active(), 'Tab');
         await painted();
-        expect([menu(root), ran, active()]).toEqual([null, [], root]);
+        expect([menu(root), ran, active()]).toEqual([null, [], root.querySelector('.ex-table')]);
         secondary(root, 10, rowY(1));
         key(active(), 'End');
         key(active(), ' ');
         await painted();
-        expect([menu(root), ran]).toEqual([null, ['open-trade, the keyboard on ex-grid']]);
+        expect([menu(root), ran]).toEqual([null, ['open-trade, the keyboard on ex-table']]);
     });
 
     it('ADR-0039: an item focused by a press that did not end in a click on it is the menu\'s place: Enter runs that item', async () => {
@@ -192,7 +192,7 @@ describe('inside the Context Menu', () => {
         item(root, 'open-trade').focus();
         key(active(), 'Enter');
         await painted();
-        expect([menu(root), ran]).toEqual([null, ['open-trade, the keyboard on ex-grid']]);
+        expect([menu(root), ran]).toEqual([null, ['open-trade, the keyboard on ex-table']]);
     });
 
     it('KB-17 / ADR-0010: a press elsewhere in the instance dismisses it and keeps its own meaning; a click on an item runs it', async () => {
@@ -208,7 +208,7 @@ describe('inside the Context Menu', () => {
         item(root, 'open-trade').click();
         // Gone inside the click, with the keyboard back on the grid: a ↓ typed straight after it is the grid's,
         // never the menu's, whatever renders afterwards (ADR-0044's note of 2026-10-12).
-        expect([menu(root), ran, active()]).toEqual([null, ['open-trade, the keyboard on ex-grid'], root]);
+        expect([menu(root), ran, active()]).toEqual([null, ['open-trade, the keyboard on ex-table'], root.querySelector('.ex-table')]);
         key(active(), 'ArrowDown');
         await painted();
         expect(selection().focus).toEqual({ row: 2, column: 0 });
@@ -223,7 +223,7 @@ describe('what closes it besides', () => {
         await painted();
         view.update({ ...base, columns: columns.toReversed() });
         await painted();
-        expect([menu(root), active()]).toEqual([null, root]);
+        expect([menu(root), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 
     it('ADR-0018 / ADR-0039: a menu closed that way after the keyboard went to a field of the page\'s leaves the keyboard there', async () => {
@@ -255,7 +255,7 @@ describe('what closes it besides', () => {
         expect(menu(root)).not.toBeNull();
         told.viewport({ contentHeightPx: 20 });
         await painted();
-        expect([menu(root), active()]).toEqual([null, root]);
+        expect([menu(root), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 });
 
@@ -395,7 +395,7 @@ describe('commands answered later (ADR-0421)', () => {
         await settle();
         await painted();
         // The key held behind the menu is taken against the grid, as if no menu had been asked.
-        expect([menu(root), active()]).toEqual([null, root]);
+        expect([menu(root), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 
     it('ADR-0421: a command still running holds the next input until it settles, so the menu after it is asked what it left', async () => {

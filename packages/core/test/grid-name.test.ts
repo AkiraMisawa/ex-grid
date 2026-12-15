@@ -19,7 +19,7 @@ const editing: GridOptions<Trade> = {
 };
 
 const names = (root: HTMLElement): readonly (string | null)[] =>
-    [root.getAttribute('aria-label'), q(root, 'input.ex-key-field').getAttribute('aria-label')];
+    [q(root, '.ex-table').getAttribute('aria-label'), q(root, 'input.ex-key-field').getAttribute('aria-label')];
 
 describe('the grid\'s name (ADR-0620)', () => {
     it('A11Y-26: unless given, the root and the Keyboard Field are both named by the built-in words for grid', async () => {
@@ -65,7 +65,7 @@ describe('the grid\'s name (ADR-0620)', () => {
         const { root } = mount<Trade>({ columns: columns.map(column => ({ ...column, editable: false })), rows: trades(5), ariaLabel: 'Prices' });
         await painted();
 
-        expect([root.getAttribute('aria-label'), root.querySelector('input.ex-key-field')?.isConnected === true]).toEqual(['Prices', false]);
+        expect([q(root, '.ex-table').getAttribute('aria-label'), root.querySelector('input.ex-key-field')?.isConnected === true]).toEqual(['Prices', false]);
     });
 
     it('A11Y-26, A11Y-14: a name changed in place renames both and paints no row again', async () => {

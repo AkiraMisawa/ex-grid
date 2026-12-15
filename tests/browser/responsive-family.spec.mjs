@@ -1,5 +1,5 @@
 import { test, expect, circuitQuiet, settled } from './fixtures.mjs';
-import { expectActiveDescendant } from './keyboard.mjs';
+import { expectActiveDescendant, gridElement } from './keyboard.mjs';
 import { expectCovers } from './sheet-helpers.mjs';
 import { journalPress, pressFirstCell } from './press-journal.mjs';
 
@@ -58,8 +58,8 @@ for (const product of ['grid', 'sheet', 'pivot']) {
             await pressFirstCell(grid, 'the first');
             await settled(grid);
             const windowWidth = await page.evaluate(() => window.innerWidth);
-            const rowCount = await grid.getAttribute('aria-rowcount');
-            const columnCount = await grid.getAttribute('aria-colcount');
+            const rowCount = await gridElement(grid).getAttribute('aria-rowcount');
+            const columnCount = await gridElement(grid).getAttribute('aria-colcount');
             const initial = await grid.evaluate(root => {
                 const row = root.querySelector('.ex-row');
                 return { height: row.getBoundingClientRect().height, font: getComputedStyle(row).fontSize };
@@ -108,8 +108,8 @@ for (const product of ['grid', 'sheet', 'pivot']) {
                         await circuitQuiet();
                         await settled(grid);
                         await expectPreservedFocus(grid);
-                        await expect(grid).toHaveAttribute('aria-rowcount', rowCount);
-                        await expect(grid).toHaveAttribute('aria-colcount', columnCount);
+                        await expect(gridElement(grid)).toHaveAttribute('aria-rowcount', rowCount);
+                        await expect(gridElement(grid)).toHaveAttribute('aria-colcount', columnCount);
                         if (name === 'panel' || !pin) await expect(grid.locator('.ex-cell.ex-pinned')).toHaveCount(0);
                         if (name === 'wide' && pin) await expect(cell(0)).toHaveClass(/ex-pinned/);
                         // The product must fit its given box; overflowing cells belong inside the

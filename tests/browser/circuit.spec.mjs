@@ -1,6 +1,6 @@
 import { test, expect, alterPage, atOnce, circuitBack, ownContext, circuitQuiet, connectionMark, dataRowCount, dropCircuit, holdAnswers, layoutCeilingTold, setRoundTrip, settled } from './fixtures.mjs';
 import { SERVER } from './hosting.mjs';
-import { activeDescendant, expectActiveDescendant, expectTabStopTaken } from './keyboard.mjs';
+import { activeDescendant, expectActiveDescendant, expectTabStopTaken, gridElement } from './keyboard.mjs';
 
 // What a Blazor Server circuit can fail and a WebAssembly tab cannot (Definition of Done
 // §24): keys typed faster than a round trip (ED-22), a paste past the hub's message
@@ -343,7 +343,7 @@ for (const chrome of ['builtin', 'mud']) {
     test(`a search matching nothing, typed straight after E with its Enter, applies nothing (ADR-0009/0023, SRV-5, ticket 76, ${chrome}) @blazor`, async ({ page }) => {
         await page.goto(`/features?chrome=${chrome}`);
         await expectTabStopTaken(grid(page));
-        const all = await grid(page).getAttribute('aria-rowcount');
+        const all = await gridElement(grid(page)).getAttribute('aria-rowcount');
         await clickCell(page, 1, 0);
         await page.keyboard.press('Alt+ArrowDown');
         const search = grid(page).locator('.ex-popover input[type=search], .ex-popover .mud-ex-grid-filter-search input');
@@ -365,7 +365,7 @@ for (const chrome of ['builtin', 'mud']) {
         await settled(grid(page));
         await circuitQuiet();
         await expect(grid(page).locator('.ex-popover')).toHaveCount(1);
-        expect(await grid(page).getAttribute('aria-rowcount')).toBe(all);
+        expect(await gridElement(grid(page)).getAttribute('aria-rowcount')).toBe(all);
     });
 }
 
@@ -392,7 +392,7 @@ test('a key typed straight after a letter that runs a command waits for the popo
 test('a held Tab that script cannot perform stops the held typing there, rather than letting it land in the wrong field (ADR-0010/0044, SRV-5) @blazor', async ({ page }) => {
     await page.goto('/features');
     await expectTabStopTaken(grid(page));
-    const all = await grid(page).getAttribute('aria-rowcount');
+    const all = await gridElement(grid(page)).getAttribute('aria-rowcount');
     await clickCell(page, 1, 0);
     await page.keyboard.press('Alt+ArrowDown');
     const search = grid(page).locator('.ex-popover input[type=search]');
@@ -415,7 +415,7 @@ test('a held Tab that script cannot perform stops the held typing there, rather 
     await circuitQuiet();
     await expect(search).toHaveValue('Alpha');
     await expect(grid(page).locator('.ex-popover')).toHaveCount(1);
-    expect(await grid(page).getAttribute('aria-rowcount')).toBe(all);
+    expect(await gridElement(grid(page)).getAttribute('aria-rowcount')).toBe(all);
 });
 
 // The Wrapper's filter panel, on Notional (a condition, so an operator), with the keyboard
@@ -437,7 +437,7 @@ async function openMudNotionalPanel(page) {
 
 test('a value typed and Enter pressed at once apply the condition (KB-31, SRV-5) @blazor', async ({ page }) => {
     const panel = await openMudNotionalPanel(page);
-    const before = await grid(page).getAttribute('aria-rowcount');
+    const before = await gridElement(grid(page)).getAttribute('aria-rowcount');
     await panel.getByRole('combobox', { name: 'Operator' }).selectOption('greaterThan');
     await setRoundTrip(150);
 
@@ -449,7 +449,7 @@ test('a value typed and Enter pressed at once apply the condition (KB-31, SRV-5)
     await operand.press('Enter');
 
     await expect(grid(page).locator('.ex-popover')).toHaveCount(0);
-    await expect.poll(() => grid(page).getAttribute('aria-rowcount')).not.toBe(before);
+    await expect.poll(() => gridElement(grid(page)).getAttribute('aria-rowcount')).not.toBe(before);
 });
 
 test('a menu taking the keyboard a round trip late keeps the scroll the user gave it (ADR-0039/0040, SRV-5) @blazor', async ({ page }) => {
@@ -518,14 +518,14 @@ test.describe('two users, one store (SRV-3, ADR-0018)', () => {
 
             // The first user sorts; the second user's order and selection stay theirs.
             await clickCell(second, 3, 0);
-            await expect.poll(() => grid(second).getAttribute('aria-activedescendant')).toMatch(/r3c0$/);
+            await expect.poll(() => gridElement(grid(second)).getAttribute('aria-activedescendant')).toMatch(/r3c0$/);
             const secondFirstBook = await grid(second).locator("[id$='r0c0']").textContent();
-            const secondActive = await grid(second).getAttribute('aria-activedescendant');
+            const secondActive = await gridElement(grid(second)).getAttribute('aria-activedescendant');
             await grid(page).locator('.ex-header-cell').nth(2)
                 .click({ position: { x: 30, y: 14 }, force: true });
             await expect(grid(page).locator('.ex-header-cell').nth(2)).toHaveAttribute('aria-sort', 'ascending');
             await expect(grid(second).locator("[id$='r0c0']")).toHaveText(secondFirstBook ?? '');
-            expect(await grid(second).getAttribute('aria-activedescendant')).toBe(secondActive);
+            expect(await gridElement(grid(second)).getAttribute('aria-activedescendant')).toBe(secondActive);
 
             // One bundled source for everyone: the first user may attach it; the second
             // is refused by name, and says so rather than showing the first user's grid.
@@ -877,7 +877,7 @@ function sampleFrames(page, ms) {
                 rows,
                 scrollTop: scroller.scrollTop,
                 status: root.querySelector('.ex-status')?.textContent ?? '',
-                focus: root.getAttribute('aria-activedescendant') ?? '',
+                focus: root.querySelector(':scope > .ex-scroller > .ex-spacer > .ex-table')?.getAttribute('aria-activedescendant') ?? '',
             });
             if (performance.now() < end) {
                 requestAnimationFrame(tick);
@@ -900,7 +900,7 @@ test('a far reveal paints rows in every frame, and never calls the Focus it scro
     // subject. CI pressed Ctrl+End inside it on the first test of a shard, on both hosts.
     await layoutCeilingTold(root);
     await clickCell(page, 0, 0);
-    await expect(root).toHaveAttribute('aria-activedescendant', /-r0c0$/);
+    await expect(gridElement(root)).toHaveAttribute('aria-activedescendant', /-r0c0$/);
     // A round trip long enough that a frame between the Focus move and the scroll event
     // cannot be missed: before this was fixed, about 220 ms of empty Viewport at 60 ms.
     await setRoundTrip(150);
@@ -914,7 +914,7 @@ test('a far reveal paints rows in every frame, and never calls the Focus it scro
         const sampling = sampleFrames(page, 2000);
         await page.keyboard.press(key);
         const frames = await sampling;
-        await expect(root).toHaveAttribute('aria-activedescendant', lands);
+        await expect(gridElement(root)).toHaveAttribute('aria-activedescendant', lands);
 
         const detail = `${key}: ${frames.length} frames, ` +
             JSON.stringify(frames.map((f) => [f.rows, Math.round(f.scrollTop), f.focus.replace(/^.*-r/, 'r'), f.status]));

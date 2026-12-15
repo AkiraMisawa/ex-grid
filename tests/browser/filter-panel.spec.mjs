@@ -1,5 +1,5 @@
 import { test, expect, settled, circuitQuiet, chromeHost } from './fixtures.mjs';
-import { expectKeyboardOn } from './keyboard.mjs';
+import { expectKeyboardOn, gridElement } from './keyboard.mjs';
 
 // WR-1 on /filter-panel, once per Chrome: the Wrapper's filter panel uses the whole
 // FilterPanelContext — a value list with a search and a Blank entry, the condition form where a
@@ -99,7 +99,7 @@ for (const chrome of ['builtin', 'mud']) {
             await ui.apply(panel).click();
 
             expect(await appliedSpec(page)).toBe('Id: And [GreaterThan 1000]');
-            await expect(grid(page)).toHaveAttribute('aria-rowcount', '200');
+            await expect(gridElement(grid(page))).toHaveAttribute('aria-rowcount', '200');
         });
 
         test(`WR-1 / ADR-0009: a column that declares the condition form gets it alone, and Cancel sends nothing (${chrome}) ${chromeHost(chrome)}`, async ({ page }) => {

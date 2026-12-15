@@ -64,7 +64,7 @@ describe('opening the column menu', () => {
         expect(styleOf(menu(root)?.parentElement)).toBe('left: 120px; top: 24px; min-width: 200px; max-width: 320px; max-height: 296px');
         pressButton(root, 1);
         await painted();
-        expect([menu(root), active(), ariaSorts(root)]).toEqual([null, root, ['none', 'none']]);
+        expect([menu(root), active(), ariaSorts(root)]).toEqual([null, root.querySelector('.ex-table'), ['none', 'none']]);
     });
 
     it('ADR-0044: the ▾ of another column opens that column\'s in its place, and a press elsewhere dismisses it', async () => {
@@ -92,7 +92,7 @@ describe('opening the column menu', () => {
         key(active(), 'Tab');
         expect(active().closest('.ex-popover-filter')).not.toBeNull();
         key(active(), 'Escape');
-        expect([menu(root), active()]).toEqual([null, root]);
+        expect([menu(root), active()]).toEqual([null, root.querySelector('.ex-table')]);
         view.update({ ...base, hideColumnMenu: true });
         await painted();
         key(root, 'ArrowDown', { altKey: true });
@@ -109,7 +109,7 @@ describe('the column menu\'s commands', () => {
         pressButton(root, 1);
         key(active(), 'o');
         await painted();
-        expect([menu(root), active(), ariaSorts(root)]).toEqual([null, root, ['none', 'descending']]);
+        expect([menu(root), active(), ariaSorts(root)]).toEqual([null, root.querySelector('.ex-table'), ['none', 'descending']]);
         pressButton(root, 0);
         key(active(), 'S');
         await painted();
@@ -148,7 +148,7 @@ describe('the column menu\'s commands', () => {
         pressButton(root, 1);
         item(root, 'Size to fit').click();
         expect(heard).toEqual(['hide Book', 'pin 2', 'pin 0', expect.stringMatching(/^width Notional \d+$/u)]);
-        expect([menu(root), active()]).toEqual([null, root]);
+        expect([menu(root), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 
     it('ADR-0032: a pin whose boundary would cut a Header Group is disabled', async () => {
@@ -178,7 +178,7 @@ describe('the column menu\'s commands', () => {
         pressButton(root, 1);
         view.update({ ...options, columns: columns.slice(1) });
         await painted();
-        expect([menu(root), active()]).toEqual([null, root]);
+        expect([menu(root), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 
     it('principle 6: a command no longer enabled when chosen runs nothing, and the menu is drawn again as the commands stand', async () => {
@@ -203,7 +203,7 @@ describe('the column menu\'s commands', () => {
         pressButton(root, 0);
         view.update({ ...options, hideColumnMenu: true });
         await painted();
-        expect([menu(root), active()]).toEqual([null, root]);
+        expect([menu(root), active()]).toEqual([null, root.querySelector('.ex-table')]);
         expect(width()).not.toBe(withMenu);
         view.update(options);
         await painted();
@@ -219,7 +219,7 @@ describe('the column menu\'s commands', () => {
         expect(menu(root)).not.toBeNull();
         view.update({ ...base, viewportHeight: 40 });
         await painted();
-        expect([menu(root), active()]).toEqual([null, root]);
+        expect([menu(root), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 });
 
@@ -248,7 +248,7 @@ describe('moving and sizing a column without a drag', () => {
         expect(shown(root).slice(7, 9)).toEqual(['Move left', 'Move right (disabled)']);
         item(root, 'Move left').click();
         expect(orders).toEqual([['Notional', 'Book'], ['Notional', 'Book']]);
-        expect([menu(root), active()]).toEqual([null, root]);
+        expect([menu(root), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 
     it('ADR-0581: after a move the Focus comes back on the moved column, on its row, once the order is pushed; a Focus placed meanwhile wins', async () => {
@@ -262,7 +262,7 @@ describe('moving and sizing a column without a drag', () => {
         item(root, 'Move right').click();
         view.update({ ...options, columns: columns.toReversed() });
         await painted();
-        expect(root.getAttribute('aria-activedescendant')).toMatch(/r1c1$/u);
+        expect(q(root, '.ex-table').getAttribute('aria-activedescendant')).toMatch(/r1c1$/u);
         // A second move starts where the user is: the Alt+↓ is the moved column's.
         key(root, 'ArrowDown', { altKey: true });
         expect(menu(root)?.getAttribute('aria-label')).toBe('Book');
@@ -306,7 +306,7 @@ describe('moving and sizing a column without a drag', () => {
         expect(root.querySelector(`label[for="${widthField(root).id}"]`)?.textContent).toBe('Width in pixels');
         typeWidth(root, '180');
         await painted();
-        expect([widths, widthForm(root), active()]).toEqual([['Book 180'], null, root]);
+        expect([widths, widthForm(root), active()]).toEqual([['Book 180'], null, root.querySelector('.ex-table')]);
     });
 
     it('ADR-0581, spine 1: a width that is not a whole number in bounds is refused where it was typed, said, and nothing is reported', async () => {
@@ -327,7 +327,7 @@ describe('moving and sizing a column without a drag', () => {
         // Escape closes it as every popover closes: nothing reported, the keyboard back on the grid.
         key(widthField(root), 'Escape');
         await painted();
-        expect([widths, widthForm(root), active()]).toEqual([[], null, root]);
+        expect([widths, widthForm(root), active()]).toEqual([[], null, root.querySelector('.ex-table')]);
     });
 
     it('ADR-0581, FN-12c: a typed width lands on every whole column the Selection covers, as a grip\'s drag does; Cancel lands nothing', async () => {
@@ -341,7 +341,7 @@ describe('moving and sizing a column without a drag', () => {
         item(root, 'Column width…').click();
         q(root, '.ex-popover .ex-width-form-cancel').click();
         await painted();
-        expect([widths, widthForm(root), active()]).toEqual([[], null, root]);
+        expect([widths, widthForm(root), active()]).toEqual([[], null, root.querySelector('.ex-table')]);
         key(root, 'ArrowDown', { altKey: true });
         item(root, 'Column width…').click();
         typeWidth(root, '90');

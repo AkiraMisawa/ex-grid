@@ -45,7 +45,7 @@ function heard(): { readonly selections: GridSelection[]; readonly onSelectionCh
 }
 
 const wholeRows = (top: number, count: number): unknown => [{ topRow: top, leftColumn: 0, rowCount: count, columnCount: 2 }];
-const states = (root: HTMLElement): string[] => [...root.querySelectorAll('.ex-viewport > .ex-heading-state')].map(marker => marker.className);
+const states = (root: HTMLElement): string[] => [...root.querySelectorAll('.ex-viewport > .ex-rows > .ex-heading-state')].map(marker => marker.className);
 
 describe('Row Headings', () => {
     it('ADR-0050: none given, no band; given, every row and the header start with it, at the width declared', async () => {
@@ -259,7 +259,7 @@ describe('A hidden header', () => {
         expect(root.querySelector('.ex-header')).toBeNull();
         expect(styleOf(q(root, '.ex-viewport'))).toMatch(/^top: 0px; transform/);
         expect(rowsOf(root)[0]?.getAttribute('aria-rowindex')).toBe('1');
-        expect(root.getAttribute('aria-rowcount')).toBe('100');
+        expect(root.querySelector('.ex-table')?.getAttribute('aria-rowcount')).toBe('100');
         view.update({ columns, rows, rowHeight: 24, viewportHeight: 480 });
         await painted();
         expect(q(root, '.ex-header').querySelectorAll('[role="columnheader"]')).toHaveLength(2);

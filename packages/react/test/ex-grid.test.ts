@@ -24,7 +24,7 @@ describe('ExGrid', () => {
     it('ADR-0350: the element React renders is the grid\'s instance root, drawn before the browser paints', () => {
         const { container } = render(createElement(ExGrid<Trade>, { columns, rows: [{ book: 'Rates' }] }));
         const root = container.firstElementChild;
-        expect(root?.getAttribute('role')).toBe('grid');
+        expect(root?.querySelector(':scope > .ex-scroller > .ex-spacer > .ex-table')?.getAttribute('role')).toBe('grid');
         expect(root?.querySelector('.ex-header-cell')?.textContent).toBe('Book');
     });
 
@@ -34,7 +34,7 @@ describe('ExGrid', () => {
         rerender(createElement(ExGrid<Trade>, { columns, rows: [{ book: 'Credit' }, { book: 'FX' }] }));
         await Promise.resolve();
         expect(container.firstElementChild).toBe(root);
-        expect(root?.getAttribute('aria-rowcount')).toBe('3');
+        expect(root?.querySelector('.ex-table')?.getAttribute('aria-rowcount')).toBe('3');
     });
 
     it('ADR-0050: a ref reaches the grid\'s placement, which places the Selection, and throws once the grid is unmounted', async () => {
@@ -48,7 +48,7 @@ describe('ExGrid', () => {
             await Promise.resolve();
         });
         expect(placed).toBe(true);
-        expect(container.firstElementChild?.getAttribute('aria-activedescendant')).toMatch(/r1c0$/);
+        expect(container.firstElementChild?.querySelector('.ex-table')?.getAttribute('aria-activedescendant')).toMatch(/r1c0$/);
         unmount();
         expect(() => api.placeSelection({ topRow: 0, leftColumn: 0, rowCount: 1, columnCount: 1 }, { row: 0, column: 0 }, 0)).toThrow(/not mounted/);
     });

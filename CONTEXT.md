@@ -580,6 +580,14 @@ composed text. It is the grid's one tab stop. A display-only grid has none
 ([ADR-0080](./docs/adr/0080-a-keyboard-field-holds-the-keyboard-so-an-ime-can-start-on-a-selected-cell.md)).
 _Avoid_: hidden input, hidden textarea, proxy input
 
+**Grid Element**:
+The element of a grid that carries `role="grid"`, its totals and, on a display-only grid, the tab stop
+and the Focus as `aria-activedescendant`. It has no size, and owns the header and the boxes of painted
+rows by reference, so a reader of the accessibility tree meets rows and nothing else inside it. The
+grid's root is the frame around it, with every listener and no role
+([ADR-0610](./docs/adr/0610-the-grid-is-an-element-of-its-own-that-owns-the-rows-and-the-root-is-its-frame.md)).
+_Avoid_: table element, ARIA root, grid root (the root is the frame)
+
 **Settled Mark**:
 The attribute `data-ex-settled` on a grid's root, present while every input the grid's key gate has
 taken (including text in its Cell Editor, Formula Bar and Name Box) has been handled and its effect

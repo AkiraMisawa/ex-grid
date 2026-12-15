@@ -1,4 +1,5 @@
 import { test, expect, circuitQuiet } from './fixtures.mjs';
+import { gridElement } from './keyboard.mjs';
 
 // Scatter on /scatter (tickets 54 to 59, ADR-0290, ADR-0291). The CDS chart holds 200 names, the
 // distressed DSTR at row 57 the highest spread by far, beside a grid of Name, Leverage and 5Y spread;
@@ -51,7 +52,7 @@ test('ADR-0290, ADR-0258: a click on a point moves the grid\'s Focus to its row 
     await page.mouse.down();
     await page.mouse.up();
     await circuitQuiet();
-    await expect.poll(() => grid(page).getAttribute('aria-activedescendant')).toMatch(/r57c2$/);
+    await expect.poll(() => gridElement(grid(page)).getAttribute('aria-activedescendant')).toMatch(/r57c2$/);
 });
 
 test('ADR-0290: a rectangle dragged across the plot narrows both axes, and the page is handed the range @behaviour', async ({ page }) => {

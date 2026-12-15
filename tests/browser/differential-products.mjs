@@ -385,7 +385,7 @@ const pivotScenario = {
                 .evaluateAll((boxes) => boxes.map((b) => `${(b.getAttribute('aria-label') ?? b.labels?.[0]?.textContent ?? b.closest('[role=listitem]')?.textContent)?.trim()}=${b.checked}`)),
             areas,
             report: await pivotReport(page).evaluate((root) => ({
-                rows: root.getAttribute('aria-rowcount'),
+                rows: root.querySelector(':scope > .ex-scroller > .ex-spacer > .ex-table')?.getAttribute('aria-rowcount'),
                 text: [...root.querySelectorAll('.ex-viewport .ex-row')].slice(0, 12).map((row) => row.textContent),
             })),
             open: await page.locator('[role=menu], [role=dialog]').evaluateAll((surfaces) =>

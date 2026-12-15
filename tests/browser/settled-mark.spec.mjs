@@ -25,7 +25,7 @@ async function countMarkChanges(grid) {
 
 // The Focus cell's id, read once, as it is now.
 const focusNow = (grid) => grid.evaluate((root) => root.querySelector('.ex-cell.ex-focus-cell, [aria-selected="true"].ex-focus-cell')?.id
-    ?? root.getAttribute('aria-activedescendant') ?? root.querySelector('.ex-key-field')?.getAttribute('aria-activedescendant'));
+    ?? root.querySelector(':scope > .ex-scroller > .ex-spacer > .ex-table')?.getAttribute('aria-activedescendant') ?? root.querySelector('.ex-key-field')?.getAttribute('aria-activedescendant'));
 
 test('ADR-0220: a key takes the mark off at once, and it comes back once the key\'s move is painted @behaviour', async ({ page }) => {
     const grid = sheet(page);

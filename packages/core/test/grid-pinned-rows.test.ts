@@ -12,7 +12,7 @@ afterEach(unmountAll);
 const prefix = (root: HTMLElement): string => root.id.replace(/root$/, '');
 // The rows each container holds, by their position in the result.
 // A row's position from its first cell's id; a Placeholder, which has no cells, by its aria-rowindex.
-const rowsIn = (root: HTMLElement, selector: string): number[] => [...root.querySelectorAll<HTMLElement>(`${selector} > .ex-row`)].map(row => {
+const rowsIn = (root: HTMLElement, selector: string): number[] => [...root.querySelectorAll<HTMLElement>(`${selector} > .ex-rows > .ex-row`)].map(row => {
     const cell = row.querySelector('[role="gridcell"]');
     const match = cell === null ? null : /r(\d+)c0$/.exec(cell.id);
     return match === null ? Number(row.getAttribute('aria-rowindex')) - 2 : Number(match[1]);
@@ -20,7 +20,7 @@ const rowsIn = (root: HTMLElement, selector: string): number[] => [...root.query
 const top = (root: HTMLElement): number[] => rowsIn(root, '.ex-pinned-rows-top');
 const bottom = (root: HTMLElement): number[] => rowsIn(root, '.ex-pinned-rows-bottom');
 const scrolling = (root: HTMLElement): number[] => rowsIn(root, '.ex-viewport');
-const focus = (root: HTMLElement): string | null => root.getAttribute('aria-activedescendant');
+const focus = (root: HTMLElement): string | null => q(root, '.ex-table').getAttribute('aria-activedescendant');
 
 function key(root: HTMLElement, name: string, init: KeyboardEventInit = {}): void {
     root.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...init }));

@@ -114,7 +114,7 @@ describe('the Keyboard Field', () => {
     it('ADR-0080 / A11Y-4: on a grid that edits it is the one tab stop, carries aria-activedescendant and is read-only over a cell that does not edit', async () => {
         const root = await grid(heard());
         const field = keyField(root);
-        expect([field.getAttribute('tabindex'), root.getAttribute('tabindex')]).toEqual(['0', '-1']);
+        expect([field.getAttribute('tabindex'), root.querySelector('.ex-table')?.getAttribute('tabindex')]).toEqual(['0', '-1']);
         // It stands first among the Viewport's children, ahead of the selection layers.
         expect(q(root, '.ex-viewport').firstElementChild).toBe(field.parentElement);
 
@@ -122,7 +122,7 @@ describe('the Keyboard Field', () => {
         await painted();
         expect(document.activeElement).toBe(field);
         expect(field.getAttribute('aria-activedescendant')).toMatch(/r2c2$/);
-        expect(root.hasAttribute('aria-activedescendant')).toBe(false);
+        expect(root.querySelector('.ex-table')?.hasAttribute('aria-activedescendant')).toBe(false);
         expect(field.hasAttribute('readonly')).toBe(true);
         // A press is no keyboard's arrival: the root's ring is not drawn (KB-12).
         expect(root.hasAttribute('data-ex-focus-visible')).toBe(false);
@@ -137,10 +137,10 @@ describe('the Keyboard Field', () => {
         const { onEdit: _unheard, ...rest } = listener.options;
         const root = await grid({ ...listener, options: rest });
         expect(root.querySelector('.ex-key-field')).toBe(null);
-        expect(root.getAttribute('tabindex')).toBe('0');
+        expect(root.querySelector('.ex-table')?.getAttribute('tabindex')).toBe('0');
         press(root, book, rowY(1));
         await painted();
-        expect(document.activeElement).toBe(root);
+        expect(document.activeElement).toBe(root.querySelector('.ex-table'));
         key('x');
         await painted();
         expect(hasEditor(root)).toBe(false);
@@ -540,7 +540,7 @@ describe('keys that open an edit, and keys that do not', () => {
         expect(document.activeElement).toBe(keyField(root));
         view.update({ columns, rows, rowHeight: 24, viewportHeight: 480 });
         await painted();
-        expect([document.activeElement === root, root.getAttribute('tabindex')]).toEqual([true, '0']);
+        expect([document.activeElement === root.querySelector('.ex-table'), root.querySelector('.ex-table')?.getAttribute('tabindex')]).toEqual([true, '0']);
 
         view.update({ columns, rows, rowHeight: 24, viewportHeight: 480, ...listener.options });
         await painted();

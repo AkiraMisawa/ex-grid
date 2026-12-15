@@ -26,7 +26,7 @@ one line that *was* a decision is visible as the exception.
 | the real value as the accessible name of a `####` cell | [ADR-0016](./0016-column-width-and-overflow.md) already promises it. Overflow is already decided per cell before paint, so the attribute is written only on cells that hash |
 | `aria-busy="true"` on Placeholder rows | [ADR-0004](./0004-cap-the-cells-touched-per-frame.md). A row whose values have not arrived must not be read out as though they had |
 | `aria-busy="true"` on the root, and **no** `tabindex`, while the grid is **Prerendered** | *(Added 2026-09-25, with the Blazor Server host — a decision, not a derivation.)* A prerendered grid looks complete and answers nothing: a key pressed into it is gone. Leaving it out of the tab sequence means the keyboard cannot land somewhere that will not listen, and `aria-busy` says why. Both are lifted by the render that follows the key listener's attach — not by the first interactive render, which on a circuit comes a module import and a call before the listener does, a gap in which a key is as lost as in the prerender (found by layer 3 at a 150 ms round trip). The rows keep their own `aria-busy` where they are Placeholders |
-| `aria-label` on the root, the grid's name: the Consumer's `ariaLabel`, else the Chrome's words for `grid` *(added 2026-12-14, decided with the user, [ADR-0620](./0620-a-grid-is-named-and-its-keyboard-field-carries-the-name.md))* | the ARIA Authoring Practices grid pattern asks for a label; the Keyboard Field, which holds the keyboard on a grid that edits, carries the same name |
+| `aria-label` on the root (on the Grid Element since ADR-0610, below), the grid's name: the Consumer's `ariaLabel`, else the Chrome's words for `grid` *(added 2026-12-14, decided with the user, [ADR-0620](./0620-a-grid-is-named-and-its-keyboard-field-carries-the-name.md))* | the ARIA Authoring Practices grid pattern asks for a label; the Keyboard Field, which holds the keyboard on a grid that edits, carries the same name |
 | `aria-hidden="true"` on the selection Overlay elements | [ADR-0008](./0008-selection-is-painted-by-an-overlay.md). They are paint, and a `role="grid"` whose rows are interleaved with unnamed `div`s is a malformed grid |
 
 Every id is prefixed per instance, for the reason ADR-0018 exists.
@@ -294,3 +294,14 @@ Definition of Done's §21.11 row on the Cell Editor's own ARIA semantics leaves 
 - The richer announced contract — the mode announcements — stays out of `0.1.0`'s scope, as decided
   on 2026-10-11.
 - A later version that takes it up specifies it as a tree and checks it in layer 3.
+
+## Amended: the grid is an element of its own *(2026-12-15, [ADR-0610](./0610-the-grid-is-an-element-of-its-own-that-owns-the-rows-and-the-root-is-its-frame.md))*
+
+The table above put `role="grid"`, the totals, the tab stop and `aria-activedescendant` on the root,
+reasoning that DOM focus already lived there with the key listener. It made everything else the root holds
+(the scroller, the status region, the Keyboard Field, the Cell Editor, the layers, a Sheet's Name Box and
+Formula Bar) the grid's child, which WAI-ARIA does not allow: axe-core reported `aria-required-children` on
+every grid (issue #628). Those attributes are now written on the **Grid Element**, a sizeless element that
+owns the header and the rows by `aria-owns`; the root keeps the listeners and has no role. "Owned by the
+root" in this ADR's title now reads "owned by the grid", the root's or not: the decision it records, that
+no cell carries selection, is unchanged.
