@@ -148,3 +148,4 @@ override ExGrid.MudBlazor.MudExGridScriptFindPanel.OnParametersSet() -> void
 ~override ExGrid.MudBlazor.MudExGridScriptFilterPanel.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override ExGrid.MudBlazor.MudExGridScriptFindPanel.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override ExGrid.MudBlazor.MudExGridScriptMenu.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+const ExGrid.MudBlazor.MudExGridPresentation.RobotoFamily = "Roboto, \"Helvetica Neue\", Arial, sans-serif" -> string!
