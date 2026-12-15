@@ -1,5 +1,6 @@
 import { CellTextMetrics } from './columns/cell-text-metrics';
 import type { GlyphWidthTable } from './columns/glyph-width-table';
+import { checkedFontFamily } from './columns/measured-font';
 import type { GridDensity } from './grid-metrics';
 
 /** The widths a Wrapper states, in the forms {@link GridPresentationDefaults} takes. */
@@ -24,6 +25,9 @@ export interface GridPresentationDefaultsOptions {
     readonly boldOtherWidthPx?: number;
     /** The font's letters and currency signs at their own widths (ticket 83). */
     readonly glyphWidths?: GlyphWidthTable;
+    /** The family the Wrapper's stylesheet sets as `--ex-font-family`: what a grid given a `font` with no family of
+     * its own measures and paints (ADR-0630). */
+    readonly fontFamily?: string;
     /** The preset the Wrapper's density word maps onto. */
     readonly density?: GridDensity;
     /** The hover band's switch, where the design system names it on the Wrapper (ADR-0029). */
@@ -66,6 +70,8 @@ export class GridPresentationDefaults {
     readonly glyphWidths: GlyphWidthTable | undefined;
     /** The font size the widths are true at. */
     readonly fontSizePx: number;
+    /** The family the Wrapper's stylesheet sets, or `undefined` where it sets none (ADR-0630). */
+    readonly fontFamily: string | undefined;
     /** The preset the Wrapper's density word maps onto, or `undefined` to leave the grid's own. */
     readonly density: GridDensity | undefined;
     /** The hover band's switch, or `undefined` to leave the grid's default (off). */
@@ -93,6 +99,7 @@ export class GridPresentationDefaults {
         this.boldOtherWidthPx = metrics.boldOtherWidthPx;
         this.glyphWidths = options.glyphWidths;
         this.fontSizePx = fontSizePx;
+        this.fontFamily = options.fontFamily === undefined ? undefined : checkedFontFamily(options.fontFamily, 'fontFamily');
         this.density = options.density;
         this.highlightHoverRow = options.highlightHoverRow;
         this.stripeRows = options.stripeRows;

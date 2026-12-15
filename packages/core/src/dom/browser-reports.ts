@@ -6,6 +6,7 @@
 // (ADR-0170, ADR-0021's clipboard entry). A layer-2 test hands in its own, and tells by hand.
 
 import type { CopyFlavours } from '../clipboard/clipboard-data';
+import { familyNames, measuredGlyphs, measuredWeights, runLength, type FontKey, type FontReading, type WeightReading } from '../columns/measured-font';
 import type { GridClock } from '../source/grid-clock';
 import { systemClock } from '../source/grid-clock';
 
@@ -19,6 +20,16 @@ export interface ViewportReport {
     readonly contentWidthPx: number;
     /** The content box's height: under a Stretch height, the Viewport's height. */
     readonly contentHeightPx: number;
+}
+
+/** The browser's word that faces loaded or failed to (ADR-0630 section 4). */
+export interface FontLoadReport {
+    /** Whether the faces loaded or failed to. */
+    readonly outcome: 'loaded' | 'failed';
+    /** The families of the faces, unquoted and in lower case. */
+    readonly families: readonly string[];
+    /** The browser's event, the same object for every grid that hears it: a ledger measures once per cause. */
+    readonly cause: object;
 }
 
 /** Where the grid hears what the browser knows. Each `observe…` returns what stops hearing it. */
@@ -55,6 +66,11 @@ export interface BrowserReports {
      * itself, which every grid of the document hears alike: `undefined` where the browser cannot say the
      * clipboard changed, and the grid then outlines no copy. */
     observeClipboard(element: HTMLElement, tell: (change: object) => void): (() => void) | undefined;
+    /** Reads `key`'s glyphs as `element`'s document lays them out (ADR-0630 section 2): the one measurement the grid
+     * makes, once per Font Key and document, never on the path to a paint and never of a cell. */
+    readFont(element: HTMLElement, key: FontKey): FontReading;
+    /** Hears `element`'s document's fonts load or fail to (ADR-0630 section 4). */
+    observeFontLoading(element: HTMLElement, tell: (report: FontLoadReport) => void): () => void;
 }
 
 /**
@@ -177,6 +193,71 @@ export const browserReports: BrowserReports = Object.freeze({
         const heard = (change: Event): void => { tell(change); };
         clipboard.addEventListener('clipboardchange', heard);
         return () => { clipboard.removeEventListener('clipboardchange', heard); };
+    },
+    readFont(element: HTMLElement, key: FontKey): FontReading {
+        const doc = element.ownerDocument;
+        // One hidden container out of view and out of every grid's layout, a column of boxes per weight, each box laid
+        // out at its own width: the glyph alone, then ten of it, so nothing is shaped across glyphs (ADR-0630).
+        // Nothing the page sets reaches it: `all: initial`, then the cell's font properties.
+        const host = doc.createElement('div');
+        host.setAttribute('aria-hidden', 'true');
+        host.setAttribute('data-ex-font-reading', '');
+        host.style.cssText = 'all: initial; position: fixed; left: 0; top: 0; visibility: hidden; pointer-events: none; contain: layout style;';
+        const weights = [...measuredWeights.regular, measuredWeights.bold];
+        const columns = weights.map(weight => {
+            const column = doc.createElement('div');
+            column.style.cssText = 'all: initial; display: flex; flex-direction: column; align-items: flex-start; white-space: pre; '
+                + 'font-variant-numeric: tabular-nums; font-kerning: normal; letter-spacing: normal; word-spacing: normal; line-height: normal;';
+            column.style.fontFamily = key.family;
+            // A list the browser does not read is dropped without a word, and the reading would be another face's.
+            if (column.style.fontFamily === '') {
+                throw new RangeError(`The browser reads no font-family list in ${JSON.stringify(key.family)} (ADR-0630).`);
+            }
+            column.style.fontSize = `${String(key.sizePx)}px`;
+            column.style.fontWeight = String(weight);
+            const boxes = measuredGlyphs.flatMap(glyph => [glyph, glyph.repeat(runLength)]).map(text => {
+                const box = doc.createElement('div');
+                box.textContent = text;
+                return box;
+            });
+            column.append(...boxes);
+            host.append(column);
+            return { weight, boxes };
+        });
+        doc.documentElement.append(host);
+        try {
+            // One layout, read in one pass.
+            return Object.freeze({
+                weights: columns.map(({ weight, boxes }): WeightReading => {
+                    const widths = boxes.map(box => box.getBoundingClientRect().width);
+                    return Object.freeze({
+                        weight,
+                        alone: Object.freeze(widths.filter((_, i) => i % 2 === 0)),
+                        run: Object.freeze(widths.filter((_, i) => i % 2 === 1)),
+                    });
+                }),
+            });
+        } finally {
+            host.remove();
+        }
+    },
+    observeFontLoading(element: HTMLElement, tell: (report: FontLoadReport) => void): () => void {
+        const fonts = element.ownerDocument.fonts;
+        const heard = (outcome: 'loaded' | 'failed') => (event: FontFaceSetLoadEvent): void => {
+            tell(Object.freeze({
+                outcome,
+                families: Object.freeze(event.fontfaces.flatMap(face => familyNames(face.family))),
+                cause: event,
+            }));
+        };
+        const loaded = heard('loaded');
+        const failed = heard('failed');
+        fonts.addEventListener('loadingdone', loaded);
+        fonts.addEventListener('loadingerror', failed);
+        return () => {
+            fonts.removeEventListener('loadingdone', loaded);
+            fonts.removeEventListener('loadingerror', failed);
+        };
     },
     nextFrame(element: HTMLElement, callback: () => void): () => void {
         const view = windowOf(element, 'nothing paints it');

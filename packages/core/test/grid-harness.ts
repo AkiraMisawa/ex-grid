@@ -2,7 +2,8 @@
 // — the gutter, the ceiling, the Device Pixel, the frames — is told here by hand.
 import { defined } from '../src/must';
 import type { CopyFlavours } from '../src/clipboard/clipboard-data';
-import type { BrowserReports, ViewportReport } from '../src/dom/browser-reports';
+import type { BrowserReports, FontLoadReport, ViewportReport } from '../src/dom/browser-reports';
+import { measuredGlyphs, measuredWeights, runLength, type FontKey, type FontReading } from '../src/columns/measured-font';
 import type { GridColumn } from '../src/dom/grid-column';
 import { GridView, type GridOptions } from '../src/dom/grid-view';
 import { FakeClock } from './fake-clock';
@@ -150,7 +151,45 @@ export class Told implements BrowserReports {
     }
 
     get listening(): boolean {
-        return this.#viewport !== undefined || this.#ceiling !== undefined || this.#clipboardChange !== undefined;
+        return this.#viewport !== undefined || this.#ceiling !== undefined || this.#clipboardChange !== undefined || this.#fontLoad.size > 0;
+    }
+
+    /** Each font read, in order (ADR-0630): what a test counts the measurements by. */
+    readonly fontReads: FontKey[] = [];
+    /** What the emulation lays a glyph out at, alone, for a font and a weight: a test may change it, as a face loading
+     * would. By default, a share of the em by class, wider at 700. */
+    glyphWidth = (glyph: string, key: FontKey, weight: number): number => {
+        const share = /[0-9]/u.test(glyph) ? 0.55 : /[.,()/: ]/u.test(glyph) ? 0.3 : /[%€−+#]/u.test(glyph) ? 0.8 : 0.6;
+        return key.sizePx * share * (weight >= 700 ? 1.05 : 1);
+    };
+
+    readFont(_element: HTMLElement, key: FontKey): FontReading {
+        this.fontReads.push(key);
+        return {
+            weights: [...measuredWeights.regular, measuredWeights.bold].map(weight => {
+                const alone = measuredGlyphs.map(glyph => this.glyphWidth(glyph, key, weight));
+                return { weight, alone, run: alone.map(px => px * runLength) };
+            }),
+        };
+    }
+
+    readonly #fontLoad = new Set<(report: FontLoadReport) => void>();
+
+    observeFontLoading(_element: HTMLElement, tell: (report: FontLoadReport) => void): () => void {
+        this.#fontLoad.add(tell);
+        return () => { this.#fontLoad.delete(tell); };
+    }
+
+    /** How many grids hear the document's fonts. */
+    get fontListeners(): number {
+        return this.#fontLoad.size;
+    }
+
+    /** The browser reports faces of `families` loaded or failed: one report, which every grid told by these reports
+     * hears. */
+    fontsLoaded(families: readonly string[], outcome: 'loaded' | 'failed' = 'loaded', cause: object = {}): void {
+        const report = { outcome, families, cause };
+        for (const tell of new Set(this.#fontLoad)) tell(report);
     }
 }
 
@@ -172,7 +211,7 @@ export function unmountAll(): void {
 /** Mounts a grid; `browser` sets what the browser can do before the grid attaches, and `parent` is what the grid's
  * root is placed in. */
 export function mount<Row>(
-    options: GridOptions<Row>, browser: Partial<Pick<Told, 'clipboardWatched' | 'primaryIsMeta' | 'devicePixelRatio'>> = {}, parent: HTMLElement = document.body,
+    options: GridOptions<Row>, browser: Partial<Pick<Told, 'clipboardWatched' | 'primaryIsMeta' | 'devicePixelRatio' | 'glyphWidth'>> = {}, parent: HTMLElement = document.body,
 ): { readonly root: HTMLElement; readonly view: GridView<Row>; readonly told: Told } {
     const root = document.createElement('div');
     parent.append(root);
