@@ -422,3 +422,5 @@ ExChart.SnapshotChartData.Value(string! column, int row) -> object?
 ExChart.SnapshotChartData.Version.get -> long
 ExChart.GridChartDeclarations<TRow>.FromZeroOf.get -> System.Func<string!, bool?>?
 ExChart.GridChartDeclarations<TRow>.FromZeroOf.init -> void
+ExChart.Components.ExChart.SanitizeFormulas.get -> bool
+ExChart.Components.ExChart.SanitizeFormulas.set -> void

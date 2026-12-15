@@ -595,3 +595,5 @@ override ExPivot.Chrome.PivotItemChoiceView.GetHashCode() -> int
 override ExPivot.Chrome.PivotItemChoiceView.ToString() -> string!
 static ExPivot.Chrome.PivotItemChoiceView.operator !=(ExPivot.Chrome.PivotItemChoiceView? left, ExPivot.Chrome.PivotItemChoiceView? right) -> bool
 static ExPivot.Chrome.PivotItemChoiceView.operator ==(ExPivot.Chrome.PivotItemChoiceView? left, ExPivot.Chrome.PivotItemChoiceView? right) -> bool
+ExPivot.Components.ExPivot.AriaLabel.get -> string?
+ExPivot.Components.ExPivot.AriaLabel.set -> void
