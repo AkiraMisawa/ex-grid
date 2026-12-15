@@ -34,7 +34,9 @@ const lateFont = Object.freeze({ sizePx: 16, family: lateFamily });
 /** Loads the late face: Roboto, set 40% larger, so its figures are plainly wider than the fallback's. Resolves to its
  * status once the browser has it. */
 async function loadLateFace(): Promise<FontFaceLoadStatus> {
-    const face = new FontFace('Late Face', `url(${robotoLatin})`, { sizeAdjust: '140%' });
+    // `size-adjust` is in every browser this host runs in, and not yet in TypeScript's FontFaceDescriptors.
+    const descriptors = { display: 'block', sizeAdjust: '140%' } as const;
+    const face = new FontFace('Late Face', `url(${robotoLatin})`, descriptors);
     document.fonts.add(face);
     await face.load();
     return face.status;
