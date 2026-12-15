@@ -6,19 +6,25 @@
 import { PivotFormatError, PivotVersionError } from '../errors';
 import { isObject, JsonNumber, member, readJson, type Json, type JsonObject } from '../json/json-text';
 import { pivotItemKey, type PivotItemKey } from '../items/item-key';
-import { pivotAggregations, pivotItemKinds, type PivotAggregation, type PivotItemKind, type PivotShowValuesAs } from './pivot-enums';
+import { pivotAggregations, pivotItemKinds, pivotLabelComparisons, type PivotAggregation, type PivotItemKind, type PivotShowValuesAs } from './pivot-enums';
 import {
-    createPivotFieldPlacement, createPivotLayout, createPivotValueField, pivotSort,
-    type PivotFieldPlacement, type PivotLayout, type PivotValueField,
+    createPivotFieldPlacement, createPivotLayout, createPivotValueField, pivotLabelFilter, pivotSort,
+    type PivotFieldPlacement, type PivotLabelFilter, type PivotLayout, type PivotValueField,
 } from './pivot-layout';
 
-/** The version this writer writes and the only one this reader reads. */
-export const pivotLayoutJsonVersion = 1;
+/** The newest version this reader reads. Version 2 added a field's Label Filter (ADR-0641); the writer
+ * writes version 1 for a layout version 1 can say, so a reader of version 1 still reads it, and refuses
+ * the layout it would otherwise show unfiltered. */
+export const pivotLayoutJsonVersion = 2;
+
+function versionOf(layout: PivotLayout): number {
+    return [...layout.rows, ...layout.columns].some(placement => placement.labelFilter !== undefined) ? 2 : 1;
+}
 
 /** The layout as JSON, its members in the C# writer's order. */
 export function writePivotLayoutJson(layout: PivotLayout): string {
     return JSON.stringify({
-        version: pivotLayoutJsonVersion,
+        version: versionOf(layout),
         form: layout.form,
         valuesAxis: layout.valuesAxis,
         subtotalsAtTop: layout.subtotalsAtTop,
@@ -43,6 +49,12 @@ function placementJson(placement: PivotFieldPlacement): Record<string, unknown> 
     if (placement.collapsed) json['collapsed'] = true;
     if (placement.hiddenItems.length > 0) json['hiddenItems'] = placement.hiddenItems.map(keyJson);
     if (placement.toggledItems.length > 0) json['toggledItems'] = placement.toggledItems.map(keyJson);
+    const label = placement.labelFilter;
+    if (label !== undefined) {
+        json['labelFilter'] = label.value2 === undefined
+            ? { comparison: label.comparison, value: label.value }
+            : { comparison: label.comparison, value: label.value, value2: label.value2 };
+    }
     return json;
 }
 
@@ -74,8 +86,11 @@ export function readPivotLayoutJson(json: string): PivotLayout {
     if (!isObject(parsed)) throw new PivotFormatError('A Pivot Layout is a JSON object.');
     const version = member(parsed, 'version');
     if (!(version instanceof JsonNumber)) throw new PivotFormatError('A Pivot Layout names its version.');
-    if (version.int32 !== pivotLayoutJsonVersion) {
-        throw new PivotVersionError(`A Pivot Layout of version ${version.raw} cannot be read; this reader reads version ${pivotLayoutJsonVersion}.`);
+    if (version.int32 !== 1 && version.int32 !== 2) {
+        throw new PivotVersionError(`A Pivot Layout of version ${version.raw} cannot be read; this reader reads versions 1 and ${pivotLayoutJsonVersion}.`);
+    }
+    if (version.int32 === 1 && [...array(parsed, 'filters'), ...array(parsed, 'rows'), ...array(parsed, 'columns')].some(p => member(p, 'labelFilter') !== undefined)) {
+        throw new PivotFormatError("A Pivot Layout of version 1 has no 'labelFilter'.");
     }
     return createPivotLayout({
         form: parse(parsed, 'form', 'form', ['compact', 'outline', 'tabular'], 'compact'),
@@ -103,13 +118,30 @@ function readPlacements(root: JsonObject, name: string): PivotFieldPlacement[] {
             if (byValue !== undefined && index === undefined) throw new PivotFormatError("'byValue' is an integer.");
             sort = pivotSort(direction, index);
         }
+        const labelJson = member(element, 'labelFilter');
+        let labelFilter: PivotLabelFilter | undefined;
+        if (labelJson !== undefined) {
+            if (!isObject(labelJson)) throw new PivotFormatError("'labelFilter' is an object.");
+            const comparison = member(labelJson, 'comparison');
+            const known = pivotLabelComparisons.find(candidate => candidate === comparison);
+            if (known === undefined) throw new PivotFormatError(`'${String(comparison)}' is not a comparison this reader knows.`);
+            const two = known === 'between' || known === 'notBetween';
+            const value2 = optionalString(labelJson, 'value2');
+            if (two !== (value2 !== undefined)) throw new PivotFormatError(`A 'labelFilter' that is ${known} has ${two ? 'two operands' : 'one operand'}.`);
+            labelFilter = pivotLabelFilter(known, string(labelJson, 'value'), value2);
+        }
+        const hiddenItems = readKeys(element, 'hiddenItems');
+        if (labelFilter !== undefined && hiddenItems.length > 0) {
+            throw new PivotFormatError("A field has 'hiddenItems' or a 'labelFilter', not both.");
+        }
         return createPivotFieldPlacement({
             field: string(element, 'field'),
             sort,
             subtotals: boolean(element, 'subtotals', true),
             collapsed: boolean(element, 'collapsed', false),
-            hiddenItems: readKeys(element, 'hiddenItems'),
+            hiddenItems,
             toggledItems: readKeys(element, 'toggledItems'),
+            ...(labelFilter === undefined ? {} : { labelFilter }),
         });
     });
 }

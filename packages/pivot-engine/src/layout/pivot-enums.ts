@@ -28,6 +28,15 @@ export type PivotShowValuesAs = 'noCalculation' | 'percentOfGrandTotal' | 'perce
 export const pivotShowValuesAsList: readonly PivotShowValuesAs[] = Object.freeze(
     ['noCalculation', 'percentOfGrandTotal', 'percentOfColumnTotal', 'percentOfRowTotal']);
 
+/** How a Label Filter compares an Item's label with its operand: Excel's fourteen (ADR-0641). */
+export type PivotLabelComparison = 'equals' | 'doesNotEqual' | 'beginsWith' | 'doesNotBeginWith' | 'endsWith' | 'doesNotEndWith'
+    | 'contains' | 'doesNotContain' | 'greaterThan' | 'greaterThanOrEqual' | 'lessThan' | 'lessThanOrEqual' | 'between' | 'notBetween';
+
+/** Every Label Filter comparison, in the C# engine's order: what Label Filters… offers. */
+export const pivotLabelComparisons: readonly PivotLabelComparison[] = Object.freeze(['equals', 'doesNotEqual', 'beginsWith',
+    'doesNotBeginWith', 'endsWith', 'doesNotEndWith', 'contains', 'doesNotContain', 'greaterThan', 'greaterThanOrEqual', 'lessThan',
+    'lessThanOrEqual', 'between', 'notBetween']);
+
 /** How a report sets out its row labels: Excel's "Report Layout" (ADR-0060). */
 export type PivotReportForm = 'compact' | 'outline' | 'tabular';
 

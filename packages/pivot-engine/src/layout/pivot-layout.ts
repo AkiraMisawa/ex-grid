@@ -5,7 +5,7 @@
 // engine's default, so a layout made here and one made in C# from the same choices are the same layout.
 
 import { itemKeysEqual, pivotItemKey, type PivotItemKey } from '../items/item-key';
-import type { PivotAggregation, PivotArea, PivotAxis, PivotReportForm, PivotShowValuesAs, PivotSortDirection } from './pivot-enums';
+import type { PivotAggregation, PivotArea, PivotAxis, PivotLabelComparison, PivotReportForm, PivotShowValuesAs, PivotSortDirection } from './pivot-enums';
 
 /** An Item order: by label, ascending or descending, or by a Value Field's value at each Item's total;
  * `(blank)` is last either way (ADR-0060). */
@@ -14,6 +14,17 @@ export interface PivotSort {
     readonly direction: PivotSortDirection;
     /** The index in the layout's Values of the Value Field to order by; absent to order by label. */
     readonly byValue?: number;
+}
+
+/** A Label Filter (ADR-0641): the Items of a row or column field whose label, as the report shows it,
+ * does not pass the comparison are hidden as Hidden Items are. */
+export interface PivotLabelFilter {
+    /** The comparison. */
+    readonly comparison: PivotLabelComparison;
+    /** The operand; the lower bound of a between. */
+    readonly value: string;
+    /** The upper bound of `between` and `notBetween`, which alone have one. */
+    readonly value2?: string;
 }
 
 /** A Pivot Field standing in Filters, Rows or Columns, with its settings, which travel with it when it
@@ -31,6 +42,9 @@ export interface PivotFieldPlacement {
     readonly collapsed: boolean;
     /** The Items whose collapse state is the opposite of `collapsed`. */
     readonly toggledItems: readonly PivotItemKey[];
+    /** The field's Label Filter, or absent for none. A field carries it or Hidden Items, never both, and a
+     * field in Filters carries none (ADR-0641). */
+    readonly labelFilter?: PivotLabelFilter;
 }
 
 /** A Pivot Field standing in Values (ADR-0060). */
@@ -88,6 +102,8 @@ export interface PivotFieldPlacementInput {
     readonly collapsed?: boolean;
     /** The Items whose collapse state is the opposite of `collapsed`. */
     readonly toggledItems?: readonly PivotItemKey[];
+    /** The field's Label Filter. */
+    readonly labelFilter?: PivotLabelFilter;
 }
 
 /** A Value Field's settings, each its default when left out: Sum, the default caption, no calculation,
@@ -166,16 +182,46 @@ function keys(list: readonly PivotItemKey[] | undefined): readonly PivotItemKey[
 
 /** A placement of the field, its settings checked and frozen. */
 export function createPivotFieldPlacement(input: string | PivotFieldPlacementInput): PivotFieldPlacement {
-    const { field, sort, hiddenItems, subtotals = true, collapsed = false, toggledItems }: PivotFieldPlacementInput =
+    const { field, sort, hiddenItems, subtotals = true, collapsed = false, toggledItems, labelFilter }: PivotFieldPlacementInput =
         typeof input === 'string' ? { field: input } : input;
-    return Object.freeze({
+    const placement: { -readonly [K in keyof PivotFieldPlacement]: PivotFieldPlacement[K] } = {
         field: fieldName(field),
         sort: sort === undefined ? ascending : pivotSort(sort.direction, sort.byValue),
         hiddenItems: keys(hiddenItems),
         subtotals,
         collapsed,
         toggledItems: keys(toggledItems),
-    });
+    };
+    if (labelFilter !== undefined) {
+        if (placement.hiddenItems.length > 0) {
+            throw new TypeError(`'${placement.field}' carries Hidden Items and a Label Filter; a field carries one filter at a time (ADR-0641).`);
+        }
+        placement.labelFilter = pivotLabelFilter(labelFilter.comparison, labelFilter.value, labelFilter.value2);
+    }
+    return Object.freeze(placement);
+}
+
+function unfiltered(placement: PivotFieldPlacement): PivotFieldPlacement {
+    if (placement.labelFilter !== undefined) {
+        throw new TypeError(`'${placement.field}' stands in Filters with a Label Filter; only a row or column field carries one (ADR-0641).`);
+    }
+    return placement;
+}
+
+/** A Label Filter, checked and frozen: `between` and `notBetween` have a second operand and no other
+ * comparison has one. */
+export function pivotLabelFilter(comparison: PivotLabelComparison, value: string, value2?: string): PivotLabelFilter {
+    if (typeof value !== 'string') throw new TypeError("A Label Filter's operand is text.");
+    const two = comparison === 'between' || comparison === 'notBetween';
+    if (two && typeof value2 !== 'string') throw new TypeError(`A Label Filter that is ${comparison} has two operands.`);
+    if (!two && value2 !== undefined) throw new TypeError(`A Label Filter that is ${comparison} has one operand.`);
+    return Object.freeze(value2 === undefined ? { comparison, value } : { comparison, value, value2 });
+}
+
+/** Whether two Label Filters are one; two absent ones are. */
+export function labelFiltersEqual(a: PivotLabelFilter | undefined, b: PivotLabelFilter | undefined): boolean {
+    if (a === undefined || b === undefined) return a === b;
+    return a.comparison === b.comparison && a.value === b.value && a.value2 === b.value2;
 }
 
 /** A Value Field of the field, its settings checked and frozen. */
@@ -195,7 +241,7 @@ export function createPivotLayout({
     grandTotalRow = true, grandTotalColumn = true, repeatItemLabels = false,
 }: PivotLayoutInput = {}): PivotLayout {
     return Object.freeze({
-        filters: Object.freeze(filters.map(createPivotFieldPlacement)),
+        filters: Object.freeze(filters.map(createPivotFieldPlacement).map(unfiltered)),
         rows: Object.freeze(rows.map(createPivotFieldPlacement)),
         columns: Object.freeze(columns.map(createPivotFieldPlacement)),
         values: Object.freeze(values.map(createPivotValueField)),

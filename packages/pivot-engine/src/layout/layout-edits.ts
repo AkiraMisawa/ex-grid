@@ -12,8 +12,8 @@ import { valueCaptions } from '../report/report';
 import { compareOrdinalIgnoringCase, isWhiteSpaceOnly } from '../text/casing';
 import type { PivotAggregation, PivotArea, PivotAxis, PivotReportForm } from './pivot-enums';
 import {
-    createPivotFieldPlacement, createPivotValueField, isItemCollapsed, placementOf, placementsIn, pivotSort, sortsEqual, withLayout,
-    withPlacement, type PivotFieldPlacement, type PivotLayout, type PivotSort, type PivotValueField, type PivotValueFieldInput,
+    createPivotFieldPlacement, createPivotValueField, isItemCollapsed, labelFiltersEqual, placementOf, placementsIn, pivotLabelFilter, pivotSort, sortsEqual, withLayout,
+    withPlacement, type PivotFieldPlacement, type PivotFieldPlacementInput, type PivotLabelFilter, type PivotLayout, type PivotSort, type PivotValueField, type PivotValueFieldInput,
 } from './pivot-layout';
 
 /** A placed entry of an Area, as the Field List shows it (ADR-0061): a field in Filters, Rows or Columns,
@@ -174,7 +174,9 @@ export function moveEntry(layout: PivotLayout, entry: PivotEntry, area: PivotAre
         return replace(layout, area, reordered);
     }
     const removed = replace(layout, entry.area, from.filter((_, i) => i !== entry.index));
-    return insert(removed, area, placement, index);
+    // A field in Filters carries no Label Filter (ADR-0641): one moving there leaves it behind.
+    const moved = area === 'filters' && placement.labelFilter !== undefined ? createPivotFieldPlacement(withoutLabelFilter(placement)) : placement;
+    return insert(removed, area, moved, index);
 }
 
 /** Removing an entry — Remove Field, or dragging it back to the list of fields (ADR-0061). Σ Values cannot
@@ -206,7 +208,28 @@ export function setHiddenItems(layout: PivotLayout, field: string, hidden: Itera
         set.push(key);
     }
     if (items.length > 0 && items.every(item => ids.has(publicKeyId(item)))) return refused(layout, 'hidesEveryItem');
-    return made(update(layout, field, p => createPivotFieldPlacement({ ...p, hiddenItems: set })));
+    return made(update(layout, field, p => createPivotFieldPlacement({ ...withoutLabelFilter(p), hiddenItems: set })));
+}
+
+function withoutLabelFilter(placement: PivotFieldPlacement): PivotFieldPlacementInput {
+    const { labelFilter: _dropped, ...rest } = placement;
+    return rest;
+}
+
+/**
+ * A field's Label Filter, as Label Filters… applies it, or `undefined` as Clear Filter removes it
+ * (ADR-0641). A field carries one filter at a time, so setting one clears the field's Hidden Items. Refused
+ * for a field in Filters, which carries none.
+ */
+export function setLabelFilter(layout: PivotLayout, field: string, filter: PivotLabelFilter | undefined): PivotLayout {
+    const at = placementOf(layout, field);
+    if (at?.area === 'filters') throw new TypeError(`'${field}' stands in Filters; only a row or column field carries a Label Filter (ADR-0641).`);
+    return update(layout, field, p => {
+        if (filter === undefined) return p.labelFilter === undefined ? p : createPivotFieldPlacement(withoutLabelFilter(p));
+        const checked = pivotLabelFilter(filter.comparison, filter.value, filter.value2);
+        if (labelFiltersEqual(p.labelFilter, checked)) return p;
+        return createPivotFieldPlacement({ ...p, hiddenItems: [], labelFilter: checked });
+    });
 }
 
 /** A field's Item order — Sort A to Z, Z to A, or by a Value Field. */
