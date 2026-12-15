@@ -53,6 +53,10 @@ public static class MudExGridPresentation
     /// them to the resolved font size (ADR-0028).</summary>
     public const double RobotoMeasuredAtPx = 14;
 
+    /// <summary>The family the Wrapper's stylesheet paints the cells in (<c>mud-ex-grid.css</c>): what a grid given a
+    /// <see cref="GridFont"/> with no family of its own measures (ADR-0630).</summary>
+    public const string RobotoFamily = "Roboto, \"Helvetica Neue\", Arial, sans-serif";
+
     /// <summary>
     /// Roboto bold (ADR-0050, item 15: a bold cell is judged by bold widths), measured with the
     /// regular widths, at weight 700: <c>%</c> 10.359px (<c>#</c> 8.297, <c>€</c> 8.047).
@@ -103,7 +107,8 @@ public static class MudExGridPresentation
             all[flags] = new(RobotoWidePx, RobotoDigitPx, RobotoNarrowPx, RobotoMeasuredAtPx,
                 RobotoBoldWidePx, RobotoBoldDigitPx, RobotoBoldNarrowPx, RobotoOtherPx, RobotoBoldOtherPx,
                 DensityFor(dense: (flags & 4) != 0), highlightHoverRow: (flags & 2) != 0,
-                stripeRows: (flags & 1) != 0, glyphWidths: RobotoGlyphTable.At14);
+                stripeRows: (flags & 1) != 0, glyphWidths: RobotoGlyphTable.At14)
+            { FontFamily = RobotoFamily };
         }
         return all;
     }
@@ -146,7 +151,8 @@ public static class MudExGridPresentation
             boldWide, boldDigit, boldNarrow,
             font.OtherWidthPx ?? font.DigitWidthPx * CellTextMetrics.OtherWidthAllowance,
             font.BoldOtherWidthPx ?? boldDigit * CellTextMetrics.OtherWidthAllowance,
-            DensityFor(dense), hover, striped, font.GlyphWidths);
+            DensityFor(dense), hover, striped, font.GlyphWidths)
+        { FontFamily = font.Family };
     }
 }
 

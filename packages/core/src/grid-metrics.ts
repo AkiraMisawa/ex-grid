@@ -1,6 +1,6 @@
 import { CellTextMetrics } from './columns/cell-text-metrics';
 import { defaultGlyphWidthsAt } from './columns/default-glyph-widths';
-import { checkedFontFamily, type MeasuredFont } from './columns/measured-font';
+import { checkedFontFamily } from './columns/measured-font';
 import type { GridPresentationDefaults } from './grid-presentation-defaults';
 import { unreachable } from './must';
 import { roundHalfToEven } from './rounding';
@@ -31,9 +31,13 @@ export interface GridMetricsOptions {
     readonly fontSizePx?: number;
     /** The family a grid given a `font` paints and measures, written as `--ex-font-family` (ADR-0630). */
     readonly fontFamily?: string;
-    /** The font's widths as the browser laid them out (ADR-0630), at {@link GridMetricsOptions.fontSizePx}: beaten by
-     * explicit Cell Metrics only. */
-    readonly measuredFont?: MeasuredFont;
+    /**
+     * The font's widths as the browser laid them out (ADR-0630), at {@link GridMetricsOptions.fontSizePx}: beaten by
+     * explicit Cell Metrics only.
+     *
+     * @internal
+     */
+    readonly measuredFont?: { readonly key: { readonly sizePx: number }; cellMetrics(cellHorizontalPaddingPx: number): CellTextMetrics };
 }
 
 /** The line-height a cell's text is laid out at, as a multiple of its size (ADR-0013). */

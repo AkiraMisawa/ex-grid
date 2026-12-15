@@ -29,7 +29,7 @@ export interface MuiExGridFont {
 }
 
 // @public
-export type MuiExGridFontWidths = Omit<GridPresentationDefaultsOptions, 'density' | 'highlightHoverRow' | 'stripeRows'>;
+export type MuiExGridFontWidths = Omit<GridPresentationDefaultsOptions, 'density' | 'highlightHoverRow' | 'stripeRows' | 'fontFamily'>;
 
 // @public
 export type MuiExGridProps<Row> = Omit<ExGridProps<Row>, 'presentationDefaults'> & {

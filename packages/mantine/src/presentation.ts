@@ -8,7 +8,7 @@ import { mantineClassWidths, mantineGlyphWidths } from './mantine-glyph-widths';
 
 /** The widths a font is charged at, in the forms the grid takes: everything a Wrapper's presentation defaults hold
  * but the Density, hover band and Row Stripes, which are the Wrapper's words. */
-export type MantineExGridFontWidths = Omit<GridPresentationDefaultsOptions, 'density' | 'highlightHoverRow' | 'stripeRows'>;
+export type MantineExGridFontWidths = Omit<GridPresentationDefaultsOptions, 'density' | 'highlightHoverRow' | 'stripeRows' | 'fontFamily'>;
 
 /** A font for the grid's cells, with the widths measured for it (ADR-0027): `family` is written as
  * `--ex-font-family` and `widths` are what `####` is judged by, in the same render. */
@@ -46,6 +46,8 @@ export interface MantinePresentationWords {
 export function mantinePresentationDefaults(font: MantineExGridFont, words: MantinePresentationWords = {}): GridPresentationDefaults {
     return new GridPresentationDefaults({
         ...font.widths,
+        // The family the Wrapper paints in: what a grid given a `font` with no family of its own measures (ADR-0630).
+        fontFamily: font.family,
         ...(words.density === undefined ? {} : { density: words.density }),
         ...(words.striped === undefined ? {} : { stripeRows: words.striped }),
         ...(words.highlightOnHover === undefined ? {} : { highlightHoverRow: words.highlightOnHover }),

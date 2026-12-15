@@ -32,7 +32,7 @@ export interface MantineExGridFont {
 }
 
 // @public
-export type MantineExGridFontWidths = Omit<GridPresentationDefaultsOptions, 'density' | 'highlightHoverRow' | 'stripeRows'>;
+export type MantineExGridFontWidths = Omit<GridPresentationDefaultsOptions, 'density' | 'highlightHoverRow' | 'stripeRows' | 'fontFamily'>;
 
 // @public
 export type MantineExGridProps<Row> = Omit<ExGridProps<Row>, 'presentationDefaults'> & {

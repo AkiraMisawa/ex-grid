@@ -107,6 +107,16 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
     /// by the face on screen. The Density's unless set.</summary>
     [Parameter] public CellTextMetrics? CellMetrics { get; set; }
 
+    /// <summary>The font the cells paint in, any size and any family (ADR-0630): a part given beats the Wrapper's, which
+    /// beats the Density's size and the stylesheet's family. The grid has the browser measure the font's glyphs once per
+    /// size, family and page, and judges <c>####</c> by what it paints. The size is held to the row and the header, and
+    /// refused where its line does not fit. <see cref="CellMetrics"/> still beat the measured widths. None unless set.</summary>
+    [Parameter] public GridFont? Font { get; set; }
+
+    /// <summary>Hears that a face of <see cref="Font"/>'s family failed to load (ADR-0630 section 4): the grid stays on
+    /// the face the browser paints instead, measured.</summary>
+    [Parameter] public EventCallback<GridFontProblem> OnFontProblem { get; set; }
+
     /// <summary>What a Wrapper hands down (ADR-0030): the widths of the font its Theme sets, and the Density, hover band
     /// and Row Stripes its words map onto. Read only where the corresponding parameter was not written: an explicit
     /// parameter still wins, per value (ADR-0028).</summary>
@@ -1210,6 +1220,15 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
             ScriptMetricsJson.WriteCellMetrics(json, "cellMetrics", metrics);
         if (Presentation is { } presentation)
             ScriptMetricsJson.WritePresentationDefaults(json, "presentationDefaults", presentation);
+        if (Font is { } font)
+        {
+            json.WriteStartObject("font");
+            if (font.SizePx is { } size)
+                json.WriteNumber("sizePx", size);
+            if (font.Family is { } family)
+                json.WriteString("family", family);
+            json.WriteEndObject();
+        }
         json.WriteBoolean("hideColumnMenu", HideColumnMenu);
         json.WriteString("headerDisplay", ScriptJson.Camel(HeaderDisplay));
         json.WriteBoolean("hideCopyWithHeaders", HideCopyWithHeaders);
@@ -1368,6 +1387,7 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
         yield return ("cellDoubleClick", OnCellDoubleClick.HasDelegate);
         yield return ("leave", OnLeave.HasDelegate);
         yield return ("parentWithoutHeight", ViewportHeight is { IsStretch: true });
+        yield return ("fontProblem", OnFontProblem.HasDelegate);
         yield return ("overwriteNotice", OnOverwriteNotice.HasDelegate);
         yield return ("action", OnAction.HasDelegate);
         yield return ("nameBoxEntered", OnNameBoxEntered.HasDelegate);
@@ -2396,6 +2416,12 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
                 return () => OnLeave.InvokeAsync();
             case "parentWithoutHeight":
                 return NameAParentWithoutHeight;
+            case "fontProblem":
+            {
+                var font = payload.GetProperty("font");
+                var problem = new GridFontProblem(font.GetProperty("sizePx").GetDouble(), Text(font, "family"), Text(payload, "family"));
+                return () => OnFontProblem.InvokeAsync(problem);
+            }
             case "overwriteNotice":
             {
                 var notice = new GridOverwriteNotice(

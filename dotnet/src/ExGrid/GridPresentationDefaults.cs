@@ -97,6 +97,19 @@ public sealed record GridPresentationDefaults
         StripeRows = stripeRows;
     }
 
+    /// <summary>The family the Wrapper's stylesheet sets as <c>--ex-font-family</c>, or null where it sets none: what a
+    /// grid given a <see cref="GridFont"/> with no family of its own measures and paints (ADR-0630).</summary>
+    public string? FontFamily
+    {
+        get;
+        init
+        {
+            if (value is not null)
+                GridFont.CheckFamily(value, nameof(FontFamily));
+            field = value;
+        }
+    }
+
     /// <summary>What <c>%</c> costs — the widest glyph of the wide class (ADR-0016).</summary>
     public double WideWidthPx { get; }
 
