@@ -1152,8 +1152,6 @@ static ExChart.Engine.ChartAxis.Dates(string! title = "") -> ExChart.Engine.Char
 static ExChart.Engine.ChartAxis.Numbers(string! title = "") -> ExChart.Engine.ChartAxis!
 static ExChart.Engine.ChartAxis.operator !=(ExChart.Engine.ChartAxis? left, ExChart.Engine.ChartAxis? right) -> bool
 static ExChart.Engine.ChartAxis.operator ==(ExChart.Engine.ChartAxis? left, ExChart.Engine.ChartAxis? right) -> bool
-static ExChart.Engine.ChartCsv.Long(ExChart.Engine.ChartDefinition! definition, ExChart.Engine.ChartMetrics! metrics, ExChart.Engine.ChartView? view = null) -> string!
-static ExChart.Engine.ChartCsv.Wide(ExChart.Engine.ChartDefinition! definition, ExChart.Engine.ChartMetrics! metrics, ExChart.Engine.ChartView? view = null) -> string!
 static ExChart.Engine.ChartCsv.WideTable(ExChart.Engine.ChartDefinition! definition, ExChart.Engine.ChartMetrics! metrics, ExChart.Engine.ChartView? view = null) -> ExChart.Engine.ChartTable!
 static ExChart.Engine.ChartData.Of(params (string! Name, System.Collections.IList! Values)[]! columns) -> ExChart.Engine.ChartData!
 static ExChart.Engine.ChartDefinition.operator !=(ExChart.Engine.ChartDefinition? left, ExChart.Engine.ChartDefinition? right) -> bool
@@ -1566,3 +1564,5 @@ ExChart.Engine.SurfaceDefinition.ScriptFunctions.get -> System.Collections.Gener
 ExChart.Engine.SurfaceDefinition.ZFormatScript.get -> ExGrid.Data.ScriptFunction?
 ExChart.Engine.SurfaceDefinition.ZFormatScript.init -> void
 static ExChart.Engine.ChartSeries.Sampled(string! id, string! name, ExChart.Engine.SeriesKind kind, double from, double to, ExGrid.Data.ScriptFunction! valueAt) -> ExChart.Engine.ChartSeries!
+static ExChart.Engine.ChartCsv.Long(ExChart.Engine.ChartDefinition! definition, ExChart.Engine.ChartMetrics! metrics, ExChart.Engine.ChartView? view = null, bool sanitizeFormulas = false) -> string!
+static ExChart.Engine.ChartCsv.Wide(ExChart.Engine.ChartDefinition! definition, ExChart.Engine.ChartMetrics! metrics, ExChart.Engine.ChartView? view = null, bool sanitizeFormulas = false) -> string!

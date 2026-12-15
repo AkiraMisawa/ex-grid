@@ -751,3 +751,5 @@ override ExSheet.SheetSize.GetHashCode() -> int
 override ExSheet.SheetSize.ToString() -> string!
 static ExSheet.SheetSize.operator !=(ExSheet.SheetSize? left, ExSheet.SheetSize? right) -> bool
 static ExSheet.SheetSize.operator ==(ExSheet.SheetSize? left, ExSheet.SheetSize? right) -> bool
+ExSheet.Components.ExSheet.AriaLabel.get -> string?
+ExSheet.Components.ExSheet.AriaLabel.set -> void
