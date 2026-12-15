@@ -53,8 +53,12 @@ export interface PivotQueryField {
 
 /** A row or column field's settings in a question: its Hidden Items and Item paths. */
 export interface PivotQueryFieldInput {
+    /** The field's name. */
     readonly field: string;
+    /** The Items the question leaves out; none when absent. */
     readonly hiddenItems?: readonly PivotItemKey[];
+    /** The Item paths the question leaves out, each the axis's Items from the outermost down to this field's
+     * (ADR-0641); none when absent. */
     readonly hiddenPaths?: readonly (readonly PivotItemKey[])[];
 }
 

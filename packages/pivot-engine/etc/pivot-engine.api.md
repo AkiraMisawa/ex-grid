@@ -728,11 +728,8 @@ export interface PivotQueryField {
 
 // @public
 export interface PivotQueryFieldInput {
-    // (undocumented)
     readonly field: string;
-    // (undocumented)
     readonly hiddenItems?: readonly PivotItemKey[];
-    // (undocumented)
     readonly hiddenPaths?: readonly (readonly PivotItemKey[])[];
 }
 
