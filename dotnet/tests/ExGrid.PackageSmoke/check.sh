@@ -223,7 +223,7 @@ for id in $starters; do
   if grep -qF '0.0.0-dev' <<<"$manifest"; then fail "$id's template still names 0.0.0-dev"; fi
 done
 
-# The release publishes .feed as it is, so it holds the sixteen packages and their symbol packages, and the
+# The release publishes .feed as it is, so it holds the seventeen packages and their symbol packages, and the
 # Starter, and nothing else (ADR-0042, ADR-0550).
 expected=$( (for id in $packages; do printf '%s\n' "$id.$version.nupkg" "$id.$version.snupkg"; done
              for id in $starters; do printf '%s\n' "$id.$version.nupkg"; done) | sort)
