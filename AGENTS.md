@@ -155,7 +155,8 @@ nix develop .#browser -c npx playwright test   # layer 3, from tests/browser
   new to the Script Core goes in on the Script Core alone (`packages/README.md`, ADR-0350 section 5's
   note of 2026-10-27)
 - **Only `dotnet/src/` packs, and only a tag writes a version.** The projects say `0.0.0-dev`; pushing
-  a `v*` tag runs `release.yml`, which publishes a prerelease, and refuses a version without a
+  a `v*` tag runs `release.yml` (or the user runs "Tag a version", `tag.yml`, from GitHub's form, a phone's
+  too, which checks the commit, makes the tag and starts `release.yml` on it; ADR-0670), which publishes a prerelease, and refuses a version without a
   suffix unless its Release Notes name a sign-off, made against a release candidate, that the
   workflow can check (ADR-0042, ADR-0205). It refuses that version, and a release candidate
   (`-rc.N`), while a question to Excel is open or a row checked by hand does not hold on its record

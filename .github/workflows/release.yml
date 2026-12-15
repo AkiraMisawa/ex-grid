@@ -14,7 +14,13 @@
 #   git tag v0.1.0-rc.1 <a commit on main or a release/* branch> && git push origin v0.1.0-rc.1
 #
 # or GitHub's release page, which makes the tag and a release with it; the last step then
-# completes that release rather than making another.
+# completes that release rather than making another; or tag.yml, "Tag a version", run from GitHub's
+# own form, on a phone too, which checks the commit as the admit job below does, makes the tag and
+# then starts this workflow on it (ADR-0670). A tag a workflow makes with its own token starts no
+# workflow by its push, so tag.yml starts this one by workflow_dispatch, on the tag: the run is then
+# this file at the tag's commit, with the tag as its ref and the tag's commit as its SHA, as a push
+# would have given, and the registries' Trusted Publishing still sees this file. A dispatch on
+# anything but a tag is refused by the admit job's first step.
 #
 # What the tag's version is decides what its release must carry. The checks are
 # dotnet/tools/release/ExGrid.Release, whose tests (dotnet/tests/ExGrid.Release.Tests) are layer 1:
@@ -68,6 +74,9 @@ name: Release
 on:
   push:
     tags: ['v*']
+  # From tag.yml, on the tag it has just made (ADR-0670); or by hand, on a tag whose run is to be made
+  # again. Either way the ref is the tag, and the first step refuses any other.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -91,6 +100,18 @@ jobs:
       site: ${{ steps.admit.outputs.site }}
       latest: ${{ steps.admit.outputs.latest }}
     steps:
+      # A dispatch is a tag's release only when it runs on the tag (ADR-0670): run on a branch, the
+      # branch's name would be read as the tag's, and a branch named v0.6.0 would publish its tip.
+      - name: The run is on a tag
+        env:
+          REF: ${{ github.ref }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          if [[ "$REF_TYPE" != tag || "$REF" != refs/tags/v* ]]; then
+            echo "::error::This run is on $REF. A release runs on a v* tag: pushed, or made by tag.yml, which starts this workflow on it (ADR-0670). To run a tag's release again by hand, choose the tag under 'Use workflow from'."
+            exit 1
+          fi
+
       # Every branch and every tag: main and release/* for where the tag is; the tags for whether a
       # later version is tagged, for the release candidate a stable version's X was tagged as, and for
       # the verified/* tags through which the by-hand records' commits are read (ADR-0208, 2026-10-12).
@@ -115,33 +136,7 @@ jobs:
       - name: The Release Notes are cut
         env:
           VERSION: ${{ steps.admit.outputs.version }}
-        run: |
-          set -euo pipefail
-          refused=0
-          notes="docs/releases/$VERSION.md"
-          if [[ ! -f "$notes" ]]; then
-            echo "::error::The tagged commit has no $notes. Cut the version first: gather the Change Notes into it under its headings, write its Highlights, delete the Change Notes, and write Published: pending (ADR-0190)."
-            refused=1
-          else
-            first=$(head -n 1 "$notes" | tr -d '\r')
-            if [[ "$first" != "# $VERSION" ]]; then
-              echo "::error file=$notes,line=1::$notes begins '$first', and a version's notes begin '# $VERSION' (ADR-0190)."
-              refused=1
-            fi
-          fi
-          while IFS= read -r note; do
-            echo "::error file=$note,line=1::$note is a Change Note still waiting: the cut gathers every one into $notes and deletes it, since a tag publishes all of main (ADR-0190)."
-            refused=1
-          done < <(find docs/releases/unreleased -type f -name '*.md' 2> /dev/null | sort)
-          for other in docs/releases/*.md; do
-            [[ "$other" == "$notes" || "$other" == docs/releases/prerelease-note.md || "$other" == docs/releases/candidate-note.md ]] && continue
-            line=$(tr -d '\r' < "$other" | grep -n -x -m 1 'Published: pending' | cut -d: -f1 || true)
-            if [[ -n "$line" ]]; then
-              echo "::error file=$other,line=$line::$other still reads Published: pending. The cut of $VERSION writes the UTC day nuget.org received that version (ADR-0190)."
-              refused=1
-            fi
-          done
-          exit "$refused"
+        run: tools/scripts/release-notes-cut.sh "$VERSION"
 
       # The stable path, for a version without a suffix and for a release candidate, before CI's
       # twenty minutes (ADR-0205, ADR-0208): the sign-off and the structural check (a version without
