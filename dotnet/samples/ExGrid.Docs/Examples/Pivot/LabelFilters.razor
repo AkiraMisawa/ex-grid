@@ -1,0 +1,19 @@
+@using ExPivot.Components
+@using ExPivot.Engine
+
+<ExPivot Source="_source" @bind-Layout="_layout" ViewportHeight="380" />
+
+@code {
+    private readonly PivotSource _source = PivotSource.From(Sales.Sample(), Sales.Fields);
+
+    private PivotLayout _layout = new()
+    {
+        Rows =
+        [
+            new PivotFieldPlacement("Category"),
+            // Only the products whose name contains "wireless", in any case.
+            new PivotFieldPlacement("Product") { LabelFilter = new PivotLabelFilter(PivotLabelComparison.Contains, "wireless") },
+        ],
+        Values = [new PivotValueField("Revenue", PivotAggregation.Sum) { NumberFormat = "#,##0" }],
+    };
+}
