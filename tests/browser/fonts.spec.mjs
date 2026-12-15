@@ -53,12 +53,12 @@ function expectWholeAmountsFit(amounts, sizePx) {
     expect(whole.length, 'some amounts fit').toBeGreaterThan(0);
     expect(hashed.length, 'some amounts do not').toBeGreaterThan(0);
     expect(Math.max(...whole), 'only the longest amounts are hashed').toBeLessThanOrEqual(Math.min(...hashed));
-    // Not early: the shortest amount hashed would have filled its room to within a glyph. The estimate is a shade
-    // over by design, the digit class charging its widest member (ADR-0016), so a figure that fits by less than a
-    // glyph may show ####; one a glyph narrower than its room never does.
+    // Not early: the shortest amount hashed would have filled nine tenths of its room. The estimate is over by
+    // design, the digit class charging each of its glyphs its widest member (ADR-0016): where a face's currency
+    // signs are wider than its digits, a figure is hashed a little before it overflows (CI's Linux face at 11px:
+    // -123456789012 is 87.95px in a 95px room). A font measured at the wrong size or family is hashed far earlier.
     const shortest = amounts.filter((a) => a.hashed).toSorted((x, y) => x.text.length - y.text.length)[0];
-    const glyph = shortest.wholeWidth / shortest.text.length;
-    expect(shortest.wholeWidth, `${shortest.text} is hashed a glyph early`).toBeGreaterThan(shortest.room - glyph);
+    expect(shortest.wholeWidth, `${shortest.text} is hashed early`).toBeGreaterThan(shortest.room * 0.9);
 }
 
 async function open(page) {

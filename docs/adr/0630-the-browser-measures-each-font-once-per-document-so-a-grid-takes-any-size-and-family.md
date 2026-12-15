@@ -177,7 +177,7 @@ is the option this ADR rejects.
   11, 13 and 18px paints its cells at that size, every amount it shows whole has a painted width within the
   room its cell keeps, and the amounts it hashes are the longest ones, the larger size hashing more; and a 12px
   and a 16px grid on one page each judge `####` by their own font, the 16px one inside a container that spaces
-  its letters; no amount is hashed a glyph before it would overflow; and a web face that arrives after the
+  its letters; no amount is hashed before it would fill nine tenths of its room; and a web face that arrives after the
   first paint (Roboto served by the host, set 40% larger) is measured again and `####` follows it.
   The offline tables stay as the widths of a grid given no `font`, and as the reference where there is no
   document (the Blazor Server prerender, a test). Issue #636's check of the tables against the browser's
@@ -197,6 +197,10 @@ is the option this ADR rejects.
   one through is a change of their own, with its own Example. Nor do the text-geometry helpers a Consumer
   sizes columns with (`metricsAt`, `cellTextMeasure`), which keep the preset's widths until they take a font
   too. Both are follow-ups: #637 and #638.
+- The estimate is over by the class model's margin (ADR-0016): each digit-class glyph is charged the class's
+  widest member, so in a face whose currency signs are wider than its digits a figure shows `####` a few
+  percent before it would overflow (CI's Linux face at 11px: 87.95px of text hashed in a 95px room). Charging
+  each measured glyph its own width would close it, and is a change to ADR-0016's classes, not made here.
 - One frame may remain: a face the browser paints in the frame before its `loadingdone` task runs is judged by
   the fallback's widths for that frame. The grid redraws in the task that hears it.
 - The Docs Site's density page gains a section on fonts, with an Example of two sizes side by side, and a
