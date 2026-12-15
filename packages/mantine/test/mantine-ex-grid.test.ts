@@ -64,9 +64,9 @@ describe('MantineExGrid', () => {
             return DOMRect.fromRect({ width: 7 * glyphCount(this.textContent), height: 16 });
         });
         onTestFinished(() => { box.mockRestore(); });
-        // Nor has it a FontFaceSet: one that never reports a face is enough here.
+        // Nor has it a FontFaceSet: one whose faces have all loaded and that never reports one is enough here.
         if (!('fonts' in document)) {
-            Object.defineProperty(document, 'fonts', { value: new EventTarget(), configurable: true });
+            Object.defineProperty(document, 'fonts', { value: Object.assign(new EventTarget(), { check: () => true }), configurable: true });
             onTestFinished(() => { Reflect.deleteProperty(document, 'fonts'); });
         }
         const sized = await mounted({ font: { sizePx: 13 } });
