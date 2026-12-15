@@ -14,6 +14,8 @@ import { cubeParts, type PivotCube } from '../cube/cube';
 import { defaultMaxLeaves, levelQueryForLayout, pivotItemsQuery, type PivotDetailsQuery, type PivotItemsQuery, type PivotLevelWindowInput, type PivotWindowStart } from '../cube/query';
 import type { PivotNumber } from '../cube/answer';
 import { checkCubeHolds, itemsOfPage } from '../engine';
+import { placementOf, placementsIn } from '../layout/pivot-layout';
+import { labelFilteredPlacements, withoutLabelFilters } from '../report/effective-layout';
 import { PivotOrderKeyError } from '../errors';
 import type { PivotField, PivotOrderKey } from '../fields/pivot-field';
 import { readPivotLayoutJson, writePivotLayoutJson } from '../layout/layout-json';
@@ -566,7 +568,7 @@ export class LocalPivotReportSource implements PivotReportSource {
         const pendingIn = (report: PivotReport): readonly PendingSpan[] => pendingSpans(report, from, Math.min(report.rows.length, from + request.window.count));
         if (this.#source.features.answersLevels) {
             // The question as a window would carry it, its starts left out: the fields, the collapse and the orders.
-            const question = PivotJson.writeQuery(levelQueryForLayout(request.layout, maxLeaves, { limit: 1 }));
+            const question = PivotJson.writeQuery(levelQueryForLayout(withoutLabelFilters(request.layout), maxLeaves, { limit: 1 }));
             if (this.#startsQuestion !== question) this.#windowStarts.clear();
             this.#startsQuestion = question;
         }
@@ -643,6 +645,11 @@ export class LocalPivotReportSource implements PivotReportSource {
                 sourceVersion: cube.sourceVersion,
                 rowSequenceVersion: last !== undefined && sameRows ? last.metadata.rowSequenceVersion : newVersion(),
                 layout: request.layout,
+                filteredItems: Object.freeze(labelFilteredPlacements(request.layout).map(filtered => {
+                    const judged = placementOf(report.layout, filtered.field);
+                    if (judged === undefined) throw new Error(`Internal: the report was laid out without '${filtered.field}'.`);
+                    return Object.freeze({ field: filtered.field, hiddenItems: elementAt(placementsIn(report.layout, judged.area), judged.index).hiddenItems });
+                })),
                 settings: request.settings,
                 rowCount: report.rows.length,
                 labelColumns: report.labelColumns,
@@ -712,6 +719,8 @@ export class LocalPivotReportSource implements PivotReportSource {
     #shown(request: PivotReportRequest, policies: string, maxLeaves: number, markChanges: boolean): PivotCube | undefined {
         const newest = this.#session?.heldCube;
         if (markChanges || request.baseline === undefined || newest === undefined) return undefined;
+        // A Label Filter is judged by the computation, against the data it answers from (ADR-0641).
+        if (labelFilteredPlacements(request.layout).length > 0) return undefined;
         const shown = this.#held(request.baseline);
         if (shown === undefined || shown.report.cube === newest || shown.source !== this.#source || policiesKey(shown.metadata.settings) !== policies) return undefined;
         const cube = shown.report.cube;

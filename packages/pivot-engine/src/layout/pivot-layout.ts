@@ -43,7 +43,7 @@ export interface PivotFieldPlacement {
     /** The Items whose collapse state is the opposite of `collapsed`. */
     readonly toggledItems: readonly PivotItemKey[];
     /** The field's Label Filter, or absent for none. A field carries it or Hidden Items, never both, and a
-     * field in Filters carries none (ADR-0641). */
+     * field in Filters carries none: a layout that says otherwise is refused when it is computed (ADR-0641). */
     readonly labelFilter?: PivotLabelFilter;
 }
 
@@ -192,20 +192,8 @@ export function createPivotFieldPlacement(input: string | PivotFieldPlacementInp
         collapsed,
         toggledItems: keys(toggledItems),
     };
-    if (labelFilter !== undefined) {
-        if (placement.hiddenItems.length > 0) {
-            throw new TypeError(`'${placement.field}' carries Hidden Items and a Label Filter; a field carries one filter at a time (ADR-0641).`);
-        }
-        placement.labelFilter = pivotLabelFilter(labelFilter.comparison, labelFilter.value, labelFilter.value2);
-    }
+    if (labelFilter !== undefined) placement.labelFilter = pivotLabelFilter(labelFilter.comparison, labelFilter.value, labelFilter.value2);
     return Object.freeze(placement);
-}
-
-function unfiltered(placement: PivotFieldPlacement): PivotFieldPlacement {
-    if (placement.labelFilter !== undefined) {
-        throw new TypeError(`'${placement.field}' stands in Filters with a Label Filter; only a row or column field carries one (ADR-0641).`);
-    }
-    return placement;
 }
 
 /** A Label Filter, checked and frozen: `between` and `notBetween` have a second operand and no other
@@ -241,7 +229,7 @@ export function createPivotLayout({
     grandTotalRow = true, grandTotalColumn = true, repeatItemLabels = false,
 }: PivotLayoutInput = {}): PivotLayout {
     return Object.freeze({
-        filters: Object.freeze(filters.map(createPivotFieldPlacement).map(unfiltered)),
+        filters: Object.freeze(filters.map(createPivotFieldPlacement)),
         rows: Object.freeze(rows.map(createPivotFieldPlacement)),
         columns: Object.freeze(columns.map(createPivotFieldPlacement)),
         values: Object.freeze(values.map(createPivotValueField)),

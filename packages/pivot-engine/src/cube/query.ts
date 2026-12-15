@@ -322,6 +322,11 @@ function checkOrders(levels: PivotLevels, values: readonly PivotQueryValue[]): v
 }
 
 function askedOf(p: PivotFieldPlacement): PivotQueryField {
+    // Asked as it stands, a Label Filter would be answered unfiltered: the engine judges it first (ADR-0641).
+    if (p.labelFilter !== undefined) {
+        throw new TypeError(`'${p.field}' carries a Label Filter, which a question cannot say; a layout with one is computed by `
+            + 'computePivot or a report source, which judge its Items first (ADR-0641).');
+    }
     return Object.freeze({ field: p.field, hiddenItems: p.hiddenItems });
 }
 
@@ -335,6 +340,7 @@ export function queryForLayout(layout: PivotLayout, maxLeaves: number = defaultM
         if (held === undefined) values.push({ field: value.field, parts });
         else held.parts |= parts;
     }
+    layout.filters.forEach(askedOf);
     return pivotQuery({
         rows: layout.rows.map(askedOf),
         columns: layout.columns.map(askedOf),
