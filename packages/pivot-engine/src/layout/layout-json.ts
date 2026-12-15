@@ -6,21 +6,23 @@
 import { PivotFormatError, PivotVersionError } from '../errors';
 import { isObject, JsonNumber, member, readJson, type Json, type JsonObject } from '../json/json-text';
 import { pivotItemKey, type PivotItemKey } from '../items/item-key';
-import { pivotAggregations, pivotItemKinds, pivotLabelComparisons, type PivotAggregation, type PivotItemKind, type PivotShowValuesAs } from './pivot-enums';
 import {
-    createPivotFieldPlacement, createPivotLayout, createPivotValueField, pivotLabelFilter, pivotSort,
-    type PivotFieldPlacement, type PivotLabelFilter, type PivotLayout, type PivotValueField,
+    pivotAggregations, pivotItemKinds, pivotLabelComparisons, pivotTopBases, pivotValueComparisons, type PivotAggregation, type PivotItemKind, type PivotShowValuesAs,
+} from './pivot-enums';
+import {
+    createPivotFieldPlacement, createPivotLayout, createPivotValueField, pivotLabelFilter, pivotSort, pivotValueFilter,
+    type PivotFieldPlacement, type PivotLabelFilter, type PivotLayout, type PivotValueField, type PivotValueFilter,
 } from './pivot-layout';
 
-/** The version this writer writes for a layout with no Label Filter, which every reader reads. */
+/** The version this writer writes for a layout with no Label or Value Filter, which every reader reads. */
 export const pivotLayoutJsonVersion = 1;
 
-/** The newest version this reader reads, and the one this writer writes for a layout with a Label Filter
- * (ADR-0641): a reader of version 1 refuses it, where it would otherwise show the report unfiltered. */
+/** The newest version this reader reads, and the one this writer writes for a layout with a Label or Value
+ * Filter (ADR-0641): a reader of version 1 refuses it, where it would otherwise show the report unfiltered. */
 export const pivotLayoutJsonNewestVersion = 2;
 
 function versionOf(layout: PivotLayout): number {
-    return [...layout.filters, ...layout.rows, ...layout.columns].some(placement => placement.labelFilter !== undefined)
+    return [...layout.filters, ...layout.rows, ...layout.columns].some(placement => placement.labelFilter !== undefined || placement.valueFilter !== undefined)
         ? pivotLayoutJsonNewestVersion : pivotLayoutJsonVersion;
 }
 
@@ -58,6 +60,13 @@ function placementJson(placement: PivotFieldPlacement): Record<string, unknown> 
             ? { comparison: label.comparison, value: label.value }
             : { comparison: label.comparison, value: label.value, value2: label.value2 };
     }
+    const filter = placement.valueFilter;
+    if (filter !== undefined) {
+        const value: Record<string, unknown> = { value: filter.value, comparison: filter.comparison, operand: filter.operand };
+        if (filter.operand2 !== undefined) value['operand2'] = filter.operand2;
+        if (filter.basis !== undefined) value['basis'] = filter.basis;
+        json['valueFilter'] = value;
+    }
     return json;
 }
 
@@ -94,6 +103,9 @@ export function readPivotLayoutJson(json: string): PivotLayout {
     }
     if (version.int32 === pivotLayoutJsonVersion && [...array(parsed, 'filters'), ...array(parsed, 'rows'), ...array(parsed, 'columns')].some(p => member(p, 'labelFilter') !== undefined)) {
         throw new PivotFormatError("A Pivot Layout of version 1 has no 'labelFilter'.");
+    }
+    if (version.int32 === pivotLayoutJsonVersion && [...array(parsed, 'filters'), ...array(parsed, 'rows'), ...array(parsed, 'columns')].some(p => member(p, 'valueFilter') !== undefined)) {
+        throw new PivotFormatError("A Pivot Layout of version 1 has no 'valueFilter'.");
     }
     return createPivotLayout({
         form: parse(parsed, 'form', 'form', ['compact', 'outline', 'tabular'], 'compact'),
@@ -134,9 +146,13 @@ function readPlacements(root: JsonObject, name: string): PivotFieldPlacement[] {
             if (two !== (value2 !== undefined)) throw new PivotFormatError(`A 'labelFilter' that is ${known} has ${two ? 'two operands' : 'one operand'}.`);
             labelFilter = pivotLabelFilter(known, value, value2);
         }
+        const valueFilter = readValueFilter(element);
         const hiddenItems = readKeys(element, 'hiddenItems');
         if (labelFilter !== undefined && hiddenItems.length > 0) {
             throw new PivotFormatError("A field has 'hiddenItems' or a 'labelFilter', not both.");
+        }
+        if (valueFilter !== undefined && (labelFilter !== undefined || hiddenItems.length > 0)) {
+            throw new PivotFormatError("A field with a 'valueFilter' has no 'hiddenItems' and no 'labelFilter'.");
         }
         return createPivotFieldPlacement({
             field: string(element, 'field'),
@@ -146,8 +162,42 @@ function readPlacements(root: JsonObject, name: string): PivotFieldPlacement[] {
             hiddenItems,
             toggledItems: readKeys(element, 'toggledItems'),
             ...(labelFilter === undefined ? {} : { labelFilter }),
+            ...(valueFilter === undefined ? {} : { valueFilter }),
         });
     });
+}
+
+function readValueFilter(element: JsonObject): PivotValueFilter | undefined {
+    const json = member(element, 'valueFilter');
+    if (json === undefined) return undefined;
+    if (!isObject(json)) throw new PivotFormatError("'valueFilter' is an object.");
+    const index = member(json, 'value');
+    const value = index instanceof JsonNumber ? index.int32 : undefined;
+    if (value === undefined) throw new PivotFormatError("A 'valueFilter' names its Value Field by an integer 'value'.");
+    const comparison = string(json, 'comparison');
+    const known = pivotValueComparisons.find(candidate => candidate === comparison);
+    if (known === undefined) throw new PivotFormatError(`'${comparison}' is not a comparison this reader knows.`);
+    const number = (name: string): number | undefined => {
+        const given = member(json, name);
+        if (given === undefined) return undefined;
+        if (!(given instanceof JsonNumber)) throw new PivotFormatError(`A 'valueFilter's '${name}' is a number.`);
+        return Number(given.raw);
+    };
+    const operand = number('operand');
+    if (operand === undefined) throw new PivotFormatError("A 'valueFilter' has an 'operand'.");
+    const operand2 = number('operand2');
+    const basisJson = member(json, 'basis');
+    let basis;
+    if (basisJson !== undefined) {
+        const named = string(json, 'basis');
+        basis = pivotTopBases.find(candidate => candidate === named);
+        if (basis === undefined) throw new PivotFormatError(`'${named}' is not a Top 10 basis this reader knows.`);
+    }
+    try {
+        return pivotValueFilter({ value, comparison: known, operand, ...(operand2 === undefined ? {} : { operand2 }), ...(basis === undefined ? {} : { basis }) });
+    } catch (error) {
+        throw new PivotFormatError(`A 'valueFilter' that cannot be: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+    }
 }
 
 function readKeys(element: JsonObject, name: string): PivotItemKey[] {

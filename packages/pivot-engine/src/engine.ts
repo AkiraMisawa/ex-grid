@@ -61,6 +61,18 @@ export function validateLayout(layout: PivotLayout, declared: ReadonlyMap<string
                     throw new Error(`'${placement.field}' carries Hidden Items and a Label Filter; a field carries one filter at a time (ADR-0641).`);
                 }
             }
+            const valueFilter = placement.valueFilter;
+            if (valueFilter !== undefined) {
+                if (area === 'filters') {
+                    throw new Error(`'${placement.field}' stands in Filters with a Value Filter; only a row or column field carries one (ADR-0641).`);
+                }
+                if (placement.hiddenItems.length > 0 || placement.labelFilter !== undefined) {
+                    throw new Error(`'${placement.field}' carries a Value Filter and another filter; a field carries one filter at a time (ADR-0641).`);
+                }
+                if (valueFilter.value >= layout.values.length) {
+                    throw new Error(`'${placement.field}' is filtered by Value Field ${valueFilter.value}, and the layout has ${layout.values.length} (ADR-0641).`);
+                }
+            }
         }
     }
     for (const value of layout.values) {

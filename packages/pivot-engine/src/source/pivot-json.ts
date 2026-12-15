@@ -31,7 +31,7 @@ const version = 1;
 const dateFormat = "yyyy-MM-dd'T'HH:mm:ss.FFFFFFF";
 const fieldTypes: readonly PivotFieldType[] = ['text', 'number', 'date', 'boolean'];
 const dateParts: readonly PivotDatePart[] = ['year', 'quarter', 'month'];
-const refusalKinds: readonly PivotSourceRefusalKind[] = ['tooManyLeaves', 'unknownField', 'aggregationNotOffered', 'sourceVersionNotHeld'];
+const refusalKinds: readonly PivotSourceRefusalKind[] = ['tooManyLeaves', 'unknownField', 'aggregationNotOffered', 'sourceVersionNotHeld', 'pathsNotExcluded'];
 
 type Members = [string, string][];
 
@@ -57,9 +57,12 @@ function keysJson(keys: readonly PivotItemKey[]): string {
 }
 
 function fieldsJson(fields: readonly PivotQueryField[]): string {
-    return jsonArray(fields.map(field => jsonObject(field.hiddenItems.length > 0
-        ? [['field', jsonString(field.field)], ['hiddenItems', keysJson(field.hiddenItems)]]
-        : [['field', jsonString(field.field)]])));
+    return jsonArray(fields.map(field => {
+        const members: [string, string][] = [['field', jsonString(field.field)]];
+        if (field.hiddenItems.length > 0) members.push(['hiddenItems', keysJson(field.hiddenItems)]);
+        if (field.hiddenPaths !== undefined && field.hiddenPaths.length > 0) members.push(['hiddenPaths', jsonArray(field.hiddenPaths.map(keysJson))]);
+        return jsonObject(members);
+    }));
 }
 
 function pathJson(path: readonly PivotFieldItem[]): string {
@@ -289,7 +292,14 @@ function refusalOf(root: JsonObject): PivotSourceRefusal | undefined {
 }
 
 function fieldsOf(element: JsonObject, name: string): PivotQueryField[] {
-    return objects(element, name).map(field => ({ field: string(field, 'field'), hiddenItems: keysOf(field, 'hiddenItems') }));
+    return objects(element, name).map(field => {
+        const paths = entries(field, 'hiddenPaths').map(path => {
+            if (!isArray(path)) throw new PivotFormatError("A hidden path is an array of Items, the outermost first.");
+            return path.map(keyOf);
+        });
+        const read = { field: string(field, 'field'), hiddenItems: keysOf(field, 'hiddenItems') };
+        return paths.length === 0 ? read : { ...read, hiddenPaths: paths };
+    });
 }
 
 function pathOf(element: JsonObject, name: string): PivotFieldItem[] {

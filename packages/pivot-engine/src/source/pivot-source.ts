@@ -26,7 +26,7 @@ import { checkBatchRecords, foldServerBatches, type ServerBatch } from './server
 /** The Aggregations a source answers, whether it can be refreshed, and whether it counts its fields' Items. */
 export class PivotSourceFeatures {
     /** Every Aggregation, in the declared order. */
-    static readonly all: PivotSourceFeatures = new PivotSourceFeatures(pivotAggregations);
+    static readonly all: PivotSourceFeatures = new PivotSourceFeatures(pivotAggregations, false, false, false, true);
 
     /** The Aggregations offered, in the declared order. */
     readonly aggregations: readonly PivotAggregation[];
@@ -40,9 +40,13 @@ export class PivotSourceFeatures {
      * groups shown ({@link PivotAnswer.isLevels}, ADR-0370 section 3): a report source over it then asks with the
      * groups its layout shows, and again when an expand shows groups the answer did not hold. */
     readonly answersLevels: boolean;
+    /** Whether the source leaves out the records of the Item paths a question hides (`hiddenPaths`, ADR-0641): what a
+     * Value Filter on a field that is not the outermost of its axis asks. A question that carries them is refused
+     * by a source that does not. */
+    readonly excludesPaths: boolean;
 
     /** The features of the Aggregations given, refusing one the engine does not know. */
-    constructor(aggregations: Iterable<PivotAggregation>, canRefresh = false, countsItems = false, answersLevels = false) {
+    constructor(aggregations: Iterable<PivotAggregation>, canRefresh = false, countsItems = false, answersLevels = false, excludesPaths = false) {
         const offered = new Set<PivotAggregation>();
         for (const aggregation of aggregations) {
             if (!pivotAggregations.includes(aggregation)) throw new RangeError(`Unknown PivotAggregation (${aggregation}).`);
@@ -52,6 +56,7 @@ export class PivotSourceFeatures {
         this.canRefresh = canRefresh;
         this.countsItems = countsItems;
         this.answersLevels = answersLevels;
+        this.excludesPaths = excludesPaths;
         Object.freeze(this);
     }
 
@@ -289,6 +294,10 @@ function knows(fields: readonly PivotField[], name: string): boolean {
 export function queryRefusal(fields: readonly PivotField[], features: PivotSourceFeatures, query: PivotQuery): PivotSourceRefusal | undefined {
     for (const field of placedFields(query)) {
         if (!knows(fields, field.field)) return PivotRefusals.unknownField(field.field);
+    }
+    if (!features.excludesPaths) {
+        const pathed = placedFields(query).find(field => field.hiddenPaths !== undefined && field.hiddenPaths.length > 0);
+        if (pathed !== undefined) return PivotRefusals.pathsNotExcluded(pathed.field);
     }
     for (const value of query.values) {
         if (!knows(fields, value.field)) return PivotRefusals.unknownField(value.field);
