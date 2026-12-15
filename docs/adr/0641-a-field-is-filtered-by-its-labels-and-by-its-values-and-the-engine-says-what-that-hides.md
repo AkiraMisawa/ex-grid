@@ -7,7 +7,7 @@ row "Label filters, value filters, Top 10" out of
 choice (the engine, each Pivot Source, or label filters alone with the rest left Later); this text is
 written for the recommended option, the engine, and this line is replaced by the user's choice.*
 
-[ADR-0060](./0060-what-an-expivot-report-computes-and-how-it-is-laid-out.md) decided that a field holds its
+[ADR-0060](./0060-the-pivot-engine-answers-as-excels-pivottable-and-is-the-reference.md) decided that a field holds its
 **Hidden Items**, the ones the user unticked, and that a record carrying one is left out of every cell and
 every total. Excel has two more ways to say which Items a row or column field shows: by a comparison on
 the Item's label, and by a comparison on a Value Field's figure at the Item, of which Top 10 is one. Only
@@ -75,7 +75,7 @@ a Consumer's own that read "contains" or a tie its own way would be quietly wron
   alone on its axis, the other axis at its grand total, judges each Item path, and then asks the report's
   question with the failing paths left out. **The question gains `hiddenPaths`**: for a field, a list of
   Item paths whose records are left out. This is the one addition to the contract of
-  [ADR-0066](./0066-a-pivot-source-answers-aggregates-and-the-engine-builds-the-report.md): a source
+  [ADR-0066](./0066-expivot-asks-a-pivot-source-and-a-server-answers-with-leaf-aggregates.md): a source
   excludes records; it never compares.
 - **A source that cannot leave paths out says so** in its features, and a layout with a Value Filter is
   refused against it by name. It is never answered without the filter.
