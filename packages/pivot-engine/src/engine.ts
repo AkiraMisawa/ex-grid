@@ -4,13 +4,14 @@
 
 import type { PivotAnswer } from './cube/answer';
 import { buildCube, buildCubeSteps, cubeHoldsFields, cubeHoldsWindows, cubeParts, ItemRef, type PivotCube } from './cube/cube';
-import { placedFields, queryForLayout, type PivotQuery } from './cube/query';
+import { defaultMaxLeaves, placedFields, queryForLayout, type PivotQuery } from './cube/query';
 import { fieldMeta, fieldMetas, numberFormatProblem, type FieldMeta, type PivotField, type PivotRecordField } from './fields/pivot-field';
 import { fromPublicKey, keyIdOf, toPublicKey, type PivotItemKey } from './items/item-key';
 import { pivotAggregations, type PivotArea } from './layout/pivot-enums';
 import { createPivotFieldPlacement, placementOf, placementsIn, type PivotLayout } from './layout/pivot-layout';
 import { defined, elementAt } from './must';
 import { effectiveLayout, failingItems, labelFilteredPlacements } from './report/effective-layout';
+import { failingPaths, hasValueFilters, valueFilterQuestion, valueFilterSteps, withJudged } from './report/value-filter';
 import { ItemLabels, ItemOrder, resolveOptions, type PivotOptions } from './report/labels';
 import { buildReport, buildReportSteps, type PivotReport, type PivotReportRow } from './report/report';
 import { allItemsOf, RecordPivotSource, type PivotItemPage } from './source/pivot-source';
@@ -179,7 +180,7 @@ export function checkCubeHolds(cube: PivotCube, layout: PivotLayout): void {
 export function computePivot<TRecord>(records: readonly TRecord[], fields: readonly PivotRecordField<TRecord>[], layout: PivotLayout,
     options?: PivotOptions): PivotReport {
     const filtered = labelFilteredPlacements(layout);
-    if (filtered.length === 0) return pivotReport(aggregatePivot(records, fields, layout), layout, options);
+    if (filtered.length === 0 && !hasValueFilters(layout)) return pivotReport(aggregatePivot(records, fields, layout), layout, options);
     validateLayout(layout, fieldMetas(fields));
     // A layout with Label Filters is computed as its effective layout (ADR-0641): the Items that fail each filter,
     // judged over all the records under the report's locale, are its Hidden Items.
@@ -191,7 +192,12 @@ export function computePivot<TRecord>(records: readonly TRecord[], fields: reado
         if (ofField === undefined) throw new Error(`The layout filters '${placement.field}', which is not declared.`);
         return [placement.field, failingItems(placement, allItemsOf(source, placement.field).map(toPublicKey), ofField, resolved)] as const;
     }));
-    const effective = effectiveLayout(layout, hidden);
+    // Then each Value Filter, outermost first, from a cube of its own over what the filters before it left.
+    let effective = effectiveLayout(layout, hidden);
+    for (const step of valueFilterSteps(effective)) {
+        const question = valueFilterQuestion(effective, step, defaultMaxLeaves);
+        effective = withJudged(effective, step, failingPaths(effective, step, aggregatePivot(records, fields, question.layout)));
+    }
     return pivotReport(aggregatePivot(records, fields, effective), effective, options);
 }
 

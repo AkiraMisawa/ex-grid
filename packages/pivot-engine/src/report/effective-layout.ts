@@ -33,12 +33,6 @@ export function failingItems(placement: PivotFieldPlacement, items: readonly Piv
     }));
 }
 
-/** The layout with its Label Filters taken off and nothing hidden in their place: its fields, collapse and
- * orders, for a caller that reads only those. */
-export function withoutLabelFilters(layout: PivotLayout): PivotLayout {
-    return effectiveLayout(layout, new Map(labelFilteredPlacements(layout).map(placement => [placement.field, []])));
-}
-
 /** The layout with each Label Filter replaced by the Hidden Items `hidden` gives its field; a layout with no
  * Label Filter is itself. A filtered field `hidden` does not name is refused: it would be shown unfiltered. */
 export function effectiveLayout(layout: PivotLayout, hidden: ReadonlyMap<string, readonly PivotItemKey[]>): PivotLayout {

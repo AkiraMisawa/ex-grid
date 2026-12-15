@@ -11,8 +11,7 @@ import {
     aggregatePivot, computePivot, pivotCube, pivotCubeAsync, pivotReport, pivotReportAsync, queryForLayout, RecordPivotSource, SnapshotPivotSource,
     createPivotLayout, type PivotAnswer, type PivotField, type PivotLayout, type PivotLayoutInput, type PivotQuery, type PivotReport, type PivotSlicing,
 } from '../src/index';
-import { array, caseFiles, dataSet, judgedLayout, layoutOf, must, object, optionsOf, refusalOf, text, type DataSet, type Json, type JsonObject } from './cases';
-import { labelFilteredPlacements } from '../src/report/effective-layout';
+import { array, caseFiles, dataSet, isFiltered, judgedLayout, layoutOf, must, object, optionsOf, refusalOf, text, type DataSet, type Json, type JsonObject } from './cases';
 import { everyReading, read } from './readings';
 
 /** Slices that end after every step, the yields counted, the work going on at once; and, when `stopAt` is
@@ -114,8 +113,8 @@ describe('The cube and the report, in slices', () => {
                 try {
                     data = dataSet(file.document, entry);
                     const given = layoutOf(must(entry, 'layout'));
-                    // A Label Filter is judged before any question (ADR-0641): the cube is the effective layout's.
-                    const judged = labelFilteredPlacements(given).length === 0 ? given : judgedLayout(given, data, options);
+                    // A Label or Value Filter is judged before any question (ADR-0641): the cube is the effective layout's.
+                    const judged = !isFiltered(given) ? given : judgedLayout(given, data, options);
                     if (judged === undefined) continue;
                     layout = judged;
                     const cubeOf = entry['cubeOf'];

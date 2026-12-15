@@ -1,0 +1,630 @@
+{
+  "about": "Value Filters and Top 10 (ADR-0641): which Items a comparison on a Value Field's total shows, judged by the engine before it asks. Expectations were worked out by hand from the sales and are written again by the C# engine.",
+  "kind": "pivotReport",
+  "data": "sales",
+  "locale": "en-US",
+  "words": "english",
+  "cases": [
+    {
+      "name": "ADR-0641: a Value Filter greater than keeps the Items whose total is greater, and the grand total is theirs",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "valueFilter": {
+              "value": 0,
+              "comparison": "greaterThan",
+              "operand": 50
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i East || 180",
+          "i West || 90",
+          "t Grand Total || 270"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: equals keeps the Item whose total equals the operand",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "valueFilter": {
+              "value": 0,
+              "comparison": "equals",
+              "operand": 180
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i East || 180",
+          "t Grand Total || 180"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: between includes both bounds",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "valueFilter": {
+              "value": 0,
+              "comparison": "between",
+              "operand": 90,
+              "operand2": 10
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i North || 10",
+          "i West || 90",
+          "t Grand Total || 100"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: not between keeps what lies outside both bounds",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "valueFilter": {
+              "value": 0,
+              "comparison": "notBetween",
+              "operand": 10,
+              "operand2": 90
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i East || 180",
+          "i (blank) || 5",
+          "t Grand Total || 185"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: Top 10 by items keeps the largest totals",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "valueFilter": {
+              "value": 0,
+              "comparison": "top",
+              "operand": 2,
+              "basis": "items"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i East || 180",
+          "i West || 90",
+          "t Grand Total || 270"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: Top 10 bottom by items keeps the smallest, and Items tied at the last place are kept too",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "valueFilter": {
+              "value": 0,
+              "comparison": "bottom",
+              "operand": 1,
+              "basis": "items"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Quantity",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Quantity"
+        ],
+        "lines": [
+          "i North || 1",
+          "i (blank) || 1",
+          "t Grand Total || 2"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: Top 10 by percent keeps the largest totals until they reach the percentage of the field's total",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "valueFilter": {
+              "value": 0,
+              "comparison": "top",
+              "operand": 50,
+              "basis": "percent"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i East || 180",
+          "t Grand Total || 180"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: Top 10 bottom by percent counts from the smallest until the percentage is reached",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "valueFilter": {
+              "value": 0,
+              "comparison": "bottom",
+              "operand": 10,
+              "basis": "percent"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i North || 10",
+          "i West || 90",
+          "i (blank) || 5",
+          "t Grand Total || 105"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: Top 10 by sum keeps the largest totals until they reach the sum, the one that reaches it included",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "valueFilter": {
+              "value": 0,
+              "comparison": "top",
+              "operand": 200,
+              "basis": "sum"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i East || 180",
+          "i West || 90",
+          "t Grand Total || 270"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: a Value Filter is judged on the Value Field it names",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "valueFilter": {
+              "value": 1,
+              "comparison": "greaterThan",
+              "operand": 5
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          },
+          {
+            "field": "Quantity",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount",
+          "Sum of Quantity"
+        ],
+        "lines": [
+          "i East || 180 | 18",
+          "i West || 90 | 9",
+          "t Grand Total || 270 | 27"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: a Value Filter is judged under the Report Filters",
+      "layout": {
+        "filters": [
+          {
+            "field": "Online",
+            "hiddenItems": [
+              {
+                "kind": "boolean",
+                "value": "TRUE"
+              }
+            ]
+          }
+        ],
+        "rows": [
+          {
+            "field": "Region",
+            "valueFilter": {
+              "value": 0,
+              "comparison": "top",
+              "operand": 1,
+              "basis": "items"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i West || 70",
+          "t Grand Total || 70"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: a Value Filter on an inner field judges each parent's Items apart, and the subtotals are what it keeps; the records behind a group or the grand total leave out what it hides",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region"
+          },
+          {
+            "field": "Product",
+            "valueFilter": {
+              "value": 0,
+              "comparison": "top",
+              "operand": 1,
+              "basis": "items"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "g [-]East || 130",
+          "i   Apples || 130",
+          "g [-]North || 10",
+          "i   Pears || 10",
+          "g [-]West || 70",
+          "i   Apples || 70",
+          "g [-](blank) || 5",
+          "i   Plums || 5",
+          "t Grand Total || 215"
+        ],
+        "spans": [],
+        "behind": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            2,
+            3,
+            5,
+            6
+          ]
+        ]
+      },
+      "behind": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "ADR-0641: a Value Filter on a column field keeps columns, and a row with nothing left goes",
+      "layout": {
+        "rows": [
+          {
+            "field": "Product"
+          }
+        ],
+        "columns": [
+          {
+            "field": "Region",
+            "valueFilter": {
+              "value": 0,
+              "comparison": "top",
+              "operand": 1,
+              "basis": "items"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "East",
+          "Grand Total"
+        ],
+        "lines": [
+          "i Apples || 130 | 130",
+          "i Pears || 50 | 50",
+          "t Grand Total || 180 | 180"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: a Value Filter on the outer field is judged first, and the inner field's on what it left",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "valueFilter": {
+              "value": 0,
+              "comparison": "greaterThan",
+              "operand": 50
+            }
+          },
+          {
+            "field": "Product",
+            "valueFilter": {
+              "value": 0,
+              "comparison": "lessThan",
+              "operand": 100
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "g [-]East || 50",
+          "i   Pears || 50",
+          "g [-]West || 90",
+          "i   Apples || 70",
+          "i   Plums || 20",
+          "t Grand Total || 140"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: a Value Filter names a Value Field the layout has",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "valueFilter": {
+              "value": 1,
+              "comparison": "greaterThan",
+              "operand": 5
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "throws": {
+        "refusal": "invalidOperation",
+        "saying": "'Region' is filtered by Value Field 1, and the layout has 1 (ADR-0641)."
+      }
+    },
+    {
+      "name": "ADR-0641: a field in Filters carries no Value Filter",
+      "layout": {
+        "filters": [
+          {
+            "field": "Online",
+            "valueFilter": {
+              "value": 0,
+              "comparison": "greaterThan",
+              "operand": 5
+            }
+          }
+        ],
+        "rows": [
+          {
+            "field": "Region"
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "throws": {
+        "refusal": "invalidOperation",
+        "saying": "'Online' stands in Filters with a Value Filter; only a row or column field carries one (ADR-0641)."
+      }
+    },
+    {
+      "name": "ADR-0641: a field carries a Value Filter or Hidden Items, not both",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "hiddenItems": [
+              {
+                "kind": "text",
+                "value": "West"
+              }
+            ],
+            "valueFilter": {
+              "value": 0,
+              "comparison": "greaterThan",
+              "operand": 5
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "throws": {
+        "refusal": "format",
+        "saying": "A field with a 'valueFilter' has no 'hiddenItems' and no 'labelFilter'."
+      }
+    }
+  ]
+}

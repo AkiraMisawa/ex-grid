@@ -293,8 +293,8 @@ export function tenor(given: string): number | undefined {
 
 /** A layout as the layout's JSON writes one, its version left out. */
 export function layoutOf(written: Json): PivotLayout {
-    // A layout with a Label Filter is written as version 2 (ADR-0641), as the engine writes it.
-    const version = JSON.stringify(written).includes('"labelFilter"') ? 2 : 1;
+    // A layout with a Label or Value Filter is written as version 2 (ADR-0641), as the engine writes it.
+    const version = /"(labelFilter|valueFilter)"/.test(JSON.stringify(written)) ? 2 : 1;
     return readPivotLayoutJson(JSON.stringify({ version, ...object(written) }));
 }
 
@@ -346,6 +346,12 @@ export function refusalOf(thrown: unknown): JsonObject {
 
 /** The effective layout the engine computes a layout with Label Filters as (ADR-0641), or `undefined` where the
  * engine refuses the layout: a case of a refusal, which its own runner reads. */
+/** Whether a row or column field of the layout carries a Label or Value Filter, which the engine judges before it
+ * asks (ADR-0641). */
+export function isFiltered(layout: PivotLayout): boolean {
+    return [...layout.rows, ...layout.columns].some(p => p.labelFilter !== undefined || p.valueFilter !== undefined);
+}
+
 export function judgedLayout(layout: PivotLayout, data: DataSet, options: PivotOptions): PivotLayout | undefined {
     try {
         return computePivot(data.records, data.fields, layout, options).layout;

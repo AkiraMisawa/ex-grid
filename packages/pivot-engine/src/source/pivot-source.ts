@@ -318,7 +318,7 @@ export function itemsRefusal(fields: readonly PivotField[], query: PivotItemsQue
 
 /** What every source refuses of a question for records: a field it does not have. */
 export function detailsRefusal(fields: readonly PivotField[], query: PivotDetailsQuery): PivotSourceRefusal | undefined {
-    for (const field of [...query.rowItems.map(i => i.field), ...query.columnItems.map(i => i.field), ...query.hiddenItems.map(h => h.field)]) {
+    for (const field of [...query.rowItems.map(i => i.field), ...query.columnItems.map(i => i.field), ...query.hiddenItems.map(h => h.field), ...query.hiddenPaths.flatMap(path => path.map(step => step.field))]) {
         if (!knows(fields, field)) return PivotRefusals.unknownField(field);
     }
     return undefined;
@@ -351,12 +351,14 @@ function* rowsBehindSteps(snapshot: Snapshot, bindings: ReadonlyMap<string, Fiel
     const conditions = [...query.rowItems, ...query.columnItems].map(step => ({ binding: bound(step.field), id: keyIdOf(fromPublicKey(step.item)) }));
     const hidden = query.hiddenItems.filter(h => h.hiddenItems.length > 0)
         .map(h => ({ binding: bound(h.field), ids: new Set(h.hiddenItems.map(key => keyIdOf(fromPublicKey(key)))) }));
+    const paths = query.hiddenPaths.map(path => path.map(step => ({ binding: bound(step.field), id: keyIdOf(fromPublicKey(step.item)) })));
     const rows: number[] = [];
     let total = 0;
     for (let row = 0; row < snapshot.rowCount; row++) {
         if (row % chunkRows === chunkRows - 1) yield;
         if (!conditions.every(c => keyIdOf(itemKeyAt(c.binding, row)) === c.id)) continue;
         if (hidden.some(h => h.ids.has(keyIdOf(itemKeyAt(h.binding, row))))) continue;
+        if (paths.some(path => path.every(c => keyIdOf(itemKeyAt(c.binding, row)) === c.id))) continue;
         if (total >= query.start && total - query.start < query.count) rows.push(row);
         total++;
     }

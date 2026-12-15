@@ -5,8 +5,7 @@
 // its outermost column field and both collapsed, so that a level answer has groups to stand in for.
 import { describe, expect, it } from 'vitest';
 import { levelQueryForLayout, pivotCube, pivotReport, queryForLayout, RecordPivotSource } from '../src/index';
-import { labelFilteredPlacements } from '../src/report/effective-layout';
-import { array, caseFiles, dataSet, judgedLayout, layoutOf, must, object, optionsOf, text, type Json, type JsonObject } from './cases';
+import { array, caseFiles, dataSet, isFiltered, judgedLayout, layoutOf, must, object, optionsOf, text, type Json, type JsonObject } from './cases';
 import { everyReading, read } from './readings';
 
 // The layout written, with the first field of each axis named collapsed.
@@ -33,8 +32,8 @@ for (const file of caseFiles('pivotReport')) {
                 const source = new RecordPivotSource(data.records, data.fields);
                 for (const axes of variants) {
                     const written = layoutOf(collapsing(object(must(entry, 'layout')), axes));
-                    // A Label Filter is judged before any question (ADR-0641): the question is the effective layout's.
-                    const layout = labelFilteredPlacements(written).length === 0 ? written : judgedLayout(written, data, options);
+                    // A Label or Value Filter is judged before any question (ADR-0641): the question is the effective layout's.
+                    const layout = !isFiltered(written) ? written : judgedLayout(written, data, options);
                     if (layout === undefined) continue;
                     const leafQuery = queryForLayout(layout, Number.MAX_SAFE_INTEGER);
                     const leaves = await source.aggregate(leafQuery);

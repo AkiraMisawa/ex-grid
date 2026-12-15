@@ -297,8 +297,8 @@ function fieldsOf(element: JsonObject, name: string): PivotQueryField[] {
             if (!isArray(path)) throw new PivotFormatError("A hidden path is an array of Items, the outermost first.");
             return path.map(keyOf);
         });
-        const read = { field: string(field, 'field'), hiddenItems: keysOf(field, 'hiddenItems') };
-        return paths.length === 0 ? read : { ...read, hiddenPaths: paths };
+        const given = { field: string(field, 'field'), hiddenItems: keysOf(field, 'hiddenItems') };
+        return paths.length === 0 ? given : { ...given, hiddenPaths: paths };
     });
 }
 
@@ -711,6 +711,8 @@ export const PivotJson = Object.freeze({
             ['rowItems', pathJson(query.rowItems)],
             ['columnItems', pathJson(query.columnItems)],
             ['hiddenItems', fieldsJson(query.hiddenItems)],
+            // Written only when a Value Filter hides paths (ADR-0641), so that a question without is as before.
+            ...(query.hiddenPaths.length === 0 ? [] : [['hiddenPaths', jsonArray(query.hiddenPaths.map(pathJson))] as [string, string]]),
             ['start', int32Json(query.start, 'start')],
             ['count', int32Json(query.count, 'count')],
         ]);
@@ -828,6 +830,10 @@ export const PivotJson = Object.freeze({
             rowItems: pathOf(root, 'rowItems'),
             columnItems: pathOf(root, 'columnItems'),
             hiddenItems: fieldsOf(root, 'hiddenItems'),
+            hiddenPaths: entries(root, 'hiddenPaths').map(path => {
+                if (!isArray(path)) throw new PivotFormatError('A hidden path is an array of steps, the outermost first.');
+                return pathOf({ path }, 'path');
+            }),
             start: int32(root, 'start'),
             count: int32(root, 'count'),
         }));
