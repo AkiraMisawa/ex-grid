@@ -464,6 +464,23 @@ public class ScriptSheetTests : BunitContext
         Assert.Equal(new SheetRefusal(SheetRefusalReason.EditIsOpen, "Finish the edit first."), refused.Refusal);
     }
 
+    [Fact] // ADR-0650 sections 8 and 11: protection crosses as a command to the Sheet named or to the one Sheet, the parameter as the user's allowance, and a Locked cell's refusal comes back with its cell
+    public async Task ADR0650_protection_crosses_to_the_browsers_sheet_and_a_locked_cells_refusal_names_its_cell()
+    {
+        var cut = Sheet(ps => ps.Add(p => p.AllowSheetProtection, true));
+        Assert.True(Attach().GetProperty("options").GetProperty("allowSheetProtection").GetBoolean());
+        _sheet.Setup<JsonElement>("protect", _ => true).SetResult(Parsed("""{"done":true}"""));
+        _sheet.Setup<JsonElement>("do", _ => true).SetResult(Parsed(
+            """{"refused":{"reason":"cellLocked","message":"Nothing was changed: A1 is locked, and Sheet1 is protected.","cell":"A1"}}"""));
+
+        Assert.True(await cut.InvokeAsync(() => cut.Instance.ProtectSheetAsync()));
+        Assert.True(await cut.InvokeAsync(() => cut.Instance.UnprotectSheetAsync("Prices")));
+        Assert.Equal([[null, true], ["Prices", false]], _sheet.Invocations["protect"].Select(call => call.Arguments.ToArray()));
+
+        var refused = await Assert.ThrowsAsync<SheetRefusedException>(() => cut.InvokeAsync(() => cut.Instance.DoAsync(SheetEdit.Enter(CellAddress.Parse("A1"), "2"))));
+        Assert.Equal((SheetRefusalReason.CellLocked, CellAddress.Parse("A1")), (refused.Refusal.Reason, refused.Refusal.Cell));
+    }
+
     [Fact] // ADR-0370 section 1, ADR-0048, ADR-0331 §6: an edit crosses as SheetWire writes it, to the one Sheet or to the Sheet it names
     public async Task ADR0370_an_edit_crosses_as_SheetWire_writes_it()
     {
@@ -518,7 +535,7 @@ public class ScriptSheetTests : BunitContext
         var cut = Sheet();
         // A Cell Format as the bridge writes it (writeCellFormat; packages/sheet-blazor/test/bridge.test.ts expects the same text).
         _sheet.Setup<JsonElement>("cellFormatAt", _ => true).SetResult(Parsed("""
-            {"done":"{\"numberFormat\":\"0.00\",\"alignment\":\"general\",\"font\":{\"colour\":\"Automatic\",\"bold\":true,\"italic\":false,\"underline\":false,\"strikethrough\":false},\"fill\":\"none\",\"borders\":{\"top\":\"none\",\"bottom\":\"none\",\"left\":\"none\",\"right\":\"none\"}}"}
+            {"done":"{\"numberFormat\":\"0.00\",\"alignment\":\"general\",\"font\":{\"colour\":\"Automatic\",\"bold\":true,\"italic\":false,\"underline\":false,\"strikethrough\":false},\"fill\":\"none\",\"borders\":{\"top\":\"none\",\"bottom\":\"none\",\"left\":\"none\",\"right\":\"none\"},\"locked\":true}"}
             """));
         _sheet.Setup<JsonElement>("linkedTables").SetResult(Parsed("""[{"name":"Rates","columns":["Code","Region","Rate"],"keyColumns":["Code","Region"],"isWaiting":false,"rowCount":2}]"""));
         _sheet.Setup<JsonElement>("setCellFormat", _ => true).SetResult(Parsed("""{"done":true}"""));
@@ -542,7 +559,7 @@ public class ScriptSheetTests : BunitContext
     {
         var cut = Sheet();
         _sheet.Setup<JsonElement>("readFocusFormat").SetResult(Parsed("""
-            {"done":{"reading":7,"format":"{\"numberFormat\":\"General\",\"alignment\":\"general\",\"font\":{\"colour\":\"Automatic\",\"bold\":true,\"italic\":false,\"underline\":false,\"strikethrough\":false},\"fill\":\"none\",\"borders\":{\"top\":\"none\",\"bottom\":\"none\",\"left\":\"none\",\"right\":\"none\"}}"}}
+            {"done":{"reading":7,"format":"{\"numberFormat\":\"General\",\"alignment\":\"general\",\"font\":{\"colour\":\"Automatic\",\"bold\":true,\"italic\":false,\"underline\":false,\"strikethrough\":false},\"fill\":\"none\",\"borders\":{\"top\":\"none\",\"bottom\":\"none\",\"left\":\"none\",\"right\":\"none\"},\"locked\":true}"}}
             """));
         _sheet.Setup<JsonElement>("setCellFormatFrom", _ => true).SetResult(Parsed("""{"done":true}"""));
         _sheet.SetupVoid("forgetFocusFormat", _ => true).SetVoidResult();
@@ -856,7 +873,9 @@ public class ScriptSheetTests : BunitContext
             view.Number.Categories[^1].Note ?? "no note",
             string.Join(",", view.Border.Edges.Select(edge => $"{edge.Value}:{edge.Pressed}:{(edge.Line is null ? "differs" : "line")}")),
             string.Join(",", view.Fill.Rows.SelectMany(row => row).Select(swatch => $"{view.Fill.ValueOf(swatch)}={swatch.Name}{(swatch.Selected ? "*" : "")}")),
-            view.Font.Palette.FirstValue));
+            view.Font.Palette.FirstValue,
+            // The Protection tab (ADR-0650 section 9).
+            $"{view.Labels.Locked}:{view.Locked}:{view.Labels.LockedHint}"));
     }
 
     [Fact] // ADR-0410, ADR-0071: an ISheetChrome draws Format Cells from the view the script sends, its choices' values as the script reads them
@@ -866,11 +885,11 @@ public class ScriptSheetTests : BunitContext
         var cut = Sheet(ps => ps.Add(p => p.Chrome, new FormatCellsChrome()));
         Assert.Equal("""["formatCells"]""", Attach().GetProperty("options").GetProperty("razorSlots").GetRawText());
 
-        await cut.InvokeAsync(() => Bridge().Value.MountSlot(1, 1, "formatCells", """{"title":"Format Cells","labels":{"tabs":"Format Cells","category":"Category","generalHint":"General cells have no specific number format.","textHint":"Text cells show what is typed, as typed.","decimalPlaces":"Decimal places","thousandsSeparator":"Use 1000 Separator (,)","negativeNumbers":"Negative numbers","type":"Type","codes":"Codes","horizontal":"Horizontal","fontStyle":"Font style","underline":"Underline","underlineNone":"None","underlineSingle":"Single","strikethrough":"Strikethrough","normalFont":"Normal font","colour":"Colour","lineStyle":"Style","presets":"Presets","border":"Border","preview":"Preview","backgroundColour":"Background Colour","automatic":"Automatic","noColour":"No Colour","moreColours":"More Colours","ok":"OK","cancel":"Cancel"},"tabs":[{"value":"number","label":"Number"},{"value":"alignment","label":"Alignment"},{"value":"font","label":"Font"},{"value":"border","label":"Border"},{"value":"fill","label":"Fill"}],"refusal":null,"swatches":[[{"index":0,"name":"White, Background 1","paint":"#FFFFFF"}]],"number":{"categories":[{"value":"general","label":"General","selected":true,"enabled":true,"note":null},{"value":"number","label":"Number","selected":false,"enabled":true,"note":null},{"value":"accounting","label":"Accounting","selected":false,"enabled":false,"note":"Accounting pads each value with * to fill its column, which ExSheet does not read. Use Currency, or type a code under Custom."}],"hint":"General cells have no specific number format.","takesDecimalPlaces":false,"thousandsSeparator":null,"currencySymbol":null,"negativeNumbers":[],"takesCode":false,"codeRefusal":null,"typesLegend":null,"types":[]},"alignments":[{"value":"general","label":"General","selected":true,"enabled":true,"note":null},{"value":"left","label":"Left","selected":false,"enabled":true,"note":null}],"font":{"styles":[{"value":"regular","label":"Regular","selected":true,"enabled":true,"note":null},{"value":"italic","label":"Italic","selected":false,"enabled":true,"note":null}],"underline":false,"strikethrough":false,"normalFont":true,"palette":{"target":"font","legend":"Colour","first":"Automatic","firstSelected":true,"selected":null}},"border":{"lineStyles":[[{"value":"none","label":"None","selected":false,"width":"1","dashes":null},{"value":"hair","label":"Hair","selected":false,"width":"1","dashes":"1 1"}]],"presets":[{"value":"none","label":"None","selected":false,"enabled":true,"note":null}],"edges":[{"value":"top","label":"Top","pressed":"mixed","enabled":true,"inPreview":true,"line":null},{"value":"insideHorizontal","label":"Horizontal","pressed":"false","enabled":false,"inPreview":false,"line":{"none":true,"paint":"currentColor","width":"1","dashes":null}}],"palette":{"target":"border","legend":"Colour","first":"Automatic","firstSelected":true,"selected":null}},"fill":{"target":"fill","legend":"Background Colour","first":"No Colour","firstSelected":false,"selected":0}}"""));
+        await cut.InvokeAsync(() => Bridge().Value.MountSlot(1, 1, "formatCells", """{"title":"Format Cells","labels":{"tabs":"Format Cells","category":"Category","generalHint":"General cells have no specific number format.","textHint":"Text cells show what is typed, as typed.","decimalPlaces":"Decimal places","thousandsSeparator":"Use 1000 Separator (,)","negativeNumbers":"Negative numbers","type":"Type","codes":"Codes","horizontal":"Horizontal","fontStyle":"Font style","underline":"Underline","underlineNone":"None","underlineSingle":"Single","strikethrough":"Strikethrough","normalFont":"Normal font","colour":"Colour","lineStyle":"Style","presets":"Presets","border":"Border","preview":"Preview","backgroundColour":"Background Colour","automatic":"Automatic","noColour":"No Colour","moreColours":"More Colours","locked":"Locked","lockedHint":"Locked changes nothing until the Sheet is protected.","ok":"OK","cancel":"Cancel"},"tabs":[{"value":"number","label":"Number"},{"value":"alignment","label":"Alignment"},{"value":"font","label":"Font"},{"value":"border","label":"Border"},{"value":"fill","label":"Fill"},{"value":"protection","label":"Protection"}],"refusal":null,"swatches":[[{"index":0,"name":"White, Background 1","paint":"#FFFFFF"}]],"number":{"categories":[{"value":"general","label":"General","selected":true,"enabled":true,"note":null},{"value":"number","label":"Number","selected":false,"enabled":true,"note":null},{"value":"accounting","label":"Accounting","selected":false,"enabled":false,"note":"Accounting pads each value with * to fill its column, which ExSheet does not read. Use Currency, or type a code under Custom."}],"hint":"General cells have no specific number format.","takesDecimalPlaces":false,"thousandsSeparator":null,"currencySymbol":null,"negativeNumbers":[],"takesCode":false,"codeRefusal":null,"typesLegend":null,"types":[]},"alignments":[{"value":"general","label":"General","selected":true,"enabled":true,"note":null},{"value":"left","label":"Left","selected":false,"enabled":true,"note":null}],"font":{"styles":[{"value":"regular","label":"Regular","selected":true,"enabled":true,"note":null},{"value":"italic","label":"Italic","selected":false,"enabled":true,"note":null}],"underline":false,"strikethrough":false,"normalFont":true,"palette":{"target":"font","legend":"Colour","first":"Automatic","firstSelected":true,"selected":null}},"border":{"lineStyles":[[{"value":"none","label":"None","selected":false,"width":"1","dashes":null},{"value":"hair","label":"Hair","selected":false,"width":"1","dashes":"1 1"}]],"presets":[{"value":"none","label":"None","selected":false,"enabled":true,"note":null}],"edges":[{"value":"top","label":"Top","pressed":"mixed","enabled":true,"inPreview":true,"line":null},{"value":"insideHorizontal","label":"Horizontal","pressed":"false","enabled":false,"inPreview":false,"line":{"none":true,"paint":"currentColor","width":"1","dashes":null}}],"palette":{"target":"border","legend":"Colour","first":"Automatic","firstSelected":true,"selected":null}},"fill":{"target":"fill","legend":"Background Colour","first":"No Colour","firstSelected":false,"selected":0},"locked":false}"""));
         Assert.Equal(
-            "Format Cells | OK | number,alignment,font,border,fill | general*,number,accounting! | "
+            "Format Cells | OK | number,alignment,font,border,fill,protection | general*,number,accounting! | "
             + "Accounting pads each value with * to fill its column, which ExSheet does not read. Use Currency, or type a code under Custom. | "
-            + "top:mixed:differs,insideHorizontal:false:line | fill:0=White, Background 1* | font:none",
+            + "top:mixed:differs,insideHorizontal:false:line | fill:0=White, Background 1* | font:none | Locked:False:Locked changes nothing until the Sheet is protected.",
             cut.Find("div[hidden] > .ex-razor-slot").TextContent);
     }
 
