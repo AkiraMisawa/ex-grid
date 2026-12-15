@@ -1,0 +1,79 @@
+@using System.Text
+@implements IDisposable
+
+<MudExGridPaper Class="docs-stretch-paper" Elevation="0" Outlined="true">
+    <ToolBarContent>
+        <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Download" OnClick="WriteCsv">Export .csv</MudButton>
+        <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Download" Class="ml-2" OnClick="WriteXlsxAsync">Export .xlsx</MudButton>
+        <MudSpacer />
+        <MudSwitch T="bool" @bind-Value="_notesAsText" Color="Color.Primary" Label="In the .csv, write Note for a spreadsheet to read as text" />
+    </ToolBarContent>
+    <ChildContent>
+        <ExGrid TRow="NotedTrade" Source="_source" Columns="ExportedTrades.Columns" Chrome="_chrome"
+                ViewportHeight="280" ViewportWidth="ViewportSize.Stretch" />
+    </ChildContent>
+</MudExGridPaper>
+
+@if (_file is { } file)
+{
+    <MudText Typo="Typo.body2" Class="mt-3">
+        <MudLink Href="@file.Link" download="@file.Name" Typo="Typo.body2">Download @file.Name</MudLink> @file.Said
+    </MudText>
+    @if (file.FirstLines is not null)
+    {
+        <pre style="margin: 8px 0 0; overflow: auto; font-size: 12px">@file.FirstLines</pre>
+    }
+}
+else
+{
+    <MudText Typo="Typo.body2" Class="mt-3">Filter or sort the grid, then export: the file holds every row of the result, in the grid's order.</MudText>
+}
+
+@code {
+    private const string XlsxType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    private static readonly MudGridChrome _chrome = new();
+
+    private readonly InMemoryGridSource<NotedTrade> _source = GridSource.From(ExportedTrades.Rows());
+    private bool _notesAsText = true;
+    private Written? _file;
+    private int _result;
+
+    private sealed record Written(string Name, string Link, string Said, string? FirstLines = null);
+
+    // A file written from an earlier result is not the grid's any more: its link goes when the result changes.
+    protected override void OnInitialized() => _source.StateChanged += ResultChanged;
+
+    private void ResultChanged()
+    {
+        _result++;
+        _file = null;
+        StateHasChanged();
+    }
+
+    // The source holds the whole result, under the Filter and Sorts in force. The grid holds only the rows it paints.
+    private void WriteCsv()
+    {
+        var rows = _source.Window;
+        var csv = ExportFiles.Csv(rows, ExportedTrades.Columns, _notesAsText ? ExportedTrades.TypedByPeople : new HashSet<string>());
+        // A byte order mark first, or Excel reads a UTF-8 file in the machine's own code page.
+        byte[] bytes = [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(csv)];
+        _file = new("trades.csv", Link("text/csv;charset=utf-8", bytes),
+            $"{rows.Count:N0} trades, {bytes.Length:N0} bytes. It begins:", string.Join('\n', csv.Split("\r\n").Take(4)));
+    }
+
+    private async Task WriteXlsxAsync()
+    {
+        var (rows, result) = (_source.Window, _result);
+        var bytes = await ExportFiles.XlsxAsync("Trades", rows, ExportedTrades.Columns, ExportedTrades.NumberFormats);
+        // The result changed while the file was written: the file is of rows the grid no longer shows.
+        if (result != _result) return;
+        _file = new("trades.xlsx", Link(XlsxType, bytes),
+            $"{rows.Count:N0} trades, {bytes.Length:N0} bytes. Note is written as text, which a spreadsheet does not evaluate.");
+    }
+
+    // A browser application hands the bytes to a link, which carries them in its address: enough for this page's
+    // 2,000 rows (Chromium takes 2 MB there). A larger file is streamed to the browser or written by a server.
+    private static string Link(string type, byte[] bytes) => $"data:{type};base64,{Convert.ToBase64String(bytes)}";
+
+    public void Dispose() => _source.StateChanged -= ResultChanged;
+}
