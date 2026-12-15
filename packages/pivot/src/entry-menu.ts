@@ -3,10 +3,11 @@
 // taken against the layout the menu was drawn from, as a gesture in the Field List does (spine rule 6), and where
 // the entry it was opened on stands in that layout, which the keyboard goes back to.
 //
-// Filter…, Field Settings… and Value Field Settings… open a panel in the menu's place.
+// Filter…, Label Filters…, Field Settings… and Value Field Settings… open a panel in the menu's place; Clear Filter takes
+// a row or column field's Hidden Items or Label Filter away (ADR-0641).
 
 import {
-    isValuesPseudoField, moveEntry, placementOf, placementsIn, removeEntry, setFieldCollapsed, setSort, valuesPseudoField, type PivotArea,
+    isValuesPseudoField, moveEntry, placementOf, placementsIn, removeEntry, setFieldCollapsed, setHiddenItems, setLabelFilter, setSort, valuesPseudoField, type PivotArea,
     type PivotEntry, type PivotField, type PivotLayout,
 } from '@ex-grid/pivot-engine';
 import { fieldOf, type FieldListEdit } from './field-list';
@@ -31,7 +32,7 @@ export interface EntryMenuEdit extends FieldListEdit {
 }
 
 /** A panel a field's menu opens. */
-export type EntryPanel = 'filter-items' | 'field-settings' | 'value-field-settings';
+export type EntryPanel = 'filter-items' | 'label-filters' | 'field-settings' | 'value-field-settings';
 
 /** One command of a field's menu: what it is, and the change it makes when pressed, or the panel it opens. */
 export interface EntryMenuCommand extends Omit<PivotMenuCommand, 'invoke'> {
@@ -105,6 +106,13 @@ export function entryMenuCommands(model: EntryMenuModel, entry: PivotEntry): rea
     const bySort = (direction: 'ascending' | 'descending'): boolean => placement.sort.direction === direction && placement.sort.byValue === undefined;
     add('sort-ascending', !bySort('ascending'), () => edit(setSort(layout, name, { direction: 'ascending' }), entry));
     add('sort-descending', !bySort('descending'), () => edit(setSort(layout, name, { direction: 'descending' }), entry));
+    // Excel's order under a row field's dropdown: Clear Filter, Label Filters, then the Items (ADR-0641).
+    const filtered = placement.hiddenItems.length > 0 || placement.labelFilter !== undefined;
+    add('clear-filter', filtered, () => {
+        const cleared = placement.labelFilter === undefined ? setHiddenItems(layout, name, [], []) : { layout: setLabelFilter(layout, name, undefined) };
+        return edit(cleared.layout, entry);
+    });
+    opens('label-filters');
     opens('filter-items');
     // The innermost field has nothing under its Items to collapse (ADR-0060).
     const outer = entry.index < count - 1;

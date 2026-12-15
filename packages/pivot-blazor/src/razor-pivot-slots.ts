@@ -7,7 +7,8 @@
 import { drawnVersionAttribute, gridRazorSlotKinds, isGridRazorSlotName, RazorSlotHost, type GridRazorSlotName, type HostedSlotKind, type RazorSlotHostOptions, type RazorSlotKind } from '@ex-grid/blazor-shared';
 import type { GridChrome, GridHandle } from '@ex-grid/core';
 import type {
-    PivotChoice, PivotChrome, PivotFieldSettingsSlotContext, PivotFieldSettingsView, PivotItemFilterSlotContext, PivotItemFilterView, PivotMenuSlotContext,
+    PivotChoice, PivotChrome, PivotFieldSettingsSlotContext, PivotFieldSettingsView, PivotItemFilterSlotContext, PivotItemFilterView, PivotLabelFilterSlotContext,
+    PivotLabelFilterView, PivotMenuSlotContext,
     PivotMenuView, PivotPanelSlotContext, PivotPartRef, PivotReportFiltersSlotContext, PivotReportFiltersView, PivotStaleReportSlotContext,
     PivotStaleReportView, PivotToolbarSlotContext, PivotToolbarView, PivotValueFieldSettingsSlotContext, PivotValueFieldSettingsView,
     PivotDetailsDialogSlotContext, PivotDetailsDialogView, PivotDetailsTabsSlotContext, PivotDetailsTabsView, PivotFieldListEntryView,
@@ -28,10 +29,12 @@ export const pivotSlotAttributes = Object.freeze({
     control: 'data-ex-pivot-control',
     /** On an element the pivot places a popup's frame in: its name, handed in through the context's `anchor`. */
     anchor: 'data-ex-pivot-anchor',
-    /** On a panel's text field, or an element holding it: `search`, `caption` or `number-format`, read as it is typed. */
+    /** On a panel's text field, or an element holding it: `search`, `caption`, `number-format`, `value` or `value2`, read
+     * as it is typed. */
     text: 'data-ex-pivot-text',
     /** On a panel's choice, or an element holding it: `subtotals` on each radio button, which names its value with
-     * `value`, and `sort`, `aggregation` and `show-values-as` on a native select whose options' values are the view's. */
+     * `value`, and `sort`, `aggregation`, `show-values-as` and `comparison` on a native select whose options' values are
+     * the view's. */
     choice: 'data-ex-pivot-choice',
     /** Beside `choice` on a radio button, or an element holding it: the value it chooses (`automatic`, `none`). */
     value: 'data-ex-pivot-value',
@@ -58,8 +61,8 @@ export const pivotSlotAttributes = Object.freeze({
 });
 
 /** The pivot's slots a Razor Chrome fills, as the pivot names them. */
-export type PivotRazorSlotName = 'menu' | 'toolbar' | 'staleReport' | 'reportFilters' | 'fieldSettings' | 'valueFieldSettings' | 'itemFilter' | 'fieldList'
-    | 'detailsTabs' | 'detailsDialog';
+export type PivotRazorSlotName = 'menu' | 'toolbar' | 'staleReport' | 'reportFilters' | 'fieldSettings' | 'valueFieldSettings' | 'labelFilter' | 'itemFilter'
+    | 'fieldList' | 'detailsTabs' | 'detailsDialog';
 
 /** A menu's kind: its commands as data, each control taking its command's role and running the command drawn under its
  * index; the first enabled one takes the keyboard at each request of the pivot's. */
@@ -204,6 +207,37 @@ const valueFieldSettingsKind: RazorSlotKind<PivotValueFieldSettingsSlotContext, 
     }),
 };
 
+/** Label Filters…' kind (ADR-0641): the draft as data; the comparison chosen and the operands typed in the browser. */
+const labelFilterKind: RazorSlotKind<PivotLabelFilterSlotContext, PivotLabelFilterView, PanelOpens> = {
+    takesKeyboard: true,
+    data: (panel, before) => {
+        const view = panel.view();
+        const opens = before ?? { value: view.value, value2: view.value2 };
+        return {
+            json: JSON.stringify({
+                title: view.title, show: view.show, comparisons: view.comparisons, comparison: view.comparison, value: opens['value'], value2: opens['value2'],
+                between: view.between, and: view.and, hints: view.hints,
+                words: wordsOf(panel, { label: 'label-filters', ok: 'ok', cancel: 'cancel' }),
+            }),
+            drawn: view,
+            memo: opens,
+        };
+    },
+    subscribe: (panel, again) => panel.subscribe(again),
+    wire: (contents, panel, answered, drawn, later) => wirePanel(contents, panel, answered, later, {
+        text: (name, value) => {
+            if (name === 'value') panel.setValue(value);
+            else if (name === 'value2') panel.setValue2(value);
+            else throw new RangeError(`Label Filters… has no text field '${name}'.`);
+        },
+        choice: (name, value) => {
+            if (name === 'comparison') panel.setComparison(indexOf(value, drawn().comparisons.length, 'comparison'));
+            else throw new RangeError(`Label Filters… has no choice '${name}'.`);
+        },
+        texts: () => ({ value: panel.view().value, value2: panel.view().value2 }),
+    }),
+};
+
 /** Filter…' kind: the Items as data, the search typed and each Item ticked in the browser, against the Items the
  * contents were drawn with. */
 const itemFilterKind: RazorSlotKind<PivotItemFilterSlotContext, PivotItemFilterView, PanelOpens> = {
@@ -323,7 +357,7 @@ const detailsDialogKind: RazorSlotKind<PivotDetailsDialogSlotContext, PivotDetai
 // Every pivot slot a Razor Chrome fills has its kind: a name added to PivotRazorSlotName without one does not compile.
 const pivotKindsByName = {
     menu: menuKind, toolbar: toolbarKind, staleReport: staleReportKind, reportFilters: reportFiltersKind,
-    fieldSettings: fieldSettingsKind, valueFieldSettings: valueFieldSettingsKind, itemFilter: itemFilterKind, fieldList: fieldListKind,
+    fieldSettings: fieldSettingsKind, valueFieldSettings: valueFieldSettingsKind, labelFilter: labelFilterKind, itemFilter: itemFilterKind, fieldList: fieldListKind,
     detailsTabs: detailsTabsKind, detailsDialog: detailsDialogKind,
 } satisfies Record<PivotRazorSlotName, HostedSlotKind>;
 

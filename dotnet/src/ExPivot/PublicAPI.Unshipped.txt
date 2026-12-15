@@ -1,3 +1,41 @@
 #nullable enable
+const ExPivot.PivotCommandIds.ClearFilter = "clear-filter" -> string!
+const ExPivot.PivotCommandIds.LabelFilters = "label-filters" -> string!
+ExPivot.Chrome.IPivotChrome.LabelFilter(ExPivot.Chrome.PivotLabelFilterView! view) -> Microsoft.AspNetCore.Components.RenderFragment?
+ExPivot.Chrome.PivotLabelFilterView
+ExPivot.Chrome.PivotLabelFilterView.<Clone>$() -> ExPivot.Chrome.PivotLabelFilterView!
+ExPivot.Chrome.PivotLabelFilterView.And.get -> string!
+ExPivot.Chrome.PivotLabelFilterView.And.init -> void
+ExPivot.Chrome.PivotLabelFilterView.Between.get -> bool
+ExPivot.Chrome.PivotLabelFilterView.Between.init -> void
+ExPivot.Chrome.PivotLabelFilterView.CancelLabel.get -> string!
+ExPivot.Chrome.PivotLabelFilterView.CancelLabel.init -> void
+ExPivot.Chrome.PivotLabelFilterView.Comparison.get -> int
+ExPivot.Chrome.PivotLabelFilterView.Comparison.init -> void
+ExPivot.Chrome.PivotLabelFilterView.Comparisons.get -> System.Collections.Generic.IReadOnlyList<string!>!
+ExPivot.Chrome.PivotLabelFilterView.Comparisons.init -> void
+ExPivot.Chrome.PivotLabelFilterView.Deconstruct(out string! Title, out string! Show, out System.Collections.Generic.IReadOnlyList<string!>! Comparisons, out int Comparison, out string! Value, out string! Value2, out bool Between, out string! And, out System.Collections.Generic.IReadOnlyList<string!>! Hints, out string! FrameLabel, out string! OkLabel, out string! CancelLabel) -> void
+ExPivot.Chrome.PivotLabelFilterView.Equals(ExPivot.Chrome.PivotLabelFilterView? other) -> bool
+ExPivot.Chrome.PivotLabelFilterView.FrameLabel.get -> string!
+ExPivot.Chrome.PivotLabelFilterView.FrameLabel.init -> void
+ExPivot.Chrome.PivotLabelFilterView.Hints.get -> System.Collections.Generic.IReadOnlyList<string!>!
+ExPivot.Chrome.PivotLabelFilterView.Hints.init -> void
+ExPivot.Chrome.PivotLabelFilterView.OkLabel.get -> string!
+ExPivot.Chrome.PivotLabelFilterView.OkLabel.init -> void
+ExPivot.Chrome.PivotLabelFilterView.PivotLabelFilterView(string! Title, string! Show, System.Collections.Generic.IReadOnlyList<string!>! Comparisons, int Comparison, string! Value, string! Value2, bool Between, string! And, System.Collections.Generic.IReadOnlyList<string!>! Hints, string! FrameLabel, string! OkLabel, string! CancelLabel) -> void
+ExPivot.Chrome.PivotLabelFilterView.Show.get -> string!
+ExPivot.Chrome.PivotLabelFilterView.Show.init -> void
+ExPivot.Chrome.PivotLabelFilterView.Title.get -> string!
+ExPivot.Chrome.PivotLabelFilterView.Title.init -> void
+ExPivot.Chrome.PivotLabelFilterView.Value.get -> string!
+ExPivot.Chrome.PivotLabelFilterView.Value.init -> void
+ExPivot.Chrome.PivotLabelFilterView.Value2.get -> string!
+ExPivot.Chrome.PivotLabelFilterView.Value2.init -> void
+ExPivot.Chrome.PivotScriptSlots.LabelFilter = 1024 -> ExPivot.Chrome.PivotScriptSlots
 ExPivot.Components.ExPivot.AriaLabel.get -> string?
 ExPivot.Components.ExPivot.AriaLabel.set -> void
+override ExPivot.Chrome.PivotLabelFilterView.Equals(object? obj) -> bool
+override ExPivot.Chrome.PivotLabelFilterView.GetHashCode() -> int
+override ExPivot.Chrome.PivotLabelFilterView.ToString() -> string!
+static ExPivot.Chrome.PivotLabelFilterView.operator !=(ExPivot.Chrome.PivotLabelFilterView? left, ExPivot.Chrome.PivotLabelFilterView? right) -> bool
+static ExPivot.Chrome.PivotLabelFilterView.operator ==(ExPivot.Chrome.PivotLabelFilterView? left, ExPivot.Chrome.PivotLabelFilterView? right) -> bool

@@ -12,7 +12,7 @@ import type {
 } from './chrome';
 import { StandingSlot } from './chrome';
 import {
-    acceptsDrag, areaOrder, dropEdit, dropOverCap, endOf, listDropEdit, lowered, removesOnDrop, sameEntry, startDragData, tickEdit, type Drag, type DropAt,
+    acceptsDrag, areaOrder, dropEdit, dropOverCap, endOf, isFilteredPlacement, listDropEdit, lowered, removesOnDrop, sameEntry, startDragData, tickEdit, type Drag, type DropAt,
     type FieldListHandlers, type FieldListModel,
 } from './field-list';
 import { defined, elementAt } from './must';
@@ -229,7 +229,7 @@ export class SlottedFieldList {
                     caption: field.caption,
                     key: fieldKey(field.name),
                     placed: placesField(layout, field.name),
-                    filtered: placed !== undefined && elementAt(placementsIn(layout, placed.area), placed.index).hiddenItems.length > 0,
+                    filtered: placed !== undefined && isFilteredPlacement(elementAt(placementsIn(layout, placed.area), placed.index)),
                     ...(written === undefined ? {} : { count: written, countLabel: words.fill('field-item-count', written) }),
                     dragging: drag?.subject.kind === 'field' && drag.subject.field === field.name,
                 });
@@ -284,7 +284,7 @@ export class SlottedFieldList {
         if (area === 'values') return layout.values.map((_, i) => entry({ area, index: i }, elementAt(model.valueCaptions, i), false));
         const entries = placementsIn(layout, area).map((placement, i) => {
             const field = defined(model.fields.find(f => f.name === placement.field), `the field '${placement.field}'`);
-            return entry({ area, index: i }, field.caption, placement.hiddenItems.length > 0);
+            return entry({ area, index: i }, field.caption, isFilteredPlacement(placement));
         });
         if (layout.values.length >= 2 && area === (layout.valuesAxis === 'rows' ? 'rows' : 'columns')) {
             entries.push(entry(valuesPseudoField(layout.valuesAxis), words.word('values-pseudo-field'), false));

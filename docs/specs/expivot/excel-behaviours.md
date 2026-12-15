@@ -119,4 +119,20 @@ cell.
     Item Labels). The choices that would change nothing are greyed out, as in Tabular's Subtotals
     position.
 
+## Added by ADR-0641 (label filters)
+
+29. **A Label Filter's fourteen comparisons** (equals, does not equal, begins with, does not begin with,
+    ends with, does not end with, contains, does not contain, greater than, greater than or equal to,
+    less than, less than or equal to, between, not between) read the label the report shows, ignoring
+    case. `?` is one character and `*` any run in the six text comparisons and their negations; `~`
+    before either, or before `~`, takes it literally. `between` includes both operands, in either order.
+30. **The ordering comparisons** order a number Item against an operand that is a number by value
+    (`9` is less than `10`), and otherwise by the culture's text order ignoring case, as the field's
+    ascending order by label would.
+31. **`(blank)` passes no comparison but a negation**: it is hidden by equals `(blank)` and by begins
+    with `(`, and shown by does not equal `x`.
+32. **A field carries one filter at a time**: setting a Label Filter clears its unticked Items, and
+    unticking Items clears its Label Filter. Moving the field to Filters drops the filter. A filter
+    that leaves no Item is not refused: the report is empty and the filter still shows as set.
+
 ## Comments

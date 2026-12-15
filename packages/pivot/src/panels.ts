@@ -8,12 +8,13 @@
 // (ADR-0390): swapping the Chrome changes no behaviour.
 
 import {
-    formatPivotNumber, pivotAggregationNameId, pivotAggregations, pivotCaptionId, pivotNumberFormatProblem, pivotShowValuesAsList,
-    pivotShowValuesAsNameId, pivotSort, refusalWord, setSort, setSubtotals, setValueField, sortsEqual, type PivotAggregation, type PivotField,
-    type PivotFieldPlacement, type PivotLayout, type PivotShowValuesAs, type PivotSort, type PivotSourceFeatures, type PivotValueFieldInput,
+    formatPivotNumber, labelFiltersEqual, pivotAggregationNameId, pivotLabelComparisons, pivotLabelFilter, pivotAggregations, pivotCaptionId, pivotNumberFormatProblem, pivotShowValuesAsList,
+    pivotShowValuesAsNameId, pivotSort, refusalWord, setLabelFilter, setSort, setSubtotals, setValueField, sortsEqual, type PivotAggregation, type PivotField,
+    type PivotFieldPlacement, type PivotLabelComparison, type PivotLayout, type PivotShowValuesAs, type PivotSort, type PivotSourceFeatures, type PivotValueFieldInput,
 } from '@ex-grid/pivot-engine';
 import {
-    SlotMount, ViewListeners, type PivotChoice, type PivotChromeSlot, type PivotFieldSettingsSlotContext, type PivotFieldSettingsView, type PivotPanelSlotContext,
+    SlotMount, ViewListeners, type PivotChoice, type PivotChromeSlot, type PivotFieldSettingsSlotContext, type PivotFieldSettingsView, type PivotLabelFilterSlotContext,
+    type PivotLabelFilterView, type PivotPanelSlotContext,
     type PivotValueFieldSettingsSlotContext, type PivotValueFieldSettingsView,
 } from './chrome';
 import { element as made } from './dom';
@@ -255,6 +256,159 @@ export function fieldSettingsPanel(document: Document, model: FieldSettingsModel
     panel.append(title, fieldset, labelled(document, words.word('sort-order'), select), actions(document, words, () => { draft.apply(); }, handlers.cancel).box);
     frame.append(panel);
     return Object.freeze({ element: frame, takeKeyboard: () => { automatic.input.focus(); } });
+}
+
+/** What Label Filters… is opened on. */
+export interface LabelFilterModel {
+    readonly layout: PivotLayout;
+    readonly placement: PivotFieldPlacement;
+    readonly caption: string;
+    readonly words: PivotScreenWords;
+}
+
+// The comparisons that read `?`, `*` and `~` as wildcards (ADR-0641 section 2); the ordering ones read them as they are.
+const wildcardComparisons: ReadonlySet<PivotLabelComparison> = new Set<PivotLabelComparison>(['equals', 'doesNotEqual', 'beginsWith', 'doesNotBeginWith',
+    'endsWith', 'doesNotEndWith', 'contains', 'doesNotContain']);
+
+/** Label Filters…' draft (ADR-0641): the comparison and its operands, until OK. */
+export class LabelFilterDraft implements PanelDraft<PivotLabelFilterView> {
+    readonly listeners = new ViewListeners();
+    readonly #model: LabelFilterModel;
+    readonly #handlers: PanelHandlers;
+    #view: PivotLabelFilterView;
+
+    constructor(model: LabelFilterModel, handlers: PanelHandlers) {
+        this.#model = model;
+        this.#handlers = handlers;
+        const { placement } = model;
+        // A field with no Label Filter opens on equals, with nothing typed, as Excel's Label Filters › Equals… does.
+        const filter = placement.labelFilter;
+        const comparison = filter === undefined ? 0 : pivotLabelComparisons.indexOf(filter.comparison);
+        if (comparison < 0) throw new Error('Internal: the field\'s Label Filter compares as none Label Filters… lists.');
+        if (filter === undefined) this.#view = this.#viewOf(comparison, '', '');
+        // A one-operand comparison carries no second; the panel's second field then opens empty, as Excel's does.
+        else this.#view = this.#viewOf(comparison, filter.value, filter.value2 === undefined ? '' : filter.value2);
+    }
+
+    get view(): PivotLabelFilterView {
+        return this.#view;
+    }
+
+    setComparison(index: number): void {
+        if (!Number.isSafeInteger(index) || index < 0 || index >= pivotLabelComparisons.length) {
+            throw new RangeError(`setComparison is handed the index of one of the panel's ${pivotLabelComparisons.length} comparisons, not ${index}.`);
+        }
+        this.#change(index, this.#view.value, this.#view.value2);
+    }
+
+    setValue(text: string): void {
+        if (typeof text !== 'string') throw new TypeError('setValue is handed the operand as typed.');
+        this.#change(this.#view.comparison, text, this.#view.value2);
+    }
+
+    setValue2(text: string): void {
+        if (typeof text !== 'string') throw new TypeError('setValue2 is handed the second operand as typed.');
+        this.#change(this.#view.comparison, this.#view.value, text);
+    }
+
+    apply(): void {
+        const { layout, placement } = this.#model;
+        const { comparison: index, value, value2, between } = this.#view;
+        const filter = pivotLabelFilter(elementAt(pivotLabelComparisons, index), value, between ? value2 : undefined);
+        if (labelFiltersEqual(placement.labelFilter, filter)) {
+            this.#handlers.cancel();
+            return;
+        }
+        this.#handlers.apply(setLabelFilter(layout, placement.field, filter));
+    }
+
+    #viewOf(index: number, value: string, value2: string): PivotLabelFilterView {
+        const { words, caption } = this.#model;
+        const comparison = elementAt(pivotLabelComparisons, index);
+        return Object.freeze({
+            title: words.fill('label-filter-title', caption),
+            show: words.word('label-filter-show'),
+            comparisons: Object.freeze(pivotLabelComparisons.map(c => words.word(`label-${c}`))),
+            comparison: index,
+            value,
+            value2,
+            between: comparison === 'between' || comparison === 'notBetween',
+            and: words.word('label-filter-and'),
+            hints: Object.freeze(wildcardComparisons.has(comparison) ? [words.word('label-filter-wildcard-one'), words.word('label-filter-wildcard-any')] : []),
+        });
+    }
+
+    #change(index: number, value: string, value2: string): void {
+        const now = this.#view;
+        if (index === now.comparison && value === now.value && value2 === now.value2) return;
+        this.#view = index === now.comparison ? Object.freeze({ ...now, value, value2 }) : this.#viewOf(index, value, value2);
+        this.listeners.tell();
+    }
+}
+
+/** Label Filters… (ADR-0641): a row or column field's comparison on its labels, drawn by `mount` where a Chrome gives
+ * one. */
+export function labelFilterPanel(document: Document, model: LabelFilterModel, handlers: PanelHandlers,
+    mount?: PivotChromeSlot<PivotLabelFilterSlotContext>): PivotPanel {
+    const { words } = model;
+    const draft = new LabelFilterDraft(model, handlers);
+    if (mount !== undefined) {
+        return slottedPanel(document, words.word('label-filters'), 'field-list', 'labelFilter', mount, draft, handlers.cancel, words, input => ({
+            setComparison: input((index: number) => { draft.setComparison(index); }),
+            setValue: input((text: string) => { draft.setValue(text); }),
+            setValue2: input((text: string) => { draft.setValue2(text); }),
+        }));
+    }
+    const frame = popupFrame(document, 'field-list', 'dialog', handlers.cancel);
+    frame.setAttribute('aria-label', words.word('label-filters'));
+    const panel = element(document, 'div', 'ex-pivot-panel ex-pivot-label-filter');
+    const title = element(document, 'div', 'ex-pivot-panel-title');
+    title.textContent = draft.view.title;
+    const show = element(document, 'div', 'ex-pivot-label-filter-show');
+    show.textContent = draft.view.show;
+
+    const select = element(document, 'select', 'ex-pivot-select');
+    select.setAttribute('aria-label', draft.view.show);
+    draft.view.comparisons.forEach((label, i) => {
+        const option = element(document, 'option');
+        option.value = String(i);
+        option.textContent = label;
+        select.append(option);
+    });
+    select.value = String(draft.view.comparison);
+    select.addEventListener('change', () => { draft.setComparison(Number(select.value)); });
+
+    const operand = (text: string, typed: (value: string) => void): HTMLInputElement => {
+        const input = element(document, 'input', 'ex-pivot-text');
+        input.type = 'text';
+        input.value = text;
+        input.setAttribute('aria-label', draft.view.show);
+        input.addEventListener('input', () => { typed(input.value); });
+        return input;
+    };
+    const value = operand(draft.view.value, text => { draft.setValue(text); });
+    const value2 = operand(draft.view.value2, text => { draft.setValue2(text); });
+    const and = element(document, 'span', 'ex-pivot-label-filter-and');
+    and.textContent = draft.view.and;
+    const operands = element(document, 'div', 'ex-pivot-label-filter-operands');
+    const hints = element(document, 'div', 'ex-pivot-label-filter-hints');
+    // The controls are built once; a change of comparison shows or hides the second operand and the hints.
+    const redraw = (): void => {
+        const now = draft.view;
+        if (now.between) operands.replaceChildren(value, and, value2);
+        else operands.replaceChildren(value);
+        hints.replaceChildren(...now.hints.map(line => {
+            const row = element(document, 'div');
+            row.textContent = line;
+            return row;
+        }));
+    };
+    redraw();
+    draft.listeners.subscribe(redraw);
+
+    panel.append(title, show, select, operands, hints, actions(document, words, () => { draft.apply(); }, handlers.cancel).box);
+    frame.append(panel);
+    return Object.freeze({ element: frame, takeKeyboard: () => { select.focus(); }, close: () => { draft.listeners.clear(); } });
 }
 
 /** What Value Field Settings… is opened on. */

@@ -32,7 +32,10 @@ takes neither, as in Excel, where a report filter is a list of Items and nothing
 field" is off): setting a Label Filter clears the field's Hidden Items and its Value Filter, and so on
 round. Excel's option that lets them stand together is **Later**. The layout's JSON writes each as a
 property of the placement, absent when the field has none, so a layout saved before this ADR reads as it
-did.
+did. **A layout that carries a filter is written as version 2**, and one that carries none still as
+version 1: a reader from before this ADR then refuses a filtered layout by its version, rather than
+reading it and showing the report unfiltered. A version 1 document that carries a filter is refused.
+Moving a filtered field into Filters drops its filter, as Excel does.
 
 A Value Filter whose Value Field leaves the layout is removed with it, by the same edit that removes the
 field, as a sort by that Value Field already is.
@@ -69,9 +72,15 @@ beside Excel on Windows as the others are (ADR-0208).
 **The meaning of a filter stays in the engine** (the spine's fourth principle, and its first: a source of
 a Consumer's own that read "contains" or a tie its own way would be quietly wrong).
 
-- **A Label Filter is resolved to Hidden Items before the question is asked**: the engine reads the
-  field's Items from the source (`items`, under the Source Version), judges each label, and asks with the
-  failing Items hidden. **The Pivot Source's contract does not change for it.**
+- **A Label Filter is resolved to Hidden Items before the question is asked**: the engine first asks
+  the source for the field alone on Rows, under the layout's Report Filters and nothing else, judges
+  each Item's label in that answer, and asks the report's question with the failing Items hidden. The
+  report's answer must carry the Source Version the first answer carried; when the source moved between
+  the two, the engine judges again, and after three moves it refuses rather than show a report judged on
+  other data. **The Pivot Source's contract does not change for it.** The report's metadata says which
+  Items the filter hid (`filteredItems`), so a drill-through leaves out the same records.
+  *(Built 2026-12-15. The draft read the Items with `items`; that needs a Source Version the first
+  question does not yet have, and pages, so the first question asks for the field instead.)*
 - **A Value Filter is resolved by a question of its own**: the engine first asks for the field's level
   alone on its axis, the other axis at its grand total, judges each Item path, and then asks the report's
   question with the failing paths left out. **The question gains `hiddenPaths`**: for a field, a list of

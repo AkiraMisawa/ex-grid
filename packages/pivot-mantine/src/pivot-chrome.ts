@@ -11,7 +11,7 @@ import { Alert, Button, Checkbox, CloseButton, Loader, NativeSelect, Paper, Radi
 import { MantineSizeContext } from '@ex-grid/mantine';
 import type {
     PivotDetailsDialogSlotContext, PivotDetailsTabsSlotContext, PivotFieldListSlotContext, PivotFieldSettingsSlotContext, PivotItemFilterSlotContext,
-    PivotMenuSlotContext, PivotPanelSlotContext, PivotReportFiltersSlotContext, PivotStaleReportSlotContext, PivotToolbarSlotContext,
+    PivotLabelFilterSlotContext, PivotMenuSlotContext, PivotPanelSlotContext, PivotReportFiltersSlotContext, PivotStaleReportSlotContext, PivotToolbarSlotContext,
     PivotValueFieldSettingsSlotContext,
 } from '@ex-grid/pivot';
 import { usePivotMenu, usePivotPanel, usePivotPart, type ExPivotChrome } from '@ex-grid/pivot-react';
@@ -75,6 +75,27 @@ function MantineFieldSettings({ context }: { readonly context: PivotFieldSetting
             data: view.sorts.map((sort, index) => ({ value: String(index), label: sort })),
             onChange: event => { context.setSort(Number(event.currentTarget.value)); },
         }),
+        panelActions(context, size));
+}
+
+/** Label Filters…: the comparison, which takes the keyboard, its operand or two, and the wildcards' hints. */
+function MantineLabelFilter({ context }: { readonly context: PivotLabelFilterSlotContext }): ReactElement {
+    const { view, first } = usePivotPanel(context);
+    const size = useContext(MantineSizeContext);
+    const operand = (value: string, change: (text: string) => void, key: string): ReactElement => createElement(TextInput, {
+        key, size, 'aria-label': view.show, value, ...claimsNothing, onChange: event => { change(event.currentTarget.value); },
+    });
+    return createElement('div', { className: 'mantine-ex-pivot-panel' },
+        createElement(Text<'div'>, { size, fw: 600 }, view.title),
+        createElement(NativeSelect, {
+            size, ref: first, label: view.show, value: String(view.comparison), ...claimsNothing,
+            data: view.comparisons.map((comparison, index) => ({ value: String(index), label: comparison })),
+            onChange: event => { context.setComparison(Number(event.currentTarget.value)); },
+        }),
+        operand(view.value, context.setValue, 'value'),
+        view.between ? createElement(Text<'div'>, { size }, view.and) : null,
+        view.between ? operand(view.value2, context.setValue2, 'value2') : null,
+        ...view.hints.map((hint, at) => createElement(Text<'div'>, { key: `hint-${at}`, size: 'xs', c: 'dimmed' }, hint)),
         panelActions(context, size));
 }
 
@@ -316,6 +337,7 @@ export const mantinePivotChrome: Omit<ExPivotChrome, 'grid'> = Object.freeze({
     menu,
     itemFilter: (context: PivotItemFilterSlotContext) => createElement(MantineItemFilter, { context }),
     fieldSettings: (context: PivotFieldSettingsSlotContext) => createElement(MantineFieldSettings, { context }),
+    labelFilter: (context: PivotLabelFilterSlotContext) => createElement(MantineLabelFilter, { context }),
     valueFieldSettings: (context: PivotValueFieldSettingsSlotContext) => createElement(MantineValueFieldSettings, { context }),
     toolbar: (context: PivotToolbarSlotContext) => createElement(MantinePivotToolbar, { context }),
     reportFilters: (context: PivotReportFiltersSlotContext) => createElement(MantineReportFilters, { context }),

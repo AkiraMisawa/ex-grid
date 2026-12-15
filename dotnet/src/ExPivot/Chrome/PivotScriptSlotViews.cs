@@ -44,6 +44,9 @@ public enum PivotScriptSlots
 
     /// <summary>Show Details' dialog, through <see cref="IPivotChrome.DetailsDialog(PivotDetailsDialogView)"/>.</summary>
     DetailsDialog = 512,
+
+    /// <summary>Label Filters…, through <see cref="IPivotChrome.LabelFilter(PivotLabelFilterView)"/> (ADR-0641).</summary>
+    LabelFilter = 1024,
 }
 
 /// <summary>
@@ -289,6 +292,40 @@ public sealed record PivotValueFieldSettingsView(
     string SummarizeByLabel,
     string ShowValuesAsLabel,
     string NumberFormatLabel,
+    string OkLabel,
+    string CancelLabel);
+
+/// <summary>
+/// Label Filters… when the Script Core draws the pivot (ADR-0641, ADR-0410): the draft as data, drawn again at each
+/// change. The Razor draws the comparison as a native select marked <see cref="PivotScriptSlotAttributes.Choice"/>
+/// <c>comparison</c> and <see cref="PivotScriptSlotAttributes.First"/>, its options' values the comparisons' indexes;
+/// the operand's text field marked <see cref="PivotScriptSlotAttributes.Text"/> <c>value</c>, and, while
+/// <see cref="Between"/>, <see cref="And"/> and the second operand's marked <c>value2</c>; the hints; and OK and Cancel,
+/// marked <see cref="PivotScriptSlotAttributes.Press"/>.
+/// </summary>
+/// <param name="Title">The panel's title: <c>Label Filter (Region)</c>.</param>
+/// <param name="Show">The words before the comparison, which also name the operands.</param>
+/// <param name="Comparisons">The comparisons there are, each by its words, in the engine's order.</param>
+/// <param name="Comparison">The draft's comparison, by its index in <paramref name="Comparisons"/>.</param>
+/// <param name="Value">The operand its field opens with; the script writes the draft's after.</param>
+/// <param name="Value2">The second operand its field opens with; the script writes the draft's after.</param>
+/// <param name="Between">Whether the comparison takes a second operand.</param>
+/// <param name="And">The word between the two operands.</param>
+/// <param name="Hints">The lines on the wildcards under the operands; empty for an ordering comparison.</param>
+/// <param name="FrameLabel">The panel's name: <c>Label Filters…</c>.</param>
+/// <param name="OkLabel">OK's words.</param>
+/// <param name="CancelLabel">Cancel's words.</param>
+public sealed record PivotLabelFilterView(
+    string Title,
+    string Show,
+    IReadOnlyList<string> Comparisons,
+    int Comparison,
+    string Value,
+    string Value2,
+    bool Between,
+    string And,
+    IReadOnlyList<string> Hints,
+    string FrameLabel,
     string OkLabel,
     string CancelLabel);
 
