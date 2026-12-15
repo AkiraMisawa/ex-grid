@@ -134,8 +134,9 @@ for (const chrome of ['builtin', 'mud']) {
                 await page.keyboard.type('5');
                 await page.keyboard.press('End');
 
-                await expect(formatCells.getByRole('tab', { name: 'Fill', exact: true })).toHaveAttribute('aria-selected', 'true');
-                await expect(formatCells.getByRole('tab', { name: 'Fill', exact: true })).toBeFocused();
+                // End selects the last tab, Protection since ADR-0650.
+                await expect(formatCells.getByRole('tab', { name: 'Protection', exact: true })).toHaveAttribute('aria-selected', 'true');
+                await expect(formatCells.getByRole('tab', { name: 'Protection', exact: true })).toBeFocused();
                 await expect(grid.locator('.ex-viewport .ex-editor')).toHaveCount(0);
                 await page.keyboard.press('Escape');
                 await expect(formatCells).toHaveCount(0);

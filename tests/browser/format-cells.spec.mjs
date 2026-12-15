@@ -71,7 +71,8 @@ test.describe('on /sheet', () => {
         await expect(tab(grid, 'Alignment')).toHaveAttribute('aria-selected', 'true');
         await page.keyboard.press('ArrowLeft');
         await page.keyboard.press('ArrowLeft');
-        await expect(tab(grid, 'Fill')).toBeFocused();
+        // Left from the first tab wraps to the last, Protection since ADR-0650.
+        await expect(tab(grid, 'Protection')).toBeFocused();
         await page.keyboard.press('Home');
         await expect(tab(grid, 'Number')).toBeFocused();
         await expect(formatCells(grid).getByRole('radio', { name: 'Accounting' })).toBeDisabled();
@@ -503,7 +504,7 @@ test.describe('two Sheets on /sheets', () => {
 
         // The tab shown is each Sheet's own, and Escape closes the one it is pressed in.
         await page.keyboard.press('End');
-        await expect(tab(right, 'Fill')).toHaveAttribute('aria-selected', 'true');
+        await expect(tab(right, 'Protection')).toHaveAttribute('aria-selected', 'true');
         await expect(tab(left, 'Number')).toHaveAttribute('aria-selected', 'true');
         await page.keyboard.press('Escape');
         await expect(formatCells(right)).toHaveCount(0);
