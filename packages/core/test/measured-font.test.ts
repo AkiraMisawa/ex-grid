@@ -109,7 +109,9 @@ describe('a grid\'s font', () => {
     });
 
     it('ADR-0630 section 5: a size whose line does not fit its row or its header is refused; one that fits is the Grid Metrics\'', () => {
-        expect(GridMetrics.resolve({ density: 'compact', rowHeightPx: 26, fontSizePx: 13 }).fontSizePx).toBe(13);
+        expect(GridMetrics.resolve({ density: 'compact', rowHeightPx: 26, fontSizePx: 13, measuredFont: MeasuredFont.of(key, plain) }).fontSizePx).toBe(13);
+        // A size the recorded widths were not taken at, with nothing measured for it, has no widths to judge by.
+        expect(() => GridMetrics.resolve({ density: 'compact', rowHeightPx: 26, fontSizePx: 13 })).toThrow(/A font of 13px has no widths/u);
         expect(() => GridMetrics.resolve({ density: 'compact', rowHeightPx: 20, fontSizePx: 20 })).toThrow(/24px tall, taller than the row \(20px\)/u);
         expect(() => GridMetrics.resolve({ density: 'compact', rowHeightPx: 40, headerHeightPx: 20, fontSizePx: 18 })).toThrow(/header \(20px\)/u);
         // A grid given no font keeps the preset's size, and is refused nothing new.
@@ -125,18 +127,20 @@ describe('a grid\'s font', () => {
 });
 
 const doc = (): Document => document.implementation.createHTMLDocument('fonts');
+/** A document whose faces have all loaded. */
+const loaded = (): boolean => true;
 
 describe('a document\'s font ledger', () => {
     it('ADR-0630 section 2: a Font Key is read once per document, and each document reads its own', () => {
         const one = doc();
         let reads = 0;
         const read = (): FontReading => { reads += 1; return plain; };
-        const first = FontLedger.of(one).measured(key, read);
-        expect(FontLedger.of(one).measured({ ...key }, read)).toBe(first);
+        const first = FontLedger.of(one).measured(key, read, loaded);
+        expect(FontLedger.of(one).measured({ ...key }, read, loaded)).toBe(first);
         expect(reads).toBe(1);
-        FontLedger.of(one).measured({ ...key, sizePx: 16 }, read);
+        FontLedger.of(one).measured({ ...key, sizePx: 16 }, read, loaded);
         expect(reads).toBe(2);
-        FontLedger.of(doc()).measured(key, read);
+        FontLedger.of(doc()).measured(key, read, loaded);
         expect(reads).toBe(3);
     });
 
@@ -145,16 +149,35 @@ describe('a document\'s font ledger', () => {
         let current = plain;
         let reads = 0;
         const read = (): FontReading => { reads += 1; return current; };
-        const first = ledger.measured(key, read);
+        const first = ledger.measured(key, read, loaded);
         const report = {};
-        expect(ledger.measuredAfter(key, report, read)).toBe(first);
-        expect(ledger.measuredAfter(key, report, read)).toBe(first);
+        expect(ledger.measuredAfter(key, report, read, loaded)).toBe(first);
+        expect(ledger.measuredAfter(key, report, read, loaded)).toBe(first);
         expect(reads).toBe(2);
         current = reading(() => 9);
-        expect(ledger.measuredAfter(key, report, read)).toBe(first);
-        const moved = ledger.measuredAfter(key, {}, read);
+        expect(ledger.measuredAfter(key, report, read, loaded)).toBe(first);
+        const moved = ledger.measuredAfter(key, {}, read, loaded);
         expect(moved).not.toBe(first);
         expect(moved.cellMetrics(0).digitWidthPx).toBe(9);
-        expect(ledger.measured(key, read)).toBe(moved);
+        expect(ledger.measured(key, read, loaded)).toBe(moved);
+    });
+
+    it('ADR-0630 section 4: a font read while a face was still to load is read again by the next grid once it has, though no grid heard it load', () => {
+        const ledger = FontLedger.of(doc());
+        let current = plain;
+        let settled = false;
+        let reads = 0;
+        const read = (): FontReading => { reads += 1; return current; };
+        const fallback = ledger.measured(key, read, () => settled);
+        // Still loading: the reading held is the fallback's, and asking again reads nothing.
+        expect(ledger.measured(key, read, () => settled)).toBe(fallback);
+        expect(reads).toBe(1);
+        // The face loaded while no grid of this font stood: the next to ask reads it, once.
+        current = reading(() => 9);
+        settled = true;
+        const face = ledger.measured(key, read, () => settled);
+        expect([face.cellMetrics(0).digitWidthPx, reads]).toEqual([9, 2]);
+        expect(ledger.measured(key, read, () => settled)).toBe(face);
+        expect(reads).toBe(2);
     });
 });

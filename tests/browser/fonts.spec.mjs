@@ -5,7 +5,8 @@ import { test, expect, settled } from './fixtures.mjs';
 // read once per document are judged without a browser (measured-font.test.ts, grid-font.test.ts). Here is what only a
 // layout shows: that the grid paints the font it was given, that an amount it shows whole fits the room the cell keeps
 // at that size, so a wider font never paints a figure cut or overflowing, and that grids at two sizes stand on one
-// page, each by its own font.
+// page, each by its own font, the 16px one in a container that spaces its letters, which a grid given a font does not
+// take, as its font was not read so.
 
 const WIDE = { width: 1400, height: 1900 };
 
@@ -17,11 +18,22 @@ const amountsOf = (grid) => grid.evaluate((root) => [...root.querySelectorAll('.
     const style = getComputedStyle(cell);
     const range = document.createRange();
     range.selectNodeContents(cell);
+    // What the value would paint whole: its text laid out in a copy of the cell, beside it, then taken away.
+    const probe = cell.cloneNode(false);
+    probe.removeAttribute('id');
+    probe.textContent = cell.getAttribute('aria-label') ?? cell.textContent;
+    cell.after(probe);
+    const whole = document.createRange();
+    whole.selectNodeContents(probe);
+    const wholeWidth = whole.getBoundingClientRect().width;
+    probe.remove();
     return {
         text: cell.getAttribute('aria-label') ?? cell.textContent,
         hashed: cell.querySelector('.ex-hashes') !== null,
         fontSize: Number.parseFloat(style.fontSize),
+        letterSpacing: style.letterSpacing,
         painted: range.getBoundingClientRect().width,
+        wholeWidth,
         room: cell.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight),
         overflows: cell.scrollWidth > cell.clientWidth,
     };
@@ -32,6 +44,7 @@ function expectWholeAmountsFit(amounts, sizePx) {
     expect(amounts.length, 'every row is painted').toBe(30);
     for (const a of amounts) {
         expect(a.fontSize, `${a.text} is painted at the grid's font`).toBe(sizePx);
+        expect(a.letterSpacing, `${a.text} is spaced as its font was not read`).toBe('normal');
         expect(a.overflows, `${a.text} overflows`).toBe(false);
         if (!a.hashed) expect(a.painted, `${a.text} at ${String(sizePx)}px`).toBeLessThanOrEqual(a.room);
     }
@@ -40,6 +53,12 @@ function expectWholeAmountsFit(amounts, sizePx) {
     expect(whole.length, 'some amounts fit').toBeGreaterThan(0);
     expect(hashed.length, 'some amounts do not').toBeGreaterThan(0);
     expect(Math.max(...whole), 'only the longest amounts are hashed').toBeLessThanOrEqual(Math.min(...hashed));
+    // Not early: the shortest amount hashed would have filled its room to within a glyph. The estimate is a shade
+    // over by design, the digit class charging its widest member (ADR-0016), so a figure that fits by less than a
+    // glyph may show ####; one a glyph narrower than its room never does.
+    const shortest = amounts.filter((a) => a.hashed).toSorted((x, y) => x.text.length - y.text.length)[0];
+    const glyph = shortest.wholeWidth / shortest.text.length;
+    expect(shortest.wholeWidth, `${shortest.text} is hashed a glyph early`).toBeGreaterThan(shortest.room - glyph);
 }
 
 async function open(page) {
@@ -75,4 +94,19 @@ test('FN-12k: grids at 12px and 16px stand on one page, each judging #### by its
     expectWholeAmountsFit(small, 12);
     expectWholeAmountsFit(large, 16);
     expect(small.filter((a) => a.hashed).length).toBeLessThan(large.filter((a) => a.hashed).length);
+});
+
+test('FN-12k: a web face that arrives after the first paint is measured again, and #### follows the face painted (ADR-0630) @behaviour', async ({ page }) => {
+    await open(page);
+    const grid = gridIn(page, 'font-web');
+    await settled(grid);
+    const before = await amountsOf(grid);
+    expectWholeAmountsFit(before, 16);
+    await page.locator('#font-web-load').click();
+    await expect(page.locator('#font-web-status')).toHaveText('Face: loaded');
+    // The face is 40% wider than the fallback: the grid has measured it once it hashes more.
+    const hashedBefore = before.filter((a) => a.hashed).length;
+    await expect.poll(async () => (await amountsOf(grid)).filter((a) => a.hashed).length).toBeGreaterThan(hashedBefore);
+    await settled(grid);
+    expectWholeAmountsFit(await amountsOf(grid), 16);
 });

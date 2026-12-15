@@ -5,6 +5,9 @@ import { fontKeyText, MeasuredFont, type FontKey, type FontReading } from '../co
 
 interface Entry {
     font: MeasuredFont;
+    /** Whether every face of the font had loaded when it was read: a font read while one was still to load is read
+     * again by the next grid to ask once it has, even where no grid heard it load (ADR-0630 section 4). */
+    settled: boolean;
     /** The reports this font was measured again for, so the second grid to hear one does not measure again. */
     readonly reports: WeakSet<object>;
 }
@@ -27,13 +30,17 @@ export class FontLedger {
         return ledger;
     }
 
-    /** The Measured Font of `key`, read by `read` only when the document has none for it yet. */
-    measured(key: FontKey, read: () => FontReading): MeasuredFont {
+    /** The Measured Font of `key`, read by `read` only when the document has none for it yet, or has one read before
+     * a face of it loaded that `settled` now says has. */
+    measured(key: FontKey, read: () => FontReading, settled: () => boolean): MeasuredFont {
         const text = fontKeyText(key);
         const held = this.#fonts.get(text);
-        if (held !== undefined) return held.font;
+        if (held !== undefined) {
+            if (held.settled || !settled()) return held.font;
+            return this.#readAgain(held, key, read, settled);
+        }
         const font = MeasuredFont.of(key, read());
-        this.#fonts.set(text, { font, reports: new WeakSet() });
+        this.#fonts.set(text, { font, settled: settled(), reports: new WeakSet() });
         return font;
     }
 
@@ -42,13 +49,19 @@ export class FontLedger {
      * `read` the first time any grid asks for that report, and the font held before where the widths did not move, so
      * a grid resolving the same font again changes nothing.
      */
-    measuredAfter(key: FontKey, report: object, read: () => FontReading): MeasuredFont {
+    measuredAfter(key: FontKey, report: object, read: () => FontReading, settled: () => boolean): MeasuredFont {
         const text = fontKeyText(key);
         const held = this.#fonts.get(text);
-        if (held === undefined) return this.measured(key, read);
+        if (held === undefined) return this.measured(key, read, settled);
         if (held.reports.has(report)) return held.font;
         held.reports.add(report);
+        return this.#readAgain(held, key, read, settled);
+    }
+
+    // Reads the font again, keeping the object held where the widths did not move.
+    #readAgain(held: Entry, key: FontKey, read: () => FontReading, settled: () => boolean): MeasuredFont {
         const again = MeasuredFont.of(key, read());
+        held.settled = settled();
         if (!again.equals(held.font)) held.font = again;
         return held.font;
     }

@@ -139,6 +139,11 @@ import { OwnStyleSheet, styledElement, writeStyle } from './own-styles';
 import { ReferenceHighlights, ReferenceTextLayer, type ColouredStretch, type PointedSpan } from './reference-text';
 import type { GridEditorReference, ReferenceColouring, ReferenceKeyColour } from '../cells/reference-colouring';
 
+// What a Measured Font was read under (ADR-0630 section 2), written on the root of a grid given a font so its cells paint
+// under the same: browser-reports.ts's readFont sets these on what it lays out.
+const measuredTextStyle = 'letter-spacing: normal; word-spacing: normal; font-stretch: normal; font-feature-settings: normal; '
+    + 'font-variation-settings: normal; font-kerning: normal; text-transform: none';
+
 /** A Viewport axis: a number of pixels the Consumer declares, or `'stretch'`, the parent's (ADR-0028). */
 export type ViewportSize = number | 'stretch';
 
@@ -2662,8 +2667,9 @@ export class GridView<Row> {
     #measuredFont(key: FontKey): MeasuredFont {
         const ledger = FontLedger.of(this.#root.ownerDocument);
         const read = (): FontReading => this.#reports.readFont(this.#root, key);
+        const settled = (): boolean => this.#reports.fontSettled(this.#root, key);
         const report = this.#fontReport;
-        return report === undefined ? ledger.measured(key, read) : ledger.measuredAfter(key, report.cause, read);
+        return report === undefined ? ledger.measured(key, read, settled) : ledger.measuredAfter(key, report.cause, read, settled);
     }
 
     // Hears the document's fonts while the grid has a font, and only then; another font hears afresh (ADR-0630 section 4,
@@ -12359,7 +12365,9 @@ export class GridView<Row> {
         // (ADR-0027, ADR-0028), and the Device Pixel once told (ADR-0090).
         this.#write(root, 'root', 'style', `--ex-row-height: ${metrics.rowHeightPx}px; --ex-header-height: ${metrics.headerHeightPx}px; `
             + `--ex-font-size: ${metrics.fontSizePx}px; --ex-cell-padding-x: ${metrics.cellPaddingXPx}px; `
-            + (metrics.fontFamily === undefined ? '' : `--ex-font-family: ${metrics.fontFamily}; `)
+            // A grid given a font paints its text as the font was read, whatever the page around it sets: a spacing, a
+            // stretch, a feature or a case the reading did not have would paint wider than it charges (ADR-0630).
+            + (metrics.fontFamily === undefined ? '' : `--ex-font-family: ${metrics.fontFamily}; ${measuredTextStyle}; `)
             + `--ex-action-padding-x: ${metrics.actionPaddingXPx}px; --ex-action-border-width: ${metrics.actionBorderPx}px; `
             + `--ex-action-gap: ${metrics.actionGapPx}px; --ex-menu-button-width: ${metrics.menuButtonWidthPx}px; `
             + `--ex-menu-button-inset: ${metrics.menuButtonInsetPx}px; --ex-sort-mark-width: ${metrics.sortMarkWidthPx}px; `

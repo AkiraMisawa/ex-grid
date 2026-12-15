@@ -173,6 +173,9 @@ export class Told implements BrowserReports {
         };
     }
 
+    /** Whether a font's faces have all loaded: by default they have, and a test may say one is still to load. */
+    fontSettled = (_element: HTMLElement, _key: FontKey): boolean => true;
+
     readonly #fontLoad = new Set<(report: FontLoadReport) => void>();
 
     observeFontLoading(_element: HTMLElement, tell: (report: FontLoadReport) => void): () => void {
@@ -211,7 +214,7 @@ export function unmountAll(): void {
 /** Mounts a grid; `browser` sets what the browser can do before the grid attaches, and `parent` is what the grid's
  * root is placed in. */
 export function mount<Row>(
-    options: GridOptions<Row>, browser: Partial<Pick<Told, 'clipboardWatched' | 'primaryIsMeta' | 'devicePixelRatio' | 'glyphWidth'>> = {}, parent: HTMLElement = document.body,
+    options: GridOptions<Row>, browser: Partial<Pick<Told, 'clipboardWatched' | 'primaryIsMeta' | 'devicePixelRatio' | 'glyphWidth' | 'fontSettled'>> = {}, parent: HTMLElement = document.body,
 ): { readonly root: HTMLElement; readonly view: GridView<Row>; readonly told: Told } {
     const root = document.createElement('div');
     parent.append(root);

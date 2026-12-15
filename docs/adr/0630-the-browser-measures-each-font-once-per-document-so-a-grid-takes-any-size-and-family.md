@@ -98,6 +98,10 @@ A **Font Key** is the size and the family, as resolved. The first grid that reso
   per glyph and weight, the glyph alone and ten of it in a row, styled with the cell's own font properties
   (`font-variant-numeric: tabular-nums` included) and laid out at their own width, read in one pass. Each
   reading has its own box, so nothing is shaped across glyphs. The container is removed in the same task.
+  It takes nothing from the page (`all: initial`), so the grid's root writes the same back for its cells:
+  letter and word spacing, stretch, font features and variations at their normal, kerning on and no text
+  transform. A page that spaces its letters does not space a grid given a font, which would paint wider
+  than it charges.
 - **What it gives** is, for each glyph, the wider of the glyph alone and a tenth of the run, the widest of the
   regular weights, rounded up to the next 1/64px, the sub-pixel step a layout box is measured in. From these
   come a `GlyphWidthTable` measured at exactly that size (the scale is 1) and the class widths: the widest of
@@ -142,6 +146,12 @@ and the measurement is the fallback's.
 - **`loadingerror`** with a face of such a family is told to the Consumer through `onFontProblem`, with the
   Font Key and the family that failed. The grid stays on what the browser paints, the measured fallback,
   which is true of the screen, so nothing is quietly wrong.
+- **A reading taken while a face was still to load is not trusted for good.** The ledger notes whether the
+  document's `FontFaceSet` held every face of the Font Key, at each weight, when it read (`check`). A grid that
+  asks for a Font Key read before its faces arrived has the ledger ask again and read once more if they now
+  have, so a grid made after the face loaded, when no grid of that key stood to hear it, still measures the
+  face it paints. Issue #636 proposed widening the fallback's widths to the declared face's; there is nothing
+  to widen to before the face is measured, so the fallback is what is painted and what is measured.
 - **Each grid listens for itself**, on its document's `FontFaceSet`, only while it has a `font`, and answers
   only reports about its own Font Key (ADR-0018, ADR-0350 section 6's note of 2026-11-01).
 
@@ -151,6 +161,9 @@ ADR-0028 has presets so that the numbers are consistent with each other. With a 
 `font` refuses, by name, a size whose line does not fit: the size times 1.2, the line-height a cell paints
 with, taller than the row or the header. A Consumer that asks for 20px text in a 20px row is told so, never
 shown clipped text. A grid given no `font` keeps the preset's size, and is refused nothing new.
+`GridMetrics.resolve`, which a Consumer may call itself, refuses a size other than the preset's with neither
+`cellMetrics` nor a Measured Font: the recorded widths hold at the size they were taken at, and scaling them
+is the option this ADR rejects.
 
 ### 6. What is checked
 
@@ -163,8 +176,12 @@ shown clipped text. A grid given no `font` keeps the preset's size, and is refus
 - **Layer 3** holds what only a browser shows (`tests/browser/fonts.spec.mjs`, on `/fonts`): a grid given
   11, 13 and 18px paints its cells at that size, every amount it shows whole has a painted width within the
   room its cell keeps, and the amounts it hashes are the longest ones, the larger size hashing more; and a 12px
-  and a 16px grid on one page each judge `####` by their own font. The offline tables stay as the widths of a
-  grid given no `font`, and as the reference where there is no document (the Blazor Server prerender, a test).
+  and a 16px grid on one page each judge `####` by their own font, the 16px one inside a container that spaces
+  its letters; no amount is hashed a glyph before it would overflow; and a web face that arrives after the
+  first paint (Roboto served by the host, set 40% larger) is measured again and `####` follows it.
+  The offline tables stay as the widths of a grid given no `font`, and as the reference where there is no
+  document (the Blazor Server prerender, a test). Issue #636's check of the tables against the browser's
+  measurement is `tests/GlyphWidths`' already, and is not repeated here.
 
 ## Consequences
 
@@ -176,6 +193,12 @@ shown clipped text. A grid given no `font` keeps the preset's size, and is refus
   `####` is decided, are laid out with tabular digits and layer 3 holds their painted widths to the room; text
   is clipped, never hashed, so a pair kerned wider is at worst a pixel clipped.
 - `CLAUDE.md`'s rule 2 is restated to section 3's wording.
+- ExSheet and ExPivot do not take a `font` yet: each draws its grid through options of its own, and passing
+  one through is a change of their own, with its own Example. Nor do the text-geometry helpers a Consumer
+  sizes columns with (`metricsAt`, `cellTextMeasure`), which keep the preset's widths until they take a font
+  too. Both are follow-ups: #637 and #638.
+- One frame may remain: a face the browser paints in the frame before its `loadingdone` task runs is judged by
+  the fallback's widths for that frame. The grid redraws in the task that hears it.
 - The Docs Site's density page gains a section on fonts, with an Example of two sizes side by side, and a
   Change Note is written.
 

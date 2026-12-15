@@ -103,6 +103,19 @@ describe('a grid given a font', () => {
         expect(one.told.fontReads.length + two.told.fontReads.length).toBe(2);
     });
 
+    it('ADR-0630 section 4: a font read while its face was loading is read again by a later grid, though the grid that read it is gone', async () => {
+        const family = 'Late Face, sans-serif';
+        const early = mount(options({ sizePx: 17, family }), { glyphWidth: fallback, fontSettled: () => false });
+        await painted();
+        expect(hashed(early.root, 1)).toBe(false);
+        // The only grid of the font goes before its face loads, so no grid hears the load.
+        early.view.destroy();
+        const later = mount(options({ sizePx: 17, family }), { glyphWidth: arrived });
+        await painted();
+        expect(later.told.fontReads).toEqual([{ sizePx: 17, family }]);
+        expect(hashed(later.root, 1)).toBe(true);
+    });
+
     it('ADR-0630 section 4: a face of its family that failed is told, and the grid stays on what it measured', async () => {
         const problems: FontProblem[] = [];
         const { told } = mount(options({ sizePx: 19, family: '"Missing Face", serif' }, { rowHeight: 30, onFontProblem: problem => { problems.push(problem); } }));

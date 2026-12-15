@@ -89,9 +89,10 @@
     {
         get
         {
-            if (Font is null)
-                return Style;
-            var font = "--ex-font-family: " + Font.Family + ";";
+            // Always written, from the family the cascaded defaults carry, so the family painted and the one a grid
+            // given a Font measures are one value by construction, never a stylesheet literal paired with a
+            // constant (ADR-0027, ADR-0630).
+            var font = "--ex-font-family: " + (Font?.Family ?? MudExGridPresentation.RobotoFamily) + ";";
             return string.IsNullOrEmpty(Style) ? font : font + " " + Style;
         }
     }

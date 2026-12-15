@@ -69,6 +69,9 @@ export interface BrowserReports {
     /** Reads `key`'s glyphs as `element`'s document lays them out (ADR-0630 section 2): the one measurement the grid
      * makes, once per Font Key and document, never on the path to a paint and never of a cell. */
     readFont(element: HTMLElement, key: FontKey): FontReading;
+    /** Whether every face of `key` that `element`'s document declares has loaded, at each weight the grid paints:
+     * `false` while one is still to load, so a reading taken now is the fallback's (ADR-0630 section 4). */
+    fontSettled(element: HTMLElement, key: FontKey): boolean;
     /** Hears `element`'s document's fonts load or fail to (ADR-0630 section 4). */
     observeFontLoading(element: HTMLElement, tell: (report: FontLoadReport) => void): () => void;
 }
@@ -241,10 +244,16 @@ export const browserReports: BrowserReports = Object.freeze({
             host.remove();
         }
     },
+    fontSettled(element: HTMLElement, key: FontKey): boolean {
+        const doc = element.ownerDocument;
+        if (!('fonts' in doc)) throw new Error('This document has no FontFaceSet (document.fonts), so a grid given a font could not tell whether its faces loaded (ADR-0630).');
+        const fonts = doc.fonts;
+        return [...measuredWeights.regular, measuredWeights.bold].every(weight => fonts.check(`${String(weight)} ${String(key.sizePx)}px ${key.family}`));
+    },
     observeFontLoading(element: HTMLElement, tell: (report: FontLoadReport) => void): () => void {
         const doc = element.ownerDocument;
         // Every browser the grid supports has one; a document without it could never tell the grid a face loaded.
-        if (!('fonts' in doc)) throw new RangeError('This document has no FontFaceSet (document.fonts), so a grid given a font could not hear its faces load (ADR-0630).');
+        if (!('fonts' in doc)) throw new Error('This document has no FontFaceSet (document.fonts), so a grid given a font could not hear its faces load (ADR-0630).');
         const fonts = doc.fonts;
         const heard = (outcome: 'loaded' | 'failed') => (event: FontFaceSetLoadEvent): void => {
             tell(Object.freeze({

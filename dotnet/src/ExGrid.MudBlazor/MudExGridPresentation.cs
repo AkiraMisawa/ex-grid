@@ -194,7 +194,7 @@ public sealed record MudExGridFont(
 {
     /// <summary>Roboto, as this package measured it.</summary>
     public static MudExGridFont Roboto { get; } = new(
-        "Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        MudExGridPresentation.RobotoFamily,
         MudExGridPresentation.RobotoWidePx, MudExGridPresentation.RobotoDigitPx,
         MudExGridPresentation.RobotoNarrowPx, MudExGridPresentation.RobotoMeasuredAtPx,
         MudExGridPresentation.RobotoBoldWidePx, MudExGridPresentation.RobotoBoldDigitPx,

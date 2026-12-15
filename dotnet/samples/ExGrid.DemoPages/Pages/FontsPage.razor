@@ -7,7 +7,8 @@
 <p>
     Grids given a font (ADR-0630). The browser measures each font once per page, at its size and in its family, and
     each grid shows <code>####</code> where an amount does not fit by the widths of the font it paints. Switch the first
-    grid's size: the amounts that fit change with it. The two grids below it stand side by side at 12px and 16px.
+    grid's size: the amounts that fit change with it. The two grids below it stand side by side at 12px and 16px, the second in a container that spaces its
+    letters, which a grid given a font paints without, as its font was read.
 </p>
 
 <p class="demo-status">
@@ -25,7 +26,7 @@
     <div id="font-small">
         <ExGrid TRow="AmountRow" Rows="Rows" Columns="Columns" Font="Small" RowHeight="24" ViewportHeight="760" ViewportWidth="200" />
     </div>
-    <div id="font-large">
+    <div id="font-large" style="letter-spacing: 0.1em">
         <ExGrid TRow="AmountRow" Rows="Rows" Columns="Columns" Font="Large" RowHeight="24" ViewportHeight="760" ViewportWidth="200" />
     </div>
 </div>

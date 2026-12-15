@@ -4,7 +4,7 @@
 
 import { CellTextMetrics, classGlyphs, isDigitClass, isFullWidth } from './cell-text-metrics';
 import { GlyphWidthTable } from './glyph-width-table';
-import { itemAt } from '../must';
+import { defined, itemAt } from '../must';
 
 /**
  * The font a grid paints its cells in, beating its Wrapper's and the preset's per part (ADR-0630, ADR-0028). A grid
@@ -228,9 +228,7 @@ function isClassed(point: number): boolean {
 }
 
 function codePointOf(glyph: string): number {
-    const point = glyph.codePointAt(0);
-    if (point === undefined) throw new TypeError('Internal: a glyph with no code point.');
-    return point;
+    return defined(glyph.codePointAt(0), 'a glyph\'s code point');
 }
 
 /** A string's glyphs, one code point each: every string here is single code points, none of them joined. */

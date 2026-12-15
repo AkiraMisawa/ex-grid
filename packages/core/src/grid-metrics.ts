@@ -203,7 +203,7 @@ export class GridMetrics {
         }
         const { measuredFont } = options;
         if (measuredFont !== undefined && options.fontSizePx !== measuredFont.key.sizePx) {
-            throw new TypeError(`Internal: a font measured at ${String(measuredFont.key.sizePx)}px for a grid resolving ${String(options.fontSizePx)}px.`);
+            throw new Error(`Internal: a font measured at ${String(measuredFont.key.sizePx)}px for a grid resolving ${String(options.fontSizePx)}px.`);
         }
         const font = options.fontSizePx ?? preset.font;
         if (options.fontSizePx !== undefined) {
@@ -215,6 +215,12 @@ export class GridMetrics {
                 throw new RangeError(`Text of ${String(font)}px is laid out ${String(line)}px tall, taller than the ${line > rowHeightPx ? `row (${String(rowHeightPx)}px)` : `header (${String(headerHeightPx)}px)`}: `
                     + 'give a taller row and header, or a smaller font (ADR-0630).');
             }
+        }
+        // The offline widths hold at the preset's size, which is all they were recorded for: another size is the
+        // browser's to measure, as a grid given a `font` has it do, or the Consumer's to state (ADR-0630).
+        if (font !== preset.font && options.cellMetrics === undefined && measuredFont === undefined) {
+            throw new RangeError(`A font of ${String(font)}px has no widths: the recorded ones hold at the preset's ${String(preset.font)}px. `
+                + 'Give the grid a `font`, which the browser measures, or `cellMetrics` measured at that size (ADR-0630).');
         }
         if (options.fontFamily !== undefined) checkedFontFamily(options.fontFamily, 'fontFamily');
         const scale = font / preset.font;

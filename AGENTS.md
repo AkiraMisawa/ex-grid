@@ -34,7 +34,7 @@ Every script the packages ship is a Script Core or a Framework Adapter's browser
 which governed JavaScript beside a Blazor core, was **superseded on 2026-10-30**, when the last such core was removed.
 What it protected holds for every Script Core (ADR-0350 section 6), and is what review checks:
 
-- **The grid never measures on the path to a paint, and never a cell.** No layout is read on the path to a paint (P4). The grid is **told** when something the
+- **The grid never measures on the path to a paint, and never a cell.** No layout is read on the path to a paint (P4), save the reading of a font, once per document, below. The grid is **told** when something the
   browser already knows has changed or settled — the Scrollbar Gutter and the Layout Ceiling by a `ResizeObserver`, the
   Device Pixel by `matchMedia`, the pointer only when it moves onto another row and when it rests — never reads it
   synchronously itself.
