@@ -146,6 +146,7 @@ export class FormatCellsPanel {
             case 'font': return this.#fontTab();
             case 'border': return this.#borderTab();
             case 'fill': return this.#fillTab();
+            case 'protection': return this.#protectionTab();
             default: return unreachable(tab);
         }
     }
@@ -357,6 +358,18 @@ export class FormatCellsPanel {
             this.#choice(normal, words.formatCellsLabel('normalFont')));
         const colour = this.#fieldset('ex-format-cells-colour', words.formatCellsLabel('colour'), this.#palette('font', () => draft.colourOf('font')));
         return this.#el('div', '', this.#el('div', 'ex-format-cells-columns', styles, options), colour);
+    }
+
+    // ---- Protection (ADR-0650 section 9) ----
+
+    #protectionTab(): HTMLElement {
+        const draft = this.#draft;
+        const words = this.#words;
+        const locked = this.#checkbox('ex-format-cells-locked', () => draft.locked, checked => { draft.setLocked(checked); });
+        const hint = this.#el('p', 'ex-format-cells-hint', words.formatCellsLabel('lockedHint'));
+        hint.id = `${this.#id}-locked-hint`;
+        locked.setAttribute('aria-describedby', hint.id);
+        return this.#el('div', '', this.#el('div', 'ex-format-cells-options', this.#choice(locked, words.formatCellsLabel('locked'))), hint);
     }
 
     // ---- Border ----

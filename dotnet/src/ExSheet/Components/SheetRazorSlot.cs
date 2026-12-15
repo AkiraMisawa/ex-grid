@@ -97,7 +97,11 @@ internal static class SheetRazorSlot
                 ScriptJson.Text(labels, "underlineSingle"), ScriptJson.Text(labels, "strikethrough"), ScriptJson.Text(labels, "normalFont"),
                 ScriptJson.Text(labels, "colour"), ScriptJson.Text(labels, "lineStyle"), ScriptJson.Text(labels, "presets"),
                 ScriptJson.Text(labels, "border"), ScriptJson.Text(labels, "preview"), ScriptJson.Text(labels, "moreColours"),
-                ScriptJson.Text(labels, "ok"), ScriptJson.Text(labels, "cancel")),
+                ScriptJson.Text(labels, "ok"), ScriptJson.Text(labels, "cancel"))
+            {
+                Locked = ScriptJson.Text(labels, "locked"),
+                LockedHint = ScriptJson.Text(labels, "lockedHint"),
+            },
             [.. json.GetProperty("tabs").EnumerateArray().Select(tab => new SheetFormatCellsChoice(
                 ScriptJson.Text(tab, "value"), ScriptJson.Text(tab, "label"), false, true, null))],
             Nullable(json, "refusal"),
@@ -132,7 +136,10 @@ internal static class SheetRazorSlot
                         ? new SheetFormatCellsLine(line.GetProperty("none").GetBoolean(), ScriptJson.Text(line, "paint"), ScriptJson.Text(line, "width"), Nullable(line, "dashes"))
                         : null))],
                 Palette(border.GetProperty("palette"), swatches)),
-            Palette(json.GetProperty("fill"), swatches));
+            Palette(json.GetProperty("fill"), swatches))
+        {
+            Locked = json.GetProperty("locked").GetBoolean(),
+        };
     }
 
     /// <summary>A list of Format Cells' choices.</summary>

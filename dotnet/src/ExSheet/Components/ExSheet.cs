@@ -166,6 +166,12 @@ public sealed partial class ExSheet : ComponentBase, IAsyncDisposable
     /// ADR-0005). Off by default: a Sheet's column letters are addresses, not headers (ADR-0050 item 13).</summary>
     [Parameter] public bool AllowCopyWithHeaders { get; set; }
 
+    /// <summary>Whether a Sheet Tab's menu offers the user Protect Sheet and Unprotect Sheet (ADR-0650 section 8). Off
+    /// by default: an application hands over a Protected Sheet so that its user cannot change the Locked cells. The
+    /// application itself always may, with <see cref="ProtectSheetAsync(string?)"/> and
+    /// <see cref="UnprotectSheetAsync(string?)"/>.</summary>
+    [Parameter] public bool AllowSheetProtection { get; set; }
+
     /// <summary>The Sheet's accessible name, in the Consumer's words, which its grid carries on its root and its
     /// Keyboard Field (ADR-0620). Unless set, the words <see cref="CommandLabel"/> answers for the grid's id
     /// <c>grid</c>, else "Grid". A blank name is refused.</summary>
@@ -666,6 +672,7 @@ public sealed partial class ExSheet : ComponentBase, IAsyncDisposable
             json.WriteStringValue(figure);
         json.WriteEndArray();
         json.WriteBoolean("allowCopyWithHeaders", AllowCopyWithHeaders);
+        json.WriteBoolean("allowSheetProtection", AllowSheetProtection);
         if (AriaLabel is { } ariaLabel)
             json.WriteString("ariaLabel", ariaLabel);
         json.WriteNumber("rowHeight", RowHeight);
@@ -1097,6 +1104,24 @@ public sealed partial class ExSheet : ComponentBase, IAsyncDisposable
     public Task<bool> OpenFormatCellsAsync() => CommandAsync("openFormatCells");
 
     /// <summary>
+    /// Protects a Sheet (ADR-0650): the Sheet named, or with no name the only Sheet of the Workbook. A Protected Sheet
+    /// refuses, whole, every write that covers a Locked cell, and every change to a format, a column's width and its
+    /// rows and columns. It is no step on the undo stack, which is emptied, and the document is raised. Answers whether
+    /// it changed anything; false where the Sheet was protected already.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">No Sheet of the Workbook is named so.</exception>
+    /// <exception cref="SheetRefusedException">An edit is open, or the Workbook holds several Sheets and none is named
+    /// (<see cref="SheetRefusalReason.SheetNotNamed"/>); nothing changed.</exception>
+    public async Task<bool> ProtectSheetAsync(string? sheet = null) => (await AnswerAsync("protect", sheet, true)).GetBoolean();
+
+    /// <summary>Takes a Sheet's protection off (ADR-0650), as <see cref="ProtectSheetAsync(string?)"/> puts it on.
+    /// Answers whether it changed anything.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">No Sheet of the Workbook is named so.</exception>
+    /// <exception cref="SheetRefusedException">An edit is open, or the Workbook holds several Sheets and none is named
+    /// (<see cref="SheetRefusalReason.SheetNotNamed"/>); nothing changed.</exception>
+    public async Task<bool> UnprotectSheetAsync(string? sheet = null) => (await AnswerAsync("protect", sheet, false)).GetBoolean();
+
+    /// <summary>
     /// A Consumer command: does <paramref name="edit"/> as one operation on the user's undo stack, in its place in the
     /// order (ADR-0048), and raises <see cref="DocumentChanged"/>. It names no Sheet, so it is taken only while the
     /// Workbook holds one; with several, name the Sheet with <see cref="DoAsync(string, SheetEdit)"/> (ADR-0331 §6).
@@ -1409,7 +1434,10 @@ public sealed partial class ExSheet : ComponentBase, IAsyncDisposable
     }
 
     private static SheetRefusal Refusal(JsonElement json)
-        => new(Member<SheetRefusalReason>(Text(json.GetProperty("reason"))), Text(json.GetProperty("message")));
+        => new(Member<SheetRefusalReason>(Text(json.GetProperty("reason"))), Text(json.GetProperty("message")))
+        {
+            Cell = json.TryGetProperty("cell", out var cell) && cell.ValueKind == JsonValueKind.String ? CellAddress.Parse(Text(cell)) : null,
+        };
 
     private static string[] Names(JsonElement json) => [.. json.EnumerateArray().Select(Text)];
 

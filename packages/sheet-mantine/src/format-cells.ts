@@ -255,6 +255,15 @@ function FillTab(props: TabProps & { readonly id: string }): ReactElement {
     return createElement(Fieldset, { legend: props.words.formatCellsLabel('backgroundColour'), variant: 'unstyled' }, createElement(Palette, { ...props, target: 'fill' }));
 }
 
+// The Protection tab (ADR-0650 section 9): Locked, with what it does said under it.
+function ProtectionTab({ draft, words, size, set }: TabProps & { readonly id: string }): ReactElement {
+    return createElement('div', { className: 'mantine-ex-sheet-format-cells-options' },
+        createElement(Checkbox, {
+            size, label: words.formatCellsLabel('locked'), description: words.formatCellsLabel('lockedHint'), checked: draft.locked,
+            onChange: event => { const { checked } = event.currentTarget; set(each => { each.setLocked(checked); }); },
+        }));
+}
+
 function tabContents(tab: FormatCellsTab, props: TabProps & { readonly id: string }): ReactElement {
     switch (tab) {
         case 'number': return createElement(NumberTab, props);
@@ -262,6 +271,7 @@ function tabContents(tab: FormatCellsTab, props: TabProps & { readonly id: strin
         case 'font': return createElement(FontTab, props);
         case 'border': return createElement(BorderTab, props);
         case 'fill': return createElement(FillTab, props);
+        case 'protection': return createElement(ProtectionTab, props);
         default: throw new RangeError(`Unknown Format Cells tab '${String(tab satisfies never)}' (ADR-0071).`);
     }
 }

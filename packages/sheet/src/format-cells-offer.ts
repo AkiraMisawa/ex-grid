@@ -7,7 +7,7 @@ import type { BorderLineStyle, CellColour, HorizontalAlignment } from '@ex-grid/
 import { colourFromRgb } from './cell-colour';
 
 /** Format Cells' tabs, in Excel's order: five of Excel's six, Protection left out (ADR-0071). */
-export type FormatCellsTab = 'number' | 'alignment' | 'font' | 'border' | 'fill';
+export type FormatCellsTab = 'number' | 'alignment' | 'font' | 'border' | 'fill' | 'protection';
 
 /**
  * The Number tab's categories, in Excel's order (ADR-0071; the eleventh Windows run, case 22). Accounting,
@@ -125,7 +125,7 @@ function themeRows(): readonly (readonly PaletteSwatch[])[] {
 /** What Format Cells offers, in Excel's order (ADR-0071; the eleventh Windows run, cases 22 and 23). */
 export const formatCellsOffer = Object.freeze({
     /** The tabs, in Excel's order. */
-    tabs: Object.freeze<FormatCellsTab[]>(['number', 'alignment', 'font', 'border', 'fill']),
+    tabs: Object.freeze<FormatCellsTab[]>(['number', 'alignment', 'font', 'border', 'fill', 'protection']),
     /** The Number tab's categories, in Excel's order, each available or disabled. */
     categories: Object.freeze((
         ['general', 'number', 'currency', 'accounting', 'date', 'time', 'percentage', 'fraction', 'scientific', 'text', 'special', 'custom'] as const

@@ -376,7 +376,7 @@ describe('commands across the bridge (ADR-0048)', () => {
         key('F2');
         await vi.waitFor(() => { expect(dotnet.of('editingChanged')).toEqual([true]); });
 
-        expect(sheet.undo()).toEqual({ refused: { reason: 'editIsOpen', message: expect.any(String) as string } });
+        expect(sheet.undo()).toEqual({ refused: { reason: 'editIsOpen', message: expect.any(String) as string, cell: null } });
         expect(sheet.openFormatCells()).toMatchObject({ refused: { reason: 'editIsOpen' } });
     });
 });
@@ -414,6 +414,7 @@ describe('edits, Cell Formats and Linked Tables across the bridge (ADR-0370 sect
                 font: { colour: 'Automatic', bold: true, italic: false, underline: false, strikethrough: false },
                 fill: 'none',
                 borders: { top: 'none', bottom: 'none', left: 'none', right: 'none' },
+                locked: true,
             }),
         });
         expect(sheet.cellFormatAt('Nowhere', 'B2')).toMatchObject({ thrown: { kind: 'outOfRange' } });
@@ -890,6 +891,7 @@ function formatCellsContents(view: WireFormatCells): HTMLElement {
     const swatches = view.swatches.flat().map(swatch => `<input type="radio" name="fill" aria-label="${swatch.name}" data-ex-format-set="colour" data-ex-format-value="fill:${String(swatch.index)}">`).join('');
     contents.innerHTML = `<form novalidate data-ex-format-form>${tabs}${panel('number', categories + places)}${panel('alignment', '')}${panel('font', '')}`
         + `${panel('border', '')}${panel('fill', `${swatches}<input type="text" data-ex-format-set="colourText" data-ex-format-value="fill">`)}`
+        + panel('protection', '<input type="checkbox" data-ex-format-set="locked">')
         + `${view.refusal === null ? '' : `<p class="refusal">${view.refusal}</p>`}<button type="submit">OK</button><button type="button" data-ex-format-cancel>Cancel</button></form>`;
     return contents;
 }
@@ -930,10 +932,14 @@ describe('Format Cells filled with Razor (ADR-0410, ADR-0071)', () => {
         contents.querySelector<HTMLElement>('[data-ex-format-tab="fill"]')?.click();
         expect(contents.querySelector<HTMLElement>('[data-ex-format-panel="fill"]')?.hidden).toBe(false);
         control('[aria-label="Red"]').click();
+        // The Protection tab's Locked (ADR-0650 section 9): drawn unchecked by the contents, checked from the draft.
+        const locked = control('[data-ex-format-set="locked"]');
+        expect(locked.checked).toBe(true);
+        locked.click();
         contents.querySelector<HTMLElement>('button[type="submit"]')?.click();
         const format = sheet.cellFormatAt('Sheet1', 'B2');
         if (!('done' in format)) throw new Error(`The Cell Format was not read: ${JSON.stringify(format)}`);
-        expect(JSON.parse(format.done)).toMatchObject({ numberFormat: '0.000', fill: '#FF0000' });
+        expect(JSON.parse(format.done)).toMatchObject({ numberFormat: '0.000', fill: '#FF0000', locked: false });
     });
 
     it('takes an OK made on contents .NET patched before it said it rendered them, once they are wired, with the fields they added set from the draft (SH-45)', async () => {

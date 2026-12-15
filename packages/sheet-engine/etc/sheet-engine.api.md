@@ -782,6 +782,8 @@ export class Sheet {
     // @internal
     undoRename(rename: SheetRename): SheetChange;
     // @internal
+    unlockedColumns(): ReadonlySet<number>;
+    // @internal
     unregisterAllRemote(): void;
     // @internal
     unrestructure(edit: StructuralEdit, outcome: StructuralOutcome): SheetChange;

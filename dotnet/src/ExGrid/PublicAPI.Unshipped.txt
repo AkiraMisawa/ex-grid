@@ -5,6 +5,8 @@ ExGrid.Components.ExGrid<TRow>.AriaLabel.get -> string?
 ExGrid.Components.ExGrid<TRow>.AriaLabel.set -> void
 ExGrid.Components.ExGrid<TRow>.Font.get -> ExGrid.GridFont?
 ExGrid.Components.ExGrid<TRow>.Font.set -> void
+ExGrid.Components.ExGrid<TRow>.OnEditNotOpened.get -> Microsoft.AspNetCore.Components.EventCallback<ExGrid.Selection.CellPosition>
+ExGrid.Components.ExGrid<TRow>.OnEditNotOpened.set -> void
 ExGrid.Components.ExGrid<TRow>.OnFontProblem.get -> Microsoft.AspNetCore.Components.EventCallback<ExGrid.GridFontProblem!>
 ExGrid.Components.ExGrid<TRow>.OnFontProblem.set -> void
 ExGrid.Components.ExGrid<TRow>.PinnedRowCount.get -> int

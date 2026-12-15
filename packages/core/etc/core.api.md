@@ -1386,6 +1386,7 @@ export interface GridOptions<Row> extends CellPaintOptions<Row>, FormulaBarOptio
     readonly onEdit?: (intent: GridEditIntent<Row>) => void | PromiseLike<void>;
     readonly onEditDiscarded?: (reason: EditDiscardReason) => void;
     readonly onEditingChanged?: (open: boolean) => void;
+    readonly onEditNotOpened?: (cell: CellPosition) => void;
     readonly onFill?: (intent: GridFillIntent) => void | PromiseLike<void>;
     readonly onFontProblem?: (problem: FontProblem) => void;
     readonly onHeaderGroupToggled?: (toggle: HeaderGroupToggle) => void;

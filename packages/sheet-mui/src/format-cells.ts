@@ -8,7 +8,7 @@
 // choice never writes over typing (ADR-0240 section 1); one the draft did not take stays as typed, and OK refuses it.
 
 import { createElement, useContext, useState, type ReactElement, type ReactNode } from 'react';
-import { Button, Checkbox, FormControl, FormControlLabel, FormLabel, Radio, Tab, Tabs, TextField, Typography } from '@mui/material';
+import { Button, Checkbox, FormControl, FormControlLabel, FormHelperText, FormLabel, Radio, Tab, Tabs, TextField, Typography } from '@mui/material';
 import { MuiSizeContext } from '@ex-grid/mui';
 import {
     formatCellsLineStroke, formatCellsOffer, isDisabledCategory, type ColourTarget, type FormatCellsDraft, type FormatCellsTab, type PaletteSwatch,
@@ -290,6 +290,20 @@ function FillTab(props: TabProps & { readonly id: string }): ReactElement {
     return fieldset(props.words.formatCellsLabel('backgroundColour'), undefined, createElement(Palette, { ...props, target: 'fill' }));
 }
 
+// The Protection tab (ADR-0650 section 9): Locked, with what it does said under it.
+function ProtectionTab({ draft, words, size, set, id }: TabProps & { readonly id: string }): ReactElement {
+    const hint = `${id}-locked-hint`;
+    return createElement('div', { className: 'mui-ex-sheet-format-cells-options' },
+        createElement(FormControlLabel, {
+            label: words.formatCellsLabel('locked'), className: 'mui-ex-sheet-label', slotProps: { typography: { variant: textVariant(size) } },
+            control: createElement(Checkbox, {
+                size, checked: draft.locked, slotProps: { input: { 'aria-describedby': hint } },
+                onChange: event => { const { checked } = event.target; set(each => { each.setLocked(checked); }); },
+            }),
+        }),
+        createElement(FormHelperText, { id: hint }, words.formatCellsLabel('lockedHint')));
+}
+
 function tabContents(tab: FormatCellsTab, props: TabProps & { readonly id: string }): ReactElement {
     switch (tab) {
         case 'number': return createElement(NumberTab, props);
@@ -297,6 +311,7 @@ function tabContents(tab: FormatCellsTab, props: TabProps & { readonly id: strin
         case 'font': return createElement(FontTab, props);
         case 'border': return createElement(BorderTab, props);
         case 'fill': return createElement(FillTab, props);
+        case 'protection': return createElement(ProtectionTab, props);
         default: throw new RangeError(`Unknown Format Cells tab '${String(tab satisfies never)}' (ADR-0071).`);
     }
 }

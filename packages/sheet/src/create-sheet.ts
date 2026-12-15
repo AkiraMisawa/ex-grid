@@ -8,7 +8,7 @@
 // carry none (ADR-0050 item 12).
 
 import {
-    createGrid, formulaBarHeight, gridCellMetrics, GridPresentationDefaults, type CellTextMetrics, gridChromeSlotNames, refusedCells, summaryFigureOrder, replacedCells, type CellPosition, type GridChrome, type GridDirection,
+    createGrid, formulaBarHeight, gridCellMetrics, GridPresentationDefaults, type CellTextMetrics, gridChromeSlotNames, refusedCells, summaryFigureOrder, replacedCells, type CellPosition, type PasteRefusalReason, type GridChrome, type GridDirection,
     type GridClearIntent, type GridCopyAnswer, type GridCopyRequest, type GridColumn, type GridColumnWidthChange, type GridDensity, type GridEditIntent, type GridFindPattern, type GridHandle, type GridOptions,
     type GridReplaceRequest, type GridReplaceResult, type GridFindRequest, type GridFindResult, type GridFindPanelSlotContext, type GridFindAllList, type FindOutcome, type FindPanelRefusedCell, type GridDeclaredKeyPress, findOutcomeText,
     type GridFillIntent, type GridOverwriteNotice, type GridPasteIntent, type GridRefusal, type GridSelection, type GridViewRead, type EditDiscardReason, type SelectionRange,
@@ -197,6 +197,13 @@ export interface SheetOptions {
      */
     readonly allowCopyWithHeaders?: boolean;
     /**
+     * Whether the user is offered Protect Sheet and Unprotect Sheet in a Sheet Tab's menu (ADR-0650 section 8). Off
+     * unless `true`: an application hands over a Protected Sheet so that its user cannot change the Locked cells, and
+     * a menu that took the protection off would undo that. The application itself always may, with `protectSheet`
+     * and `unprotectSheet`.
+     */
+    readonly allowSheetProtection?: boolean;
+    /**
      * Hears that one of Excel's formatting keys was pressed while an edit is open (ADR-0071): the key changed nothing,
      * and the Sheet's notice says why. In that state Excel formats the selected characters, and a Cell Format is per
      * cell. The key is still claimed, so the browser's own meaning does not run either: Ctrl+U opens no page source.
@@ -367,6 +374,25 @@ export interface SheetHandle {
      * `openFormatCells` are refused with a `SheetRefusedError`; `cellFormatAt` is a read, and answers.
      */
     readonly isEditing: boolean;
+    /**
+     * Protects a Sheet (ADR-0650): the Sheet named, or with no name the only Sheet of the Workbook; with several it
+     * is refused, as `do` is (ADR-0331 section 6). A Protected Sheet refuses, whole, every write that covers a Locked
+     * cell, and every change to a format, a column's width and its rows and columns. It is no step on the undo
+     * stack, which is emptied: a step made before could put back an Entry in a cell that is now Locked. Raises
+     * `onWorkbookChanged`. Answers whether it changed anything; false where the Sheet was protected already.
+     *
+     * @throws RangeError No Sheet of the Workbook is named `sheet`; nothing changed.
+     * @throws SheetRefusedError An edit is open, or the Workbook holds several Sheets and none is named; nothing changed.
+     */
+    protectSheet(sheet?: string): boolean;
+    /**
+     * Takes a Sheet's protection off (ADR-0650), as `protectSheet` puts it on: the undo stack is emptied, and
+     * `onWorkbookChanged` is raised. Answers whether it changed anything.
+     *
+     * @throws RangeError No Sheet of the Workbook is named `sheet`; nothing changed.
+     * @throws SheetRefusedError An edit is open, or the Workbook holds several Sheets and none is named; nothing changed.
+     */
+    unprotectSheet(sheet?: string): boolean;
     /**
      * A Consumer command: does `edit` as one operation on the user's undo stack (ADR-0048), and raises
      * `onWorkbookChanged`. It names no Sheet, so it is taken only while the Workbook holds one; with several it is
@@ -594,6 +620,8 @@ export function createSheet(element: HTMLElement, options: SheetOptions = {}): S
         get isEditing() { return view.isEditing; },
         update: (next: SheetOptions) => { view.update(next); },
         do: (sheetOrEdit: string | SheetEdit, edit?: SheetEdit) => { view.do(sheetOrEdit, edit); },
+        protectSheet: (sheet?: string) => view.protectSheet(sheet),
+        unprotectSheet: (sheet?: string) => view.unprotectSheet(sheet),
         setCellFormat: (change: CellFormatChange) => view.setCellFormat(change),
         setCellFormatFromFocus: (changeOf: (focus: CellFormat) => CellFormatChange) => view.setCellFormatFromFocus(changeOf),
         readFocusFormat: () => view.readFocusFormat(),
@@ -886,6 +914,60 @@ class SheetView {
         const target = this.#named(sheetOrEdit);
         this.#refuseWhileEditing();
         this.#perform(edit, undefined, undefined, target);
+    }
+
+    protectSheet(sheet?: string): boolean {
+        return this.#protectionByConsumer(sheet, true);
+    }
+
+    unprotectSheet(sheet?: string): boolean {
+        return this.#protectionByConsumer(sheet, false);
+    }
+
+    #protectionByConsumer(sheet: string | undefined, on: boolean): boolean {
+        this.#alive();
+        if (sheet !== undefined && typeof sheet !== 'string') throw new TypeError('A Sheet is named by its name.');
+        if (sheet === undefined) this.#refuseUnnamedSheet();
+        const target = sheet === undefined ? this.#source.sheet : this.#named(sheet);
+        this.#refuseWhileEditing();
+        return this.#setProtection(target, on);
+    }
+
+    // Protection switched on `sheet` (ADR-0650 section 2): no step, and the undo stack is emptied. On the Sheet shown,
+    // its columns are read again, since those that hold a Locked cell ask the row only while it is protected, and
+    // Format Cells and a Toolbar Item's list, which would set a format, end. The tab takes or loses its mark, and
+    // the document is raised. Answers whether anything changed.
+    #setProtection(sheet: Sheet, on: boolean): boolean {
+        const switched = on ? this.#workbook.protect(sheet.name) : this.#workbook.unprotect(sheet.name);
+        if (!switched) return false;
+        this.#resizing = undefined;
+        this.#history.clear();
+        if (sheet === this.#source.sheet) {
+            this.#endFormatCells();
+            this.#endChoices();
+            this.#columns.read(sheet);
+            this.#grid?.update(this.#gridOptions());
+        }
+        this.#paintFrame();
+        this.#raiseDocument();
+        return true;
+    }
+
+    // An engine's refusal as the Sheet says it: a Locked cell and a Protected Sheet in the Sheet's own words, which
+    // have a Japanese, and every other in the engine's (ADR-0650 sections 3 and 4).
+    #refusalWords(refusal: SheetRefusal, sheet: Sheet = this.#source.sheet): string {
+        if (refusal.reason === 'cellLocked' && refusal.cell !== undefined) return this.#words.cellLocked(refusal.cell, sheet.name);
+        if (refusal.reason === 'sheetProtected') return this.#words.sheetProtected(sheet.name);
+        return this.#refusalWords(refusal);
+    }
+
+    // A change to formats asked for by the user on a Protected Sheet: nothing opens and nothing is set, and the notice
+    // says why (ADR-0650 section 9). Whether it was refused.
+    #refusedByProtection(): boolean {
+        const sheet = this.#source.sheet;
+        if (!sheet.isProtected) return false;
+        this.#tell(this.#words.sheetProtected(sheet.name));
+        return true;
     }
 
     setCellFormat(change: CellFormatChange): boolean {
@@ -1299,7 +1381,8 @@ class SheetView {
             onClear: this.#onClear,
             onUndo: this.#onUndo,
             onRedo: this.#onRedo,
-            onColumnWidthChanged: this.#onColumnWidthChanged,
+            // A Protected Sheet's widths stay as they are (ADR-0650 section 4): without the handler no column has a grip.
+            ...(this.#source.sheet.isProtected ? {} : { onColumnWidthChanged: this.#onColumnWidthChanged }),
             onSelectionChanged: this.#onSelectionChanged,
             onEditingChanged: this.#onEditingChanged,
             // The References in the Formula being edited are coloured and outlined (ADR-0057): on the Sheet the
@@ -1318,6 +1401,7 @@ class SheetView {
             completeEditorText: this.#completeEditorText,
             onRefused: this.#onRefused,
             onEditDiscarded: this.#onEditDiscarded,
+            onEditNotOpened: this.#onEditNotOpened,
             onOverwriteNotice: this.#onOverwriteNotice,
             ...this.#gridChrome(),
         };
@@ -1381,7 +1465,7 @@ class SheetView {
                 return;
             }
             if (error instanceof SheetRefusedError) {
-                intent.refuse(this.#words.refused(error.refusal));
+                intent.refuse(this.#refusalWords(error.refusal));
                 return;
             }
             throw error;
@@ -1393,7 +1477,7 @@ class SheetView {
     // refused in the engine's words (ADR-0049). The Entries of a one-range copy are kept, so that a paste of exactly
     // this block back into the Sheet carries them.
     readonly #copyAnswer = (request: GridCopyRequest): GridCopyAnswer => {
-        const { answer, own } = sheetCopyAnswer(this.#source.sheet, request, refusal => this.#words.refused(refusal));
+        const { answer, own } = sheetCopyAnswer(this.#source.sheet, request, refusal => this.#refusalWords(refusal));
         if (answer.kind === 'refuse') {
             // The clipboard still holds the last copy, so the Entries kept for it still stand.
             this.#copyRefusal = answer.sentence;
@@ -1489,18 +1573,24 @@ class SheetView {
 
     readonly #onClear = (intent: GridClearIntent): void => {
         if (intent.rowSequenceVersion !== this.#source.snapshot().rowSequenceVersion) return;
-        // Only the cells that hold an Entry are named, so a Delete over whole columns costs what they hold, not a
-        // million cells each (ADR-0054); formats stay, as Excel's Delete leaves them.
-        const cleared: [CellAddress, undefined][] = [];
-        for (const address of this.#source.sheet.entryAddresses) {
-            if (intent.targets.some(target => contains(target, address))) cleared.push([address, undefined]);
+        // The engine clears the ranges as one edit of its own, judged by what they cover: a Protected Sheet refuses a
+        // Delete over a Locked cell whatever the cells hold (ADR-0650 section 3). Only the cells that hold an Entry
+        // are written, so a Delete over whole columns costs what they hold, not a million cells each (ADR-0054);
+        // formats stay, as Excel's Delete leaves them. A Delete that would clear nothing is no step.
+        const sheet = this.#source.sheet;
+        const ranges = intent.targets.map(rangeOf);
+        const edit = SheetEdit.clear(ranges);
+        const refusal = this.#workbook.check(sheet.name, edit);
+        if (refusal !== undefined) {
+            this.#tell(this.#refusalWords(refusal));
+            return;
         }
-        if (cleared.length === 0) return;
+        if (sheet.entriesIn(ranges).length === 0) return;
         try {
-            this.#perform(SheetEdit.setEntries(cleared), intent.targets.map(rangeOf));
+            this.#perform(edit, ranges);
         } catch (error) { // oxlint-disable-line ex-grid/no-catch -- the engine's refusal and an unreadable Formula are answers told to the user; anything else is rethrown
             if (!(error instanceof SheetRefusedError)) throw error;
-            this.#tell(this.#words.refused(error.refusal));
+            this.#tell(this.#refusalWords(error.refusal));
         }
     };
 
@@ -1531,7 +1621,7 @@ class SheetView {
             this.#perform(SheetEdit.enterMany(plan.writes.map(write => [write.address, write.text] as const)), undefined, written);
         } catch (error) { // oxlint-disable-line ex-grid/no-catch -- the engine's refusal and an unreadable Formula are answers told to the user; anything else is rethrown
             const message = error instanceof FormulaSyntaxError ? this.#words.formulaUnreadable(error)
-                : error instanceof SheetRefusedError ? this.#words.refused(error.refusal) : undefined;
+                : error instanceof SheetRefusedError ? this.#refusalWords(error.refusal) : undefined;
             if (message === undefined) throw error;
             return refusedCells(plan.writes.map(write => cellAt(write.address, positions.get(write.address.column) ?? unreachableColumn(write.address.column), message)), version);
         }
@@ -1549,6 +1639,8 @@ class SheetView {
         if (characters === undefined) return;
         // The width is recorded as the user's, so an entry never widens the column again (ADR-0046).
         const sheet = this.#source.sheet;
+        // A resize taken before the Sheet was protected and heard after it: the width stays (ADR-0650 section 4).
+        if (this.#refusedByProtection()) return;
         const step = this.#workbook.do(sheet.name, SheetEdit.setColumnWidth(CellRange.wholeColumns(column, column), characters));
         const resizing = this.#resizing;
         if (resizing !== undefined && resizing.pending.delete(column) && this.#history.tryExtend(resizing.first, step)) {
@@ -1642,7 +1734,7 @@ class SheetView {
 
     readonly #onRefused = (refusal: GridRefusal): void => {
         switch (refusal.kind) {
-            case 'paste': this.#tell(this.#words.pasteRefused(refusal.reason, this.#workbook.size.lastCell), { saidByGrid: true }); return;
+            case 'paste': this.#tell(this.#lockedWriteWords(refusal.reason) ?? this.#words.pasteRefused(refusal.reason, this.#workbook.size.lastCell), { saidByGrid: true }); return;
             // A refusal of the Sheet's own is in the engine's words, which the grid relayed from the copy answer.
             case 'copy': {
                 const own = this.#copyRefusal;
@@ -1661,6 +1753,27 @@ class SheetView {
             case 'mark': return;
             default: unreachable(refusal);
         }
+    };
+
+    // A write the grid refused before the Sheet was asked, on a Protected Sheet whose columns ask the row (ADR-0650
+    // section 6): a cell that is not Editable there is a Locked one, so the words are the engine's for the first
+    // Locked cell the Selection covers, or say that the target covers one where the Selection itself does not. A
+    // target with more cells to ask than the grid asks at once is said the same way where the Selection covers a
+    // Locked cell, since that alone refuses it. `undefined` for every other refusal.
+    #lockedWriteWords(reason: PasteRefusalReason): string | undefined {
+        const sheet = this.#source.sheet;
+        if (!sheet.isProtected || (reason !== 'targetCellNotEditable' && reason !== 'tooLarge' && reason !== 'targetRowsUnavailable')) return undefined;
+        const selection = this.#grid?.readView().selection;
+        const locked = selection === undefined ? undefined : sheet.lockedRefusal(selection.ranges.map(rangeOf));
+        if (locked !== undefined) return this.#refusalWords(locked);
+        return reason === 'targetCellNotEditable' ? this.#words.writeCoversLocked(sheet.name) : undefined;
+    }
+
+    // An edit asked for on a Locked cell of the Protected Sheet shown (ADR-0650 section 6): the grid opened nothing,
+    // and the Sheet says why, as Excel does at the first key.
+    readonly #onEditNotOpened = (cell: CellPosition): void => {
+        const sheet = this.#source.sheet;
+        if (sheet.isProtected) this.#tell(this.#words.cellLocked(new CellAddress(cell.row, cell.column), sheet.name), { outlivesMove: false });
     };
 
     // The grid tells only a change, so each call is one the Consumer hears. An edit the destroyed grid discards is not
@@ -1847,6 +1960,7 @@ class SheetView {
             this.#tabs.paint({
                 sheets: this.#workbook.sheets, shown: this.#source.sheet, heightPx: this.#tabsHeightPx,
                 listName: this.#words.sheetTabsName, addName: this.#words.newSheetName,
+                protectedName: name => this.#words.protectedSheetTabName(name),
                 tabFace: this.#options.chrome?.sheetTab, addFace: this.#options.chrome?.sheetTabAdd,
             });
         }
@@ -1954,7 +2068,7 @@ class SheetView {
             borders: item('borders', 'borders', () => new CellFormatChange({ borders: borderPresets[border] }), {
                 list: () => toolbarBorders.map(preset => this.#choice(words.toolbarBorder(preset), () => {
                     this.#faceBorder = preset;
-                    this.#formatFromFocus(() => new CellFormatChange({ borders: borderPresets[preset] }), widensAsAHomeTabButtonDoes);
+                    this.#formatByUser(() => new CellFormatChange({ borders: borderPresets[preset] }), widensAsAHomeTabButtonDoes);
                 })),
             }),
             alignLeft: item('alignLeft', 'alignLeft', align('left'), { pressed: format?.alignment === 'left' }),
@@ -2022,7 +2136,7 @@ class SheetView {
     // standard ones, as Format Cells offers them, the Focus cell's own marked (`undefined` where it has none). Each
     // sets through the Home tab buttons' widening.
     #colourChoices(takenAway: string, focus: CellColour | undefined, changeOf: (chosen: CellColour) => CellFormatChange): SheetToolbarChoice[] {
-        const set = (chosen: CellColour) => (): void => { this.#formatFromFocus(() => changeOf(chosen), widensAsAHomeTabButtonDoes); };
+        const set = (chosen: CellColour) => (): void => { this.#formatByUser(() => changeOf(chosen), widensAsAHomeTabButtonDoes); };
         const swatches = [...formatCellsOffer.themeColours.flat(), ...formatCellsOffer.standardColours];
         return [
             // Automatic, which the Fill's change reads as No Fill.
@@ -2053,7 +2167,7 @@ class SheetView {
             }
             const numberFormat = NumberFormat.parse(defaultCodeOf(category, culture));
             choices.push(this.#choice(label, () => {
-                this.#formatFromFocus(() => new CellFormatChange({ numberFormat }), widensAsAHomeTabButtonDoes);
+                this.#formatByUser(() => new CellFormatChange({ numberFormat }), widensAsAHomeTabButtonDoes);
             }, { selected: category === shown }));
         }
         return choices;
@@ -2113,7 +2227,7 @@ class SheetView {
             return;
         }
         if (act === 'formatCells') this.#openFormatCells();
-        else this.#formatFromFocus(act, widensAsAHomeTabButtonDoes);
+        else this.#formatByUser(act, widensAsAHomeTabButtonDoes);
     }
 
     // A press on a tab shows its Sheet; the keyboard stays in the grid, where the next key acts on it. A name being
@@ -2323,7 +2437,13 @@ class SheetView {
             this.#openFormatCells();
             return;
         }
-        this.#formatFromFocus(focus => sheetFormatChangeFor(kind, focus, this.#source.sheet.culture), widensAsAKeyDoes);
+        this.#formatByUser(focus => sheetFormatChangeFor(kind, focus, this.#source.sheet.culture), widensAsAKeyDoes);
+    }
+
+    // A format set by the user's own gesture, a key or the Sheet Toolbar: on a Protected Sheet nothing is set and the
+    // notice says why, where a Consumer's own call is answered by the engine's refusal, thrown (ADR-0650 section 9).
+    #formatByUser(changeOf: (focus: CellFormat) => CellFormatChange, widens: (change: CellFormatChange) => boolean): boolean {
+        return !this.#refusedByProtection() && this.#formatFromFocus(changeOf, widens);
     }
 
     // The change `changeOf` makes of the Focus cell's format, set on every range of the Selection as one step, widening
@@ -2347,6 +2467,8 @@ class SheetView {
         const selection = grid?.readView().selection;
         const focus = selection?.focus;
         if (grid === undefined || selection === undefined || focus === undefined) return;
+        // On a Protected Sheet Format Cells does not open: it could set nothing (ADR-0650 section 9).
+        if (this.#refusedByProtection()) return;
         const ranges = selection.ranges.map(rangeOf);
         const draft = FormatCellsDraft.open(this.#source.sheet, new CellAddress(focus.row, focus.column), ranges);
         const callbacks = {
@@ -2588,6 +2710,7 @@ class SheetView {
                 SheetEdit.enterMany(plan.writes.filter(write => write.sheet === sheet).map(write => [write.address, write.text] as const))] as const)));
         } catch (error) { // oxlint-disable-line ex-grid/no-catch -- the engine's refusal and an unreadable Formula are answers told to the user; anything else is rethrown
             const message = error instanceof FormulaSyntaxError ? this.#words.formulaUnreadable(error)
+                // In the engine's words, which name the Sheet that refused: it may not be the one shown.
                 : error instanceof SheetRefusedError ? this.#words.refused(error.refusal) : undefined;
             if (message === undefined) throw error;
             this.#tell(message);
@@ -2597,6 +2720,8 @@ class SheetView {
         // The widths a typed number widens its column to, as typing it would (ADR-0047), in the same undo step.
         this.#resizing = undefined;
         for (const [sheet, addresses] of bySheet) {
+            // A Protected Sheet's widths stay as they are (ADR-0650 section 4).
+            if (sheet.isProtected) continue;
             for (const [column, characters] of this.#columns.widenedBy(sheet, addresses.map(address => new CellRange(address)))) {
                 steps.push(this.#workbook.do(sheet.name, SheetEdit.setAutomaticColumnWidth(CellRange.wholeColumns(column, column), characters)));
             }
@@ -2648,7 +2773,7 @@ class SheetView {
             this.#perform(edit);
         } catch (error) { // oxlint-disable-line ex-grid/no-catch -- the engine's refusal is an answer told to the user; anything else is rethrown
             if (!(error instanceof SheetRefusedError)) throw error;
-            this.#tell(this.#words.refused(error.refusal));
+            this.#tell(this.#refusalWords(error.refusal));
         }
     }
 
@@ -2681,7 +2806,7 @@ class SheetView {
             this.#perform(edit);
         } catch (error) { // oxlint-disable-line ex-grid/no-catch -- the engine's refusal is an answer told to the user; anything else is rethrown
             if (!(error instanceof SheetRefusedError)) throw error;
-            this.#tell(this.#words.refused(error.refusal));
+            this.#tell(this.#refusalWords(error.refusal));
         }
     }
 
@@ -2883,7 +3008,7 @@ class SheetView {
         }
         this.#menuSheet = sheet;
         this.#menuFromTab = fromTab;
-        const first = tabCommandOrder.find(command => this.#tabCommandRefusal(command, sheet) === undefined);
+        const first = this.#tabCommandsOf(sheet).find(command => this.#tabCommandRefusal(command, sheet) === undefined);
         if (first === undefined) throw new Error('Internal: Rename can always be done on a Sheet of the Workbook.');
         this.#menuActive = first;
         this.#menuSession = this.#paintTabMenu(sheet);
@@ -2894,10 +3019,17 @@ class SheetView {
         return this.#tabs.showMenu({
             name: this.#words.sheetMenuName(sheet.name),
             active: this.#menuActive,
-            items: tabCommandOrder.map(command => ({
+            items: this.#tabCommandsOf(sheet).map(command => ({
                 command, label: this.#words.tabCommand(command), disabledReason: this.#tabCommandRefusal(command, sheet),
             })),
         });
+    }
+
+    // The menu's commands for `sheet`: the five every tab has, and, where the application offers its user protection,
+    // Protect Sheet or Unprotect Sheet, whichever the Sheet's state leaves to do (ADR-0650 section 8).
+    #tabCommandsOf(sheet: Sheet): readonly SheetTabCommand[] {
+        if (this.#options.allowSheetProtection !== true) return tabCommandOrder;
+        return [...tabCommandOrder, sheet.isProtected ? 'unprotect' : 'protect'];
     }
 
     // Why `command` cannot be done on `sheet` in the Workbook as it stands now, or `undefined` where it can.
@@ -2917,7 +3049,7 @@ class SheetView {
     readonly #onTabMenuKey = (event: KeyboardEvent): boolean => {
         const sheet = this.#menuSheet;
         if (sheet === undefined) return false;
-        const enabled = tabCommandOrder.filter(command => this.#tabCommandRefusal(command, sheet) === undefined);
+        const enabled = this.#tabCommandsOf(sheet).filter(command => this.#tabCommandRefusal(command, sheet) === undefined);
         const back = this.#menuFromTab ? 'tab' : 'grid';
         switch (event.key) {
             case 'ArrowDown':
@@ -2991,6 +3123,14 @@ class SheetView {
                 this.#tell(this.#words.sheetCopied(name, copied.sheet.name));
                 return;
             }
+            case 'protect':
+            case 'unprotect': {
+                const on = command === 'protect';
+                // The menu was drawn for the state the Sheet was in: a command that no longer changes it says nothing.
+                if (!this.#workbook.sheets.includes(sheet) || !this.#setProtection(sheet, on)) return;
+                this.#tell(on ? this.#words.sheetNowProtected(name) : this.#words.sheetNowUnprotected(name));
+                return;
+            }
         }
     }
 
@@ -3004,7 +3144,7 @@ class SheetView {
             step = this.#workbook.do(sheet.name, edit);
         } catch (error) { // oxlint-disable-line ex-grid/no-catch -- the engine's refusal is an answer told to the user; anything else is rethrown
             if (!(error instanceof SheetRefusedError)) throw error;
-            this.#tell(this.#words.refused(error.refusal));
+            this.#tell(this.#refusalWords(error.refusal));
             return undefined;
         }
         this.#history.record([step], sheet);
@@ -3061,7 +3201,7 @@ class SheetView {
             return;
         }
         if (this.#tabCommandRefusal(this.#menuActive, menuSheet) !== undefined) {
-            const first = tabCommandOrder.find(command => this.#tabCommandRefusal(command, menuSheet) === undefined);
+            const first = this.#tabCommandsOf(menuSheet).find(command => this.#tabCommandRefusal(command, menuSheet) === undefined);
             if (first !== undefined) this.#menuActive = first;
         }
         this.#paintTabMenu(menuSheet);
@@ -3075,7 +3215,8 @@ class SheetView {
     #perform(edit: SheetEdit, selects?: readonly CellRange[], widenOver?: readonly CellRange[], sheet: Sheet = this.#source.sheet): void {
         this.#resizing = undefined;
         const steps: WorkbookStep[] = [this.#workbook.do(sheet.name, edit)];
-        if (widenOver !== undefined) {
+        // An entry does not widen its column on a Protected Sheet: a width is refused there (ADR-0650 section 4).
+        if (widenOver !== undefined && !sheet.isProtected) {
             for (const [column, characters] of this.#columns.widenedBy(sheet, widenOver)) {
                 steps.push(this.#workbook.do(sheet.name, SheetEdit.setAutomaticColumnWidth(CellRange.wholeColumns(column, column), characters)));
             }
@@ -3090,7 +3231,7 @@ class SheetView {
         const refusal = this.#workbook.check(this.#source.sheet.name, edit);
         if (refusal !== undefined) {
             intent.refuse();
-            this.#tell(this.#words.refused(refusal));
+            this.#tell(this.#refusalWords(refusal));
             return;
         }
         this.#perform(edit);
@@ -3109,7 +3250,7 @@ class SheetView {
             }
             if (error instanceof SheetRefusedError) {
                 intent.refuse();
-                this.#tell(this.#words.refused(error.refusal));
+                this.#tell(this.#refusalWords(error.refusal));
                 return;
             }
             throw error;
@@ -3573,11 +3714,6 @@ function firstTarget(intent: GridPasteIntent): SelectionRange {
     const [first] = intent.plan.targets;
     if (first === undefined) throw new Error('Internal: a paste names at least one target.');
     return first;
-}
-
-function contains(range: SelectionRange, address: CellAddress): boolean {
-    return address.row >= range.topRow && address.row < range.topRow + range.rowCount
-        && address.column >= range.leftColumn && address.column < range.leftColumn + range.columnCount;
 }
 
 // Format Cells drawn by a Chrome (ADR-0390): the slot it stands in, in the grid's popover frame, and its contents,

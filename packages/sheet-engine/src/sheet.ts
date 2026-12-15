@@ -1114,6 +1114,20 @@ export class Sheet {
     }
 
     /**
+     * The columns that hold no Locked cell (ADR-0650 section 6): those unlocked at their own level, across which no
+     * row and no cell records Locked. Read from the levels, never cell by cell. Empty where a row records Locked,
+     * since such a row crosses every column. @internal
+     */
+    unlockedColumns(): ReadonlySet<number> {
+        const unlocked = new Set<number>();
+        for (const level of this.#rowFormats.values()) if (level.locked === true) return unlocked;
+        for (const [column, level] of this.#columnFormats) if (level.locked === false) unlocked.add(column);
+        if (unlocked.size === 0) return unlocked;
+        for (const { address, locked } of this.#cells.values()) if (locked === true) unlocked.delete(address.column);
+        return unlocked;
+    }
+
+    /**
      * The first Locked cell `range` covers, in reading order, or `undefined` where it covers none (ADR-0650): what a
      * Protected Sheet refuses a write for. The answer is the same whether or not the Sheet is protected. Whole
      * columns and whole rows are read as far as the Workbook's size reaches (ADR-0460), from the levels and never

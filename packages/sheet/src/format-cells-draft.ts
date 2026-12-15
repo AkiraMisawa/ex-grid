@@ -156,6 +156,7 @@ export class FormatCellsDraft {
     #strikethroughTouched = false;
     #fontColourTouched = false;
     #fillTouched = false;
+    #lockedTouched = false;
 
     #category: NumberFormatCategory = 'general';
     #decimalPlaces = 2;
@@ -166,6 +167,7 @@ export class FormatCellsDraft {
     #fontStyle: FontStyle | undefined;
     #underline: boolean;
     #strikethrough: boolean;
+    #locked: boolean;
     #fontColour: CellColour;
     #fill: CellFill;
     #lineStyle: BorderLineStyle;
@@ -189,6 +191,7 @@ export class FormatCellsDraft {
         this.#fontStyle = spread.fontStyleDiffers ? undefined : styleOf(opening.font);
         this.#underline = opening.font.underline;
         this.#strikethrough = opening.font.strikethrough;
+        this.#locked = opening.locked;
         this.#fontColour = opening.font.colour;
         this.#fill = spread.fillDiffers ? CellFill.none : opening.fill;
         this.#edges = { ...spread.edges };
@@ -418,6 +421,17 @@ export class FormatCellsDraft {
     setUnderline(underline: boolean): void {
         this.#underlineTouched = true;
         this.#underline = underline;
+    }
+
+    /** The Protection tab's Locked (ADR-0650 section 9): the Focus cell's, until the user sets it. */
+    get locked(): boolean {
+        return this.#locked;
+    }
+
+    /** Sets Locked on or off: what a Protected Sheet refuses a write for, and nothing until the Sheet is protected. */
+    setLocked(locked: boolean): void {
+        this.#lockedTouched = true;
+        this.#locked = locked;
     }
 
     /** Sets strikethrough on or off. */
@@ -654,6 +668,7 @@ export class FormatCellsDraft {
             strikethrough: this.#strikethroughTouched ? this.#strikethrough : undefined,
             fontColour: this.#fontColourTouched ? this.#fontColour : undefined,
             fill: this.#fillTouched ? this.#fill : undefined,
+            locked: this.#lockedTouched ? this.#locked : undefined,
             borders: this.#edgesTouched.size === 0 ? undefined : new BorderChange({
                 top: touched('top'),
                 bottom: touched('bottom'),
