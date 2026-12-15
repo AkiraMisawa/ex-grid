@@ -227,7 +227,7 @@ done
 # Starter, and nothing else (ADR-0042, ADR-0550).
 expected=$( (for id in $packages; do printf '%s\n' "$id.$version.nupkg" "$id.$version.snupkg"; done
              for id in $starters; do printf '%s\n' "$id.$version.nupkg"; done) | sort)
-[ "$(ls "$feed" | sort)" = "$expected" ] || fail "the release feed $feed does not hold exactly the sixteen packages and the Starter: $(ls "$feed" | tr '\n' ' ')"
+[ "$(ls "$feed" | sort)" = "$expected" ] || fail "the release feed $feed does not hold exactly the seventeen packages and the Starter: $(ls "$feed" | tr '\n' ' ')"
 
 echo "== an application that takes them, on each target"
 for tfm in net10.0 net11.0; do
