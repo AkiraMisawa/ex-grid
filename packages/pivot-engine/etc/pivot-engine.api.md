@@ -301,6 +301,7 @@ export interface PivotDetailsQuery {
     readonly columnItems: readonly PivotFieldItem[];
     readonly count: number;
     readonly hiddenItems: readonly PivotQueryField[];
+    readonly hiddenPaths: readonly (readonly PivotFieldItem[])[];
     readonly rowItems: readonly PivotFieldItem[];
     readonly sourceVersion: string;
     readonly start: number;
@@ -311,7 +312,8 @@ export function pivotDetailsQuery(input: {
     readonly sourceVersion: string;
     readonly rowItems?: readonly PivotFieldItem[];
     readonly columnItems?: readonly PivotFieldItem[];
-    readonly hiddenItems?: readonly PivotQueryField[];
+    readonly hiddenItems?: readonly PivotQueryFieldInput[];
+    readonly hiddenPaths?: readonly (readonly PivotFieldItem[])[];
     readonly start?: number;
     readonly count?: number;
 }): PivotDetailsQuery;
@@ -409,6 +411,7 @@ export interface PivotFieldPlacement {
     readonly sort: PivotSort;
     readonly subtotals: boolean;
     readonly toggledItems: readonly PivotItemKey[];
+    readonly valueFilter?: PivotValueFilter;
 }
 
 // @public
@@ -420,6 +423,7 @@ export interface PivotFieldPlacementInput {
     readonly sort?: PivotSort;
     readonly subtotals?: boolean;
     readonly toggledItems?: readonly PivotItemKey[];
+    readonly valueFilter?: PivotValueFilter;
 }
 
 // @public
@@ -719,14 +723,22 @@ export function pivotQuery(input?: PivotQueryInput): PivotQuery;
 export interface PivotQueryField {
     readonly field: string;
     readonly hiddenItems: readonly PivotItemKey[];
+    readonly hiddenPaths?: readonly (readonly PivotItemKey[])[];
+}
+
+// @public
+export interface PivotQueryFieldInput {
+    // (undocumented)
+    readonly field: string;
+    // (undocumented)
+    readonly hiddenItems?: readonly PivotItemKey[];
+    // (undocumented)
+    readonly hiddenPaths?: readonly (readonly PivotItemKey[])[];
 }
 
 // @public
 export interface PivotQueryInput {
-    readonly columns?: readonly (string | {
-        readonly field: string;
-        readonly hiddenItems?: readonly PivotItemKey[];
-    })[];
+    readonly columns?: readonly (string | PivotQueryFieldInput)[];
     readonly filters?: readonly (string | {
         readonly field: string;
         readonly hiddenItems?: readonly PivotItemKey[];
@@ -737,10 +749,7 @@ export interface PivotQueryInput {
         readonly window?: PivotLevelWindowInput;
     };
     readonly maxLeaves?: number;
-    readonly rows?: readonly (string | {
-        readonly field: string;
-        readonly hiddenItems?: readonly PivotItemKey[];
-    })[];
+    readonly rows?: readonly (string | PivotQueryFieldInput)[];
     readonly values?: readonly (string | {
         readonly field: string;
         readonly parts?: readonly PivotPart[];
@@ -774,6 +783,7 @@ export const PivotRefusals: Readonly<{
     tooManyLeaves: (maxLeaves: number) => PivotSourceRefusal;
     unknownField: (field: string) => PivotSourceRefusal;
     aggregationNotOffered: (field: string, aggregations: readonly PivotAggregation[]) => PivotSourceRefusal;
+    pathsNotExcluded: (field: string) => PivotSourceRefusal;
     sourceVersionNotHeld: (sourceVersion: string) => PivotSourceRefusal;
 }>;
 
@@ -1090,12 +1100,13 @@ export interface PivotSourceChanged {
 
 // @public
 export class PivotSourceFeatures {
-    constructor(aggregations: Iterable<PivotAggregation>, canRefresh?: boolean, countsItems?: boolean, answersLevels?: boolean);
+    constructor(aggregations: Iterable<PivotAggregation>, canRefresh?: boolean, countsItems?: boolean, answersLevels?: boolean, excludesPaths?: boolean);
     readonly aggregations: readonly PivotAggregation[];
     static readonly all: PivotSourceFeatures;
     readonly answersLevels: boolean;
     readonly canRefresh: boolean;
     readonly countsItems: boolean;
+    readonly excludesPaths: boolean;
     missingFor(part: number): readonly PivotAggregation[];
     offers(aggregation: PivotAggregation): boolean;
 }
@@ -1109,7 +1120,7 @@ export interface PivotSourceRefusal {
 }
 
 // @public
-export type PivotSourceRefusalKind = 'tooManyLeaves' | 'unknownField' | 'aggregationNotOffered' | 'sourceVersionNotHeld';
+export type PivotSourceRefusalKind = 'tooManyLeaves' | 'unknownField' | 'aggregationNotOffered' | 'sourceVersionNotHeld' | 'pathsNotExcluded';
 
 // @public
 export interface PivotToggle {
@@ -1118,6 +1129,12 @@ export interface PivotToggle {
     readonly item: PivotItemKey;
     readonly itemLabel: string;
 }
+
+// @public
+export const pivotTopBases: readonly PivotTopBasis[];
+
+// @public
+export type PivotTopBasis = 'items' | 'percent' | 'sum';
 
 // @public
 export interface PivotValue {
@@ -1129,6 +1146,12 @@ export interface PivotValue {
 
 // @public
 export function pivotValueCaptions(layout: PivotLayout, fields: readonly PivotField[], options?: PivotOptions): readonly string[];
+
+// @public
+export type PivotValueComparison = 'equals' | 'doesNotEqual' | 'greaterThan' | 'greaterThanOrEqual' | 'lessThan' | 'lessThanOrEqual' | 'between' | 'notBetween' | 'top' | 'bottom';
+
+// @public
+export const pivotValueComparisons: readonly PivotValueComparison[];
 
 // @public
 export interface PivotValueField {
@@ -1147,6 +1170,18 @@ export interface PivotValueFieldInput {
     readonly numberFormat?: string;
     readonly showValuesAs?: PivotShowValuesAs;
 }
+
+// @public
+export interface PivotValueFilter {
+    readonly basis?: PivotTopBasis;
+    readonly comparison: PivotValueComparison;
+    readonly operand: number;
+    readonly operand2?: number;
+    readonly value: number;
+}
+
+// @public
+export function pivotValueFilter(input: PivotValueFilter): PivotValueFilter;
 
 // @public
 export class PivotVersionError extends Error {
@@ -1251,6 +1286,9 @@ export function setSubtotals(layout: PivotLayout, field: string, subtotals: bool
 export function setValueField(layout: PivotLayout, index: number, value: PivotValueFieldInput, fields: readonly PivotField[], options?: PivotOptions): PivotEditResult;
 
 // @public
+export function setValueFilter(layout: PivotLayout, field: string, filter: PivotValueFilter | undefined): PivotLayout;
+
+// @public
 export class SnapshotPivotSource implements PivotSource {
     constructor(snapshot: Snapshot, fields?: readonly PivotField[], slicing?: PivotSlicing);
     aggregate(query: PivotQuery, signal?: AbortSignal): Promise<PivotAnswer>;
@@ -1286,6 +1324,9 @@ export function validateLayout(layout: PivotLayout, declared: ReadonlyMap<string
 
 // @public
 export function valueFieldsEqual(a: PivotValueField, b: PivotValueField): boolean;
+
+// @public
+export function valueFiltersEqual(a: PivotValueFilter | undefined, b: PivotValueFilter | undefined): boolean;
 
 // @public
 export function valuesPseudoField(axis: PivotAxis): PivotEntry;

@@ -18,9 +18,11 @@ export { formatPivotDetailValue } from './text/detail-text';
 export { PivotFormatError, PivotOrderKeyError, PivotVersionError } from './errors';
 export type {
     PivotAggregation, PivotArea, PivotAxis, PivotColumnRole, PivotDatePart, PivotFieldType, PivotItemKind, PivotLabelComparison, PivotReportForm, PivotRowRole,
-    PivotShowValuesAs, PivotSortDirection,
+    PivotShowValuesAs, PivotSortDirection, PivotTopBasis, PivotValueComparison,
 } from './layout/pivot-enums';
-export { aggregationTitle, pivotAggregations, pivotItemKinds, pivotLabelComparisons, pivotShowValuesAsList } from './layout/pivot-enums';
+export {
+    aggregationTitle, pivotAggregations, pivotItemKinds, pivotLabelComparisons, pivotShowValuesAsList, pivotTopBases, pivotValueComparisons,
+} from './layout/pivot-enums';
 export type { PivotItemKey } from './items/item-key';
 export {
     blankItemKey, booleanItemKey, dateItemKey, errorItemKey, itemKeysEqual, numberItemKey, pivotErrorText, pivotItemKey, publicKeyId as pivotItemKeyId,
@@ -29,16 +31,17 @@ export {
 export { pivotItemKeyAt } from './items/snapshot-item';
 export type {
     PivotFieldPlacement, PivotFieldPlacementInput, PivotLabelFilter, PivotLayout, PivotLayoutInput, PivotSort, PivotValueField, PivotValueFieldInput,
+    PivotValueFilter,
 } from './layout/pivot-layout';
 export {
     createPivotFieldPlacement, createPivotLayout, createPivotValueField, emptyPivotLayout, isEmptyLayout, isItemCollapsed, labelFiltersEqual, pivotLabelFilter, pivotSort,
-    placementOf, placementsIn, placesField, sortsEqual, valueFieldsEqual,
+    pivotValueFilter, placementOf, placementsIn, placesField, sortsEqual, valueFieldsEqual, valueFiltersEqual,
 } from './layout/pivot-layout';
 export { pivotLayoutJsonNewestVersion, pivotLayoutJsonVersion, readPivotLayoutJson, writePivotLayoutJson } from './layout/layout-json';
 export type { PivotEditResult, PivotEntry, PivotFieldInfo, PivotLayoutChoice, PivotRefusal } from './layout/layout-edits';
 export {
     chooseLayout, defaultAggregation, isLayoutChosen, isValuesPseudoField, layoutChoiceChanges, moveEntry, pivotLayoutChoices, pivotValueCaptions, placeField,
-    refusalWord, removeEntry, setCollapsed, setFieldCollapsed, setHiddenItems, setLabelFilter, setSort, setSubtotals, setValueField, tickField,
+    refusalWord, removeEntry, setCollapsed, setFieldCollapsed, setHiddenItems, setLabelFilter, setSort, setSubtotals, setValueField, setValueFilter, tickField,
     untickField, valuesPseudoField,
 } from './layout/layout-edits';
 export type {
@@ -47,7 +50,7 @@ export type {
 export { datePartField, numberFormatProblem as pivotNumberFormatProblem, pivotField, pivotRecordField } from './fields/pivot-field';
 export type {
     PivotDetailsQuery, PivotFieldItem, PivotItemsQuery, PivotLevelOrder, PivotLevelRule, PivotLevelRuleInput, PivotLevels, PivotLevelWindow,
-    PivotLevelWindowInput, PivotPart, PivotQuery, PivotQueryField, PivotQueryInput, PivotQueryValue, PivotWindowStart,
+    PivotLevelWindowInput, PivotPart, PivotQuery, PivotQueryField, PivotQueryFieldInput, PivotQueryInput, PivotQueryValue, PivotWindowStart,
 } from './cube/query';
 export {
     defaultMaxItems, defaultMaxLeaves, isLevelExpanded, levelQueryForLayout, levelsOfLayout, pivotDetailsQuery, pivotItemsQuery, pivotLevelRule, pivotParts,
