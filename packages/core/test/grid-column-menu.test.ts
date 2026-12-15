@@ -248,7 +248,7 @@ describe('moving and sizing a column without a drag', () => {
         expect(shown(root).slice(7, 9)).toEqual(['Move left', 'Move right (disabled)']);
         item(root, 'Move left').click();
         expect(orders).toEqual([['Notional', 'Book'], ['Notional', 'Book']]);
-        expect([menu(root), active()]).toEqual([null, root]);
+        expect([menu(root), active()]).toEqual([null, root.querySelector('.ex-table')]);
     });
 
     it('ADR-0581: after a move the Focus comes back on the moved column, on its row, once the order is pushed; a Focus placed meanwhile wins', async () => {
@@ -262,7 +262,7 @@ describe('moving and sizing a column without a drag', () => {
         item(root, 'Move right').click();
         view.update({ ...options, columns: columns.toReversed() });
         await painted();
-        expect(root.getAttribute('aria-activedescendant')).toMatch(/r1c1$/u);
+        expect(q(root, '.ex-table').getAttribute('aria-activedescendant')).toMatch(/r1c1$/u);
         // A second move starts where the user is: the Alt+↓ is the moved column's.
         key(root, 'ArrowDown', { altKey: true });
         expect(menu(root)?.getAttribute('aria-label')).toBe('Book');
@@ -306,7 +306,7 @@ describe('moving and sizing a column without a drag', () => {
         expect(root.querySelector(`label[for="${widthField(root).id}"]`)?.textContent).toBe('Width in pixels');
         typeWidth(root, '180');
         await painted();
-        expect([widths, widthForm(root), active()]).toEqual([['Book 180'], null, root]);
+        expect([widths, widthForm(root), active()]).toEqual([['Book 180'], null, root.querySelector('.ex-table')]);
     });
 
     it('ADR-0581, spine 1: a width that is not a whole number in bounds is refused where it was typed, said, and nothing is reported', async () => {
@@ -327,7 +327,7 @@ describe('moving and sizing a column without a drag', () => {
         // Escape closes it as every popover closes: nothing reported, the keyboard back on the grid.
         key(widthField(root), 'Escape');
         await painted();
-        expect([widths, widthForm(root), active()]).toEqual([[], null, root]);
+        expect([widths, widthForm(root), active()]).toEqual([[], null, root.querySelector('.ex-table')]);
     });
 
     it('ADR-0581, FN-12c: a typed width lands on every whole column the Selection covers, as a grip\'s drag does; Cancel lands nothing', async () => {
@@ -341,7 +341,7 @@ describe('moving and sizing a column without a drag', () => {
         item(root, 'Column width…').click();
         q(root, '.ex-popover .ex-width-form-cancel').click();
         await painted();
-        expect([widths, widthForm(root), active()]).toEqual([[], null, root]);
+        expect([widths, widthForm(root), active()]).toEqual([[], null, root.querySelector('.ex-table')]);
         key(root, 'ArrowDown', { altKey: true });
         item(root, 'Column width…').click();
         typeWidth(root, '90');
