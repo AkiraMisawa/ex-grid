@@ -34,7 +34,7 @@ Every script the packages ship is a Script Core or a Framework Adapter's browser
 which governed JavaScript beside a Blazor core, was **superseded on 2026-10-30**, when the last such core was removed.
 What it protected holds for every Script Core (ADR-0350 section 6), and is what review checks:
 
-- **The grid never measures.** No layout is read on the path to a paint (P4). The grid is **told** when something the
+- **The grid never measures on the path to a paint, and never a cell.** No layout is read on the path to a paint (P4). The grid is **told** when something the
   browser already knows has changed or settled — the Scrollbar Gutter and the Layout Ceiling by a `ResizeObserver`, the
   Device Pixel by `matchMedia`, the pointer only when it moves onto another row and when it rests — never reads it
   synchronously itself.
@@ -43,8 +43,11 @@ What it protected holds for every Script Core (ADR-0350 section 6), and is what 
   attached to its root, its Input Root or an element inside them. One on the document or the window acts only on
   events its own root contains, or answers only its own open popup or owed part and is attached only while it is open
   or owed (ADR-0350 section 6's note of 2026-11-01).
-- **What deliberately stays out** — text measurement for overflow, a popover placed by measuring its anchor — is
-  ADR-0021's list, still read as written.
+- **A font is measured once per document, never a cell.** A grid given a `font` has the browser measure that
+  font's glyphs once per Font Key and document, before the paint that needs it, and again only when the
+  browser reports a face of it loaded ([ADR-0630](docs/adr/0630-the-browser-measures-each-font-once-per-document-so-a-grid-takes-any-size-and-family.md)).
+- **What deliberately stays out** — a cell's text measured for overflow, a popover placed by measuring its anchor — is
+  ADR-0021's list, read with ADR-0630's change.
 
 The four touch additions are approved for implementation: the scoped pointer bridge and initial
 capability hint ([ADR-0260](docs/adr/0260-touch-input-reports-browser-facts-and-keeps-command-meaning-in-csharp.md)),
