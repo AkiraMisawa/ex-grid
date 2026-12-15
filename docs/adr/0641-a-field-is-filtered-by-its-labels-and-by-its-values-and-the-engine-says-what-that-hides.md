@@ -1,11 +1,12 @@
 # A field is filtered by its labels and by its values, and the engine says what that hides
 
-*Proposed 2026-12-15, in the project thread "Finish ExPivot later rows and Excel output". This takes the
-row "Label filters, value filters, Top 10" out of
-[ADR-0059](./0059-expivot-is-a-pivot-table-drawn-by-exgrid-as-its-consumer.md)'s Later column. Status:
-**proposed, and nothing of it is built**. Section 3, who evaluates a filter, was put to the user as a
-choice (the engine, each Pivot Source, or label filters alone with the rest left Later); this text is
-written for the recommended option, the engine, and this line is replaced by the user's choice.*
+*Decided with the user, 2026-12-15, in the project thread "Finish ExPivot later rows and Excel output". This
+takes the row "Label filters, value filters, Top 10" out of
+[ADR-0059](./0059-expivot-is-a-pivot-table-drawn-by-exgrid-as-its-consumer.md)'s Later column. Section 3,
+who evaluates a filter, was put to the user as a choice (the engine, each Pivot Source, or label filters
+alone with the rest left Later), and the user chose **the engine**. The rest of this text is what "as
+Excel" ([ADR-0060](./0060-the-pivot-engine-answers-as-excels-pivottable-and-is-the-reference.md)) asks,
+written down before the build.*
 
 [ADR-0060](./0060-the-pivot-engine-answers-as-excels-pivottable-and-is-the-reference.md) decided that a field holds its
 **Hidden Items**, the ones the user unticked, and that a record carrying one is left out of every cell and
