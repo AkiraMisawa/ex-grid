@@ -4,7 +4,7 @@
 // beating the Wrapper's, and a Consumer's slot beating the Wrapper's Chrome.
 import { createElement, type ReactNode } from 'react';
 import { act, cleanup, render } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { MantineProvider } from '@mantine/core';
 import { GridSource, type GridColumn, type GridLoadingIndicatorSlotContext } from '@ex-grid/core';
 import { MantineExGrid, mantineDefaultFont, mantineSizeOf, type MantineExGridProps } from '../src/index';
@@ -44,6 +44,9 @@ const pending = (): ReturnType<typeof GridSource.fetch<Trade>> => GridSource.fet
 const mine = (context: GridLoadingIndicatorSlotContext): ReactNode => (context.loading ? createElement('em', { className: 'mine' }) : null);
 const rowsOf = (root: HTMLElement): HTMLElement[] => [...root.querySelectorAll<HTMLElement>('.ex-viewport > .ex-rows > .ex-row')];
 
+/** How many glyphs a text has, a pair of surrogates being one. */
+const glyphCount = (text: string): number => Array.from(text).length;
+
 describe('MantineExGrid', () => {
     it('ADR-0027: the Paper sets the font whose widths the grid is handed, Mantine\'s default stack unless one is given', async () => {
         const { paper, root } = await mounted();
@@ -53,6 +56,26 @@ describe('MantineExGrid', () => {
         // A face whose digits are three times as wide: 9000 no longer fits 80 pixels.
         const wide = await mounted({ font: { family: 'Wide', widths: { wideWidthPx: 30, digitWidthPx: 30, narrowWidthPx: 15, fontSizePx: 14 } } });
         expect([wide.paper.style.getPropertyValue('--ex-font-family'), wide.root.querySelector('.ex-hashes') !== null]).toEqual(['Wide', true]);
+    });
+
+    it('ADR-0630: a font without widths is the grid\'s own, measured, in the Wrapper\'s stack unless it names a family', async () => {
+        // happy-dom lays nothing out, and a font read as nothing is refused: here each glyph box is 7px a glyph.
+        const box = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+            return DOMRect.fromRect({ width: 7 * glyphCount(this.textContent), height: 16 });
+        });
+        onTestFinished(() => { box.mockRestore(); });
+        // Nor has it a FontFaceSet: one whose faces have all loaded and that never reports one is enough here.
+        if (!('fonts' in document)) {
+            Object.defineProperty(document, 'fonts', { value: Object.assign(new EventTarget(), { check: () => true }), configurable: true });
+            onTestFinished(() => { Reflect.deleteProperty(document, 'fonts'); });
+        }
+        const sized = await mounted({ font: { sizePx: 13 } });
+        expect([sized.root.style.getPropertyValue('--ex-font-size'), sized.root.style.getPropertyValue('--ex-font-family')])
+            .toEqual(['13px', mantineDefaultFont.family]);
+        cleanup();
+        const named = await mounted({ font: { sizePx: 18, family: 'Georgia, serif' } });
+        expect([named.root.style.getPropertyValue('--ex-font-size'), named.root.style.getPropertyValue('--ex-font-family'),
+            named.paper.style.getPropertyValue('--ex-font-family')]).toEqual(['18px', 'Georgia, serif', mantineDefaultFont.family]);
     });
 
     it('ADR-0030 / ADR-0038: striped stands where the grid gives no stripeRows, and the grid\'s false beats it', async () => {

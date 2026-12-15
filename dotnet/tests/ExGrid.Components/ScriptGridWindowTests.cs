@@ -86,6 +86,69 @@ public class ScriptGridWindowTests : BunitContext
         Assert.Equal("Trades", updated.GetProperty("ariaLabel").GetString());
     }
 
+    [Fact] // ADR-0630: the grid's font crosses as the Consumer set it, part by part, none crosses when unset, and a change is an update
+    public void ADR0630_the_font_crosses_only_when_set_and_a_change_is_an_update()
+    {
+        var cut = Grid(100);
+        var attached = Parsed(Assert.Single(_module.Invocations["attach"]).Arguments[2]).GetProperty("options");
+        Assert.False(attached.TryGetProperty("font", out _));
+        Assert.DoesNotContain("fontProblem", attached.GetProperty("hears").EnumerateArray().Select(kind => kind.GetString()));
+
+        cut.Render(ps => ps.Add(g => g.Font, new GridFont(13)));
+        var sized = Parsed(_grid.Invocations["update"][^1].Arguments[0]).GetProperty("options").GetProperty("font");
+        Assert.Equal(13, sized.GetProperty("sizePx").GetDouble());
+        Assert.False(sized.TryGetProperty("family", out _));
+
+        cut.Render(ps => ps.Add(g => g.Font, new GridFont(family: "Inter, sans-serif")));
+        var family = Parsed(_grid.Invocations["update"][^1].Arguments[0]).GetProperty("options").GetProperty("font");
+        Assert.False(family.TryGetProperty("sizePx", out _));
+        Assert.Equal("Inter, sans-serif", family.GetProperty("family").GetString());
+        Assert.Single(_module.Invocations["attach"]);
+    }
+
+    [Fact] // ADR-0630 section 4: a face that failed is heard only by a grid given a handler, and reaches it whole
+    public async Task ADR0630_a_font_problem_is_heard_with_a_handler_and_reaches_it()
+    {
+        var problems = new List<GridFontProblem>();
+        var cut = Render<global::ExGrid.Components.ExGrid<TestRow>>(ps => ps
+            .Add(g => g.Rows, TestRows.Many(10))
+            .Add(g => g.Columns, TestRows.Columns())
+            .Add(g => g.Font, new GridFont(13, "\"Missing Face\", serif"))
+            .Add(g => g.OnFontProblem, (GridFontProblem problem) => problems.Add(problem)));
+        var options = Parsed(Assert.Single(_module.Invocations["attach"]).Arguments[2]).GetProperty("options");
+        Assert.Contains("fontProblem", options.GetProperty("hears").EnumerateArray().Select(kind => kind.GetString()));
+        var bridge = Assert.IsType<DotNetObjectReference<global::ExGrid.Components.ScriptBridge<TestRow>>>(
+            Assert.Single(_module.Invocations["attach"]).Arguments[1]);
+
+        using var payload = JsonDocument.Parse("""{"font":{"sizePx":13,"family":"\"Missing Face\", serif"},"family":"missing face"}""");
+        await cut.InvokeAsync(() => bridge.Value.Heard("fontProblem", payload.RootElement.Clone()));
+
+        Assert.Equal([new GridFontProblem(13, "\"Missing Face\", serif", "missing face")], problems);
+    }
+
+    [Theory] // ADR-0630 section 1: a font that cannot be drawn is refused where it is written
+    [InlineData(0d, null)]
+    [InlineData(double.NaN, null)]
+    [InlineData(null, " ")]
+    [InlineData(null, "Inter; color: red")]
+    public void ADR0630_a_font_that_cannot_be_drawn_is_refused_where_it_is_written(double? size, string? family)
+    {
+        Assert.ThrowsAny<ArgumentException>(() => new GridFont(size, family));
+    }
+
+    [Fact] // ADR-0630: a Wrapper's family crosses with its widths, so a grid given only a size measures the face it paints
+    public void ADR0630_a_wrappers_family_crosses_with_its_presentation_defaults()
+    {
+        var defaults = new GridPresentationDefaults(14, 9, 6, 14) { FontFamily = "Roboto, sans-serif" };
+        Render<global::ExGrid.Components.ExGrid<TestRow>>(ps => ps
+            .Add(g => g.Rows, TestRows.Many(10))
+            .Add(g => g.Columns, TestRows.Columns())
+            .Add(g => g.Presentation, defaults));
+        var options = Parsed(Assert.Single(_module.Invocations["attach"]).Arguments[2]).GetProperty("options");
+        Assert.Equal("Roboto, sans-serif", options.GetProperty("presentationDefaults").GetProperty("fontFamily").GetString());
+        Assert.ThrowsAny<ArgumentException>(() => defaults with { FontFamily = "" });
+    }
+
     [Fact] // ADR-0004: before the grid asks, the first screens cross, and the count says how many rows there are
     public void ADR0350_the_attach_sends_the_first_rows_and_the_whole_count()
     {

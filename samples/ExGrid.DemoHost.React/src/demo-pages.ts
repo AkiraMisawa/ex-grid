@@ -71,6 +71,10 @@ export const demoPages: readonly DemoPage[] = Object.freeze([
         description: 'A density preset changed while the grid is on screen: rows, header band and Selection follow the resolved Grid Metrics together (ADR-0027, ADR-0028).',
     },
     {
+        route: 'fonts', title: 'Fonts', group: 'Layout',
+        description: 'Grids given a font: one whose size changes on screen, and a 12px grid beside a 16px one, each showing #### by the widths of the font it paints, measured once per font (ADR-0630).',
+    },
+    {
         route: 'header-display', title: 'Header display', group: 'Layout',
         description: 'The header\'s standard and compact displays over the same rows: the same declared widths under either, and Auto widths in each, so what a compact header gives back is read from the columns (ADR-0500).',
     },

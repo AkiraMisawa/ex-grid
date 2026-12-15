@@ -90,7 +90,9 @@ import { clamp } from '../viewport/checks';
 import { ViewportBox } from '../viewport/viewport-box';
 import { PageGeometry } from '../viewport/page-geometry';
 import { ViewportGeometry } from '../viewport/viewport-geometry';
-import type { BrowserReports, ViewportReport } from './browser-reports';
+import type { BrowserReports, FontLoadReport, ViewportReport } from './browser-reports';
+import { FontLedger } from './font-ledger';
+import { checkedGridFont, familyNames, fontKeyText, stylesheetFontFamily, type FontKey, type FontReading, type GridFont, type MeasuredFont } from '../columns/measured-font';
 import { ClipboardLedger, type LedgerWrite } from './clipboard-ledger';
 import { ColumnStyles } from './column-styles';
 import { cellBox, editorAway, keyFieldBox, opensAnEdit } from './cell-editing';
@@ -136,6 +138,11 @@ import { ReferenceOutlines, referenceOutlineOptions, withinExtent, type GridOutl
 import { OwnStyleSheet, styledElement, writeStyle } from './own-styles';
 import { ReferenceHighlights, ReferenceTextLayer, type ColouredStretch, type PointedSpan } from './reference-text';
 import type { GridEditorReference, ReferenceColouring, ReferenceKeyColour } from '../cells/reference-colouring';
+
+// What a Measured Font was read under (ADR-0630 section 2), written on the root of a grid given a font so its cells paint
+// under the same: browser-reports.ts's readFont sets these on what it lays out.
+const measuredTextStyle = 'letter-spacing: normal; word-spacing: normal; font-stretch: normal; font-feature-settings: normal; '
+    + 'font-variation-settings: normal; font-kerning: normal; text-transform: none';
 
 /** A Viewport axis: a number of pixels the Consumer declares, or `'stretch'`, the parent's (ADR-0028). */
 export type ViewportSize = number | 'stretch';
@@ -330,6 +337,14 @@ export interface GridHeaderGroup {
     /** The Hidden Mark a collapsed group wears (ADR-0400 section 6): the Cell State a column it hides holds, and the
      * reason, its accessible description. Only on a group declared `expanded: false`. */
     readonly hiddenMark?: HiddenMark;
+}
+
+/** A face of a grid's font that failed to load (ADR-0630 section 4). */
+export interface FontProblem {
+    /** The font the grid resolved. */
+    readonly font: FontKey;
+    /** The family whose face failed, unquoted and in lower case. */
+    readonly family: string;
 }
 
 /** What a grid is drawn from. Rows reach it only through a Grid Source; `rows` is `GridSource.from(rows)`. */
@@ -662,6 +677,16 @@ export interface GridOptions<Row> extends CellPaintOptions<Row>, FormulaBarOptio
      * reports 0, which is not this. The core says nothing itself: the Consumer, or its adapter, names the parent.
      */
     readonly onParentWithoutHeight?: () => void;
+    /**
+     * The font the cells paint in, any size and any family (ADR-0630): a part given beats the Wrapper's, which beats
+     * the preset's size and the stylesheet's family. A grid given one has the browser measure the font's glyphs, once
+     * per size, family and document, and judges `####` by what it paints; the size is held to the row and the header,
+     * and refused where its line does not fit. Explicit `cellMetrics` still beat the measured widths.
+     */
+    readonly font?: GridFont;
+    /** Hears that a face of the `font`'s family failed to load (ADR-0630 section 4): the grid stays on the face the
+     * browser paints instead, measured, and says nothing itself. */
+    readonly onFontProblem?: (problem: FontProblem) => void;
     /**
      * The culture the grid reads typed text in (ADR-0370 section 10): a BCP 47 tag, or `'invariant'`, which
      * reads as .NET's InvariantCulture. A value typed into a filter's condition is read in it, and refused
@@ -1173,6 +1198,9 @@ interface Taken<Row> {
     readonly onPinnedCountChanged: ((count: number) => void) | undefined;
     readonly onParentWithoutHeight: (() => void) | undefined;
     readonly onHeaderGroupToggled: ((toggle: HeaderGroupToggle) => void) | undefined;
+    /** The font the grid was given, resolved (ADR-0630), or none. */
+    readonly fontKey: FontKey | undefined;
+    readonly onFontProblem: ((problem: FontProblem) => void) | undefined;
     readonly culture: GridCulture;
     readonly temporal: TemporalLike | undefined;
     readonly onReplace: ((request: GridReplaceRequest) => GridReplaceResult | Promise<GridReplaceResult>) | undefined;
@@ -2156,6 +2184,12 @@ export class GridView<Row> {
     // Who hears a stretched height with no parent height, and whether it has heard this one (ADR-0028).
     #onParentWithoutHeight: (() => void) | undefined;
     #namedParentWithoutHeight = false;
+    // The options last taken, which a face of the grid's font loading takes again (ADR-0630 section 4); the report that
+    // asked, while they are taken again for it; and what hears the document's fonts, while the grid has a `font`.
+    #lastOptions: GridOptions<Row> | undefined;
+    #fontReport: FontLoadReport | undefined;
+    #fontWatch: { readonly key: FontKey; readonly stop: () => void } | undefined;
+    #onFontProblem: ((problem: FontProblem) => void) | undefined;
     // The culture typed text is read in, and the Temporal a typed date is made with (ADR-0370 section 10).
     #culture: GridCulture = gridCulture(invariantLocale);
     #temporal: TemporalLike | undefined;
@@ -2359,6 +2393,7 @@ export class GridView<Row> {
         // Everything handed over is checked and resolved, and the source told its columns, before anything
         // of the grid's exists: options a grid cannot be drawn from leave nothing behind.
         const taken = this.#take(options);
+        this.#lastOptions = options;
         this.#prepare(taken, undefined);
         this.#source = taken.source;
         this.#state = checkedState(taken.source, undefined);
@@ -2620,10 +2655,53 @@ export class GridView<Row> {
     update(options: GridOptions<Row>): void {
         if (this.#destroyed) throw new Error('This grid was destroyed: a grid destroyed is not drawn again.');
         const taken = this.#take(options);
+        this.#lastOptions = options;
         this.#prepare(taken, this.#ownSource);
         this.#commit(taken);
         this.#wordNotice();
         this.#invalidate();
+    }
+
+    // The Measured Font of `key` in the grid's document (ADR-0630 section 2): the ledger's, read once per document, and
+    // read again once for a report of a face that loaded while the options are taken again for it.
+    #measuredFont(key: FontKey): MeasuredFont {
+        const ledger = FontLedger.of(this.#root.ownerDocument);
+        const read = (): FontReading => this.#reports.readFont(this.#root, key);
+        const settled = (): boolean => this.#reports.fontSettled(this.#root, key);
+        const report = this.#fontReport;
+        return report === undefined ? ledger.measured(key, read, settled) : ledger.measuredAfter(key, report.cause, read, settled);
+    }
+
+    // Hears the document's fonts while the grid has a font, and only then; another font hears afresh (ADR-0630 section 4,
+    // ADR-0018).
+    #watchFonts(key: FontKey | undefined): void {
+        const watch = this.#fontWatch;
+        if (watch !== undefined && key !== undefined && fontKeyText(watch.key) === fontKeyText(key)) return;
+        watch?.stop();
+        this.#fontWatch = undefined;
+        if (key === undefined || this.#destroyed) return;
+        this.#fontWatch = { key, stop: this.#reports.observeFontLoading(this.#root, report => { this.#onFontLoad(key, report); }) };
+    }
+
+    // A face loaded or failed: only one of this grid's family is its business. A face loaded has the options taken
+    // again, which asks the ledger for the font again for this report; a face failed is told, and the grid stays on
+    // what the browser paints (ADR-0630 section 4).
+    #onFontLoad(key: FontKey, report: FontLoadReport): void {
+        if (this.#destroyed) return;
+        const names = familyNames(key.family);
+        const ours = report.families.filter(family => names.includes(family));
+        if (ours.length === 0) return;
+        if (report.outcome === 'failed') {
+            for (const family of new Set(ours)) this.#onFontProblem?.({ font: key, family });
+            return;
+        }
+        const options = defined(this.#lastOptions, 'the options last taken');
+        this.#fontReport = report;
+        try {
+            this.update(options);
+        } finally {
+            this.#fontReport = undefined;
+        }
     }
 
     // The stylesheet's notice says the Consumer's words where `commandLabel` has some, as the C# core's does. Called
@@ -2773,6 +2851,7 @@ export class GridView<Row> {
     destroy(): void {
         if (this.#destroyed) return;
         this.#destroyed = true;
+        this.#watchFonts(undefined);
         for (const drawn of this.#heldDrawn.splice(0)) drawn();
         this.#cancelSettle?.();
         this.#cancelAnnounce?.();
@@ -2882,8 +2961,22 @@ export class GridView<Row> {
         // ADR-0028's precedence, one rung for the Wrapper: the grid's own value, then the Wrapper's, then the preset.
         // oxlint-disable-next-line ex-grid/no-stand-in-default -- ADR-0028: an untouched grid is compact
         const density = options.density ?? defaults?.density ?? 'compact';
+        // ADR-0630: a grid given a font resolves its size and family part by part, and has the browser measure it once
+        // per document, unless the Consumer's own Cell Metrics already say its widths.
+        const font = checkedGridFont(options.font);
+        const { onFontProblem }: { readonly onFontProblem?: unknown } = options;
+        if (onFontProblem !== undefined && typeof onFontProblem !== 'function') {
+            throw new TypeError('onFontProblem is a function of the font problem (ADR-0630).');
+        }
+        const fontKey: FontKey | undefined = font === undefined ? undefined : Object.freeze({
+            sizePx: font.sizePx ?? GridMetrics.presetFontSizePx(density),
+            family: font.family ?? defaults?.fontFamily ?? stylesheetFontFamily,
+        });
+        const measuredFont = fontKey === undefined || cellMetrics !== undefined ? undefined : this.#measuredFont(fontKey);
         const resolved = GridMetrics.resolve({
             density,
+            ...(fontKey === undefined ? {} : { fontSizePx: fontKey.sizePx, fontFamily: fontKey.family }),
+            ...(measuredFont === undefined ? {} : { measuredFont }),
             ...(cellMetrics === undefined ? {} : { cellMetrics }),
             ...(defaults === undefined ? {} : { defaults }),
             ...(options.rowHeight === undefined ? {} : { rowHeightPx: options.rowHeight }),
@@ -3181,6 +3274,7 @@ export class GridView<Row> {
             contextCommands: options.contextCommands, commandLabel: options.commandLabel, ariaLabel: options.ariaLabel, hideCopyWithHeaders: options.hideCopyWithHeaders === true,
             chrome: checkedChrome<Row>(options.chrome), hideColumnMenu: options.hideColumnMenu === true, headerDisplay, onColumnHidden: options.onColumnHidden,
             onPinnedCountChanged: options.onPinnedCountChanged, onParentWithoutHeight: options.onParentWithoutHeight, onHeaderGroupToggled: options.onHeaderGroupToggled, culture, temporal,
+            fontKey, onFontProblem: options.onFontProblem,
             onReplace: options.onReplace, findMatch: options.findMatch, findError: options.findError, countErrors: options.countErrors, findsHeaders: options.findsHeaders !== false,
             cellPaint: CellPaint.take(options, this.#cellPaint), headerClickSelects: headerClickSelects === true, formulaBar,
             rowHeadings: options.rowHeadings, rowHeadingWidth: options.rowHeadingWidth, hideHeader: hideHeader === true,
@@ -3466,6 +3560,8 @@ export class GridView<Row> {
         this.#onPinnedCountChanged = taken.onPinnedCountChanged;
         this.#onParentWithoutHeight = taken.onParentWithoutHeight;
         this.#onHeaderGroupToggled = taken.onHeaderGroupToggled;
+        this.#onFontProblem = taken.onFontProblem;
+        this.#watchFonts(taken.fontKey);
         // A toggle or a move no longer heard remembers no Focus for an answer that will not come.
         const kept = this.#toggleFocus;
         if (kept !== undefined && ('moved' in kept.toggle ? taken.onColumnOrderChanged : taken.onHeaderGroupToggled) === undefined) {
@@ -12269,6 +12365,9 @@ export class GridView<Row> {
         // (ADR-0027, ADR-0028), and the Device Pixel once told (ADR-0090).
         this.#write(root, 'root', 'style', `--ex-row-height: ${metrics.rowHeightPx}px; --ex-header-height: ${metrics.headerHeightPx}px; `
             + `--ex-font-size: ${metrics.fontSizePx}px; --ex-cell-padding-x: ${metrics.cellPaddingXPx}px; `
+            // A grid given a font paints its text as the font was read, whatever the page around it sets: a spacing, a
+            // stretch, a feature or a case the reading did not have would paint wider than it charges (ADR-0630).
+            + (metrics.fontFamily === undefined ? '' : `--ex-font-family: ${metrics.fontFamily}; ${measuredTextStyle}; `)
             + `--ex-action-padding-x: ${metrics.actionPaddingXPx}px; --ex-action-border-width: ${metrics.actionBorderPx}px; `
             + `--ex-action-gap: ${metrics.actionGapPx}px; --ex-menu-button-width: ${metrics.menuButtonWidthPx}px; `
             + `--ex-menu-button-inset: ${metrics.menuButtonInsetPx}px; --ex-sort-mark-width: ${metrics.sortMarkWidthPx}px; `

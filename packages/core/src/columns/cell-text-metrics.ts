@@ -390,18 +390,30 @@ const carried = new WeakMap<object, { readonly table: GlyphWidthTable | undefine
 const codePoints = (glyphs: string): ReadonlySet<number> =>
     new Set(Array.from(glyphs, glyph => defined(glyph.codePointAt(0), 'the code point of a glyph')));
 
-const wide = codePoints('%€−+#');
-const narrow = codePoints('.,()/: ');
-
 /**
- * The digit class (ticket 83; `tests/GlyphWidths` measures every glyph listed): the digits, the currency
- * signs drawn on a digit's advance, the exponent's `E`, the hyphen-minus, the apostrophes and spaces
- * cultures group digits with, and the zero-width direction marks. Listing a glyph here is a claim about
- * every face, so one joins only once it is measured in each.
+ * The glyphs each class names, as written: what a Measured Font measures for the class widths (ADR-0630).
+ *
+ * @internal
  */
-const digitClass = codePoints('$£¥₹₺₫E-\'’  ‎‏؜');
+export const classGlyphs = Object.freeze({
+    wide: '%€−+#',
+    narrow: '.,()/: ',
+    /**
+     * The digit class (ticket 83; `tests/GlyphWidths` measures every glyph listed): the digits, the currency
+     * signs drawn on a digit's advance, the exponent's `E`, the hyphen-minus, the apostrophes and spaces
+     * cultures group digits with, and the zero-width direction marks. Listing a glyph here is a claim about
+     * every face, so one joins only once it is measured in each.
+     */
+    digit: '0123456789$£¥₹₺₫E-\'’\u00A0\u202F\u200E\u200F\u061C',
+});
 
-function isDigitClass(c: number): boolean {
+const wide = codePoints(classGlyphs.wide);
+const narrow = codePoints(classGlyphs.narrow);
+
+const digitClass = codePoints(classGlyphs.digit);
+
+/** Whether `c` is charged the digit (ADR-0016). @internal */
+export function isDigitClass(c: number): boolean {
     return (c >= 0x30 && c <= 0x39) || digitClass.has(c);
 }
 
@@ -410,7 +422,7 @@ function isDigitClass(c: number): boolean {
  * CJK face draws on the em square. Ambiguous-width characters are not here: they are an em only in a CJK
  * face, and the other class covers what the text faces draw them at.
  */
-function isFullWidth(c: number): boolean {
+export function isFullWidth(c: number): boolean {
     return (c >= 0x1100 && c <= 0x115F)       // Hangul Jamo initials
         || (c >= 0x2E80 && c <= 0x303E)       // CJK radicals, Kangxi, ideographic space and punctuation
         || (c >= 0x3041 && c <= 0x33FF)       // kana, Bopomofo, Hangul compatibility, enclosed and compatibility CJK

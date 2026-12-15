@@ -40,6 +40,8 @@ export interface WirePresentationDefaults {
     readonly otherWidthPx: number;
     readonly boldOtherWidthPx: number;
     readonly glyphWidths?: WireGlyphWidths;
+    /** The family the Wrapper's stylesheet sets (ADR-0630). */
+    readonly fontFamily?: string;
     readonly density?: GridDensity;
     readonly highlightHoverRow?: boolean;
     readonly stripeRows?: boolean;

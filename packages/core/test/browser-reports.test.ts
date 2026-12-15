@@ -157,3 +157,33 @@ describe('the Device Pixel report (ADR-0090)', () => {
         expect(listening).toEqual([]);
     });
 });
+
+/** A FontFaceSet's event of the faces of these families. */
+const fontEvent = (type: string, families: readonly string[]): Event =>
+    Object.assign(new Event(type), { fontfaces: families.map(family => ({ family })) });
+
+describe('the font reports (ADR-0630)', () => {
+    it('ADR-0630: a document with no FontFaceSet is refused by name, rather than leave a grid deaf to its faces', () => {
+        // happy-dom's document has none, as no browser the grid supports lacks one.
+        expect('fonts' in document).toBe(false);
+        expect(() => browserReports.observeFontLoading(document.createElement('div'), () => undefined)).toThrow(/document\.fonts.*ADR-0630/);
+    });
+
+    it('ADR-0630: a face loaded or failed is told with its families, unquoted, and nothing is heard once let go', () => {
+        const fonts = new EventTarget();
+        Object.defineProperty(document, 'fonts', { value: fonts, configurable: true });
+        try {
+            const told: string[] = [];
+            const stop = browserReports.observeFontLoading(document.createElement('div'), report => {
+                told.push(`${report.outcome}:${report.families.join('|')}`);
+            });
+            fonts.dispatchEvent(fontEvent('loadingdone', ['"Inter Var"', 'Roboto']));
+            fonts.dispatchEvent(fontEvent('loadingerror', ['Georgia']));
+            stop();
+            fonts.dispatchEvent(fontEvent('loadingdone', ['Late']));
+            expect(told).toEqual(['loaded:inter var|roboto', 'failed:georgia']);
+        } finally {
+            Reflect.deleteProperty(document, 'fonts');
+        }
+    });
+});

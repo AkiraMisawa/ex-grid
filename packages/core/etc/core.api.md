@@ -714,6 +714,18 @@ export interface FixedColumnWidth {
 export function foldCase(text: string): string;
 
 // @public
+export interface FontKey {
+    readonly family: string;
+    readonly sizePx: number;
+}
+
+// @public
+export interface FontProblem {
+    readonly family: string;
+    readonly font: FontKey;
+}
+
+// @public
 export class FormatCode {
     get code(): string;
     format(value: FormatCodeValue, locale: string): string;
@@ -1167,6 +1179,12 @@ export type GridFindResult = {
 };
 
 // @public
+export interface GridFont {
+    readonly family?: string;
+    readonly sizePx?: number;
+}
+
+// @public
 export interface GridFormulaBarTextSlotContext {
     readonly subscribe: (listener: () => void) => () => void;
     readonly takeField: (control: HTMLElement) => void;
@@ -1275,6 +1293,7 @@ export class GridMetrics {
     get digitWidthPx(): number;
     equals(other: GridMetrics): boolean;
     get fillHandleSizePx(): number;
+    readonly fontFamily: string | undefined;
     readonly fontSizePx: number;
     get formulaBarHeightPx(): number;
     get headerBoxRoomPx(): number;
@@ -1286,6 +1305,8 @@ export class GridMetrics {
     readonly menuButtonInsetPx: number;
     readonly menuButtonWidthPx: number;
     get nameBoxWidthPx(): number;
+    // @internal
+    static presetFontSizePx(density: GridDensity): number;
     get referenceGripPx(): number;
     get referenceHandleSizePx(): number;
     readonly resizeGripWidthPx: number;
@@ -1299,7 +1320,16 @@ export interface GridMetricsOptions {
     readonly cellMetrics?: CellTextMetrics;
     readonly defaults?: GridPresentationDefaults;
     readonly density: GridDensity;
+    readonly fontFamily?: string;
+    readonly fontSizePx?: number;
     readonly headerHeightPx?: number;
+    // @internal
+    readonly measuredFont?: {
+        readonly key: {
+            readonly sizePx: number;
+        };
+        cellMetrics(cellHorizontalPaddingPx: number): CellTextMetrics;
+    };
     readonly rowHeightPx?: number;
 }
 
@@ -1332,6 +1362,7 @@ export interface GridOptions<Row> extends CellPaintOptions<Row>, FormulaBarOptio
     readonly findError?: (request: GridErrorStepRequest, signal: AbortSignal) => GridFindResult | PromiseLike<GridFindResult>;
     readonly findMatch?: (row: Row, column: GridColumn<Row>, pattern: GridFindPattern) => boolean;
     readonly findsHeaders?: boolean;
+    readonly font?: GridFont;
     readonly headerClickSelects?: boolean;
     readonly headerDisplay?: GridHeaderDisplay;
     readonly headerGroups?: readonly GridHeaderGroup[];
@@ -1356,6 +1387,7 @@ export interface GridOptions<Row> extends CellPaintOptions<Row>, FormulaBarOptio
     readonly onEditDiscarded?: (reason: EditDiscardReason) => void;
     readonly onEditingChanged?: (open: boolean) => void;
     readonly onFill?: (intent: GridFillIntent) => void | PromiseLike<void>;
+    readonly onFontProblem?: (problem: FontProblem) => void;
     readonly onHeaderGroupToggled?: (toggle: HeaderGroupToggle) => void;
     readonly onLeave?: () => void;
     readonly onOverwriteNotice?: (notice: GridOverwriteNotice) => void;
@@ -1522,6 +1554,7 @@ export class GridPresentationDefaults {
     cellMetricsAt(fontSizePx: number, cellHorizontalPaddingPx: number): CellTextMetrics;
     readonly density: GridDensity | undefined;
     readonly digitWidthPx: number;
+    readonly fontFamily: string | undefined;
     readonly fontSizePx: number;
     readonly glyphWidths: GlyphWidthTable | undefined;
     readonly highlightHoverRow: boolean | undefined;
@@ -1539,6 +1572,7 @@ export interface GridPresentationDefaultsOptions {
     readonly boldWideWidthPx?: number;
     readonly density?: GridDensity;
     readonly digitWidthPx: number;
+    readonly fontFamily?: string;
     readonly fontSizePx: number;
     readonly glyphWidths?: GlyphWidthTable;
     readonly highlightHoverRow?: boolean;

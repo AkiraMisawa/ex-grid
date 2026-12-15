@@ -75,7 +75,8 @@ block on `main` before it uses the first number.
 | 0600–0609 | `claude/project-thread-3yqge6` | Pinned Rows: the leading and trailing rows of the result held against the Viewport's top and bottom edges (ADR-0600, proposed 2026-12-14). Reserved in the branch's own pull request: a session cannot push to `main` |
 | 0610–0619 | `claude/project-thread-fz1o0s` | The grid is an element of its own that owns the rows, and the root is its frame (ADR-0610, issue #628: axe's `aria-required-children` on every grid root, decided with the user 2026-12-15). Reserved in the branch's own pull request: a session cannot push to `main` |
 | 0620–0629 | `claude/project-thread-9i9sgo` | A grid's name, carried by its root and its Keyboard Field, for issue #629 (ADR-0620, decided with the user 2026-12-14). Reserved in the branch's own pull request: a session cannot push to `main` |
-| 0630– | free | reserve a block of ten |
+| 0630–0639 | `claude/project-thread-ao119e` | The browser measures each font once per document, so a grid takes any font size and family (ADR-0630, issue #636, decided with the user 2026-12-15). Reserved in the branch's own pull request: a session cannot push to `main` |
+| 0640– | free | reserve a block of ten |
 
 ## ExSheet tickets (`docs/specs/exsheet/issues/`)
 

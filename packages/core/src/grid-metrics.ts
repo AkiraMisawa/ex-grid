@@ -1,5 +1,6 @@
 import { CellTextMetrics } from './columns/cell-text-metrics';
 import { defaultGlyphWidthsAt } from './columns/default-glyph-widths';
+import { checkedFontFamily } from './columns/measured-font';
 import type { GridPresentationDefaults } from './grid-presentation-defaults';
 import { unreachable } from './must';
 import { roundHalfToEven } from './rounding';
@@ -25,7 +26,22 @@ export interface GridMetricsOptions {
     readonly cellMetrics?: CellTextMetrics;
     /** A Wrapper's cascaded widths (ADR-0030), beating the preset's. */
     readonly defaults?: GridPresentationDefaults;
+    /** The cell text's size, beating the preset's (ADR-0630). A size given is held to the row and the header: its
+     * line, the size times 1.2, fits both or is refused. */
+    readonly fontSizePx?: number;
+    /** The family a grid given a `font` paints and measures, written as `--ex-font-family` (ADR-0630). */
+    readonly fontFamily?: string;
+    /**
+     * The font's widths as the browser laid them out (ADR-0630), at {@link GridMetricsOptions.fontSizePx}: beaten by
+     * explicit Cell Metrics only.
+     *
+     * @internal
+     */
+    readonly measuredFont?: { readonly key: { readonly sizePx: number }; cellMetrics(cellHorizontalPaddingPx: number): CellTextMetrics };
 }
+
+/** The line-height a cell's text is laid out at, as a multiple of its size (ADR-0013). */
+const cellLineHeight = 1.2;
 
 /**
  * How a header lays out what stands beside its label (ADR-0500). `standard` gives the column-menu button a band
@@ -121,6 +137,9 @@ export class GridMetrics {
     readonly headerHeightPx: number;
     /** The size {@link GridMetrics.cellMetrics}' widths are true at. */
     readonly fontSizePx: number;
+    /** The family written on the root as `--ex-font-family`, where a grid was given a `font` (ADR-0630); `undefined`
+     * leaves the stylesheet's, or its Wrapper's. */
+    readonly fontFamily: string | undefined;
     /** The widths the width and overflow estimates read (ADR-0016). */
     readonly cellMetrics: CellTextMetrics;
     /** One action button's own horizontal padding, per side (ADR-0020). */
@@ -143,10 +162,12 @@ export class GridMetrics {
     /** The painted width of the resize line and the reorder drop indicator (ADR-0016, ADR-0011; UX-1). */
     readonly columnGuideWidthPx: number;
 
-    private constructor(preset: Preset, rowHeightPx: number, headerHeightPx: number, cellMetrics: CellTextMetrics) {
+    private constructor(preset: Preset, rowHeightPx: number, headerHeightPx: number, font: { readonly sizePx: number; readonly family: string | undefined },
+        cellMetrics: CellTextMetrics) {
         this.rowHeightPx = rowHeightPx;
         this.headerHeightPx = headerHeightPx;
-        this.fontSizePx = preset.font;
+        this.fontSizePx = font.sizePx;
+        this.fontFamily = font.family;
         this.cellMetrics = cellMetrics;
         this.actionPaddingXPx = preset.actionPad;
         this.actionBorderPx = preset.actionBorder;
@@ -180,17 +201,47 @@ export class GridMetrics {
         if (!Number.isFinite(headerHeightPx) || headerHeightPx <= 0) {
             throw new RangeError(`HeaderHeight is a finite, positive number of pixels (ADR-0028). (headerHeightPx: ${headerHeightPx})`);
         }
+        const { measuredFont } = options;
+        if (measuredFont !== undefined && options.fontSizePx !== measuredFont.key.sizePx) {
+            throw new Error(`Internal: a font measured at ${String(measuredFont.key.sizePx)}px for a grid resolving ${String(options.fontSizePx)}px.`);
+        }
+        const font = options.fontSizePx ?? preset.font;
+        if (options.fontSizePx !== undefined) {
+            if (!Number.isFinite(font) || font <= 0) {
+                throw new RangeError(`A font size is a finite, positive number of pixels (ADR-0630). (fontSizePx: ${String(font)})`);
+            }
+            const line = font * cellLineHeight;
+            if (line > rowHeightPx || line > headerHeightPx) {
+                throw new RangeError(`Text of ${String(font)}px is laid out ${String(line)}px tall, taller than the ${line > rowHeightPx ? `row (${String(rowHeightPx)}px)` : `header (${String(headerHeightPx)}px)`}: `
+                    + 'give a taller row and header, or a smaller font (ADR-0630).');
+            }
+        }
+        // The offline widths hold at the preset's size, which is all they were recorded for: another size is the
+        // browser's to measure, as a grid given a `font` has it do, or the Consumer's to state (ADR-0630).
+        if (font !== preset.font && options.cellMetrics === undefined && measuredFont === undefined) {
+            throw new RangeError(`A font of ${String(font)}px has no widths: the recorded ones hold at the preset's ${String(preset.font)}px. `
+                + 'Give the grid a `font`, which the browser measures, or `cellMetrics` measured at that size (ADR-0630).');
+        }
+        if (options.fontFamily !== undefined) checkedFontFamily(options.fontFamily, 'fontFamily');
+        const scale = font / preset.font;
         const metrics = options.cellMetrics
-            ?? options.defaults?.cellMetricsAt(preset.font, preset.padding)
+            ?? measuredFont?.cellMetrics(preset.padding)
+            ?? options.defaults?.cellMetricsAt(font, preset.padding)
             ?? new CellTextMetrics({
-                wideWidthPx: preset.wide, digitWidthPx: preset.digit, narrowWidthPx: preset.narrow, fullWidthPx: preset.font,
+                wideWidthPx: preset.wide * scale, digitWidthPx: preset.digit * scale, narrowWidthPx: preset.narrow * scale, fullWidthPx: font,
                 cellHorizontalPaddingPx: preset.padding,
-                boldWideWidthPx: preset.boldWide, boldDigitWidthPx: preset.boldDigit, boldNarrowWidthPx: preset.boldNarrow,
-                otherWidthPx: preset.other, boldOtherWidthPx: preset.boldOther,
-            }).withGlyphWidths(defaultGlyphWidthsAt(preset.font), preset.font);
+                boldWideWidthPx: preset.boldWide * scale, boldDigitWidthPx: preset.boldDigit * scale, boldNarrowWidthPx: preset.boldNarrow * scale,
+                otherWidthPx: preset.other * scale, boldOtherWidthPx: preset.boldOther * scale,
+            }).withGlyphWidths(defaultGlyphWidthsAt(preset.font), font);
         // A full-width character is an em whatever the family, and the em is the font size this grid
         // emits, so explicit metrics too are charged at least that for it (ADR-0016).
-        return new GridMetrics(preset, rowHeightPx, headerHeightPx, metrics.withFullWidthAtLeast(preset.font));
+        return new GridMetrics(preset, rowHeightPx, headerHeightPx, { sizePx: font, family: options.fontFamily }, metrics.withFullWidthAtLeast(font));
+    }
+
+    /** The size the cells paint at under `density`, where nothing gives one (ADR-0028, ADR-0630). @internal */
+    static presetFontSizePx(density: GridDensity): number {
+        if (!densities.has(density)) throw new RangeError(`Unknown density preset '${density}' (ADR-0028).`);
+        return presetOf(density).font;
     }
 
     /**
@@ -216,6 +267,7 @@ export class GridMetrics {
             && this.rowHeightPx === other.rowHeightPx
             && this.headerHeightPx === other.headerHeightPx
             && this.fontSizePx === other.fontSizePx
+            && this.fontFamily === other.fontFamily
             && this.cellMetrics.equals(other.cellMetrics)
             && this.actionPaddingXPx === other.actionPaddingXPx
             && this.actionBorderPx === other.actionBorderPx

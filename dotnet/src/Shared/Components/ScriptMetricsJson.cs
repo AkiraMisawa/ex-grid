@@ -95,6 +95,8 @@ internal static class ScriptMetricsJson
             json.WriteBoolean("highlightHoverRow", hover);
         if (defaults.StripeRows is { } stripes)
             json.WriteBoolean("stripeRows", stripes);
+        if (defaults.FontFamily is { } family)
+            json.WriteString("fontFamily", family);
         json.WriteEndObject();
     }
 

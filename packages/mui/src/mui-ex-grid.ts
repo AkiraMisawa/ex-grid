@@ -7,6 +7,7 @@
 import { createElement, useMemo, type CSSProperties, type ReactElement } from 'react';
 import { Paper } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
+import type { GridFont } from '@ex-grid/core';
 import { ExGrid, type ExGridProps } from '@ex-grid/react';
 import { MuiSizeContext, muiChrome } from './chrome';
 import { muiDefaultFont, muiPresentationDefaults, muiSizeOf, type MuiExGridFont } from './presentation';
@@ -14,7 +15,7 @@ import { refuseThemeWithoutVariables } from './theme';
 
 /** A MuiExGrid's props: an ExGrid's, and the words MUI's Paper takes. No `presentationDefaults`: the Wrapper's are its
  * own, made from `font`, so the widths `####` is judged by are always the font's the Paper writes (ADR-0027). */
-export type MuiExGridProps<Row> = Omit<ExGridProps<Row>, 'presentationDefaults'> & {
+export type MuiExGridProps<Row> = Omit<ExGridProps<Row>, 'presentationDefaults' | 'font'> & {
     /** The Paper's variant: `outlined`, the default here, draws a border; `elevation` a shadow, and under the dark
      * scheme MUI lightens an elevated Paper with an overlay the grid's own ground does not take, so the Paper's inset
      * reads a shade lighter than the cells. */
@@ -25,8 +26,10 @@ export type MuiExGridProps<Row> = Omit<ExGridProps<Row>, 'presentationDefaults'>
     readonly square?: boolean;
     /** A rule between columns, as MUI's Table draws none by default. */
     readonly withColumnBorders?: boolean;
-    /** The cells' font with its widths (ADR-0027); MUI's default stack unless given. */
-    readonly font?: MuiExGridFont;
+    /** The cells' font, MUI's default stack unless given: a `MuiExGridFont`, a family with the widths
+     * recorded for it offline (ADR-0027), or the grid's own `font`, a size and a family the browser measures once
+     * per document (ADR-0630), whose family is the Wrapper's stack unless it names one. */
+    readonly font?: MuiExGridFont | GridFont;
     /** A class for the Paper. */
     readonly className?: string;
     /** A style for the Paper. */
@@ -41,8 +44,12 @@ export type MuiExGridProps<Row> = Omit<ExGridProps<Row>, 'presentationDefaults'>
  */
 export function MuiExGrid<Row>(props: MuiExGridProps<Row>): ReactElement {
     const {
-        variant = 'outlined', elevation, square, withColumnBorders, font = muiDefaultFont, className, style, chrome, ...grid
+        variant = 'outlined', elevation, square, withColumnBorders, font: given, className, style, chrome, ...grid
     } = props;
+    // A font with widths is the Wrapper's, read from its records; any other is the grid's, measured (ADR-0630), and
+    // the Wrapper's stack stands under it for the family it does not name.
+    const font = given === undefined || !('widths' in given) ? muiDefaultFont : given;
+    const gridFont = given === undefined || 'widths' in given ? undefined : given;
     refuseThemeWithoutVariables(useTheme(), 'MuiExGrid');
     const density = grid.density ?? 'compact'; // oxlint-disable-line ex-grid/no-stand-in-default -- ADR-0028: an untouched grid is compact
     const defaults = useMemo(() => muiPresentationDefaults(font), [font]);
@@ -65,5 +72,5 @@ export function MuiExGrid<Row>(props: MuiExGridProps<Row>): ReactElement {
         ...(elevation === undefined ? {} : { elevation }),
         ...(square === undefined ? {} : { square }),
     }, createElement(MuiSizeContext.Provider, { value: muiSizeOf(density) },
-        createElement(ExGrid<Row>, { ...grid, presentationDefaults: defaults, chrome: merged })));
+        createElement(ExGrid<Row>, { ...grid, ...(gridFont === undefined ? {} : { font: gridFont }), presentationDefaults: defaults, chrome: merged })));
 }

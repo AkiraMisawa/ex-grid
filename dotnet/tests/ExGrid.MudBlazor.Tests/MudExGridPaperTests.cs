@@ -169,8 +169,10 @@ public class MudExGridPaperTests : MudTestContext
         Assert.Contains("--ex-font-family: Inter, sans-serif;", cut.Find(".mud-ex-grid").GetAttribute("style"));
         Assert.Contains("margin: 4px", cut.Find(".mud-ex-grid").GetAttribute("style"));
         Assert.Equal(10, Attached().GetProperty("presentationDefaults").GetProperty("digitWidthPx").GetDouble());
-        // Roboto is the stylesheet's, so nothing is written inline for it.
-        Assert.DoesNotContain("--ex-font-family", RenderPaper().Find(".mud-ex-grid").GetAttribute("style") ?? "");
+        // ADR-0630: Roboto is written inline too, from the family the defaults carry, so a grid given a Font
+        // measures the family the paper paints.
+        Assert.Contains($"--ex-font-family: {MudExGridPresentation.RobotoFamily};", RenderPaper().Find(".mud-ex-grid").GetAttribute("style"));
+        Assert.Equal(MudExGridPresentation.RobotoFamily, Attached().GetProperty("presentationDefaults").GetProperty("fontFamily").GetString());
     }
 
     [Fact] // ADR-0016 / ADR-0030 / ticket 83: a font's other class is cascaded with its widths, or derived by the allowance

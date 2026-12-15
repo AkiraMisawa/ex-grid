@@ -1,0 +1,49 @@
+@using System.Globalization
+@using ExGrid.Columns
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 12px; font-size: 14px">
+    <label>
+        Size
+        <select @bind="_sizePx">
+            @foreach (var px in Sizes)
+            {
+                <option value="@px">@(px)px</option>
+            }
+        </select>
+    </label>
+    <label>
+        Family
+        <select @bind="_family">
+            @foreach (var family in Families)
+            {
+                <option value="@family">@(family.Length == 0 ? "the stylesheet's" : family)</option>
+            }
+        </select>
+    </label>
+</div>
+
+<ExGrid TRow="Position" Source="_source" Columns="_columns" Font="FontOf(_sizePx, _family)" Density="GridDensity.Standard"
+        ViewportHeight="300" ViewportWidth="ViewportSize.Stretch" />
+
+@code {
+    private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
+    private static readonly double[] Sizes = [11, 12, 13, 14, 16, 18];
+    // An empty family leaves it to the stylesheet's, or to a Wrapper's.
+    private static readonly string[] Families = ["", "Georgia, serif", "ui-monospace, monospace"];
+
+    private readonly InMemoryGridSource<Position> _source = GridSource.From(Position.Sample());
+    private double _sizePx = 13;
+    private string _family = "";
+
+    // A record: the same size and family is an equal font, so a render that changes neither changes nothing.
+    private static GridFont FontOf(double sizePx, string family) => family.Length == 0 ? new(sizePx) : new(sizePx, family);
+
+    private readonly GridColumn<Position>[] _columns =
+    [
+        new("Id", ColumnType.Number, p => p.Id),
+        new("Trader", ColumnType.Text, p => p.Trader),
+        new("Instrument", ColumnType.Text, p => p.Instrument),
+        new("Quantity", ColumnType.Number, p => p.Quantity, format: v => ((int)v).ToString("N0", Invariant), width: new ColumnWidthSpec(ColumnWidth.Fixed(100))),
+        new("Pnl", ColumnType.Number, p => p.Pnl, header: "P&L", format: v => ((decimal)v).ToString("N2", Invariant), width: new ColumnWidthSpec(ColumnWidth.Fixed(110))),
+    ];
+}

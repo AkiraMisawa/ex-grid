@@ -556,6 +556,17 @@ Tokens — font family and weight — oblige whoever sets them to supply new Cel
 _Avoid_: CSS variable (the mechanism, not the contract), design token (suggests a
 design-system-wide vocabulary; these are one component's)
 
+**Font Key / Measured Font**:
+A **Font Key** is a font as a grid given a `font` resolves it: a size and a family. A **Measured
+Font** is that font's glyph widths as the browser lays them out, measured once per Font Key and
+document and shared by every grid of that document that resolves to it; it gives the grid its
+Cell Metrics, and is measured again only when the browser reports that a face of the family
+loaded ([ADR-0630](./docs/adr/0630-the-browser-measures-each-font-once-per-document-so-a-grid-takes-any-size-and-family.md)).
+With a `font`, the font family stops being a Visual Token whose setter owes the widths: the grid
+writes it as a Geometry Token and measures it.
+_Avoid_: font metrics (the font file's own numbers, which nothing here reads), font cache (says
+where, not what)
+
 **Primary Modifier**:
 The modifier key that means "add to what is selected" — Ctrl+click adding a range, Ctrl+A
 selecting everything. **Control everywhere, and Command as well on an Apple platform**; the

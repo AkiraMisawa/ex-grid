@@ -15,6 +15,7 @@ import { ChartBridge } from './pages/chart-bridge';
 import { ChartCandles } from './pages/chart-candles';
 import { ChartSpecPage } from './pages/chart-spec';
 import { Density } from './pages/density';
+import { Fonts } from './pages/fonts';
 import { HeaderDisplay } from './pages/header-display';
 import { EditableRows } from './pages/editable-rows';
 import { PinnedRows } from './pages/pinned-rows';
@@ -89,6 +90,7 @@ const pages = { '': Home, virtual: Virtual, wide: Wide, fetch: Fetch, 'grid-live
     tones: Tones,
     appearance: Appearance,
     density: Density,
+    fonts: Fonts,
     'header-display': HeaderDisplay,
     lifecycle: Lifecycle,
     popout: Popout,

@@ -9,6 +9,7 @@ import { CSSProperties } from 'react';
 import { ExGridChrome } from '@ex-grid/react';
 import { ExGridProps } from '@ex-grid/react';
 import { GridDensity } from '@ex-grid/core';
+import type { GridFont } from '@ex-grid/core';
 import { GridPresentationDefaults } from '@ex-grid/core';
 import { GridPresentationDefaultsOptions } from '@ex-grid/core';
 import { ReactElement } from 'react';
@@ -29,15 +30,15 @@ export interface MuiExGridFont {
 }
 
 // @public
-export type MuiExGridFontWidths = Omit<GridPresentationDefaultsOptions, 'density' | 'highlightHoverRow' | 'stripeRows'>;
+export type MuiExGridFontWidths = Omit<GridPresentationDefaultsOptions, 'density' | 'highlightHoverRow' | 'stripeRows' | 'fontFamily'>;
 
 // @public
-export type MuiExGridProps<Row> = Omit<ExGridProps<Row>, 'presentationDefaults'> & {
+export type MuiExGridProps<Row> = Omit<ExGridProps<Row>, 'presentationDefaults' | 'font'> & {
     readonly variant?: 'elevation' | 'outlined';
     readonly elevation?: number;
     readonly square?: boolean;
     readonly withColumnBorders?: boolean;
-    readonly font?: MuiExGridFont;
+    readonly font?: MuiExGridFont | GridFont;
     readonly className?: string;
     readonly style?: CSSProperties;
 };

@@ -7,7 +7,7 @@ import { muiClassWidths, muiGlyphWidths } from './mui-glyph-widths';
 
 /** The widths a font is charged at, in the forms the grid takes: everything a Wrapper's presentation defaults hold
  * but the Density, hover band and Row Stripes, which are the grid's own props under MUI. */
-export type MuiExGridFontWidths = Omit<GridPresentationDefaultsOptions, 'density' | 'highlightHoverRow' | 'stripeRows'>;
+export type MuiExGridFontWidths = Omit<GridPresentationDefaultsOptions, 'density' | 'highlightHoverRow' | 'stripeRows' | 'fontFamily'>;
 
 /** A font for the grid's cells, with the widths measured for it (ADR-0027): `family` is written as
  * `--ex-font-family` and `widths` are what `####` is judged by, in the same render. */
@@ -32,7 +32,8 @@ export const muiDefaultFont: MuiExGridFont = Object.freeze({
 /** What the Wrapper hands a grid: `font`'s widths. A value the grid is given beats these, and these beat the preset
  * (ADR-0028). */
 export function muiPresentationDefaults(font: MuiExGridFont): GridPresentationDefaults {
-    return new GridPresentationDefaults({ ...font.widths });
+    // The family the Wrapper paints in: what a grid given a `font` with no family of its own measures (ADR-0630).
+    return new GridPresentationDefaults({ ...font.widths, fontFamily: font.family });
 }
 
 /** The size MUI's components are drawn at inside a grid of one Density (ADR-0390 section 10). */
