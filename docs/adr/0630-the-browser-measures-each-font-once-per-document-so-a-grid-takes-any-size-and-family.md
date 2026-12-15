@@ -76,6 +76,11 @@ one value by construction.
 A size that is not a finite positive number, a family that is blank, and any other part are refused: a
 `RangeError` or `TypeError` that names the part and this ADR.
 
+A React Wrapper already had a prop named `font`, its family with widths recorded offline (ADR-0027). It
+takes either value: one with `widths` is the Wrapper's, as before, and measures nothing; any other is the
+grid's `font`, in the Wrapper's family unless it names one. A Blazor Wrapper's Paper wraps the Consumer's own
+`ExGrid`, whose `Font` it does not shadow.
+
 A grid given no `font` is as it was: its widths are its Wrapper's table or the core's, scaled to the preset's
 size, and it measures nothing. The weights are the stylesheet's, as before: regular cells at 400 to 600
 (`--ex-font-weight`, the header's and a group row's 600) and bold at 700.
@@ -155,10 +160,11 @@ shown clipped text. A grid given no `font` keeps the preset's size, and is refus
 - **Layer 2** mounts grids in the DOM emulation with a reading told by hand, and holds sections 1, 4 and 5:
   the tokens written, two sizes on one page, one measurement for ten grids, none on scroll or render, a
   report that measures again, a failed face told, and the refusals.
-- **Layer 3** holds what only a browser shows: at 11, 13 and 18px, no glyph measured and no string of
-  `tests/GlyphWidths/corpus.json` paints wider than the grid's estimate of it, and a number shows `####`
-  exactly where its painted width does not fit its column. The offline tables stay as the widths of a grid
-  given no `font`, and as the reference where there is no document (the Blazor Server prerender, a test).
+- **Layer 3** holds what only a browser shows (`tests/browser/fonts.spec.mjs`, on `/fonts`): a grid given
+  11, 13 and 18px paints its cells at that size, every amount it shows whole has a painted width within the
+  room its cell keeps, and the amounts it hashes are the longest ones, the larger size hashing more; and a 12px
+  and a 16px grid on one page each judge `####` by their own font. The offline tables stay as the widths of a
+  grid given no `font`, and as the reference where there is no document (the Blazor Server prerender, a test).
 
 ## Consequences
 
@@ -166,8 +172,9 @@ shown clipped text. A grid given no `font` keeps the preset's size, and is refus
 - A Consumer can use any family, Inter for example, with no offline measurement and no table.
 - The first grid of a new Font Key in a document costs one layout of about 3,400 small boxes: 33 to 52 ms on
   the container's Chromium. Later grids of that key cost nothing.
-- Kerning between two different glyphs is charged by neither this nor the offline tables. The corpus strings in
-  layer 3 hold the estimate to what is painted, as `tests/GlyphWidths` holds the tables.
+- Kerning between two different glyphs is charged by neither this nor the offline tables. Figures, where
+  `####` is decided, are laid out with tabular digits and layer 3 holds their painted widths to the room; text
+  is clipped, never hashed, so a pair kerned wider is at worst a pixel clipped.
 - `CLAUDE.md`'s rule 2 is restated to section 3's wording.
 - The Docs Site's density page gains a section on fonts, with an Example of two sizes side by side, and a
   Change Note is written.

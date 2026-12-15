@@ -1,0 +1,78 @@
+import { test, expect, settled } from './fixtures.mjs';
+
+// Grids given a font against /fonts (ADR-0630): the browser measures each font once per document, and a grid judges
+// #### by the widths of the font it paints. Which glyphs are read, how a reading becomes widths and that a Font Key is
+// read once per document are judged without a browser (measured-font.test.ts, grid-font.test.ts). Here is what only a
+// layout shows: that the grid paints the font it was given, that an amount it shows whole fits the room the cell keeps
+// at that size, so a wider font never paints a figure cut or overflowing, and that grids at two sizes stand on one
+// page, each by its own font.
+
+const WIDE = { width: 1400, height: 1900 };
+
+const gridIn = (page, id) => page.locator(`#${id} .ex-grid`);
+
+/** What each Amount cell paints: its font size, whether it is hashed, and its text's painted width against the room
+ * its padding leaves. */
+const amountsOf = (grid) => grid.evaluate((root) => [...root.querySelectorAll('.ex-row [role="gridcell"][aria-colindex="2"]')].map((cell) => {
+    const style = getComputedStyle(cell);
+    const range = document.createRange();
+    range.selectNodeContents(cell);
+    return {
+        text: cell.getAttribute('aria-label') ?? cell.textContent,
+        hashed: cell.querySelector('.ex-hashes') !== null,
+        fontSize: Number.parseFloat(style.fontSize),
+        painted: range.getBoundingClientRect().width,
+        room: cell.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight),
+        overflows: cell.scrollWidth > cell.clientWidth,
+    };
+}));
+
+/** Every amount the grid shows whole fits its cell, and the amounts it hashes are the longest ones. */
+function expectWholeAmountsFit(amounts, sizePx) {
+    expect(amounts.length, 'every row is painted').toBe(30);
+    for (const a of amounts) {
+        expect(a.fontSize, `${a.text} is painted at the grid's font`).toBe(sizePx);
+        expect(a.overflows, `${a.text} overflows`).toBe(false);
+        if (!a.hashed) expect(a.painted, `${a.text} at ${String(sizePx)}px`).toBeLessThanOrEqual(a.room);
+    }
+    const whole = amounts.filter((a) => !a.hashed).map((a) => a.text.length);
+    const hashed = amounts.filter((a) => a.hashed).map((a) => a.text.length);
+    expect(whole.length, 'some amounts fit').toBeGreaterThan(0);
+    expect(hashed.length, 'some amounts do not').toBeGreaterThan(0);
+    expect(Math.max(...whole), 'only the longest amounts are hashed').toBeLessThanOrEqual(Math.min(...hashed));
+}
+
+async function open(page) {
+    await page.setViewportSize(WIDE);
+    await page.goto('/fonts');
+    for (const id of ['font-sized', 'font-small', 'font-large']) {
+        await expect(gridIn(page, id).locator('.ex-row').first()).toBeVisible();
+        await settled(gridIn(page, id));
+    }
+}
+
+test('FN-12k: a grid given a font paints it, and every amount it shows whole fits at 11, 13 and 18px (ADR-0630) @behaviour', async ({ page }) => {
+    await open(page);
+    const grid = gridIn(page, 'font-sized');
+    const hashedAt = {};
+    for (const px of [11, 13, 18]) {
+        await page.locator(`#font-${String(px)}`).click();
+        await expect(page.locator('#font-status')).toHaveText(`Font: ${String(px)}px`);
+        await settled(grid);
+        const amounts = await amountsOf(grid);
+        expectWholeAmountsFit(amounts, px);
+        hashedAt[px] = amounts.filter((a) => a.hashed).length;
+    }
+    // A larger font fits fewer digits in the same column.
+    expect(hashedAt[11]).toBeLessThan(hashedAt[13]);
+    expect(hashedAt[13]).toBeLessThan(hashedAt[18]);
+});
+
+test('FN-12k: grids at 12px and 16px stand on one page, each judging #### by its own font (ADR-0630) @behaviour', async ({ page }) => {
+    await open(page);
+    const small = await amountsOf(gridIn(page, 'font-small'));
+    const large = await amountsOf(gridIn(page, 'font-large'));
+    expectWholeAmountsFit(small, 12);
+    expectWholeAmountsFit(large, 16);
+    expect(small.filter((a) => a.hashed).length).toBeLessThan(large.filter((a) => a.hashed).length);
+});

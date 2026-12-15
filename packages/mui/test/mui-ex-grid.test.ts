@@ -4,7 +4,7 @@
 // Chrome.
 import { Component, createElement, type ReactNode } from 'react';
 import { act, cleanup, render } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { ThemeProvider, createTheme, type Theme } from '@mui/material/styles';
 import { GridSource, type GridColumn, type GridLoadingIndicatorSlotContext } from '@ex-grid/core';
 import { MuiExGrid, muiDefaultFont, muiSizeOf, type MuiExGridProps } from '../src/index';
@@ -52,6 +52,9 @@ class Caught extends Component<{ readonly children?: ReactNode }, { readonly fai
 const pending = (): ReturnType<typeof GridSource.fetch<Trade>> => GridSource.fetch<Trade>(() => new Promise<never>(() => undefined), { readAheadRows: 0 });
 const mine = (context: GridLoadingIndicatorSlotContext): ReactNode => (context.loading ? createElement('em', { className: 'mine' }) : null);
 
+/** How many glyphs a text has, a pair of surrogates being one. */
+const glyphCount = (text: string): number => Array.from(text).length;
+
 describe('MuiExGrid', () => {
     it('ADR-0027: the Paper sets the font whose widths the grid is handed, MUI\'s default stack unless one is given', async () => {
         const { paper, root } = await mounted();
@@ -78,6 +81,26 @@ describe('MuiExGrid', () => {
                 .toEqual([null, [true]]);
             cleanup();
         }
+    });
+
+    it('ADR-0630: a font without widths is the grid\'s own, measured, in the Wrapper\'s stack unless it names a family', async () => {
+        // happy-dom lays nothing out, and a font read as nothing is refused: here each glyph box is 7px a glyph.
+        const box = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+            return DOMRect.fromRect({ width: 7 * glyphCount(this.textContent), height: 16 });
+        });
+        onTestFinished(() => { box.mockRestore(); });
+        // Nor has it a FontFaceSet: one that never reports a face is enough here.
+        if (!('fonts' in document)) {
+            Object.defineProperty(document, 'fonts', { value: new EventTarget(), configurable: true });
+            onTestFinished(() => { Reflect.deleteProperty(document, 'fonts'); });
+        }
+        const sized = await mounted({ font: { sizePx: 13 } });
+        expect([sized.root.style.getPropertyValue('--ex-font-size'), sized.root.style.getPropertyValue('--ex-font-family')])
+            .toEqual(['13px', muiDefaultFont.family]);
+        cleanup();
+        const named = await mounted({ font: { sizePx: 18, family: 'Georgia, serif' } });
+        expect([named.root.style.getPropertyValue('--ex-font-size'), named.root.style.getPropertyValue('--ex-font-family'),
+            named.paper.style.getPropertyValue('--ex-font-family')]).toEqual(['18px', 'Georgia, serif', muiDefaultFont.family]);
     });
 
     it('ADR-0390: square sets the grid square in its Paper and withColumnBorders rules its columns, by the Paper\'s classes', async () => {

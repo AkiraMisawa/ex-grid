@@ -242,7 +242,10 @@ export const browserReports: BrowserReports = Object.freeze({
         }
     },
     observeFontLoading(element: HTMLElement, tell: (report: FontLoadReport) => void): () => void {
-        const fonts = element.ownerDocument.fonts;
+        const doc = element.ownerDocument;
+        // Every browser the grid supports has one; a document without it could never tell the grid a face loaded.
+        if (!('fonts' in doc)) throw new RangeError('This document has no FontFaceSet (document.fonts), so a grid given a font could not hear its faces load (ADR-0630).');
+        const fonts = doc.fonts;
         const heard = (outcome: 'loaded' | 'failed') => (event: FontFaceSetLoadEvent): void => {
             tell(Object.freeze({
                 outcome,

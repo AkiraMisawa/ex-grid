@@ -9,6 +9,7 @@ import { CSSProperties } from 'react';
 import { ExGridChrome } from '@ex-grid/react';
 import { ExGridProps } from '@ex-grid/react';
 import { GridDensity } from '@ex-grid/core';
+import type { GridFont } from '@ex-grid/core';
 import { GridPresentationDefaults } from '@ex-grid/core';
 import { GridPresentationDefaultsOptions } from '@ex-grid/core';
 import { MantineRadius } from '@mantine/core';
@@ -35,14 +36,14 @@ export interface MantineExGridFont {
 export type MantineExGridFontWidths = Omit<GridPresentationDefaultsOptions, 'density' | 'highlightHoverRow' | 'stripeRows' | 'fontFamily'>;
 
 // @public
-export type MantineExGridProps<Row> = Omit<ExGridProps<Row>, 'presentationDefaults'> & {
+export type MantineExGridProps<Row> = Omit<ExGridProps<Row>, 'presentationDefaults' | 'font'> & {
     readonly withBorder?: boolean;
     readonly radius?: MantineRadius;
     readonly shadow?: MantineShadow;
     readonly striped?: boolean;
     readonly highlightOnHover?: boolean;
     readonly withColumnBorders?: boolean;
-    readonly font?: MantineExGridFont;
+    readonly font?: MantineExGridFont | GridFont;
     readonly className?: string;
     readonly style?: CSSProperties;
 };

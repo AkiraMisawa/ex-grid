@@ -5,6 +5,7 @@
 
 import { createElement, useMemo, type CSSProperties, type ReactElement } from 'react';
 import { Paper, type MantineRadius, type MantineShadow } from '@mantine/core';
+import type { GridFont } from '@ex-grid/core';
 import { ExGrid, type ExGridProps } from '@ex-grid/react';
 import { MantineSizeContext, mantineChrome } from './chrome';
 import { mantineDefaultFont, mantinePresentationDefaults, mantineSizeOf, type MantineExGridFont } from './presentation';
@@ -12,7 +13,7 @@ import { mantineDefaultFont, mantinePresentationDefaults, mantineSizeOf, type Ma
 /** A MantineExGrid's props: an ExGrid's, and the Paper's and Table's words Mantine draws a grid with. No
  * `presentationDefaults`: the Wrapper's are its own, made from `font`, `striped` and `highlightOnHover`, so the
  * widths `####` is judged by are always the font's the Paper writes (ADR-0027). */
-export type MantineExGridProps<Row> = Omit<ExGridProps<Row>, 'presentationDefaults'> & {
+export type MantineExGridProps<Row> = Omit<ExGridProps<Row>, 'presentationDefaults' | 'font'> & {
     /** The Paper's border, Mantine's `withBorder`. */
     readonly withBorder?: boolean;
     /** The Paper's corner radius, a theme radius or a CSS length; `0` sets the grid square in its Paper. */
@@ -25,8 +26,10 @@ export type MantineExGridProps<Row> = Omit<ExGridProps<Row>, 'presentationDefaul
     readonly highlightOnHover?: boolean;
     /** A rule between columns, Mantine's Table's `withColumnBorders`. */
     readonly withColumnBorders?: boolean;
-    /** The cells' font with its widths (ADR-0027); Mantine's default stack unless given. */
-    readonly font?: MantineExGridFont;
+    /** The cells' font, Mantine's default stack unless given: a `MantineExGridFont`, a family with the widths
+     * recorded for it offline (ADR-0027), or the grid's own `font`, a size and a family the browser measures once
+     * per document (ADR-0630), whose family is the Wrapper's stack unless it names one. */
+    readonly font?: MantineExGridFont | GridFont;
     /** A class for the Paper. */
     readonly className?: string;
     /** A style for the Paper. */
@@ -40,8 +43,12 @@ export type MantineExGridProps<Row> = Omit<ExGridProps<Row>, 'presentationDefaul
  */
 export function MantineExGrid<Row>(props: MantineExGridProps<Row>): ReactElement {
     const {
-        withBorder, radius, shadow, striped, highlightOnHover, withColumnBorders, font = mantineDefaultFont, className, style, chrome, ...grid
+        withBorder, radius, shadow, striped, highlightOnHover, withColumnBorders, font: given, className, style, chrome, ...grid
     } = props;
+    // A font with widths is the Wrapper's, read from its records; any other is the grid's, measured (ADR-0630), and
+    // the Wrapper's stack stands under it for the family it does not name.
+    const font = given === undefined || !('widths' in given) ? mantineDefaultFont : given;
+    const gridFont = given === undefined || 'widths' in given ? undefined : given;
     const density = grid.density ?? 'compact'; // oxlint-disable-line ex-grid/no-stand-in-default -- ADR-0028: an untouched grid is compact
     const defaults = useMemo(
         () => mantinePresentationDefaults(font, {
@@ -67,5 +74,5 @@ export function MantineExGrid<Row>(props: MantineExGridProps<Row>): ReactElement
         ...(radius === undefined ? {} : { radius }),
         ...(shadow === undefined ? {} : { shadow }),
     }, createElement(MantineSizeContext.Provider, { value: mantineSizeOf(density) },
-        createElement(ExGrid<Row>, { ...grid, presentationDefaults: defaults, chrome: merged })));
+        createElement(ExGrid<Row>, { ...grid, ...(gridFont === undefined ? {} : { font: gridFont }), presentationDefaults: defaults, chrome: merged })));
 }
