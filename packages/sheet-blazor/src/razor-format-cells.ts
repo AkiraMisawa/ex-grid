@@ -176,7 +176,7 @@ function viewOf(context: SheetFormatCellsSlotContext, opening: Opening): object 
         },
         fill: paletteOf(draft, words, 'fill'),
         // The Protection tab (ADR-0650 section 9).
-        locked: draft.locked,
+        locked: draft.locked ?? null, // oxlint-disable-line ex-grid/no-stand-in-default -- null is the wire's word for Locked that differs across the Selection (ADR-0650 section 9), which .NET reads as bool?
     };
 }
 
@@ -251,7 +251,7 @@ function isChosen(draft: FormatCellsDraft, control: Control): boolean {
         case 'separator': return draft.thousandsSeparator;
         case 'strikethrough': return draft.strikethrough;
         case 'normalFont': return draft.isNormalFont;
-        case 'locked': return draft.locked;
+        case 'locked': return draft.locked === true;
         case 'colour': {
             const { target, colour } = colourOf(control);
             const has = draft.colourOf(target);
@@ -295,7 +295,11 @@ function syncControls(contents: HTMLElement, draft: FormatCellsDraft, controls: 
         if (element instanceof HTMLSelectElement) element.value = control.set === 'alignment' ? draft.alignment : draft.underline ? 'single' : 'none';
         else if (isField(element)) {
             if (element !== active && !kept.has(element)) element.value = fieldText(draft, control);
-        } else if (element instanceof HTMLInputElement) element.checked = isChosen(draft, control);
+        } else if (element instanceof HTMLInputElement) {
+            element.checked = isChosen(draft, control);
+            // Locked that differs across the Selection is a mixed box, as Excel's is (ADR-0650 section 9).
+            if (control.set === 'locked') element.indeterminate = draft.locked === undefined;
+        }
         else if (control.set === 'edge') {
             const line = draft.edgeLine(oneOf(formatCellsOffer.edges, valueOf(control), 'edge'));
             element.setAttribute('aria-pressed', line === undefined ? 'mixed' : String(!line.isNone));

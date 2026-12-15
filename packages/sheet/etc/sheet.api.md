@@ -119,7 +119,7 @@ export class FormatCellsDraft {
     get isTouched(): boolean;
     get lineColour(): CellColour;
     get lineStyle(): BorderLineStyle;
-    get locked(): boolean;
+    get locked(): boolean | undefined;
     get negativeNumber(): number;
     get negativeNumbers(): readonly string[];
     get numberFormatCode(): string;

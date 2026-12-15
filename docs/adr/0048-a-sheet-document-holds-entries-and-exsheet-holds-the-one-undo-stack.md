@@ -151,3 +151,14 @@ and Border to a Sheet's Cell Format.
 - **The version number** is fixed when the branches merge, because version 7 is already taken on
   `claude/exsheet-pointing-scope`. *(2026-10-01: version 8. Version 7 is a Linked Table's key, which
   reached the base branch first.)*
+
+## The Sheet Document records protection, and switching it empties the stack *(2026-12-15)*
+
+[ADR-0650](./0650-a-sheet-is-protected-as-excels-is-cells-are-locked-and-a-protected-sheet-refuses-what-would-change-them.md) adds a Sheet's protection and a Cell Format's Locked.
+- **The Sheet Document is at version 10**: `"protected": true` on a Protected Sheet, and `"locked"` beside
+  the other parts of each recorded Cell Format, each written only where recorded. A document of an
+  earlier version reads with every cell Locked and no Sheet protected, and one of an earlier version
+  that says either is refused.
+- **Protecting or unprotecting a Sheet is not a step, and ExSheet empties the one undo stack when it
+  happens**, as it does when a document is opened. A step taken before the switch could otherwise write
+  into a cell that is Locked now.

@@ -34,9 +34,10 @@ public sealed record SheetFormatCellsView(
     SheetFormatCellsBorder Border,
     SheetFormatCellsPalette Fill)
 {
-    /// <summary>The Protection tab (ADR-0650 section 9): whether the draft holds Locked. Its control is a checkbox
-    /// marked <c>locked</c>.</summary>
-    public bool Locked { get; init; } = true;
+    /// <summary>The Protection tab (ADR-0650 section 9): whether the draft holds Locked, or <c>null</c> while it
+    /// differs across the Selection and the user has not set it. Its control is a checkbox marked <c>locked</c>,
+    /// which the browser's Sheet checks, unchecks and shows mixed.</summary>
+    public bool? Locked { get; init; } = true;
 }
 
 /// <summary>One choice Format Cells offers (ADR-0071).</summary>

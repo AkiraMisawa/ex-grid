@@ -365,7 +365,9 @@ export class FormatCellsPanel {
     #protectionTab(): HTMLElement {
         const draft = this.#draft;
         const words = this.#words;
-        const locked = this.#checkbox('ex-format-cells-locked', () => draft.locked, checked => { draft.setLocked(checked); });
+        const locked = this.#checkbox('ex-format-cells-locked', () => draft.locked === true, checked => { draft.setLocked(checked); });
+        // Mixed, as Excel's box is, while Locked differs across the Selection: the browser says it as `mixed`.
+        this.#syncs.push(() => { locked.indeterminate = draft.locked === undefined; });
         const hint = this.#el('p', 'ex-format-cells-hint', words.formatCellsLabel('lockedHint'));
         hint.id = `${this.#id}-locked-hint`;
         locked.setAttribute('aria-describedby', hint.id);

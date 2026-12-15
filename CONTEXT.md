@@ -746,7 +746,8 @@ not Editable is refused whole, never applied in part
 The declaration may ask the row. A cell is then Editable where its column is and its row answers
 yes, and a target covering a cell that is not is refused whole in the same way
 ([ADR-0520](./docs/adr/0520-a-columns-editable-may-be-asked-of-the-row-and-a-write-is-judged-on-every-cell-it-covers.md)).
-_Avoid_: read-only, locked, protected, disabled
+_Avoid_: read-only, locked, protected, disabled (**Locked** and **Protected Sheet** are a Sheet's, and
+name nothing about a column)
 
 **Edit Intent**:
 The notification the grid raises when a user commits an edit — (row identity, column, new value).
@@ -1492,13 +1493,28 @@ _Avoid_: drill-through, drill-down (Excel's older name), underlying data
 
 **Cell Format**:
 How a Sheet's cell is shown, recorded apart from its Entry: its **Number Format**, **Alignment**,
-**Font**, **Fill** and **Border**. It is recorded at three levels, cell over row over column, so
+**Font**, **Fill**, **Border** and **Locked**. It is recorded at three levels, cell over row over column, so
 formatting a whole column records one thing, and a cell may hold a Cell Format and no Entry. It is
 document data, recorded in the Sheet Document: a colour in it is the user's choice and is painted
 as recorded. Not ExGrid's Column `Format`, which turns a value into the text shown for it
 ([ADR-0071](./docs/adr/0071-a-sheets-cell-format-is-document-data-painted-on-white-paper.md)).
 _Avoid_: style (Excel's named Cell Styles, and the CSS attribute), formatting (the act of setting
 one), format on its own
+
+**Locked**:
+The part of a Sheet's Cell Format that says a cell takes no change while its Sheet is a Protected
+Sheet. Every cell is Locked unless a cell, its row or its column records otherwise, as in Excel. It
+does nothing on a Sheet that is not protected, and it is painted nowhere
+([ADR-0650](./docs/adr/0650-a-sheet-is-protected-as-excels-is-cells-are-locked-and-a-protected-sheet-refuses-what-would-change-them.md)).
+_Avoid_: read-only, protected cell, frozen; and never for a column that is not Editable
+
+**Protected Sheet**:
+A Sheet whose protection is on. It refuses, whole, any write that covers a Locked cell, and every
+change to a Cell Format, a column's width and its rows and columns. The state is recorded in the
+Sheet Document and carried by `.xlsx`; there is no password, and the application decides whether
+its user is offered the switch
+([ADR-0650](./docs/adr/0650-a-sheet-is-protected-as-excels-is-cells-are-locked-and-a-protected-sheet-refuses-what-would-change-them.md)).
+_Avoid_: locked sheet, read-only sheet, secured
 
 **Number Format**:
 Excel's format code that turns a Value into the text a cell shows — `#,##0.00`, `yyyy-mm-dd`,

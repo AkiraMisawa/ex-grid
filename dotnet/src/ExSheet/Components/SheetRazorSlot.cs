@@ -138,7 +138,7 @@ internal static class SheetRazorSlot
                 Palette(border.GetProperty("palette"), swatches)),
             Palette(json.GetProperty("fill"), swatches))
         {
-            Locked = json.GetProperty("locked").GetBoolean(),
+            Locked = json.GetProperty("locked") is { ValueKind: not JsonValueKind.Null } locked ? locked.GetBoolean() : null,
         };
     }
 

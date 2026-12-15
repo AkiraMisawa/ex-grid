@@ -76,7 +76,8 @@ block on `main` before it uses the first number.
 | 0610–0619 | `claude/project-thread-fz1o0s` | The grid is an element of its own that owns the rows, and the root is its frame (ADR-0610, issue #628: axe's `aria-required-children` on every grid root, decided with the user 2026-12-15). Reserved in the branch's own pull request: a session cannot push to `main` |
 | 0620–0629 | `claude/project-thread-9i9sgo` | A grid's name, carried by its root and its Keyboard Field, for issue #629 (ADR-0620, decided with the user 2026-12-14). Reserved in the branch's own pull request: a session cannot push to `main` |
 | 0630–0639 | `claude/project-thread-ao119e` | The browser measures each font once per document, so a grid takes any font size and family (ADR-0630, issue #636, decided with the user 2026-12-15). Reserved in the branch's own pull request: a session cannot push to `main` |
-| 0640– | free | reserve a block of ten |
+| 0650–0659 | `claude/project-thread-hpiagg` | A Sheet's protection: cells are Locked and a Protected Sheet refuses what would change them (ADR-0650, decided with the user 2026-12-15). Reserved in the branch's own pull request: a session cannot push to `main`. 0640–0649 are reserved by another open pull request (ExPivot's Later rows) |
+| 0660– | free | reserve a block of ten |
 
 ## ExSheet tickets (`docs/specs/exsheet/issues/`)
 
@@ -121,4 +122,5 @@ reserved here.
 | 7 | in (Pointing Scope) | a Linked Table's key (ADR-0049) |
 | 8 | `claude/exsheet-cell-format` | Font, Fill and Borders (ADR-0071, numbered 0063 before) |
 | 9 | `claude/excel-formulas-management-4clj80` | a Linked Table's key of several columns (ADR-0058, amended 2026-10-03) |
-| 10– | free | reserve one at a time |
+| 10 | `claude/project-thread-hpiagg` | a Sheet's protection and a Cell Format's Locked (ADR-0650) |
+| 11– | free | reserve one at a time |

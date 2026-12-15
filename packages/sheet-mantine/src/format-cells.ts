@@ -259,7 +259,8 @@ function FillTab(props: TabProps & { readonly id: string }): ReactElement {
 function ProtectionTab({ draft, words, size, set }: TabProps & { readonly id: string }): ReactElement {
     return createElement('div', { className: 'mantine-ex-sheet-format-cells-options' },
         createElement(Checkbox, {
-            size, label: words.formatCellsLabel('locked'), description: words.formatCellsLabel('lockedHint'), checked: draft.locked,
+            size, label: words.formatCellsLabel('locked'), description: words.formatCellsLabel('lockedHint'), checked: draft.locked === true,
+            indeterminate: draft.locked === undefined,
             onChange: event => { const { checked } = event.currentTarget; set(each => { each.setLocked(checked); }); },
         }));
 }

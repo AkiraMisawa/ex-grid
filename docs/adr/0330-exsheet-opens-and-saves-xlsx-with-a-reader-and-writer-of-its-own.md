@@ -214,3 +214,12 @@ and nothing comes between.
   file layer.
 - The Docs Site gains a page for `.xlsx` on ExSheet, with an Example that opens a file, shows its Open
   Report and saves it, and a Change Note is written when it is built.
+
+## Protection is carried *(2026-12-15)*
+
+[ADR-0650](./0650-a-sheet-is-protected-as-excels-is-cells-are-locked-and-a-protected-sheet-refuses-what-would-change-them.md) section 10: a cell format's `<protection locked>` and a
+worksheet's `<sheetProtection sheet="1">` are read and written, in the file layer (`XlsxProtection`, the
+writer's `protect`) and in ExSheet's mapping. Before, a protected worksheet opened unprotected with one
+`protection` line in the Open Report. Now it opens protected, and the Open Report's `protection` line is
+said only for what is still not carried, its detail naming which: `password`, `allowances` or `ranges`.
+A new kind, `hiddenFormulas`, says a cell's `hidden`. Protect Workbook is not read and not reported.

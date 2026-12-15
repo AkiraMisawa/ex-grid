@@ -189,7 +189,9 @@ every font. It errs towards `####`, never towards a cut number.
   ([ADR-0010](./0010-chrome-seams-column-menu-editor-loading.md)). The Chrome draws it and calls back
   with a `CellFormatChange`.
   - **Tabs**: five of Excel's six, namely Number, Alignment, Font, Border and Fill. Protection is
-    left out.
+    left out. *(2026-12-15: Protection is the sixth tab, with one checkbox, Locked, and Locked is the
+    sixth part of a Cell Format ([ADR-0650](./0650-a-sheet-is-protected-as-excels-is-cells-are-locked-and-a-protected-sheet-refuses-what-would-change-them.md) sections 1 and 9). Excel's
+    Hidden stays out.)*
   - **Number**: Excel's categories in Excel's order.
     - A category whose codes ExSheet does not read is shown disabled, with the reason. These are
       Accounting, which pads with `*`, and Fraction.

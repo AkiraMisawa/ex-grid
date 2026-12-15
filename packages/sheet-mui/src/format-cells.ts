@@ -297,7 +297,7 @@ function ProtectionTab({ draft, words, size, set, id }: TabProps & { readonly id
         createElement(FormControlLabel, {
             label: words.formatCellsLabel('locked'), className: 'mui-ex-sheet-label', slotProps: { typography: { variant: textVariant(size) } },
             control: createElement(Checkbox, {
-                size, checked: draft.locked, slotProps: { input: { 'aria-describedby': hint } },
+                size, checked: draft.locked === true, indeterminate: draft.locked === undefined, slotProps: { input: { 'aria-describedby': hint } },
                 onChange: event => { const { checked } = event.target; set(each => { each.setLocked(checked); }); },
             }),
         }),

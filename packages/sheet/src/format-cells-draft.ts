@@ -36,6 +36,8 @@ type EdgeLines = Record<BorderEdge, BorderLine | undefined>;
 interface FormatCellsSpread {
     readonly fontStyleDiffers: boolean;
     readonly fillDiffers: boolean;
+    /** Whether Locked differs across the Selection (ADR-0650 section 9). */
+    readonly lockedDiffers: boolean;
     readonly edges: Readonly<EdgeLines>;
     readonly insideHorizontal: boolean;
     readonly insideVertical: boolean;
@@ -83,6 +85,7 @@ function spreadOf(sheet: Sheet, ranges: readonly CellRange[]): FormatCellsSpread
     return {
         fontStyleDiffers: new Set(shown.map(format => `${format.font.bold}|${format.font.italic}`)).size > 1,
         fillDiffers: distinct(shown.map(format => format.fill)).length > 1,
+        lockedDiffers: new Set(shown.map(format => format.locked)).size > 1,
         edges: {
             top: edgeLine('top'), insideHorizontal: edgeLine('insideHorizontal'), bottom: edgeLine('bottom'),
             left: edgeLine('left'), insideVertical: edgeLine('insideVertical'), right: edgeLine('right'),
@@ -167,7 +170,7 @@ export class FormatCellsDraft {
     #fontStyle: FontStyle | undefined;
     #underline: boolean;
     #strikethrough: boolean;
-    #locked: boolean;
+    #locked: boolean | undefined;
     #fontColour: CellColour;
     #fill: CellFill;
     #lineStyle: BorderLineStyle;
@@ -191,7 +194,7 @@ export class FormatCellsDraft {
         this.#fontStyle = spread.fontStyleDiffers ? undefined : styleOf(opening.font);
         this.#underline = opening.font.underline;
         this.#strikethrough = opening.font.strikethrough;
-        this.#locked = opening.locked;
+        this.#locked = spread.lockedDiffers ? undefined : opening.locked;
         this.#fontColour = opening.font.colour;
         this.#fill = spread.fillDiffers ? CellFill.none : opening.fill;
         this.#edges = { ...spread.edges };
@@ -423,8 +426,9 @@ export class FormatCellsDraft {
         this.#underline = underline;
     }
 
-    /** The Protection tab's Locked (ADR-0650 section 9): the Focus cell's, until the user sets it. */
-    get locked(): boolean {
+    /** The Protection tab's Locked (ADR-0650 section 9): the Selection's, until the user sets it; `undefined`, shown
+     * as a mixed checkbox as Excel shows it, while it differs across the Selection. */
+    get locked(): boolean | undefined {
         return this.#locked;
     }
 

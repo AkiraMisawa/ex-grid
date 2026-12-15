@@ -1,14 +1,14 @@
 # A Sheet is protected as Excel's is: cells are Locked, and a Protected Sheet refuses what would change them
 
-*Proposed on 2026-12-15, in the project thread "Add cell protection to ExSheet". The user picked the work
-from the ranking of what to develop next, and was asked to choose its shape on a decision card (the
-exchange was in Japanese; it is given here in English): Excel's model without a password, with the
-Consumer deciding whether its user is offered Unprotect; Excel's model with a password; or ranges the
-Consumer declares, with no document data and nothing for the user. The first was recommended, and the
-work went ahead on it while the card stood. Status: **proposed, built on the recommended option**; this
-line is rewritten when the card is answered. What a Protected Sheet refuses, what a paste carries into
-one, how the Cell Editor is kept closed and said to be, and what `.xlsx` carries are this ADR's own,
-inside that frame; they are stated in the pull request.*
+*Decided with the user on 2026-12-15, in the project thread "Add cell protection to ExSheet". The user
+picked the work from the ranking of what to develop next, and chose its shape on a decision card (the
+exchange was in Japanese; it is given here in English) from three: **Excel's model without a password,
+with the Consumer deciding whether its user is offered Protect and Unprotect**; Excel's model with a
+password; or ranges the Consumer declares, with no document data and nothing for the user. The user chose
+the first, which was the one recommended. That choice is sections 1, 2, 8 and 10's frame. What a Protected
+Sheet refuses, what a paste carries into one, that switching empties the undo stack, how the Cell Editor
+is kept closed and said to be, and what `.xlsx` leaves out are this ADR's own,
+inside that frame; the pull request states them as such.*
 
 This amends [ADR-0046](./0046-exsheet-is-a-general-purpose-sheet-drawn-by-exgrid-as-its-consumer.md)'s
 table (protecting cells leaves Later), [ADR-0071](./0071-a-sheets-cell-format-is-document-data-painted-on-white-paper.md)
@@ -119,15 +119,24 @@ allowances (see "Not in it").
   `=Sheet2!A5` in a Locked cell of a Protected `Sheet1` names; the Formula follows, as it does in Excel.
 - **Renaming, moving, copying and deleting the Sheet.** In Excel these belong to Protect Workbook, a
   separate switch over the workbook's structure, which is not in it. An application that does not want
-  its user to delete a Sheet has what it had before: it can hide the Sheet Tabs.
+  its user to delete a Sheet has what it had before: `showSheetTabs: false` draws no Sheet Tabs, and so
+  no menu of theirs.
 
 ### 6. The Cell Editor does not open on a Locked cell, and the Sheet says why
 
 On a Protected Sheet, a column's Editable asks the row (ADR-0520), and the row answers for its cell. So a
 printable key, F2, Backspace and a double click open nothing on a Locked cell; the Keyboard Field is
 read-only over it, which keeps an IME off (ADR-0080); the Formula Bar is read-only while the Focus is on
-it; and a paste, a fill or a Delete the grid can judge from the rows it holds is refused by the grid
-before the engine is asked. The engine's check stands under all of it.
+it; and a paste, a fill or a Delete is refused by the grid, which judges every cell the write covers
+(ADR-0520 section 3), before the engine is asked. The engine's check stands under all of it.
+
+- **A refusal of the grid's is said in the Sheet's words.** The grid's reasons are `targetCellNotEditable`,
+  and `tooLarge` or `targetRowsUnavailable` where the target is past what it will read to judge. On a
+  Protected Sheet ExSheet words each as the engine would: the first Locked cell of the Selection and the
+  Sheet, read from the levels (section 3), or, where the Selection holds none and the target reached past
+  it, that the write covers locked cells.
+- **A column takes no width from its edge.** A Protected Sheet's columns are declared without the handler
+  a width is reported to, so the header offers no grip, rather than a drag that is refused when it ends.
 
 - **Only a column that holds a Locked cell asks.** A column unlocked whole, at its own level, with no
   Locked row or cell across it, is declared Editable outright, so a write down the whole of an input
@@ -154,8 +163,9 @@ a key against the Focus when it was pressed, and the grid may take the key later
 
 ### 8. The application always may protect, and its user where the application says so
 
-- **`protectSheet` and `unprotectSheet` on the Sheet's handle** switch protection for the Sheet shown, or
-  the Sheet named (ADR-0331 section 6). `onWorkbookChanged` hears the document.
+- **`protectSheet` and `unprotectSheet` on the Sheet's handle** switch protection for the Sheet named, or
+  with no name for the only Sheet of the Workbook; with several Sheets a call that names none is refused,
+  as every command is (ADR-0331 section 6). `onWorkbookChanged` hears the document.
 - **`allowSheetProtection`, off unless `true`**, offers the user Protect Sheet and Unprotect Sheet in a
   Sheet Tab's menu, where Excel has them. It is off by default because of what the feature is for: an
   application hands over a protected document so that its user cannot change those cells, and a menu that
@@ -169,8 +179,13 @@ a key against the Focus when it was pressed, and the grid may take the key later
 
 - **A protected Sheet's tab carries a lock mark**, and its accessible name says "protected". The mark is
   on the tab the Sheet keeps, not its face (ADR-0390), so every Chrome shows it.
-- **Format Cells has its sixth tab, Protection**, with one checkbox, Locked, which shows a mixed state
-  over cells that differ. ADR-0071 left the tab out; its note of the same day as this ADR puts it in.
+- **Format Cells has its sixth tab, Protection**, with one checkbox, Locked, and a line that says Locked
+  does nothing until the Sheet is protected. The checkbox shows the Selection's Locked, **mixed where it
+  differs across the Selection**, as Excel's box is and as the dialog's Font style, Fill and edges show
+  what differs (ADR-0071); OK sets Locked on the whole Selection only where the user set the box. ADR-0071 left the
+  tab out; its note of the same day as this ADR puts it in. **A Chrome that draws Format Cells draws the
+  sixth tab and its panel**: the Blazor bridge refuses a dialog without them, as it refuses one without
+  any other tab.
 - **On a Protected Sheet, Format Cells does not open**, and Ctrl+1, the Sheet Toolbar's commands and the
   formatting keys change nothing; the notice says the Sheet is protected.
 
@@ -179,10 +194,15 @@ a key against the Focus when it was pressed, and the grid may take the key later
 - **Read:** a cell format's `<protection locked="0"/>`, at cell, row and column level as the other parts
   are, and `<sheetProtection sheet="1">`, which protects the Sheet.
 - **Written:** the same two.
-- **Not carried, and said in the Open Report** (ADR-0330): a password or its hash, so the Sheet opens
-  protected and saves protected without one; an allowance that differs from Excel's defaults (formatting
-  cells, inserting rows, and the rest), so the Sheet opens stricter than the file was, never looser;
-  `hidden` on a cell's protection; Protect Workbook; and ranges users may edit.
+- **Not carried, and said in the Open Report** (ADR-0330), each once per Sheet: a password or its hash,
+  so the Sheet opens protected and saves protected without one; settings that differ from Excel's
+  defaults (formatting cells or inserting rows allowed, selecting locked cells not), so the Sheet opens
+  under sections 3 to 5 and not under the file's list; ranges users may edit, which open Locked where
+  their cells are; and `hidden` on a cell's protection, whose Formula opens shown.
+- **Not read, and not said:** Protect Workbook (`<workbookProtection>`). It refuses renaming, moving and
+  deleting sheets, which section 5 does not refuse, and it is not in the Open Report's list today. A
+  workbook that carried it opens without it and saves without it. This is a gap this ADR leaves, named
+  here so that it is not taken for a decision that the report is complete.
 
 ### 11. Blazor's ExSheet
 
@@ -236,4 +256,6 @@ may ask; an answer that differs is then a recorded difference or a change to thi
   Sheet Tab commands `protect` and `unprotect`, and Format Cells' tabs `protection`.
 - The glossary gains **Locked** and **Protected Sheet**. Editable's list of words to avoid still holds
   for Editable: "locked" and "protected" now name these two things and nothing else.
-- The Definition of Done gains SH-70 to SH-78.
+- A `SheetRefusal` that crosses to Blazor's ExSheet carries the cell too, and `AllowSheetProtection`,
+  `ProtectSheetAsync` and `UnprotectSheetAsync` are its surface.
+- The Definition of Done gains SH-70 to SH-82 and ED-43.

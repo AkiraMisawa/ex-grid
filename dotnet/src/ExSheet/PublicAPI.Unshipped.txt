@@ -7,5 +7,5 @@ ExSheet.SheetFormatCellsLabels.Locked.get -> string!
 ExSheet.SheetFormatCellsLabels.Locked.init -> void
 ExSheet.SheetFormatCellsLabels.LockedHint.get -> string!
 ExSheet.SheetFormatCellsLabels.LockedHint.init -> void
-ExSheet.SheetFormatCellsView.Locked.get -> bool
+ExSheet.SheetFormatCellsView.Locked.get -> bool?
 ExSheet.SheetFormatCellsView.Locked.init -> void

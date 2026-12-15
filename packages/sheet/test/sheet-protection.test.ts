@@ -149,7 +149,7 @@ describe('a write on a Protected Sheet, as ExSheet says its refusal (ADR-0650 se
         expect(noticeOf(element)).toBe('何も変更されませんでした: A1 はロックされており、Sheet1 は保護されています。');
     });
 
-    it('SH-73: a formatting key and Ctrl+1 change nothing on a Protected Sheet, Format Cells stays shut, and the notice says the Sheet is protected', async () => {
+    it('SH-74: a formatting key and Ctrl+1 change nothing on a Protected Sheet, Format Cells stays shut, and the notice says the Sheet is protected', async () => {
         const { element, sheet } = await sheetOf({ document: inputs(true) });
         press(element, 1, 1);
         key('b', { ctrlKey: true });
@@ -223,7 +223,7 @@ describe('switching a Sheet\'s protection (ADR-0650 sections 2, 8 and 9)', () =>
 });
 
 describe('Format Cells\' Protection tab (ADR-0650 section 9)', () => {
-    it('SH-80: the tab shows the Focus cell\'s Locked, and OK sets it on the Selection as one step', async () => {
+    it('SH-80: the tab shows the cell\'s Locked, and OK sets it on the Selection as one step', async () => {
         const { element, sheet } = await sheetOf({ document: inputs(false) });
         press(element, 0, 0);
         key('1', { ctrlKey: true });
@@ -240,5 +240,33 @@ describe('Format Cells\' Protection tab (ADR-0650 section 9)', () => {
         expect([sheet.workbook.shown.getLocked(CellAddress.parse('A1')), sheet.workbook.shown.getLocked(CellAddress.parse('A2'))]).toEqual([false, true]);
         sheet.undo();
         expect(sheet.workbook.shown.getLocked(CellAddress.parse('A1'))).toBe(true);
+    });
+
+    it('SH-80: Locked that differs across the Selection shows mixed, OK then changes none of it, and checking the box locks all of it', async () => {
+        const { element, sheet } = await sheetOf({ document: inputs(false) });
+        const open = (): { panel: HTMLFormElement; locked: HTMLInputElement } => {
+            press(element, 0, 0);
+            press(element, 1, 1, { shiftKey: true });
+            key('1', { ctrlKey: true });
+            const panel = element.querySelector<HTMLFormElement>('.ex-popover-consumer form.ex-format-cells');
+            if (panel === null) throw new Error('Format Cells is not open.');
+            [...panel.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(each => each.textContent === 'Protection')?.click();
+            const locked = panel.querySelector<HTMLInputElement>('input.ex-format-cells-locked');
+            if (locked === null) throw new Error('The Protection tab draws no Locked.');
+            return { panel, locked };
+        };
+        const lockedAt = (): boolean[] => ['A1', 'B2'].map(at => sheet.workbook.shown.getLocked(CellAddress.parse(at)));
+
+        const first = open();
+        expect([first.locked.indeterminate, first.locked.checked]).toEqual([true, false]);
+        first.panel.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        expect(lockedAt()).toEqual([true, false]);
+
+        const second = open();
+        second.locked.checked = true;
+        second.locked.dispatchEvent(new Event('change', { bubbles: true }));
+        expect(second.locked.indeterminate).toBe(false);
+        second.panel.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        expect(lockedAt()).toEqual([true, true]);
     });
 });
