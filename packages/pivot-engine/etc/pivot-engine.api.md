@@ -118,6 +118,9 @@ export function itemsOfPage(page: PivotItemPage, layout: PivotLayout, field: Piv
 export const japanesePivotWords: PivotLabel;
 
 // @public
+export function labelFiltersEqual(a: PivotLabelFilter | undefined, b: PivotLabelFilter | undefined): boolean;
+
+// @public
 export function layoutChoiceChanges(layout: PivotLayout, choice: PivotLayoutChoice): boolean;
 
 // @public
@@ -402,6 +405,7 @@ export interface PivotFieldPlacement {
     readonly collapsed: boolean;
     readonly field: string;
     readonly hiddenItems: readonly PivotItemKey[];
+    readonly labelFilter?: PivotLabelFilter;
     readonly sort: PivotSort;
     readonly subtotals: boolean;
     readonly toggledItems: readonly PivotItemKey[];
@@ -412,6 +416,7 @@ export interface PivotFieldPlacementInput {
     readonly collapsed?: boolean;
     readonly field: string;
     readonly hiddenItems?: readonly PivotItemKey[];
+    readonly labelFilter?: PivotLabelFilter;
     readonly sort?: PivotSort;
     readonly subtotals?: boolean;
     readonly toggledItems?: readonly PivotItemKey[];
@@ -534,6 +539,22 @@ export interface PivotLabelColumn {
 }
 
 // @public
+export type PivotLabelComparison = 'equals' | 'doesNotEqual' | 'beginsWith' | 'doesNotBeginWith' | 'endsWith' | 'doesNotEndWith' | 'contains' | 'doesNotContain' | 'greaterThan' | 'greaterThanOrEqual' | 'lessThan' | 'lessThanOrEqual' | 'between' | 'notBetween';
+
+// @public
+export const pivotLabelComparisons: readonly PivotLabelComparison[];
+
+// @public
+export interface PivotLabelFilter {
+    readonly comparison: PivotLabelComparison;
+    readonly value: string;
+    readonly value2?: string;
+}
+
+// @public
+export function pivotLabelFilter(comparison: PivotLabelComparison, value: string, value2?: string): PivotLabelFilter;
+
+// @public
 export interface PivotLabelMetrics {
     readonly cellHorizontalPaddingPx: number;
     readonly digitWidthPx: number;
@@ -577,6 +598,9 @@ export interface PivotLayoutInput {
     readonly values?: readonly (string | PivotValueFieldInput)[];
     readonly valuesAxis?: PivotAxis;
 }
+
+// @public
+export const pivotLayoutJsonNewestVersion = 2;
 
 // @public
 export const pivotLayoutJsonVersion = 1;
@@ -850,6 +874,7 @@ export interface PivotReportItemsResult {
 // @public
 export interface PivotReportMetadata {
     readonly changeMarks: readonly string[];
+    readonly filteredItems: readonly PivotQueryField[];
     readonly headerSpans: readonly PivotHeaderSpan[];
     readonly headerTierCount: number;
     readonly labelColumns: readonly PivotLabelColumn[];
@@ -1212,6 +1237,9 @@ export function setFieldCollapsed(layout: PivotLayout, field: string, collapsed:
 
 // @public
 export function setHiddenItems(layout: PivotLayout, field: string, hidden: Iterable<PivotItemKey>, items: readonly PivotItemKey[]): PivotEditResult;
+
+// @public
+export function setLabelFilter(layout: PivotLayout, field: string, filter: PivotLabelFilter | undefined): PivotLayout;
 
 // @public
 export function setSort(layout: PivotLayout, field: string, sort: PivotSort): PivotLayout;

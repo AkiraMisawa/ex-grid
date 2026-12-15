@@ -221,7 +221,16 @@ public sealed class LocalPivotReportSource : PivotReportSource
                     report.ValueColumns.Select((column, index) => new PivotDisplayColumn(column.Name, column.Header,
                         column.Role, column.ValueField, report.ColumnPath(index).Select(p => new PivotFieldItem(p.Field, p.Item)).ToArray())).ToArray(),
                     report.HeaderSpans, report.HeaderTierCount, report.ValueCaptions)
-                { LabelWidths = widths, ChangeMarks = marks };
+                {
+                    LabelWidths = widths,
+                    ChangeMarks = marks,
+                    FilteredItems = PivotEffectiveLayout.Filtered(request.Layout).Select(filtered =>
+                    {
+                        var judged = report.Layout.PlacementOf(filtered.Field)
+                            ?? throw new InvalidOperationException($"Internal: the report was laid out without '{filtered.Field}'.");
+                        return new PivotQueryField(filtered.Field, report.Layout.PlacementsIn(judged.Area)[judged.Index].HiddenItems);
+                    }).ToArray(),
+                };
                 var next = new HeldReport(metadata, report, _source, fields);
                 last = next;
                 lock (_published)
@@ -301,7 +310,9 @@ public sealed class LocalPivotReportSource : PivotReportSource
     {
         if (request.MarkChanges || request.Baseline is not { } baseline || _computation?.HeldCube is not { } held
             || Held(baseline) is not { } shown || ReferenceEquals(shown.Report.Cube, held) || !ReferenceEquals(shown.Source, _source)
-            || PivotReportJson.Write(shown.Metadata.Settings.OrderKeyPolicies) != policies)
+            || PivotReportJson.Write(shown.Metadata.Settings.OrderKeyPolicies) != policies
+            // A Label Filter is judged by the computation, against the data it answers from (ADR-0641).
+            || PivotEffectiveLayout.Filtered(request.Layout).Length > 0)
             return null;
         var cube = shown.Report.Cube;
         return cube.Holds(request.Layout) && cube.Query.MaxLeaves == request.MaxLeaves ? cube : null;

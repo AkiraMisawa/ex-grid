@@ -35,8 +35,14 @@ function answerOf(file: JsonObject, entry: JsonObject): JsonObject {
         data = dataSet(file, entry);
         layout = layoutOf(must(entry, 'layout'));
         const cubeOf = entry['cubeOf'];
-        cube = aggregatePivot(data.records, data.fields, cubeOf === undefined ? layout : layoutOf(cubeOf));
-        report = pivotReport(cube, layout, options);
+        if (cubeOf === undefined && [...layout.rows, ...layout.columns, ...layout.filters].some(p => p.labelFilter !== undefined)) {
+            // A Label Filter is judged as the report is computed (ADR-0641): the cube is the effective layout's.
+            report = computePivot(data.records, data.fields, layout, options);
+            cube = report.cube;
+        } else {
+            cube = aggregatePivot(data.records, data.fields, cubeOf === undefined ? layout : layoutOf(cubeOf));
+            report = pivotReport(cube, layout, options);
+        }
     } catch (error) { // oxlint-disable-line ex-grid/no-catch -- a refusal is the case's answer, compared below
         return refusalOf(error);
     }

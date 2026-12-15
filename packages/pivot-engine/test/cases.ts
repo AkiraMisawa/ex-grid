@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { createSnapshot, decimalFromText, SnapshotError, type Snapshot, type SnapshotColumnInput } from '@ex-grid/data';
 import { Temporal } from 'temporal-polyfill';
 import {
-    japanesePivotWords, PivotFormatError, PivotOrderKeyError, pivotRecordField, PivotVersionError, readPivotLayoutJson,
+    computePivot, japanesePivotWords, PivotFormatError, PivotOrderKeyError, pivotRecordField, PivotVersionError, readPivotLayoutJson,
     unitedKingdomPivotWords, type PivotDatePart, type PivotFieldType, type PivotItemKey, type PivotLabel, type PivotLayout, type PivotOptions,
     type PivotOrderKey, type PivotRecordField,
 } from '../src/index';
@@ -293,7 +293,9 @@ export function tenor(given: string): number | undefined {
 
 /** A layout as the layout's JSON writes one, its version left out. */
 export function layoutOf(written: Json): PivotLayout {
-    return readPivotLayoutJson(JSON.stringify({ version: 1, ...object(written) }));
+    // A layout with a Label Filter is written as version 2 (ADR-0641), as the engine writes it.
+    const version = JSON.stringify(written).includes('"labelFilter"') ? 2 : 1;
+    return readPivotLayoutJson(JSON.stringify({ version, ...object(written) }));
 }
 
 /** An Item's key as a layout's JSON writes one. */
@@ -340,4 +342,14 @@ export function refusalOf(thrown: unknown): JsonObject {
     else if (thrown instanceof PivotOrderKeyError || thrown.constructor === Error) refusal = 'invalidOperation';
     else throw thrown;
     return { refusal, saying: thrown.message };
+}
+
+/** The effective layout the engine computes a layout with Label Filters as (ADR-0641), or `undefined` where the
+ * engine refuses the layout: a case of a refusal, which its own runner reads. */
+export function judgedLayout(layout: PivotLayout, data: DataSet, options: PivotOptions): PivotLayout | undefined {
+    try {
+        return computePivot(data.records, data.fields, layout, options).layout;
+    } catch { // oxlint-disable-line ex-grid/no-catch -- a refused layout is read by the case's own runner
+        return undefined;
+    }
 }

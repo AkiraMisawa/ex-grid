@@ -22,7 +22,23 @@ public static class PivotEngine
         IReadOnlyList<PivotField<TRecord>> fields,
         PivotLayout layout,
         PivotOptions? options = null)
-        => Report(Aggregate(records, fields, layout), layout, options);
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        var filtered = PivotEffectiveLayout.Filtered(layout);
+        if (filtered.Length == 0)
+            return Report(Aggregate(records, fields, layout), layout, options);
+        // A layout with Label Filters is computed as its effective layout (ADR-0641): the Items that
+        // fail each filter, judged over all the records under the report's culture, are its Hidden Items.
+        var meta = FieldMeta.Of(fields);
+        Validate(layout, meta);
+        var source = new RecordPivotSource<TRecord>(records, fields, PivotSlicing.Default);
+        var resolved = options ?? PivotOptions.Default;
+        var hidden = filtered.ToDictionary(p => p.Field,
+            p => (IReadOnlyList<PivotItemKey>)PivotEffectiveLayout.Failing(p, source.AllItems(p.Field).Select(key => key.ToPublic()), meta[p.Field], resolved),
+            StringComparer.Ordinal);
+        var effective = PivotEffectiveLayout.Of(layout, hidden);
+        return Report(Aggregate(records, fields, effective), effective, options);
+    }
 
     /// <summary>
     /// The cube of <paramref name="layout"/> over records in memory, on the calling thread: the
@@ -253,6 +269,13 @@ public static class PivotEngine
                     throw new InvalidOperationException($"'{placement.Field}' is ordered by Value Field {byValue}, and the layout has {layout.Values.Count} (ADR-0060).");
                 if (!Enum.IsDefined(placement.Sort.Direction))
                     throw new InvalidOperationException($"'{placement.Field}' has an unknown sort direction ({placement.Sort.Direction}).");
+                if (placement.LabelFilter is not null)
+                {
+                    if (area == PivotArea.Filters)
+                        throw new InvalidOperationException($"'{placement.Field}' stands in Filters with a Label Filter; only a row or column field carries one (ADR-0641).");
+                    if (placement.HiddenItems.Count > 0)
+                        throw new InvalidOperationException($"'{placement.Field}' carries Hidden Items and a Label Filter; a field carries one filter at a time (ADR-0641).");
+                }
             }
         }
         foreach (var value in layout.Values)

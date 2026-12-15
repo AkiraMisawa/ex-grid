@@ -17,6 +17,38 @@ public sealed record PivotSort(PivotSortDirection Direction = PivotSortDirection
 }
 
 /// <summary>
+/// A Label Filter (ADR-0641): the Items of a row or column field whose label, as the report shows
+/// it, does not pass the comparison are hidden as Hidden Items are.
+/// </summary>
+public sealed record PivotLabelFilter
+{
+    /// <summary>A filter by <paramref name="comparison"/> with <paramref name="value"/>, and with
+    /// <paramref name="value2"/> for <see cref="PivotLabelComparison.Between"/> and
+    /// <see cref="PivotLabelComparison.NotBetween"/>, which alone have a second operand.</summary>
+    public PivotLabelFilter(PivotLabelComparison comparison, string value, string? value2 = null)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        var two = comparison is PivotLabelComparison.Between or PivotLabelComparison.NotBetween;
+        if (two && value2 is null)
+            throw new ArgumentException($"A Label Filter that is {PivotLayoutJson.Name(comparison)} has two operands.", nameof(value2));
+        if (!two && value2 is not null)
+            throw new ArgumentException($"A Label Filter that is {PivotLayoutJson.Name(comparison)} has one operand.", nameof(value2));
+        Comparison = comparison;
+        Value = value;
+        Value2 = value2;
+    }
+
+    /// <summary>The comparison.</summary>
+    public PivotLabelComparison Comparison { get; }
+
+    /// <summary>The operand; the lower bound of a between.</summary>
+    public string Value { get; }
+
+    /// <summary>The upper bound of a between; null for every other comparison.</summary>
+    public string? Value2 { get; }
+}
+
+/// <summary>
 /// A Pivot Field standing in Filters, Rows or Columns, with its settings (ADR-0060/0061): its
 /// Item order, its Hidden Items, whether it has subtotals, and which Items are collapsed. The
 /// settings travel with the field when it moves between those Areas.
@@ -67,6 +99,11 @@ public sealed record PivotFieldPlacement
         get => _toggledItems;
         init => _toggledItems = value ?? throw new ArgumentNullException(nameof(ToggledItems));
     }
+
+    /// <summary>The field's Label Filter, or null for none. A field carries it or
+    /// <see cref="HiddenItems"/>, never both, and a field in Filters carries none: a layout that says
+    /// otherwise is refused when it is computed (ADR-0641).</summary>
+    public PivotLabelFilter? LabelFilter { get; init; }
 
     /// <summary>Whether the Item <paramref name="item"/> is collapsed.</summary>
     public bool IsCollapsed(PivotItemKey item) => Collapsed != ToggledItems.Contains(item);

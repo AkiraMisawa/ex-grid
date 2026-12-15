@@ -86,6 +86,53 @@ public enum PivotAggregation
     Varp,
 }
 
+/// <summary>How a Label Filter compares an Item's label with its operand: Excel's fourteen (ADR-0641).
+/// <c>?</c> stands for one character and <c>*</c> for any run in the first eight.</summary>
+public enum PivotLabelComparison
+{
+    /// <summary>The label is the operand.</summary>
+    Equals = 0,
+
+    /// <summary>The label is not the operand.</summary>
+    DoesNotEqual,
+
+    /// <summary>The label begins with the operand.</summary>
+    BeginsWith,
+
+    /// <summary>The label does not begin with the operand.</summary>
+    DoesNotBeginWith,
+
+    /// <summary>The label ends with the operand.</summary>
+    EndsWith,
+
+    /// <summary>The label does not end with the operand.</summary>
+    DoesNotEndWith,
+
+    /// <summary>The label holds the operand.</summary>
+    Contains,
+
+    /// <summary>The label does not hold the operand.</summary>
+    DoesNotContain,
+
+    /// <summary>The Item stands after the operand.</summary>
+    GreaterThan,
+
+    /// <summary>The Item stands at or after the operand.</summary>
+    GreaterThanOrEqual,
+
+    /// <summary>The Item stands before the operand.</summary>
+    LessThan,
+
+    /// <summary>The Item stands at or before the operand.</summary>
+    LessThanOrEqual,
+
+    /// <summary>The Item stands from the first operand to the second, both included.</summary>
+    Between,
+
+    /// <summary>The Item stands outside the two operands.</summary>
+    NotBetween,
+}
+
 /// <summary>How a Value Field's values are shown, after aggregation (ADR-0060). The first
 /// version holds the three percentages of a total.</summary>
 public enum PivotShowValuesAs

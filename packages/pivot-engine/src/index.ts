@@ -17,10 +17,10 @@ export { formatPivotCount, formatPivotFigure, formatPivotNumber } from './text/n
 export { formatPivotDetailValue } from './text/detail-text';
 export { PivotFormatError, PivotOrderKeyError, PivotVersionError } from './errors';
 export type {
-    PivotAggregation, PivotArea, PivotAxis, PivotColumnRole, PivotDatePart, PivotFieldType, PivotItemKind, PivotReportForm, PivotRowRole,
+    PivotAggregation, PivotArea, PivotAxis, PivotColumnRole, PivotDatePart, PivotFieldType, PivotItemKind, PivotLabelComparison, PivotReportForm, PivotRowRole,
     PivotShowValuesAs, PivotSortDirection,
 } from './layout/pivot-enums';
-export { aggregationTitle, pivotAggregations, pivotItemKinds, pivotShowValuesAsList } from './layout/pivot-enums';
+export { aggregationTitle, pivotAggregations, pivotItemKinds, pivotLabelComparisons, pivotShowValuesAsList } from './layout/pivot-enums';
 export type { PivotItemKey } from './items/item-key';
 export {
     blankItemKey, booleanItemKey, dateItemKey, errorItemKey, itemKeysEqual, numberItemKey, pivotErrorText, pivotItemKey, publicKeyId as pivotItemKeyId,
@@ -28,17 +28,17 @@ export {
 } from './items/item-key';
 export { pivotItemKeyAt } from './items/snapshot-item';
 export type {
-    PivotFieldPlacement, PivotFieldPlacementInput, PivotLayout, PivotLayoutInput, PivotSort, PivotValueField, PivotValueFieldInput,
+    PivotFieldPlacement, PivotFieldPlacementInput, PivotLabelFilter, PivotLayout, PivotLayoutInput, PivotSort, PivotValueField, PivotValueFieldInput,
 } from './layout/pivot-layout';
 export {
-    createPivotFieldPlacement, createPivotLayout, createPivotValueField, emptyPivotLayout, isEmptyLayout, isItemCollapsed, pivotSort,
+    createPivotFieldPlacement, createPivotLayout, createPivotValueField, emptyPivotLayout, isEmptyLayout, isItemCollapsed, labelFiltersEqual, pivotLabelFilter, pivotSort,
     placementOf, placementsIn, placesField, sortsEqual, valueFieldsEqual,
 } from './layout/pivot-layout';
-export { pivotLayoutJsonVersion, readPivotLayoutJson, writePivotLayoutJson } from './layout/layout-json';
+export { pivotLayoutJsonNewestVersion, pivotLayoutJsonVersion, readPivotLayoutJson, writePivotLayoutJson } from './layout/layout-json';
 export type { PivotEditResult, PivotEntry, PivotFieldInfo, PivotLayoutChoice, PivotRefusal } from './layout/layout-edits';
 export {
     chooseLayout, defaultAggregation, isLayoutChosen, isValuesPseudoField, layoutChoiceChanges, moveEntry, pivotLayoutChoices, pivotValueCaptions, placeField,
-    refusalWord, removeEntry, setCollapsed, setFieldCollapsed, setHiddenItems, setSort, setSubtotals, setValueField, tickField,
+    refusalWord, removeEntry, setCollapsed, setFieldCollapsed, setHiddenItems, setLabelFilter, setSort, setSubtotals, setValueField, tickField,
     untickField, valuesPseudoField,
 } from './layout/layout-edits';
 export type {

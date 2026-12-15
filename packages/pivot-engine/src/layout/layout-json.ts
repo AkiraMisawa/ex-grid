@@ -12,13 +12,16 @@ import {
     type PivotFieldPlacement, type PivotLabelFilter, type PivotLayout, type PivotValueField,
 } from './pivot-layout';
 
-/** The newest version this reader reads. Version 2 added a field's Label Filter (ADR-0641); the writer
- * writes version 1 for a layout version 1 can say, so a reader of version 1 still reads it, and refuses
- * the layout it would otherwise show unfiltered. */
-export const pivotLayoutJsonVersion = 2;
+/** The version this writer writes for a layout with no Label Filter, which every reader reads. */
+export const pivotLayoutJsonVersion = 1;
+
+/** The newest version this reader reads, and the one this writer writes for a layout with a Label Filter
+ * (ADR-0641): a reader of version 1 refuses it, where it would otherwise show the report unfiltered. */
+export const pivotLayoutJsonNewestVersion = 2;
 
 function versionOf(layout: PivotLayout): number {
-    return [...layout.rows, ...layout.columns].some(placement => placement.labelFilter !== undefined) ? 2 : 1;
+    return [...layout.filters, ...layout.rows, ...layout.columns].some(placement => placement.labelFilter !== undefined)
+        ? pivotLayoutJsonNewestVersion : pivotLayoutJsonVersion;
 }
 
 /** The layout as JSON, its members in the C# writer's order. */
@@ -86,10 +89,10 @@ export function readPivotLayoutJson(json: string): PivotLayout {
     if (!isObject(parsed)) throw new PivotFormatError('A Pivot Layout is a JSON object.');
     const version = member(parsed, 'version');
     if (!(version instanceof JsonNumber)) throw new PivotFormatError('A Pivot Layout names its version.');
-    if (version.int32 !== 1 && version.int32 !== 2) {
-        throw new PivotVersionError(`A Pivot Layout of version ${version.raw} cannot be read; this reader reads versions 1 and ${pivotLayoutJsonVersion}.`);
+    if (version.int32 !== pivotLayoutJsonVersion && version.int32 !== pivotLayoutJsonNewestVersion) {
+        throw new PivotVersionError(`A Pivot Layout of version ${version.raw} cannot be read; this reader reads versions ${pivotLayoutJsonVersion} and ${pivotLayoutJsonNewestVersion}.`);
     }
-    if (version.int32 === 1 && [...array(parsed, 'filters'), ...array(parsed, 'rows'), ...array(parsed, 'columns')].some(p => member(p, 'labelFilter') !== undefined)) {
+    if (version.int32 === pivotLayoutJsonVersion && [...array(parsed, 'filters'), ...array(parsed, 'rows'), ...array(parsed, 'columns')].some(p => member(p, 'labelFilter') !== undefined)) {
         throw new PivotFormatError("A Pivot Layout of version 1 has no 'labelFilter'.");
     }
     return createPivotLayout({
@@ -122,13 +125,14 @@ function readPlacements(root: JsonObject, name: string): PivotFieldPlacement[] {
         let labelFilter: PivotLabelFilter | undefined;
         if (labelJson !== undefined) {
             if (!isObject(labelJson)) throw new PivotFormatError("'labelFilter' is an object.");
-            const comparison = member(labelJson, 'comparison');
+            const comparison = string(labelJson, 'comparison');
             const known = pivotLabelComparisons.find(candidate => candidate === comparison);
-            if (known === undefined) throw new PivotFormatError(`'${String(comparison)}' is not a comparison this reader knows.`);
+            if (known === undefined) throw new PivotFormatError(`'${comparison}' is not a comparison this reader knows.`);
+            const value = string(labelJson, 'value');
             const two = known === 'between' || known === 'notBetween';
             const value2 = optionalString(labelJson, 'value2');
             if (two !== (value2 !== undefined)) throw new PivotFormatError(`A 'labelFilter' that is ${known} has ${two ? 'two operands' : 'one operand'}.`);
-            labelFilter = pivotLabelFilter(known, string(labelJson, 'value'), value2);
+            labelFilter = pivotLabelFilter(known, value, value2);
         }
         const hiddenItems = readKeys(element, 'hiddenItems');
         if (labelFilter !== undefined && hiddenItems.length > 0) {

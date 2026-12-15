@@ -814,6 +814,128 @@
         {"refusal": "argument", "saying": "'Product' stands in none of Filters, Rows and Columns."},
         {"refusal": "outOfRange", "saying": "The layout has 1 Value Fields."}
       ]
+    },
+    {
+      "name": "ADR-0641: a Label Filter is set, replaced, cleared; setting one clears Hidden Items, and hiding Items clears it",
+      "layout": {
+        "rows": [{"field": "Region", "hiddenItems": [{"kind": "text", "value": "West"}]}],
+        "columns": [{"field": "Product"}]
+      },
+      "edits": [
+        {"setLabelFilter": "Region", "filter": {"comparison": "beginsWith", "value": "E"}},
+        {"setLabelFilter": "Region", "filter": {"comparison": "between", "value": "a", "value2": "m"}, "on": "previous"},
+        {
+          "setHiddenItems": "Region",
+          "hidden": [{"kind": "blank"}],
+          "items": [{"kind": "text", "value": "East"}, {"kind": "blank"}],
+          "on": "previous"
+        },
+        {"setLabelFilter": "Product", "filter": {"comparison": "contains", "value": "a"}, "on": "previous"},
+        {"setLabelFilter": "Product", "filter": null, "on": "previous"}
+      ],
+      "expect": [
+        {
+          "layout": {
+            "form": "compact",
+            "valuesAxis": "columns",
+            "subtotalsAtTop": true,
+            "grandTotalRow": true,
+            "grandTotalColumn": true,
+            "repeatItemLabels": false,
+            "filters": [],
+            "rows": [{"field": "Region", "labelFilter": {"comparison": "beginsWith", "value": "E"}}],
+            "columns": [{"field": "Product"}],
+            "values": []
+          }
+        },
+        {
+          "layout": {
+            "form": "compact",
+            "valuesAxis": "columns",
+            "subtotalsAtTop": true,
+            "grandTotalRow": true,
+            "grandTotalColumn": true,
+            "repeatItemLabels": false,
+            "filters": [],
+            "rows": [{"field": "Region", "labelFilter": {"comparison": "between", "value": "a", "value2": "m"}}],
+            "columns": [{"field": "Product"}],
+            "values": []
+          }
+        },
+        {
+          "layout": {
+            "form": "compact",
+            "valuesAxis": "columns",
+            "subtotalsAtTop": true,
+            "grandTotalRow": true,
+            "grandTotalColumn": true,
+            "repeatItemLabels": false,
+            "filters": [],
+            "rows": [{"field": "Region", "hiddenItems": [{"kind": "blank"}]}],
+            "columns": [{"field": "Product"}],
+            "values": []
+          }
+        },
+        {
+          "layout": {
+            "form": "compact",
+            "valuesAxis": "columns",
+            "subtotalsAtTop": true,
+            "grandTotalRow": true,
+            "grandTotalColumn": true,
+            "repeatItemLabels": false,
+            "filters": [],
+            "rows": [{"field": "Region", "hiddenItems": [{"kind": "blank"}]}],
+            "columns": [{"field": "Product", "labelFilter": {"comparison": "contains", "value": "a"}}],
+            "values": []
+          }
+        },
+        {
+          "layout": {
+            "form": "compact",
+            "valuesAxis": "columns",
+            "subtotalsAtTop": true,
+            "grandTotalRow": true,
+            "grandTotalColumn": true,
+            "repeatItemLabels": false,
+            "filters": [],
+            "rows": [{"field": "Region", "hiddenItems": [{"kind": "blank"}]}],
+            "columns": [{"field": "Product"}],
+            "values": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "ADR-0641: a field moving to Filters leaves its Label Filter behind, and one in Filters cannot be given one",
+      "layout": {
+        "rows": [{"field": "Region", "labelFilter": {"comparison": "equals", "value": "East"}}],
+        "filters": [{"field": "Online"}]
+      },
+      "edits": [
+        {"move": {"area": "rows", "index": 0}, "to": "filters", "index": 1, "field": "Region"},
+        {"setLabelFilter": "Online", "filter": {"comparison": "equals", "value": "TRUE"}, "on": "previous"}
+      ],
+      "expect": [
+        {
+          "layout": {
+            "form": "compact",
+            "valuesAxis": "columns",
+            "subtotalsAtTop": true,
+            "grandTotalRow": true,
+            "grandTotalColumn": true,
+            "repeatItemLabels": false,
+            "filters": [{"field": "Online"}, {"field": "Region"}],
+            "rows": [],
+            "columns": [],
+            "values": []
+          }
+        },
+        {
+          "refusal": "argument",
+          "saying": "'Online' stands in Filters; only a row or column field carries a Label Filter (ADR-0641)."
+        }
+      ]
     }
   ]
 }

@@ -1,1 +1,34 @@
 #nullable enable
+const ExPivot.Engine.PivotLayoutJson.NewestVersion = 2 -> int
+ExPivot.Engine.PivotFieldPlacement.LabelFilter.get -> ExPivot.Engine.PivotLabelFilter?
+ExPivot.Engine.PivotFieldPlacement.LabelFilter.init -> void
+ExPivot.Engine.PivotLabelComparison
+ExPivot.Engine.PivotLabelComparison.BeginsWith = 2 -> ExPivot.Engine.PivotLabelComparison
+ExPivot.Engine.PivotLabelComparison.Between = 12 -> ExPivot.Engine.PivotLabelComparison
+ExPivot.Engine.PivotLabelComparison.Contains = 6 -> ExPivot.Engine.PivotLabelComparison
+ExPivot.Engine.PivotLabelComparison.DoesNotBeginWith = 3 -> ExPivot.Engine.PivotLabelComparison
+ExPivot.Engine.PivotLabelComparison.DoesNotContain = 7 -> ExPivot.Engine.PivotLabelComparison
+ExPivot.Engine.PivotLabelComparison.DoesNotEndWith = 5 -> ExPivot.Engine.PivotLabelComparison
+ExPivot.Engine.PivotLabelComparison.DoesNotEqual = 1 -> ExPivot.Engine.PivotLabelComparison
+ExPivot.Engine.PivotLabelComparison.EndsWith = 4 -> ExPivot.Engine.PivotLabelComparison
+ExPivot.Engine.PivotLabelComparison.Equals = 0 -> ExPivot.Engine.PivotLabelComparison
+ExPivot.Engine.PivotLabelComparison.GreaterThan = 8 -> ExPivot.Engine.PivotLabelComparison
+ExPivot.Engine.PivotLabelComparison.GreaterThanOrEqual = 9 -> ExPivot.Engine.PivotLabelComparison
+ExPivot.Engine.PivotLabelComparison.LessThan = 10 -> ExPivot.Engine.PivotLabelComparison
+ExPivot.Engine.PivotLabelComparison.LessThanOrEqual = 11 -> ExPivot.Engine.PivotLabelComparison
+ExPivot.Engine.PivotLabelComparison.NotBetween = 13 -> ExPivot.Engine.PivotLabelComparison
+ExPivot.Engine.PivotLabelFilter
+ExPivot.Engine.PivotLabelFilter.<Clone>$() -> ExPivot.Engine.PivotLabelFilter!
+ExPivot.Engine.PivotLabelFilter.Comparison.get -> ExPivot.Engine.PivotLabelComparison
+ExPivot.Engine.PivotLabelFilter.Equals(ExPivot.Engine.PivotLabelFilter? other) -> bool
+ExPivot.Engine.PivotLabelFilter.PivotLabelFilter(ExPivot.Engine.PivotLabelComparison comparison, string! value, string? value2 = null) -> void
+ExPivot.Engine.PivotLabelFilter.Value.get -> string!
+ExPivot.Engine.PivotLabelFilter.Value2.get -> string?
+ExPivot.Engine.PivotReportMetadata.FilteredItems.get -> System.Collections.Generic.IReadOnlyList<ExPivot.Engine.PivotQueryField!>!
+ExPivot.Engine.PivotReportMetadata.FilteredItems.init -> void
+override ExPivot.Engine.PivotLabelFilter.Equals(object? obj) -> bool
+override ExPivot.Engine.PivotLabelFilter.GetHashCode() -> int
+override ExPivot.Engine.PivotLabelFilter.ToString() -> string!
+static ExPivot.Engine.PivotLabelFilter.operator !=(ExPivot.Engine.PivotLabelFilter? left, ExPivot.Engine.PivotLabelFilter? right) -> bool
+static ExPivot.Engine.PivotLabelFilter.operator ==(ExPivot.Engine.PivotLabelFilter? left, ExPivot.Engine.PivotLabelFilter? right) -> bool
+static ExPivot.Engine.PivotLayoutEdits.SetLabelFilter(ExPivot.Engine.PivotLayout! layout, string! field, ExPivot.Engine.PivotLabelFilter? filter) -> ExPivot.Engine.PivotLayout!

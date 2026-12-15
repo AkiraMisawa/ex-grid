@@ -324,8 +324,8 @@ function checkOrders(levels: PivotLevels, values: readonly PivotQueryValue[]): v
 function askedOf(p: PivotFieldPlacement): PivotQueryField {
     // Asked as it stands, a Label Filter would be answered unfiltered: the engine judges it first (ADR-0641).
     if (p.labelFilter !== undefined) {
-        throw new TypeError(`'${p.field}' carries a Label Filter, which a question cannot say; a layout with one is computed by `
-            + 'computePivot or a report source, which judge its Items first (ADR-0641).');
+        throw new TypeError(`'${p.field}' carries a Label Filter, which a question cannot say; the engine judges its Items first, and asks `
+            + 'with those that fail hidden (ADR-0641).');
     }
     return Object.freeze({ field: p.field, hiddenItems: p.hiddenItems });
 }

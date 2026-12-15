@@ -14,10 +14,10 @@
     },
     {
       "name": "ADR-0059: a document of another version is refused, never half-read",
-      "read": "{\"version\":2}",
+      "read": "{\"version\":3}",
       "expect": {
         "refusal": "version",
-        "saying": "A Pivot Layout of version 2 cannot be read; this reader reads version 1."
+        "saying": "A Pivot Layout of version 3 cannot be read; this reader reads versions 1 and 2."
       }
     },
     {
@@ -30,7 +30,7 @@
       "read": "{\"version\":1.0}",
       "expect": {
         "refusal": "version",
-        "saying": "A Pivot Layout of version 1.0 cannot be read; this reader reads version 1."
+        "saying": "A Pivot Layout of version 1.0 cannot be read; this reader reads versions 1 and 2."
       }
     },
     {
@@ -38,7 +38,7 @@
       "read": "{\"version\":1e0}",
       "expect": {
         "refusal": "version",
-        "saying": "A Pivot Layout of version 1e0 cannot be read; this reader reads version 1."
+        "saying": "A Pivot Layout of version 1e0 cannot be read; this reader reads versions 1 and 2."
       }
     },
     {
@@ -46,7 +46,7 @@
       "read": "{\"version\":-0}",
       "expect": {
         "refusal": "version",
-        "saying": "A Pivot Layout of version -0 cannot be read; this reader reads version 1."
+        "saying": "A Pivot Layout of version -0 cannot be read; this reader reads versions 1 and 2."
       }
     },
     {
@@ -54,15 +54,15 @@
       "read": "{\"version\":12345678901234567890}",
       "expect": {
         "refusal": "version",
-        "saying": "A Pivot Layout of version 12345678901234567890 cannot be read; this reader reads version 1."
+        "saying": "A Pivot Layout of version 12345678901234567890 cannot be read; this reader reads versions 1 and 2."
       }
     },
     {
-      "name": "ADR-0059: a number is read from its spelling, as an integer or not at all: {\"version\":1,\"version\":2}",
-      "read": "{\"version\":1,\"version\":2}",
+      "name": "ADR-0059: a number is read from its spelling, as an integer or not at all: {\"version\":1,\"version\":3}",
+      "read": "{\"version\":1,\"version\":3}",
       "expect": {
         "refusal": "version",
-        "saying": "A Pivot Layout of version 2 cannot be read; this reader reads version 1."
+        "saying": "A Pivot Layout of version 3 cannot be read; this reader reads versions 1 and 2."
       }
     },
     {
@@ -134,6 +134,49 @@
       "name": "ADR-0059: a name the reader does not know, or a shape, is refused by name: [1]",
       "read": "[1]",
       "expect": {"refusal": "format", "saying": "A Pivot Layout is a JSON object."}
+    },
+    {
+      "name": "ADR-0641: a layout with a Label Filter is written as version 2 and read back as the same layout",
+      "read": "{\"version\":2,\"rows\":[{\"field\":\"Region\",\"labelFilter\":{\"comparison\":\"between\",\"value\":\"a\",\"value2\":\"m\"}},{\"field\":\"Product\",\"labelFilter\":{\"comparison\":\"contains\",\"value\":\"p*\"}}],\"values\":[{\"field\":\"Amount\"}]}",
+      "expect": "{\"version\":2,\"form\":\"compact\",\"valuesAxis\":\"columns\",\"subtotalsAtTop\":true,\"grandTotalRow\":true,\"grandTotalColumn\":true,\"repeatItemLabels\":false,\"filters\":[],\"rows\":[{\"field\":\"Region\",\"labelFilter\":{\"comparison\":\"between\",\"value\":\"a\",\"value2\":\"m\"}},{\"field\":\"Product\",\"labelFilter\":{\"comparison\":\"contains\",\"value\":\"p*\"}}],\"columns\":[],\"values\":[{\"field\":\"Amount\",\"aggregation\":\"sum\"}]}"
+    },
+    {
+      "name": "ADR-0641: a layout with no Label Filter is still written as version 1",
+      "read": "{\"version\":2,\"rows\":[{\"field\":\"Region\"}]}",
+      "expect": "{\"version\":1,\"form\":\"compact\",\"valuesAxis\":\"columns\",\"subtotalsAtTop\":true,\"grandTotalRow\":true,\"grandTotalColumn\":true,\"repeatItemLabels\":false,\"filters\":[],\"rows\":[{\"field\":\"Region\"}],\"columns\":[],\"values\":[]}"
+    },
+    {
+      "name": "ADR-0641: version 1 has no Label Filter, so a document that says one is refused",
+      "read": "{\"version\":1,\"rows\":[{\"field\":\"Region\",\"labelFilter\":{\"comparison\":\"equals\",\"value\":\"East\"}}]}",
+      "expect": {"refusal": "format", "saying": "A Pivot Layout of version 1 has no 'labelFilter'."}
+    },
+    {
+      "name": "ADR-0641: an unknown comparison is refused by name",
+      "read": "{\"version\":2,\"rows\":[{\"field\":\"Region\",\"labelFilter\":{\"comparison\":\"like\",\"value\":\"East\"}}]}",
+      "expect": {"refusal": "format", "saying": "'like' is not a comparison this reader knows."}
+    },
+    {
+      "name": "ADR-0641: a between has two operands, and nothing else has a second",
+      "read": "{\"version\":2,\"rows\":[{\"field\":\"Region\",\"labelFilter\":{\"comparison\":\"between\",\"value\":\"a\"}}]}",
+      "expect": {"refusal": "format", "saying": "A 'labelFilter' that is between has two operands."}
+    },
+    {
+      "name": "ADR-0641: an equals has one operand",
+      "read": "{\"version\":2,\"rows\":[{\"field\":\"Region\",\"labelFilter\":{\"comparison\":\"equals\",\"value\":\"a\",\"value2\":\"b\"}}]}",
+      "expect": {"refusal": "format", "saying": "A 'labelFilter' that is equals has one operand."}
+    },
+    {
+      "name": "ADR-0641: Hidden Items and a Label Filter on one field are refused",
+      "read": "{\"version\":2,\"rows\":[{\"field\":\"Region\",\"hiddenItems\":[{\"kind\":\"blank\"}],\"labelFilter\":{\"comparison\":\"equals\",\"value\":\"a\"}}]}",
+      "expect": {"refusal": "format", "saying": "A field has 'hiddenItems' or a 'labelFilter', not both."}
+    },
+    {
+      "name": "ADR-0641: version 3 is refused",
+      "read": "{\"version\":3}",
+      "expect": {
+        "refusal": "version",
+        "saying": "A Pivot Layout of version 3 cannot be read; this reader reads versions 1 and 2."
+      }
     }
   ]
 }

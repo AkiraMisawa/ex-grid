@@ -193,6 +193,10 @@ public sealed record PivotReportMetadata(PivotReportVersion Version, string Sour
     /// has aged past <see cref="PivotReportSettings.ChangeHighlightDuration"/>, and is never listed
     /// again.</summary>
     public IReadOnlyList<PivotReportVersion> ChangeMarks { get; init; } = [];
+    /// <summary>The Items the layout's Label Filters hide under this Source Version, a field at a
+    /// time (ADR-0641); empty for a layout with none. The engine judged them: the records behind a
+    /// cell leave them out as Hidden Items.</summary>
+    public IReadOnlyList<PivotQueryField> FilteredItems { get; init; } = [];
     /// <summary>The explicitly selected culture.</summary>
     [JsonIgnore] public CultureInfo Culture => ExGrid.Data.HeldCultures.Of(ExGrid.Data.HeldCultures.Named(Settings.CultureName));
     /// <summary>Whether the layout asks for no report.</summary>
@@ -220,7 +224,8 @@ public sealed record PivotReportMetadata(PivotReportVersion Version, string Sour
         if (row.Values.Count != ValueColumns.Count)
             throw new ArgumentException("The row is not a row of this report's columns.", nameof(row));
         var columnItems = valueColumn < 0 ? [] : ValueColumns[valueColumn].ColumnPath;
-        var hidden = PivotQuery.For(Layout).Placed.Where(field => field.HiddenItems.Count > 0).ToArray();
+        var judged = PivotEffectiveLayout.Of(Layout, FilteredItems.ToDictionary(f => f.Field, f => f.HiddenItems, StringComparer.Ordinal));
+        var hidden = PivotQuery.For(judged).Placed.Where(field => field.HiddenItems.Count > 0).ToArray();
         return new PivotDetailsQuery(SourceVersion, row.RowPath, columnItems, hidden, start, count);
     }
 }

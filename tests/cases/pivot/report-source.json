@@ -1922,6 +1922,60 @@
           "changeMarks": []
         }
       ]
+    },
+    {
+      "name": "ADR-0641: a Label Filter is judged against the data the report is computed from: an Item a change brings in is judged before it shows, and the records behind a cell leave out what the filter hid",
+      "data": "entries",
+      "rows": [[1, "Apples", {"decimal": "10"}], [2, "Bananas", {"decimal": "20"}]],
+      "asks": [
+        {
+          "window": [0, 5],
+          "layout": {
+            "rows": [{"field": "Label", "labelFilter": {"comparison": "beginsWith", "value": "a"}}],
+            "values": [{"field": "Amount", "aggregation": "sum", "numberFormat": "0"}]
+          }
+        },
+        {"details": {"version": "v1", "row": 1, "column": 0}},
+        {"apply": {"added": [[3, "Apricots", {"decimal": "5"}], [4, "Cherries", {"decimal": "7"}]]}},
+        {"window": [0, 5]},
+        {"details": {"version": "v2", "row": 2, "column": 0}}
+      ],
+      "expect": [
+        {
+          "version": "v1",
+          "sourceVersion": "s1",
+          "rowSequence": "r1",
+          "rowCount": 2,
+          "headers": ["Row Labels", "Sum of Amount"],
+          "lines": ["i Apples || 10", "t Grand Total || 10"],
+          "changeMarks": []
+        },
+        {
+          "sourceVersion": "s1",
+          "start": 0,
+          "total": 1,
+          "fields": ["Id", "Label", "Amount"],
+          "records": [[{"decimal": "1"}, "Apples", {"decimal": "10"}]]
+        },
+        {"applied": "s2"},
+        {
+          "version": "v2",
+          "sourceVersion": "s2",
+          "rowSequence": "r2",
+          "rowCount": 3,
+          "headers": ["Row Labels", "Sum of Amount"],
+          "lines": ["i Apples || 10", "i Apricots || 5", "t Grand Total || 15"],
+          "changeMarks": ["v2"],
+          "changed": [[null], ["v2"], ["v2"]]
+        },
+        {
+          "sourceVersion": "s2",
+          "start": 0,
+          "total": 2,
+          "fields": ["Id", "Label", "Amount"],
+          "records": [[{"decimal": "1"}, "Apples", {"decimal": "10"}], [{"decimal": "3"}, "Apricots", {"decimal": "5"}]]
+        }
+      ]
     }
   ]
 }

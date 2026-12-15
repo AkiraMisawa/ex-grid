@@ -149,6 +149,7 @@ public sealed class PivotQuery : IEquatable<PivotQuery>
                 values.Add(new PivotQueryValue(value.Field, parts));
             }
         }
+        Placements(layout.Filters);
         return new PivotQuery(
             Placements(layout.Rows), Placements(layout.Columns), Placements(Hiding(layout.Filters)), values, maxLeaves);
     }
@@ -218,8 +219,12 @@ public sealed class PivotQuery : IEquatable<PivotQuery>
             + $"Values [{string.Join(", ", Values)}] MaxLeaves {MaxLeaves}"
             + (Levels is null ? "" : $" Levels {Levels}");
 
+    // Asked as it stands, a Label Filter would be answered unfiltered: the engine judges it first (ADR-0641).
     private static PivotQueryField[] Placements(IReadOnlyList<PivotFieldPlacement> placements)
-        => placements.Select(p => new PivotQueryField(p.Field, p.HiddenItems)).ToArray();
+        => placements.Select(p => p.LabelFilter is null
+            ? new PivotQueryField(p.Field, p.HiddenItems)
+            : throw new ArgumentException($"'{p.Field}' carries a Label Filter, which a question cannot say; the engine judges its Items first, and asks "
+                + "with those that fail hidden (ADR-0641).")).ToArray();
 
     /// <summary>The report filter fields that hide Items — the only ones a question carries.</summary>
     internal static PivotFieldPlacement[] Hiding(IReadOnlyList<PivotFieldPlacement> filters)
