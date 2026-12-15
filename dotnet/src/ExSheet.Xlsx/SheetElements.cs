@@ -15,6 +15,23 @@ internal static class SheetElements
     private static readonly (string Name, double Inches)[] DefaultMargins =
         [("left", 0.7), ("right", 0.7), ("top", 0.75), ("bottom", 0.75), ("header", 0.3), ("footer", 0.3)];
 
+    /// <summary>What says a sheet's protection has a password: the legacy 16-bit hash, or the salted one of newer files.</summary>
+    private static readonly string[] PasswordAttributes = ["password", "algorithmName", "hashValue", "saltValue", "spinCount"];
+
+    /// <summary>What a protected sheet refuses unless its <c>sheetProtection</c> writes the attribute as false (ECMA-376 Part 1, §18.3.1.85).</summary>
+    private static readonly string[] LockedByDefault =
+    [
+        "formatCells", "formatColumns", "formatRows", "insertColumns", "insertRows", "insertHyperlinks", "deleteColumns", "deleteRows",
+        "sort", "autoFilter", "pivotTables",
+    ];
+
+    /// <summary>What a protected sheet allows unless its <c>sheetProtection</c> writes the attribute as true: selecting its cells.</summary>
+    private static readonly string[] AllowedByDefault = ["selectLockedCells", "selectUnlockedCells"];
+
+    /// <summary>Whether the worksheet's elements say the sheet is protected (<c>&lt;sheetProtection sheet="1"&gt;</c>; ADR-0650).</summary>
+    public static bool ProtectsSheet(IEnumerable<XlsxElement> elements) =>
+        elements.Any(e => e.Name == "sheetProtection" && True(e.Attribute("sheet")));
+
     /// <summary>What <paramref name="element"/> holds that is not carried, each kind with a detail; nothing when it holds none.</summary>
     public static IEnumerable<(NotCarriedKind Kind, string? Detail)> NotCarried(XlsxElement element)
     {
@@ -68,7 +85,15 @@ internal static class SheetElements
             case "legacyDrawing": yield return (NotCarriedKind.NotesAndComments, null); break;
             case "hyperlinks": yield return (NotCarriedKind.Hyperlinks, null); break;
             case "drawing" or "picture" or "oleObjects" or "controls" or "legacyDrawingHF" or "sparklineGroups": yield return (NotCarriedKind.PicturesAndCharts, null); break;
-            case "sheetProtection" or "protectedRanges": yield return (NotCarriedKind.Protection, null); break;
+            case "sheetProtection":
+                // The protection itself is carried (ADR-0650): the Sheet opens protected. What ExSheet's protection has no
+                // place for is said. An element that does not protect the sheet (sheet left out, or false) holds nothing.
+                if (!True(element.Attribute("sheet"))) break;
+                if (PasswordAttributes.Any(a => element.Attribute(a) is not null)) yield return (NotCarriedKind.Protection, "password");
+                if (LockedByDefault.Any(a => False(element.Attribute(a))) || AllowedByDefault.Any(a => True(element.Attribute(a))))
+                    yield return (NotCarriedKind.Protection, "allowances");
+                break;
+            case "protectedRanges": yield return (NotCarriedKind.Protection, "ranges"); break;
             case "autoFilter" or "sortState": yield return (NotCarriedKind.AutoFilter, null); break;
             case "tableParts": yield return (NotCarriedKind.ExcelTable, null); break;
             case "slicerList" or "timelineRefs": yield return (NotCarriedKind.Slicers, null); break;

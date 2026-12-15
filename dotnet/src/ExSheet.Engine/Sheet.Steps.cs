@@ -11,7 +11,7 @@ public sealed partial class Sheet
     internal SheetStep Do(SheetEdit edit)
     {
         ArgumentNullException.ThrowIfNull(edit);
-        if (edit.Check(this) is { } refusal) throw new SheetRefusedException(refusal);
+        if (Check(edit) is { } refusal) throw new SheetRefusedException(refusal);
         // However many steps the edit takes, it is one change (ADR-0180).
         return AsOneChange(() => edit.Apply(this));
     }
@@ -20,7 +20,8 @@ public sealed partial class Sheet
     internal SheetRefusal? Check(SheetEdit edit)
     {
         ArgumentNullException.ThrowIfNull(edit);
-        return edit.Check(this);
+        // Protection is judged last: only an edit that could be done says which cells it covers (ADR-0650).
+        return edit.Check(this) ?? (IsProtected ? edit.CheckProtected(this) : null);
     }
 
     /// <summary>What each of <paramref name="addresses"/> records: Entry and Cell Format, never a Value.</summary>
@@ -40,7 +41,7 @@ public sealed partial class Sheet
             var existing = _cells.TryGetValue(address, out var cell);
             cell ??= new Cell(address);
             if (Equals(cell.NumberFormat, state.NumberFormat) && cell.Alignment == state.Alignment
-                && cell.Font == state.Font && cell.Fill == state.Fill && cell.Borders == state.Borders) continue;
+                && cell.Font == state.Font && cell.Fill == state.Fill && cell.Borders == state.Borders && cell.Locked == state.Locked) continue;
             if (cell.Borders != state.Borders)
             {
                 var inherited = Inherited(address).Borders;
@@ -51,6 +52,7 @@ public sealed partial class Sheet
             cell.Font = state.Font;
             cell.Fill = state.Fill;
             cell.Borders = state.Borders;
+            cell.Locked = state.Locked;
             rows.Add(address.Row);
             if (!existing) _cells[address] = cell;
             else if (cell.IsEmpty && cell.Value is null) _cells.Remove(address);

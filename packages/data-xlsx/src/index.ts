@@ -17,7 +17,7 @@ export {
 export {
     automaticColor, defaultAlignment, defaultStyles, firstCustomNumberFormat, gray125Fill, indexedColor, noBorder, noBorderEdge, noFill,
     rgbColor, solidFill, themeColor,
-    type XlsxAlignment, type XlsxBorder, type XlsxBorderEdge, type XlsxBorderStyle, type XlsxCellFormat, type XlsxColor, type XlsxColorKind,
+    type XlsxAlignment, type XlsxProtection, type XlsxBorder, type XlsxBorderEdge, type XlsxBorderStyle, type XlsxCellFormat, type XlsxColor, type XlsxColorKind,
     type XlsxFill, type XlsxFont, type XlsxHorizontalAlignment, type XlsxStyles, type XlsxUnderline, type XlsxVerticalAlignment,
 } from './styles';
 export { applyTint, defaultIndexedColors, XlsxTheme } from './theme';

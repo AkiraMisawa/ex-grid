@@ -14,10 +14,11 @@ import { equalsIgnoreCase } from './text-casing';
 // Reads the styles part's cell formats into the engine's Cell Formats (ADR-0330 §4, §8, ADR-0071), each once, as
 // ExSheet.Xlsx's StyleReading reads them. Carried: the Number Format, horizontal alignment (General, left, centre, right),
 // the Font's colour, bold, italic, underline and strikethrough, a solid Fill, and the four sides' borders in Excel's thirteen
-// line styles. A colour is the RGB the file's theme or palette gives it; the default font's own colour, where it is black,
+// line styles, and whether the cell is Locked (ADR-0650). A colour is the RGB the file's theme or palette gives it; the default font's own colour, where it is black,
 // is Automatic, the Ink, as a plain Excel workbook shows its text. Not carried, and said: another typeface or size than the
 // workbook's own, vertical alignment, wrapping, indent, rotation and shrinking, the other horizontal alignments, double and
-// accounting underlines (a single one is carried), pattern and gradient fills, and diagonal borders.
+// accounting underlines (a single one is carried), pattern and gradient fills, diagonal borders, and a Formula hidden on a
+// protected sheet.
 
 /** A cell format of the file read into the engine's Cell Format: what crosses, what cannot, and what is not carried. */
 export interface ReadFormat {
@@ -123,8 +124,12 @@ export class StyleReading {
         const line = (edge: XlsxBorderEdge): BorderLine => (edge.style === 'none' ? BorderLine.none : new BorderLine(lineStyle(edge.style), colour(edge.color)));
         const borders = new CellBorders({ top: line(b.top), bottom: line(b.bottom), left: line(b.left), right: line(b.right) });
 
+        // Locked is carried (ADR-0650); a Formula hidden on a protected sheet is not, and is said.
+        const locked = xf.protection === null || xf.protection.locked;
+        if (xf.protection !== null && xf.protection.hidden) note('hiddenFormulas');
+
         return {
-            format: new CellFormat(numberFormat, alignment === undefined ? 'general' : alignment, font, fill, borders),
+            format: new CellFormat(numberFormat, alignment === undefined ? 'general' : alignment, font, fill, borders, locked),
             refusal, held, notCarried, namesTheme,
         };
     }

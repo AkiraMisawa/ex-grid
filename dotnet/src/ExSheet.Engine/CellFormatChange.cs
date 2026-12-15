@@ -35,9 +35,12 @@ public sealed record CellFormatChange
     /// <summary>The Borders to set, relative to each range the change is set on.</summary>
     public BorderChange? Borders { get; init; }
 
+    /// <summary>Locked set on, or off (ADR-0650). A Protected Sheet refuses it, as it refuses every other part.</summary>
+    public bool? Locked { get; init; }
+
     /// <summary>Whether the change sets no part at all.</summary>
     public bool IsEmpty =>
-        NumberFormat is null && Alignment is null && !SetsFont && Fill is null && !SetsBorders;
+        NumberFormat is null && Alignment is null && !SetsFont && Fill is null && !SetsBorders && Locked is null;
 
     /// <summary>Whether the change sets any part of the Font.</summary>
     internal bool SetsFont => FontColour is not null || Bold is not null || Italic is not null || Underline is not null || Strikethrough is not null;
@@ -51,7 +54,8 @@ public sealed record CellFormatChange
         || (Alignment is not null && level.Alignment is not null)
         || (SetsFont && level.Font is not null)
         || (Fill is not null && level.Fill is not null)
-        || (SetsBorders && level.Borders is not null);
+        || (SetsBorders && level.Borders is not null)
+        || (Locked is not null && level.Locked is not null);
 
     /// <summary>What a cell that showed <paramref name="shown"/> shows once the change is set on it, at <paramref name="place"/> in its range.</summary>
     internal CellFormat ApplyTo(CellFormat shown, PlaceInRange place) => new(
@@ -59,7 +63,10 @@ public sealed record CellFormatChange
         Alignment ?? shown.Alignment,
         ApplyTo(shown.Font),
         Fill ?? shown.Fill,
-        Borders is { } borders ? borders.ApplyTo(shown.Borders, place) : shown.Borders);
+        Borders is { } borders ? borders.ApplyTo(shown.Borders, place) : shown.Borders)
+    {
+        Locked = Locked ?? shown.Locked,
+    };
 
     /// <summary><paramref name="font"/> with the emphases and the colour the change sets.</summary>
     internal CellFont ApplyTo(CellFont font) => new(

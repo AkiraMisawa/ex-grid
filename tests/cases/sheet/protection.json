@@ -1,0 +1,206 @@
+{
+  "about": "A Sheet's protection (ADR-0650, SH-70 to SH-77): Locked as the sixth part of the Cell Format, recorded on a cell over its row over its column and Locked where nothing records it; the Workbook's switch, which is no step; what a Protected Sheet refuses, whole and by name, and what it does not; the first Locked cell of a range read from the levels; and what the Sheet Document of version 10 records. The rules are ExSheet's own, decided in ADR-0650 after Excel's model: no case here is a claim about what Excel answers.",
+  "kind": "sheet",
+  "culture": "en-US",
+  "cases": [
+    {
+      "name": "ADR-0650 (SH-70): every cell is Locked where nothing records otherwise, and that refuses nothing while the Sheet is not protected",
+      "steps": [
+        {"do": {"enter": {"A1": "1"}}, "expect": {"locked": {"A1": true, "Z99": true}, "protected": false, "values": {"A1": 1}}},
+        {"check": {"enter": {"A1": "2"}}, "expect": {"refusal": null}}
+      ]
+    },
+    {
+      "name": "ADR-0650 (SH-70): Locked is a part of the Cell Format, recorded on a cell over its row over its column",
+      "steps": [
+        {"do": {"setCellFormat": {"ranges": ["B:B"], "change": {"locked": false}}}},
+        {"do": {"setCellFormat": {"ranges": ["3:3"], "change": {"locked": true}}}},
+        {"do": {"setCellFormat": {"ranges": ["B5"], "change": {"locked": true}}}, "expect": {"locked": {"A1": true, "B1": false, "B3": true, "B5": true, "B6": false, "C3": true}}},
+        {"do": {"setCellFormat": {"ranges": ["B3"], "change": {"locked": false}}}, "expect": {"locked": {"B3": false, "A3": true}}},
+        {"do": {"setCellFormat": {"ranges": ["B2"], "change": {"bold": true}}}, "expect": {"locked": {"B2": false}, "cellFormats": {"B2": [{"locked": false, "font": {"bold": true}}], "A1": [{"locked": true}]}}}
+      ]
+    },
+    {
+      "name": "ADR-0650 (SH-71): protecting a Sheet says whether it changed anything, and is no step",
+      "steps": [
+        {"protect": true, "expect": {"switched": true, "protected": true}},
+        {"protect": true, "expect": {"switched": false, "protected": true}},
+        {"protect": false, "expect": {"switched": true, "protected": false}},
+        {"protect": false, "expect": {"switched": false}}
+      ]
+    },
+    {
+      "name": "ADR-0650 (SH-72): a Protected Sheet refuses an Entry typed into a Locked cell, and names the cell",
+      "steps": [
+        {"do": {"enter": {"A1": "1"}}},
+        {"protect": true},
+        {"check": {"enter": {"A1": "2"}}, "expect": {"refusal": {"reason": "cellLocked", "saying": "Nothing was changed: A1 is locked, and Sheet1 is protected.", "cell": "A1"}, "refusalCell": "A1"}},
+        {"do": {"enter": {"A1": "2"}}, "expect": {"throws": {"refusal": "refused", "reason": "cellLocked", "saying": "Nothing was changed: A1 is locked, and Sheet1 is protected.", "cell": "A1"}}},
+        {"read": true, "expect": {"values": {"A1": 1}}},
+        {"protect": false},
+        {"do": {"enter": {"A1": "2"}}, "expect": {"values": {"A1": 2}}}
+      ]
+    },
+    {
+      "name": "ADR-0650 (SH-72): a cell that is not Locked takes an Entry on a Protected Sheet, and a write that covers one Locked cell is refused whole",
+      "steps": [
+        {"do": {"setCellFormat": {"ranges": ["B2:B3"], "change": {"locked": false}}}},
+        {"protect": true},
+        {"do": {"enter": {"B2": "5"}}, "expect": {"values": {"B2": 5}}},
+        {"do": {"enter": {"B3": "7", "C3": "8"}}, "expect": {"throws": {"refusal": "refused", "reason": "cellLocked", "saying": "Nothing was changed: C3 is locked, and Sheet1 is protected.", "cell": "C3"}}},
+        {"read": true, "expect": {"values": {"B3": null, "C3": null}}},
+        {"do": {"enterInto": {"targets": ["B2:B4"], "at": "B2", "typed": "9"}}, "expect": {"throws": {"refusal": "refused", "reason": "cellLocked", "saying": "Nothing was changed: B4 is locked, and Sheet1 is protected.", "cell": "B4"}}},
+        {"read": true, "expect": {"values": {"B2": 5}}}
+      ]
+    },
+    {
+      "name": "ADR-0650 (SH-72): a Formula in a Locked cell still follows what it reads, and a Spill still lands on Locked cells",
+      "steps": [
+        {"do": {"setCellFormat": {"ranges": ["B1"], "change": {"locked": false}}}},
+        {"do": {"enter": {"A1": "=B1*2", "B1": "3", "D1": "=SEQUENCE(2)"}}},
+        {"protect": true},
+        {"do": {"enter": {"B1": "10"}}, "expect": {"values": {"A1": 20, "D2": 2}}}
+      ]
+    },
+    {
+      "name": "ADR-0650 (SH-73): clearing is judged by the cells it covers, not by the Entries it would remove",
+      "steps": [
+        {"do": {"setCellFormat": {"ranges": ["B1:B3"], "change": {"locked": false}}}},
+        {"do": {"enter": {"B1": "1", "B2": "2"}}},
+        {"protect": true},
+        {"do": {"clear": ["B1:C3"]}, "expect": {"throws": {"refusal": "refused", "reason": "cellLocked", "saying": "Nothing was changed: C1 is locked, and Sheet1 is protected.", "cell": "C1"}}},
+        {"read": true, "expect": {"values": {"B1": 1, "B2": 2}}},
+        {"doWire": "{\"clear\":[\"B1:B3\"]}", "expect": {"values": {"B1": null, "B2": null}, "locked": {"B1": false}}},
+        {"undo": "last", "expect": {"values": {"B1": 1, "B2": 2}}}
+      ]
+    },
+    {
+      "name": "ADR-0650 (SH-73): a paste and a fill are refused where they would land on a Locked cell, and neither carries Locked",
+      "steps": [
+        {"do": {"setCellFormat": {"ranges": ["B1:B4"], "change": {"locked": false}}}},
+        {"do": {"enter": {"A1": "1", "B1": "2"}}},
+        {"do": {"setCellFormat": {"ranges": ["A1"], "change": {"bold": true}}}},
+        {"copy": {"range": "A1", "as": "a"}},
+        {"protect": true},
+        {"do": {"paste": {"copy": "a", "at": "C1"}}, "expect": {"throws": {"refusal": "refused", "reason": "cellLocked", "saying": "Nothing was changed: C1 is locked, and Sheet1 is protected.", "cell": "C1"}}},
+        {"do": {"paste": {"copy": "a", "at": "B2"}}, "expect": {"values": {"B2": 1}, "locked": {"B2": false}}},
+        {"do": {"fill": {"source": "B1", "target": "B1:C1", "direction": "right"}}, "expect": {"throws": {"refusal": "refused", "reason": "cellLocked", "saying": "Nothing was changed: C1 is locked, and Sheet1 is protected.", "cell": "C1"}}},
+        {"do": {"fillCopy": {"source": "A1", "target": "A1:B1", "direction": "right"}}, "expect": {"values": {"B1": 1}, "locked": {"B1": false, "A1": true}}},
+        {"do": {"pasteText": {"fields": [["x", "y"]], "at": "B3"}}, "expect": {"throws": {"refusal": "refused", "reason": "cellLocked", "saying": "Nothing was changed: C3 is locked, and Sheet1 is protected.", "cell": "C3"}}},
+        {"do": {"pasteText": {"fields": [["x"], ["y"]], "at": "B3"}}, "expect": {"values": {"B3": "x", "B4": "y"}}}
+      ]
+    },
+    {
+      "name": "ADR-0650 (SH-73): a paste onto cells that are not Locked brings the copied format with it, all but Locked",
+      "steps": [
+        {"do": {"setCellFormat": {"ranges": ["B1:B2"], "change": {"locked": false}}}},
+        {"do": {"enter": {"A1": "1"}}},
+        {"do": {"setCellFormat": {"ranges": ["A1"], "change": {"bold": true}}}},
+        {"copy": {"range": "A1", "as": "a"}},
+        {"protect": true},
+        {"do": {"paste": {"copy": "a", "at": "B2"}}, "expect": {"values": {"B2": 1}, "fonts": {"B2": {"bold": true}}, "locked": {"B2": false}}}
+      ]
+    },
+    {
+      "name": "ADR-0650 (SH-74): a Protected Sheet refuses every change to a Cell Format, a column's width and its rows and columns, Locked cells or not",
+      "steps": [
+        {"do": {"setCellFormat": {"ranges": ["A:XFD"], "change": {"locked": false}}}},
+        {"protect": true},
+        {"do": {"setCellFormat": {"ranges": ["B2"], "change": {"bold": true}}}, "expect": {"throws": {"refusal": "refused", "reason": "sheetProtected", "saying": "Nothing was changed: Sheet1 is protected, so its formats, its column widths and its rows and columns stay as they are.", "cell": null}}},
+        {"do": {"setCellFormat": {"ranges": ["B2"], "change": {"locked": true}}}, "expect": {"throws": {"refusal": "refused", "reason": "sheetProtected", "saying": "Nothing was changed: Sheet1 is protected, so its formats, its column widths and its rows and columns stay as they are.", "cell": null}}},
+        {"do": {"setNumberFormat": {"at": "B2", "format": "0.00"}}, "expect": {"throws": {"refusal": "refused", "reason": "sheetProtected", "saying": "Nothing was changed: Sheet1 is protected, so its formats, its column widths and its rows and columns stay as they are.", "cell": null}}},
+        {"do": {"setNumberFormat": {"at": ["B2"], "format": "0.00"}}, "expect": {"throws": {"refusal": "refused", "reason": "sheetProtected", "saying": "Nothing was changed: Sheet1 is protected, so its formats, its column widths and its rows and columns stay as they are.", "cell": null}}},
+        {"do": {"setAlignment": {"at": "B2", "alignment": "right"}}, "expect": {"throws": {"refusal": "refused", "reason": "sheetProtected", "saying": "Nothing was changed: Sheet1 is protected, so its formats, its column widths and its rows and columns stay as they are.", "cell": null}}},
+        {"do": {"setColumnWidth": {"columns": "B:B", "width": 20}}, "expect": {"throws": {"refusal": "refused", "reason": "sheetProtected", "saying": "Nothing was changed: Sheet1 is protected, so its formats, its column widths and its rows and columns stay as they are.", "cell": null}}},
+        {"do": {"setAutomaticColumnWidth": {"columns": "B:B", "width": 20}}, "expect": {"throws": {"refusal": "refused", "reason": "sheetProtected", "saying": "Nothing was changed: Sheet1 is protected, so its formats, its column widths and its rows and columns stay as they are.", "cell": null}}},
+        {"do": {"insertRows": [1, 1]}, "expect": {"throws": {"refusal": "refused", "reason": "sheetProtected", "saying": "Nothing was changed: Sheet1 is protected, so its formats, its column widths and its rows and columns stay as they are.", "cell": null}}},
+        {"do": {"deleteRows": [1, 1]}, "expect": {"throws": {"refusal": "refused", "reason": "sheetProtected", "saying": "Nothing was changed: Sheet1 is protected, so its formats, its column widths and its rows and columns stay as they are.", "cell": null}}},
+        {"do": {"insertColumns": [1, 1]}, "expect": {"throws": {"refusal": "refused", "reason": "sheetProtected", "saying": "Nothing was changed: Sheet1 is protected, so its formats, its column widths and its rows and columns stay as they are.", "cell": null}}},
+        {"do": {"deleteColumns": [1, 1]}, "expect": {"throws": {"refusal": "refused", "reason": "sheetProtected", "saying": "Nothing was changed: Sheet1 is protected, so its formats, its column widths and its rows and columns stay as they are.", "cell": null}}},
+        {"check": {"insertRows": [1, 1]}, "expect": {"refusal": {"reason": "sheetProtected", "saying": "Nothing was changed: Sheet1 is protected, so its formats, its column widths and its rows and columns stay as they are."}, "refusalCell": null}},
+        {"do": {"enter": {"B2": "1"}}, "expect": {"values": {"B2": 1}}}
+      ]
+    },
+    {
+      "name": "ADR-0650 (SH-74): an Entry typed on a Protected Sheet still takes the Number Format it was typed in",
+      "steps": [
+        {"do": {"setCellFormat": {"ranges": ["B2"], "change": {"locked": false}}}},
+        {"protect": true},
+        {"do": {"enter": {"B2": "12%"}}, "expect": {"numberFormats": {"B2": "0%"}, "locked": {"B2": false}}}
+      ]
+    },
+    {
+      "name": "ADR-0650 (SH-75): renaming a Protected Sheet is not refused",
+      "steps": [
+        {"protect": true},
+        {"do": {"rename": "Plan"}, "expect": {"protected": true}},
+        {"do": {"enter": {"A1": "1"}}, "expect": {"throws": {"refusal": "refused", "reason": "cellLocked", "saying": "Nothing was changed: A1 is locked, and Plan is protected.", "cell": "A1"}}}
+      ]
+    },
+    {
+      "name": "ADR-0650 (SH-76): the first Locked cell of whole columns is read from the levels, in reading order",
+      "steps": [
+        {"read": true, "expect": {"firstLocked": {"A:A": "A1", "B2:C3": "B2", "A:XFD": "A1"}}},
+        {"do": {"setCellFormat": {"ranges": ["B:C"], "change": {"locked": false}}}},
+        {"read": true, "expect": {"firstLocked": {"B:B": null, "B:C": null, "A:C": "A1", "B:D": "D1"}}},
+        {"do": {"setCellFormat": {"ranges": ["5:5"], "change": {"locked": true}}}, "expect": {"firstLocked": {"B:C": "B5"}}},
+        {"do": {"setCellFormat": {"ranges": ["B5"], "change": {"locked": false}}}, "expect": {"firstLocked": {"B:C": "C5", "B:B": null}}},
+        {"do": {"setCellFormat": {"ranges": ["C3"], "change": {"locked": true}}}, "expect": {"firstLocked": {"B:C": "C3", "B:B": null}}},
+        {"protect": true},
+        {"do": {"clear": ["B:B"]}, "expect": {"protected": true}},
+        {"do": {"clear": ["B:C"]}, "expect": {"throws": {"refusal": "refused", "reason": "cellLocked", "saying": "Nothing was changed: C3 is locked, and Sheet1 is protected.", "cell": "C3"}}}
+      ]
+    },
+    {
+      "name": "ADR-0650 (SH-76): a row unlocked at its level is passed over, and a cell Locked in it is found",
+      "steps": [
+        {"do": {"setCellFormat": {"ranges": ["1:2"], "change": {"locked": false}}}},
+        {"read": true, "expect": {"firstLocked": {"A:B": "A3", "A1:XFD2": null}}},
+        {"do": {"setCellFormat": {"ranges": ["D2"], "change": {"locked": true}}}, "expect": {"firstLocked": {"A:XFD": "D2", "A1:XFD1": null}}}
+      ]
+    },
+    {
+      "name": "ADR-0650 (SH-77): a Sheet Document of version 10 records protection first and Locked last, each only where recorded",
+      "steps": [
+        {"do": {"enter": {"A1": "1"}}},
+        {"do": {"setCellFormat": {"ranges": ["B:B"], "change": {"locked": false}}}},
+        {"do": {"setCellFormat": {"ranges": ["2:2"], "change": {"locked": false}}}},
+        {"do": {"setCellFormat": {"ranges": ["B2"], "change": {"locked": true, "bold": true}}}},
+        {"protect": true, "expect": {"documentJson": "{\"version\":10,\"culture\":\"en-US\",\"name\":\"Sheet1\",\"protected\":true,\"columns\":[{\"at\":\"B:B\",\"locked\":false}],\"rows\":[{\"at\":\"2:2\",\"locked\":false}],\"cells\":[{\"at\":\"A1\",\"number\":1},{\"at\":\"B2\",\"font\":{\"bold\":true},\"locked\":true}]}"}},
+        {"reopen": "json", "expect": {"protected": true, "locked": {"A1": true, "B1": false, "A2": false, "B2": true, "B3": false}}},
+        {"do": {"enter": {"A1": "2"}}, "expect": {"throws": {"refusal": "refused", "reason": "cellLocked", "saying": "Nothing was changed: A1 is locked, and Sheet1 is protected.", "cell": "A1"}}},
+        {"do": {"enter": {"B3": "2"}}, "expect": {"values": {"B3": 2}}},
+        {"reopen": {"sheet": "Sheet1"}, "expect": {"protected": true, "locked": {"B2": true, "B3": false}}},
+        {"reopen": "document", "expect": {"protected": true}}
+      ]
+    },
+    {
+      "name": "ADR-0650 (SH-77), ADR-0048: a document of version 9 does not say protection or Locked, and one that does is refused",
+      "steps": [
+        {"reopen": {"sheetJson": "{\"version\":9,\"culture\":\"en-US\",\"name\":\"Sheet1\",\"cells\":[{\"at\":\"A1\",\"number\":1}]}"}, "expect": {"protected": false, "locked": {"A1": true}}},
+        {"reopen": {"sheetJson": "{\"version\":9,\"culture\":\"en-US\",\"name\":\"Sheet1\",\"protected\":true,\"cells\":[]}"}, "expect": {"throws": {"refusal": "document"}}},
+        {"reopen": {"sheetJson": "{\"version\":9,\"culture\":\"en-US\",\"name\":\"Sheet1\",\"cells\":[{\"at\":\"A1\",\"locked\":false}]}"}, "expect": {"throws": {"refusal": "document"}}},
+        {"reopen": {"sheetJson": "{\"version\":10,\"culture\":\"en-US\",\"name\":\"Sheet1\",\"protected\":1,\"cells\":[]}"}, "expect": {"throws": {"refusal": "document", "saying": "'1' does not say whether the Sheet is protected."}}},
+        {"reopen": {"sheetJson": "{\"version\":10,\"culture\":\"en-US\",\"name\":\"Sheet1\",\"cells\":[{\"at\":\"A1\",\"locked\":\"no\"}]}"}, "expect": {"throws": {"refusal": "document", "saying": "'no' does not say whether a cell is locked."}}},
+        {"reopen": {"sheetJson": "{\"version\":10,\"culture\":\"en-US\",\"name\":\"Sheet1\",\"protected\":false,\"cells\":[{\"at\":\"A1\",\"locked\":false}]}"}, "expect": {"protected": false, "locked": {"A1": false}, "documentJson": "{\"version\":10,\"culture\":\"en-US\",\"name\":\"Sheet1\",\"cells\":[{\"at\":\"A1\",\"locked\":false}]}"}}
+      ]
+    },
+    {
+      "name": "ADR-0650 (SH-77), ADR-0331: each Sheet of a Workbook Document says its own protection, and a write on another Sheet still rewrites a Protected Sheet's references",
+      "sheets": ["Data", "Report"],
+      "steps": [
+        {"on": "Report", "do": {"enter": {"A1": "=Data!A1"}}},
+        {"on": "Report", "protect": true},
+        {"on": "Data", "do": {"enter": {"A1": "4"}}},
+        {"on": "Data", "do": {"insertRows": [0, 1]}},
+        {"on": "Report", "read": true, "expect": {"values": {"A1": 4}, "entryTexts": {"A1": "=Data!A2"}, "protected": true}},
+        {"on": "Data", "read": true, "expect": {"protected": false}},
+        {"reopen": "json"},
+        {"on": "Report", "read": true, "expect": {"protected": true}},
+        {"on": "Data", "read": true, "expect": {"protected": false}},
+        {"on": "Report", "do": {"copySheet": true}, "expect": {"stepSheet": "Report (2)"}},
+        {"on": "Report (2)", "read": true, "expect": {"protected": true}}
+      ]
+    }
+  ]
+}

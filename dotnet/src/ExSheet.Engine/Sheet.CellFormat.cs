@@ -6,13 +6,13 @@ namespace ExSheet.Engine;
 /// The parts of a Cell Format recorded on a whole row or a whole column (ADR-0047, ADR-0071):
 /// <see langword="null"/> where that level records nothing.
 /// </summary>
-internal readonly record struct AxisFormat(NumberFormat? NumberFormat, HorizontalAlignment? Alignment, CellFont? Font, CellFill? Fill, CellBorders? Borders)
+internal readonly record struct AxisFormat(NumberFormat? NumberFormat, HorizontalAlignment? Alignment, CellFont? Font, CellFill? Fill, CellBorders? Borders, bool? Locked)
 {
-    public bool IsEmpty => NumberFormat is null && Alignment is null && Font is null && Fill is null && Borders is null;
+    public bool IsEmpty => NumberFormat is null && Alignment is null && Font is null && Fill is null && Borders is null && Locked is null;
 
     /// <summary>What the level shows over <paramref name="under"/>: each part it records, else <paramref name="under"/>'s.</summary>
     public CellFormat Over(CellFormat under) =>
-        new(NumberFormat ?? under.NumberFormat, Alignment ?? under.Alignment, Font ?? under.Font, Fill ?? under.Fill, Borders ?? under.Borders);
+        new(NumberFormat ?? under.NumberFormat, Alignment ?? under.Alignment, Font ?? under.Font, Fill ?? under.Fill, Borders ?? under.Borders) { Locked = Locked ?? under.Locked };
 
     /// <summary>
     /// The level with each part <paramref name="change"/> sets taken from <paramref name="next"/>,
@@ -23,7 +23,8 @@ internal readonly record struct AxisFormat(NumberFormat? NumberFormat, Horizonta
         change.Alignment is null ? Alignment : Sheet.Own(next.Alignment, under.Alignment),
         change.SetsFont ? Sheet.Own(next.Font, under.Font) : Font,
         change.Fill is null ? Fill : Sheet.Own(next.Fill, under.Fill),
-        change.SetsBorders ? Sheet.Own(next.Borders, under.Borders) : Borders);
+        change.SetsBorders ? Sheet.Own(next.Borders, under.Borders) : Borders,
+        change.Locked is null ? Locked : Sheet.Own(next.Locked, under.Locked));
 }
 
 public sealed partial class Sheet
@@ -300,6 +301,7 @@ public sealed partial class Sheet
             var formatted = change.NumberFormat is not null && _columnFormats.Values.Any(f => f.NumberFormat is not null);
             var aligned = change.Alignment is not null && _columnFormats.Values.Any(f => f.Alignment is not null);
             var filled = change.Fill is not null && _columnFormats.Values.Any(f => f.Fill is not null);
+            var locks = change.Locked is not null && _columnFormats.Values.Any(f => f.Locked is not null);
             for (var row = range.First.Row; row <= range.Last.Row; row++)
             {
                 var level = _rowFormats.GetValueOrDefault(row);
@@ -310,6 +312,7 @@ public sealed partial class Sheet
                     NumberFormat = formatted ? next.NumberFormat : recorded.NumberFormat,
                     Alignment = aligned ? next.Alignment : recorded.Alignment,
                     Fill = filled ? next.Fill : recorded.Fill,
+                    Locked = locks ? next.Locked : recorded.Locked,
                 });
             }
         }
@@ -375,7 +378,8 @@ public sealed partial class Sheet
         change.Alignment is null ? level.Alignment : null,
         change.SetsFont && level.Font is { } font ? change.ApplyTo(font) : level.Font,
         change.Fill is null ? level.Fill : null,
-        change.SetsBorders && level.Borders is { } borders ? change.Borders!.ApplyTo(borders, PlaceInRange.Inside) : level.Borders);
+        change.SetsBorders && level.Borders is { } borders ? change.Borders!.ApplyTo(borders, PlaceInRange.Inside) : level.Borders,
+        change.Locked is null ? level.Locked : null);
 
     private static void SetAxis(Dictionary<int, AxisFormat> levels, int index, AxisFormat level)
     {
@@ -498,6 +502,6 @@ public sealed partial class Sheet
             if (runs.Count > 0 && runs[^1] is var last && last.Last == index - 1 && last.Level == level) runs[^1] = last with { Last = index };
             else runs.Add((index, index, level));
         }
-        return [.. runs.Select(r => new SheetDocumentAxisFormat(r.First, r.Last, r.Level.NumberFormat, r.Level.Alignment, r.Level.Font, r.Level.Fill, r.Level.Borders))];
+        return [.. runs.Select(r => new SheetDocumentAxisFormat(r.First, r.Last, r.Level.NumberFormat, r.Level.Alignment, r.Level.Font, r.Level.Fill, r.Level.Borders) { Locked = r.Level.Locked })];
     }
 }

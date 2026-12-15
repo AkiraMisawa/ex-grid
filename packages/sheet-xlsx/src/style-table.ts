@@ -65,7 +65,8 @@ export class StyleTable {
                 return unreachableAlignment(format.alignment);
         }
         const index = this.#cellFormats.length;
-        this.#cellFormats.push({ numberFormatId: numberFormat, fontId: font, fillId: fill, borderId: border, alignment });
+        // A Locked cell writes no protection, as Excel's own default format writes none; one that is not writes it (ADR-0650).
+        this.#cellFormats.push({ numberFormatId: numberFormat, fontId: font, fillId: fill, borderId: border, alignment, protection: format.locked ? null : { locked: false, hidden: false } });
         this.#formats.set(format.key, index);
         return index;
     }

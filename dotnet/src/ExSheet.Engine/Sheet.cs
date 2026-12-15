@@ -87,6 +87,7 @@ public sealed partial class Sheet
     /// <summary>Records what a document records on this Sheet's columns, rows and cells besides Entries: Cell Formats and column widths.</summary>
     internal void OpenFormats(SheetDocument document)
     {
+        IsProtected = document.IsProtected;
         foreach (var run in document.Columns)
         {
             for (var column = run.First; column <= run.Last; column++) _columnFormats[column] = Opened(run.Level);
@@ -101,7 +102,7 @@ public sealed partial class Sheet
         }
         foreach (var cell in document.Cells)
         {
-            if (cell.NumberFormat is null && cell.Alignment is null && cell.Font is null && cell.Fill is null && cell.Borders is null) continue;
+            if (cell.NumberFormat is null && cell.Alignment is null && cell.Font is null && cell.Fill is null && cell.Borders is null && cell.Locked is null) continue;
             _cells[cell.Address] = new Cell(cell.Address)
             {
                 NumberFormat = cell.NumberFormat?.OpenedIn(Culture),
@@ -109,6 +110,7 @@ public sealed partial class Sheet
                 Font = cell.Font,
                 Fill = cell.Fill,
                 Borders = cell.Borders,
+                Locked = cell.Locked,
             };
         }
     }
@@ -138,8 +140,9 @@ public sealed partial class Sheet
         new(Culture.Name, Name, tables, [.. _cells.Values
             .Where(c => c.Entry is not null || c.IsFormatted)
             .OrderBy(c => c.Address)
-            .Select(c => new SheetDocumentCell(c.Address, c.Entry, c.NumberFormat, c.Alignment, c.Font, c.Fill, c.Borders))])
+            .Select(c => new SheetDocumentCell(c.Address, c.Entry, c.NumberFormat, c.Alignment, c.Font, c.Fill, c.Borders) { Locked = c.Locked })])
         {
+            IsProtected = IsProtected,
             Columns = Runs(_columnFormats),
             Rows = Runs(_rowFormats),
             ColumnWidths = WidthRuns(),
@@ -556,8 +559,11 @@ public sealed partial class Sheet
         /// <summary>The cell's own four sides; <see langword="null"/> when it takes its row's or column's (ADR-0071).</summary>
         public CellBorders? Borders { get; set; }
 
+        /// <summary>The cell's own record of Locked; <see langword="null"/> when it takes its row's or column's (ADR-0650).</summary>
+        public bool? Locked { get; set; }
+
         /// <summary>Whether the cell records any part of a Cell Format of its own.</summary>
-        public bool IsFormatted => NumberFormat is not null || Alignment is not null || Font is not null || Fill is not null || Borders is not null;
+        public bool IsFormatted => NumberFormat is not null || Alignment is not null || Font is not null || Fill is not null || Borders is not null || Locked is not null;
 
         public bool IsEmpty => Entry is null && !IsFormatted && SpilledFrom is null;
 
@@ -576,7 +582,10 @@ public sealed partial class Sheet
             Alignment ?? inherited.Alignment,
             Font ?? inherited.Font,
             Fill ?? inherited.Fill,
-            Borders ?? inherited.Borders);
+            Borders ?? inherited.Borders)
+        {
+            Locked = Locked ?? inherited.Locked,
+        };
 
         /// <summary>Records the Cell Format <paramref name="other"/> records of its own, and nothing else of it.</summary>
         public void TakeFormatOf(Cell other)
@@ -586,6 +595,7 @@ public sealed partial class Sheet
             Font = other.Font;
             Fill = other.Fill;
             Borders = other.Borders;
+            Locked = other.Locked;
         }
 
         /// <summary>
@@ -594,13 +604,14 @@ public sealed partial class Sheet
         /// </summary>
         public bool Take(CellFormatChange change, CellFormat shown, CellFormat inherited)
         {
-            var was = (NumberFormat, Alignment, Font, Fill, Borders);
+            var was = (NumberFormat, Alignment, Font, Fill, Borders, Locked);
             if (change.NumberFormat is not null) NumberFormat = shown.NumberFormat.Equals(inherited.NumberFormat) ? null : shown.NumberFormat;
             if (change.Alignment is not null) Alignment = Own(shown.Alignment, inherited.Alignment);
             if (change.SetsFont) Font = Own(shown.Font, inherited.Font);
             if (change.Fill is not null) Fill = Own(shown.Fill, inherited.Fill);
             if (change.SetsBorders) Borders = Own(shown.Borders, inherited.Borders);
-            return !was.Equals((NumberFormat, Alignment, Font, Fill, Borders));
+            if (change.Locked is not null) Locked = Own(shown.Locked, inherited.Locked);
+            return !was.Equals((NumberFormat, Alignment, Font, Fill, Borders, Locked));
         }
     }
 }

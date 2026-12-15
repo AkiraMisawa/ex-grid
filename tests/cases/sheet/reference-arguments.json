@@ -259,7 +259,7 @@
     {
       "name": "ADR-0047, ADR-0048: a Sheet Document holding a Formula Excel refuses on entry is refused when it is read, naming the Formula",
       "steps": [
-        {"reopen": {"sheetJson": "{\"version\":9,\"culture\":\"en-US\",\"name\":\"Sheet1\",\"cells\":[{\"at\":\"A1\",\"formula\":\"=SUBTOTAL(9,5)\"}]}"}, "expect": {"throws": {"refusal": "document", "saying": "The Formula '=SUBTOTAL(9,5)' cannot be read at position 1: SUBTOTAL takes only a Reference as its argument 2."}}}
+        {"reopen": {"sheetJson": "{\"version\":10,\"culture\":\"en-US\",\"name\":\"Sheet1\",\"cells\":[{\"at\":\"A1\",\"formula\":\"=SUBTOTAL(9,5)\"}]}"}, "expect": {"throws": {"refusal": "document", "saying": "The Formula '=SUBTOTAL(9,5)' cannot be read at position 1: SUBTOTAL takes only a Reference as its argument 2."}}}
       ]
     },
     {

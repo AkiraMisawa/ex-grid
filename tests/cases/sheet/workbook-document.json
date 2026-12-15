@@ -63,9 +63,9 @@
     },
     {
       "name": "ADR-0331, ADR-0048: anything a Workbook Document does not define is refused by name: 'version'",
-      "note": "{\"workbookVersion\":1,\"culture\":\"en-US\",\"shown\":\"Sheet1\",\"sheets\":[{\"name\":\"Sheet1\",\"version\":9,\"cells\":[]}]}",
+      "note": "{\"workbookVersion\":1,\"culture\":\"en-US\",\"shown\":\"Sheet1\",\"sheets\":[{\"name\":\"Sheet1\",\"version\":10,\"cells\":[]}]}",
       "steps": [
-        {"reopen": {"workbookJson": "{\"workbookVersion\":1,\"culture\":\"en-US\",\"shown\":\"Sheet1\",\"sheets\":[{\"name\":\"Sheet1\",\"version\":9,\"cells\":[]}]}"}, "expect": {"throws": {"refusal": "document", "saying": "'version' is not part of a Sheet of a Workbook Document."}}}
+        {"reopen": {"workbookJson": "{\"workbookVersion\":1,\"culture\":\"en-US\",\"shown\":\"Sheet1\",\"sheets\":[{\"name\":\"Sheet1\",\"version\":10,\"cells\":[]}]}"}, "expect": {"throws": {"refusal": "document", "saying": "'version' is not part of a Sheet of a Workbook Document."}}}
       ]
     },
     {
@@ -175,7 +175,7 @@
     {
       "name": "ADR-0331: a Sheet Document of every readable version opens as a Workbook of one Sheet: version 9",
       "steps": [
-        {"reopen": {"workbookJson": "{\"version\":9,\"culture\":\"en-US\",\"name\":\"Positions\",\"cells\":[{\"at\":\"A1\",\"number\":2},{\"at\":\"A2\",\"formula\":\"=A1*3\"}]}"}, "expect": {"sheets": ["Positions"], "shown": "Positions", "values": {"A2": 6}}}
+        {"reopen": {"workbookJson": "{\"version\":10,\"culture\":\"en-US\",\"name\":\"Positions\",\"cells\":[{\"at\":\"A1\",\"number\":2},{\"at\":\"A2\",\"formula\":\"=A1*3\"}]}"}, "expect": {"sheets": ["Positions"], "shown": "Positions", "values": {"A2": 6}}}
       ]
     },
     {
@@ -188,7 +188,7 @@
     {
       "name": "ADR-0331, ADR-0048: a Sheet Document of an unknown version is refused as a Sheet Document refuses it",
       "steps": [
-        {"reopen": {"workbookJson": "{\"version\":10,\"culture\":\"en-US\",\"name\":\"Sheet1\",\"cells\":[]}"}, "expect": {"throws": {"refusal": "document", "documentVersion": 10}}}
+        {"reopen": {"workbookJson": "{\"version\":11,\"culture\":\"en-US\",\"name\":\"Sheet1\",\"cells\":[]}"}, "expect": {"throws": {"refusal": "document", "documentVersion": 11}}}
       ]
     },
     {

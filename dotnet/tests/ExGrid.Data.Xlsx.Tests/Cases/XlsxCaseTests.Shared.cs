@@ -20,13 +20,15 @@ public partial class XlsxCaseTests
     /// <summary>Takes one step of a write case; true when the step completed the workbook.</summary>
     internal static async Task<bool> Step(XlsxWriter writer, JsonObject step)
     {
-        var (verb, argument) = step.Single(p => p.Key is not ("columns" or "visibility"));
+        var (verb, argument) = step.Single(p => p.Key is not ("columns" or "visibility" or "protected"));
         switch (verb)
         {
             case "addSheet":
                 var columns = step["columns"]?.AsArray().Select(c => ColumnInput(c!.AsObject())).ToList();
                 var visibility = step["visibility"] is { } v ? Enum.Parse<XlsxSheetVisibility>((string)v!, ignoreCase: true) : XlsxSheetVisibility.Visible;
                 LastSheet.AddOrUpdate(writer, writer.AddSheet(Text(argument!), columns, visibility));
+                if ((bool?)step["protected"] == true)
+                    Last(writer).Protect();
                 return false;
             case "write":
                 Last(writer).Write(CellInput(argument!.AsObject()));
@@ -163,7 +165,10 @@ public partial class XlsxCaseTests
                         x["alignment"] is JsonObject a ? new XlsxAlignment(
                             a["horizontal"] is { } h ? Enum.Parse<XlsxHorizontalAlignment>((string)h!, ignoreCase: true) : XlsxHorizontalAlignment.General,
                             a["vertical"] is { } v ? Enum.Parse<XlsxVerticalAlignment>((string)v!, ignoreCase: true) : XlsxVerticalAlignment.Bottom,
-                            (bool?)a["wrapText"] ?? false, (int?)a["indent"] ?? 0, (int?)a["textRotation"] ?? 0, (bool?)a["shrinkToFit"] ?? false) : null))],
+                            (bool?)a["wrapText"] ?? false, (int?)a["indent"] ?? 0, (int?)a["textRotation"] ?? 0, (bool?)a["shrinkToFit"] ?? false) : null)
+                    {
+                        Protection = x["protection"] is JsonObject p ? new XlsxProtection((bool?)p["locked"] ?? true, (bool?)p["hidden"] ?? false) : null,
+                    })],
                 },
                 "indexedColors" => result with { IndexedColors = value is null ? null : [.. value.AsArray().Select(c => ParseHex((string)c!))] },
                 _ => throw new InvalidOperationException($"'{key}' is not a key of styles."),
@@ -585,6 +590,8 @@ public partial class XlsxCaseTests
                         a["shrinkToFit"] = true;
                     shown["alignment"] = a;
                 }
+                if (format.Protection is { } protection)
+                    shown["protection"] = new JsonObject { ["locked"] = protection.Locked, ["hidden"] = protection.Hidden };
                 return (JsonNode)shown;
             })]),
             ["indexedColors"] = styles.IndexedColors is { } indexed ? new JsonArray([.. indexed.Select(c => (JsonNode)Hex(c))]) : null,

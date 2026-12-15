@@ -215,6 +215,7 @@ internal static class SheetCases
         ["font"] = Font(format.Font),
         ["fill"] = Fill(format.Fill),
         ["borders"] = Borders(format.Borders),
+        ["locked"] = format.Locked,
     };
 
     /// <summary>Nodes in the ordinal order of their JSON's text, so that a set reads the same from both runners.</summary>
@@ -275,7 +276,7 @@ internal static class SheetCases
         var parts = node.AsObject();
         foreach (var (key, _) in parts)
         {
-            if (key is not ("numberFormat" or "alignment" or "fontColour" or "bold" or "italic" or "underline" or "strikethrough" or "fill" or "borders"))
+            if (key is not ("numberFormat" or "alignment" or "fontColour" or "bold" or "italic" or "underline" or "strikethrough" or "fill" or "borders" or "locked"))
                 throw new InvalidDataException($"'{key}' is no part of a Cell Format change.");
         }
         return new CellFormatChange
@@ -295,6 +296,7 @@ internal static class SheetCases
             Strikethrough = (bool?)parts["strikethrough"],
             Fill = parts["fill"] is { } fill ? FillOf(fill) : null,
             Borders = parts["borders"] is { } borders ? BorderChangeOf(borders) : null,
+            Locked = (bool?)parts["locked"],
         };
     }
 
@@ -440,7 +442,7 @@ internal sealed class Run(CultureInfo culture)
     [
         "enter", "enterAll", "enterRun", "do", "doWire", "check", "undo", "redo", "reopen", "remember", "read", "copy",
         "setNumberFormat", "setAlignment", "declareTable", "pushTable", "setToday", "setSeed", "setClock", "recalculateVolatile", "getDisplay", "setCellFormat", "show",
-        "doAll", "readTable", "setColumnWidth", "setAutomaticColumnWidth", "rename", "retype",
+        "doAll", "readTable", "setColumnWidth", "setAutomaticColumnWidth", "rename", "retype", "protect",
     ];
 
     private static readonly string[] Modifiers = ["on", "expect", "note"];
@@ -505,6 +507,8 @@ internal sealed class Run(CultureInfo culture)
         public SheetChange? Change { get; set; }
         public bool Checked { get; set; }
         public SheetRefusal? Refusal { get; set; }
+        /// <summary>Whether <c>protect</c> changed the Sheet's protection, or <c>null</c> when the step was another.</summary>
+        public bool? Switched { get; set; }
         public WorkbookStep? Step { get; set; }
         /// <summary>How many times the case's clock had been read before the step.</summary>
         public int ClockReadsBefore { get; init; }
@@ -551,7 +555,7 @@ internal sealed class Run(CultureInfo culture)
     internal static JsonObject Thrown(Exception e) => e switch
     {
         FormulaSyntaxException f => new JsonObject { ["refusal"] = "formulaSyntax", ["reason"] = f.Reason, ["beyondLimit"] = f.IsBeyondLimit, ["saying"] = e.Message },
-        SheetRefusedException r => new JsonObject { ["refusal"] = "refused", ["reason"] = SheetCases.Camel(r.Refusal.Reason), ["saying"] = r.Refusal.Message },
+        SheetRefusedException r => new JsonObject { ["refusal"] = "refused", ["reason"] = SheetCases.Camel(r.Refusal.Reason), ["saying"] = r.Refusal.Message, ["cell"] = r.Refusal.Cell?.ToString() },
         RepeatedKeyException k => new JsonObject
         {
             ["refusal"] = "repeatedKey", ["saying"] = WithoutParameter(k), ["table"] = k.Table,
@@ -703,6 +707,10 @@ internal sealed class Run(CultureInfo culture)
                 break;
             case "setAutomaticColumnWidth":
                 outcome.Change = sheet.SetAutomaticColumnWidth(CellRange.Parse((string)argument["columns"]!), SheetCases.Number(argument["width"]!));
+                break;
+            case "protect":
+                // The Workbook's switch (ADR-0650): true protects the Sheet, false unprotects it; whether it changed anything is read as "switched".
+                outcome.Switched = argument.GetValue<bool>() ? Workbook.Protect(sheet.Name) : Workbook.Unprotect(sheet.Name);
                 break;
             case "rename":
                 // The Sheet's own rename, outside any step.
@@ -900,6 +908,8 @@ internal sealed class Run(CultureInfo culture)
                     ? SheetEdit.PasteText(typed, [.. (entries as JsonObject ?? throw new InvalidDataException("'entries' is an object of cells.")).Select(p => new KeyValuePair<CellAddress, Entry?>(CellAddress.Parse(p.Key), Entry(p.Value)))])
                     : SheetEdit.PasteText(typed);
             }
+            case "clear":
+                return SheetEdit.Clear(argument.AsArray().Select(r => CellRange.Parse((string)r!)));
             case "enterInto":
                 return SheetEdit.EnterInto([.. argument["targets"]!.AsArray().Select(t => CellRange.Parse((string)t!))],
                     CellAddress.Parse((string)argument["at"]!), (string)argument["typed"]!);
@@ -936,7 +946,8 @@ internal sealed class Run(CultureInfo culture)
             cell["fill"] is { } fill ? SheetCases.FillOf(fill) : null,
             cell["borders"] is JsonObject sides
                 ? new CellBorders(SheetCases.LineOf(sides["top"]!), SheetCases.LineOf(sides["bottom"]!), SheetCases.LineOf(sides["left"]!), SheetCases.LineOf(sides["right"]!))
-                : null))]);
+                : null,
+            (bool?)cell["locked"]))]);
     }
 
     /// <summary>A row or column and a count, as <c>[2]</c> or <c>[2, 3]</c>; the count left out is one.</summary>
@@ -1116,8 +1127,25 @@ internal sealed class Run(CultureInfo culture)
             case "refusal":
                 if (!outcome.Checked) throw new InvalidDataException($"{where}: only a check reads a refusal.");
                 actual = outcome.Refusal is { } refusal
-                    ? new JsonObject { ["reason"] = SheetCases.Camel(refusal.Reason), ["saying"] = refusal.Message }
+                    ? new JsonObject { ["reason"] = SheetCases.Camel(refusal.Reason), ["saying"] = refusal.Message, ["cell"] = refusal.Cell?.ToString() }
                     : null;
+                break;
+            case "refusalCell":
+                // The first Locked cell a refusal names (ADR-0650), or null.
+                if (!outcome.Checked) throw new InvalidDataException($"{where}: only a check reads a refusal.");
+                actual = outcome.Refusal?.Cell?.ToString();
+                break;
+            case "locked":
+                actual = PerCell(expected, a => sheet.GetLocked(a));
+                break;
+            case "firstLocked":
+                actual = PerRange(expected, r => sheet.FirstLockedIn(r)?.ToString());
+                break;
+            case "protected":
+                actual = sheet.IsProtected;
+                break;
+            case "switched":
+                actual = outcome.Switched ?? throw new InvalidDataException($"{where}: only 'protect' reads whether it switched.");
                 break;
             case "clockReads":
                 actual = _clockReads - outcome.ClockReadsBefore;

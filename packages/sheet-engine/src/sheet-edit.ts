@@ -45,13 +45,13 @@ export abstract class SheetEdit {
     /** A Number Format set on cells; `undefined` is General. */
     static setNumberFormatOf(addresses: Iterable<CellAddress>, format: NumberFormat | undefined): SheetEdit {
         const list = [...addresses];
-        return new CellsEdit(list, sheet => sheet.setNumberFormatOf(list, format));
+        return new CellsEdit(list, sheet => sheet.setNumberFormatOf(list, format), undefined, true);
     }
 
     /** A horizontal alignment set on cells. */
     static setAlignmentOf(addresses: Iterable<CellAddress>, alignment: HorizontalAlignment): SheetEdit {
         const list = [...addresses];
-        return new CellsEdit(list, sheet => sheet.setAlignmentOf(list, alignment));
+        return new CellsEdit(list, sheet => sheet.setAlignmentOf(list, alignment), undefined, true);
     }
 
     /**
@@ -221,6 +221,17 @@ export abstract class SheetEdit {
     }
 
     /**
+     * Excel's Delete (ADR-0054): every Entry inside `ranges` cleared as one operation, the Cell Formats left as they
+     * are. On a Protected Sheet it is judged on every cell the ranges cover, whether or not it holds an Entry, so the
+     * same ranges get the same answer whatever they hold (ADR-0650). Throws when there is no range.
+     */
+    static clear(ranges: Iterable<CellRange>): SheetEdit {
+        const list = [...ranges];
+        if (list.length === 0) throw new RangeError('There is no range to clear.');
+        return new ClearEdit(list);
+    }
+
+    /**
      * Excel's Ctrl+Enter (ADR-0050, item 5, 2026-09-28): `typed`, read under the Sheet's culture as entered in
      * `enteredAt`, written into every cell of `targets` as one operation. A Formula is written as entered in
      * `enteredAt`, and into every other cell with its relative References shifted by that cell's offset from it, by the
@@ -293,6 +304,15 @@ export abstract class SheetEdit {
         return undefined;
     }
 
+    /**
+     * Why a Protected Sheet refuses this operation (ADR-0650): a write that covers a Locked cell, or a change to a
+     * format, a width or the rows and columns. Asked only of a Protected Sheet, after `check`. An operation on the
+     * Workbook's Sheets is not refused. @internal
+     */
+    checkProtected(_sheet: Sheet): SheetRefusal | undefined {
+        return undefined;
+    }
+
     /** Does the operation on `sheet`, checked already, and answers the step that undoes it. @internal */
     abstract apply(sheet: Sheet): SheetStep;
 
@@ -341,12 +361,20 @@ class CellsEdit extends SheetEdit {
     readonly #touched: readonly CellAddress[];
     readonly #apply: (sheet: Sheet) => SheetChange;
     #ranges: readonly CellRange[] | undefined;
+    readonly #formats: boolean;
 
-    constructor(touched: readonly CellAddress[], apply: (sheet: Sheet) => SheetChange, ranges?: readonly CellRange[]) {
+    /** `formats`: the operation sets a Cell Format, where every other sets Entries. */
+    constructor(touched: readonly CellAddress[], apply: (sheet: Sheet) => SheetChange, ranges?: readonly CellRange[], formats = false) {
         super();
         this.#touched = touched;
         this.#apply = apply;
         this.#ranges = ranges;
+        this.#formats = formats;
+    }
+
+    // An Entry is judged on the cells it is written into; a format is refused whatever cells it names (ADR-0650).
+    override checkProtected(sheet: Sheet): SheetRefusal | undefined {
+        return this.#formats ? sheet.protectedRefusal() : sheet.lockedRefusalOf(this.#touched);
     }
 
     // The cells it names, unless it was given the ranges they were named from.
@@ -387,6 +415,10 @@ class PlacedEdit extends SheetEdit {
         return this.#ranges;
     }
 
+    override checkProtected(sheet: Sheet): SheetRefusal | undefined {
+        return sheet.lockedRefusal(this.#ranges);
+    }
+
     apply(sheet: Sheet): SheetStep {
         const placed = sheet.settle(this.#states());
         return new CellsEdit(placed.map(p => p.address), s => s.restore(placed)).apply(sheet);
@@ -415,6 +447,11 @@ class FillEdit extends SheetEdit {
         return sheet.planFill(this.source, this.target, this.direction, this.copyOnly).refusal;
     }
 
+    // Judged on the cells the fill writes, never on its source (ADR-0035, ADR-0650).
+    override checkProtected(sheet: Sheet): SheetRefusal | undefined {
+        return sheet.lockedRefusal([Sheet.fillTargetOf(this.source, this.target, this.direction)]);
+    }
+
     // The source and what it was extended over, as Excel's fill leaves them selected.
     override get ranges(): readonly CellRange[] {
         const { source, target } = this;
@@ -433,6 +470,29 @@ class FillEdit extends SheetEdit {
     }
 }
 
+/** Every Entry inside ranges cleared: undone by the Entries put back. Judged on every cell the ranges cover (ADR-0650). */
+class ClearEdit extends SheetEdit {
+    readonly #ranges: readonly CellRange[];
+
+    constructor(ranges: readonly CellRange[]) {
+        super();
+        this.#ranges = ranges;
+    }
+
+    override get ranges(): readonly CellRange[] {
+        return this.#ranges;
+    }
+
+    override checkProtected(sheet: Sheet): SheetRefusal | undefined {
+        return sheet.lockedRefusal(this.#ranges);
+    }
+
+    apply(sheet: Sheet): SheetStep {
+        // The cells that hold an Entry now are the ones it clears, and the ones its undo puts back.
+        return new CellsEdit(sheet.entriesIn(this.#ranges), s => s.clearEntries(this.#ranges), this.#ranges).apply(sheet);
+    }
+}
+
 /** A change set on a range: undone by the row and column levels and the cells it touched put back exactly, redone by setting it again. */
 class CellFormatEdit extends SheetEdit {
     readonly range: CellRange;
@@ -447,6 +507,10 @@ class CellFormatEdit extends SheetEdit {
 
     override get ranges(): readonly CellRange[] {
         return [this.range];
+    }
+
+    override checkProtected(sheet: Sheet): SheetRefusal | undefined {
+        return sheet.protectedRefusal();
     }
 
     apply(sheet: Sheet): SheetStep {
@@ -471,6 +535,10 @@ class CellFormatsEdit extends SheetEdit {
         return this.#ranges;
     }
 
+    override checkProtected(sheet: Sheet): SheetRefusal | undefined {
+        return sheet.protectedRefusal();
+    }
+
     apply(sheet: Sheet): SheetStep {
         const outcome = sheet.applyCellFormats(this.#ranges, this.change);
         return new SheetStep(sheet, outcome.change, s => s.undoCellFormats(outcome), s => s.applyCellFormats(this.#ranges, this.change).change);
@@ -491,6 +559,10 @@ class ColumnWidthEdit extends SheetEdit {
 
     override get ranges(): readonly CellRange[] {
         return [this.columns];
+    }
+
+    override checkProtected(sheet: Sheet): SheetRefusal | undefined {
+        return sheet.protectedRefusal();
     }
 
     apply(sheet: Sheet): SheetStep {
@@ -699,6 +771,10 @@ class StructureEdit extends SheetEdit {
 
     override check(sheet: Sheet): SheetRefusal | undefined {
         return sheet.checkStructural(this.edit);
+    }
+
+    override checkProtected(sheet: Sheet): SheetRefusal | undefined {
+        return sheet.protectedRefusal();
     }
 
     // The whole rows or columns inserted, or deleted.

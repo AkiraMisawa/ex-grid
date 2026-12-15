@@ -40,7 +40,7 @@ export interface RowRun {
     readonly crossings: readonly Crossing[];
 }
 
-const allParts = 0b11111;
+const allParts = 0b111111;
 
 interface ColumnRun { readonly first: number; readonly last: number; readonly level: FormatParts; readonly parts: number }
 
@@ -194,5 +194,5 @@ export class SheetFormatPlan {
 
 /** The parts a Sheet Document's run records. */
 export function partsOf(run: SheetDocumentAxisFormat): FormatParts {
-    return new FormatParts(run.numberFormat, run.alignment, run.font, run.fill, run.borders);
+    return new FormatParts(run.numberFormat, run.alignment, run.font, run.fill, run.borders, run.locked);
 }

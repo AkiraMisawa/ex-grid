@@ -62,12 +62,28 @@ public enum SheetRefusalReason
     /// was made from: a toggle made from it would go the other way. Met as <see cref="SelectionMoved"/> is (ADR-0100).
     /// </summary>
     FocusFormatChanged,
+
+    /// <summary>
+    /// A write that covers a Locked cell of a Protected Sheet (ADR-0650): an Entry typed, pasted, filled or
+    /// cleared. The refusal names the first such cell in <see cref="SheetRefusal.Cell"/>.
+    /// </summary>
+    CellLocked,
+
+    /// <summary>
+    /// A change to a Cell Format, a column's width or the rows and columns of a Protected Sheet, which it
+    /// refuses whatever cells it names (ADR-0650).
+    /// </summary>
+    SheetProtected,
 }
 
 /// <summary>An operation a Sheet refused, and why. Nothing was changed.</summary>
 /// <param name="Reason">Which refusal.</param>
 /// <param name="Message">The refusal in words, naming what caused it.</param>
-public sealed record SheetRefusal(SheetRefusalReason Reason, string Message);
+public sealed record SheetRefusal(SheetRefusalReason Reason, string Message)
+{
+    /// <summary>The first Locked cell a refused write covers (<see cref="SheetRefusalReason.CellLocked"/>; ADR-0650); <see langword="null"/> for every other refusal.</summary>
+    public CellAddress? Cell { get; init; }
+}
 
 /// <summary>Thrown when an operation the caller asked for is refused (<see cref="SheetRefusal"/>). Nothing was changed.</summary>
 public sealed class SheetRefusedException : InvalidOperationException

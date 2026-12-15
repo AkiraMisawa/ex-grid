@@ -23,21 +23,23 @@ export interface SheetDocumentLayout {
     readonly rows?: readonly SheetDocumentAxisFormat[];
     /** The widths recorded on columns, in column order, adjacent columns of one width and one kind as one run (ADR-0046). */
     readonly columnWidths?: readonly SheetDocumentColumnWidth[];
+    /** Whether the Sheet is protected (ADR-0650); not, unless `true`. */
+    readonly isProtected?: boolean;
 }
 
 /**
  * The serialisable form of a Sheet (CONTEXT.md, ADR-0048): its culture, its name (ADR-0046), the Linked Tables declared
  * on it — names, columns and keys, never rows (ADR-0049) — its Entries, the Cell Formats recorded on its columns, rows
- * and cells (ADR-0047, ADR-0071) and the widths set on its columns (ADR-0046), and never a Value: opening one computes
- * every Value again. The Consumer persists it; ExSheet never does.
+ * and cells (ADR-0047, ADR-0071), the widths set on its columns (ADR-0046) and whether it is protected (ADR-0650), and
+ * never a Value: opening one computes every Value again. The Consumer persists it; ExSheet never does.
  *
  * The document is a format with a version. A reader meeting a version it does not know refuses the document rather
- * than guess at it (ADR-0048); so does a reader meeting anything it does not understand. This engine writes version 9
- * and reads versions 1 to 9, each as the C# engine's remarks on SheetDocument describe.
+ * than guess at it (ADR-0048); so does a reader meeting anything it does not understand. This engine writes version 10
+ * and reads versions 1 to 10, each as the C# engine's remarks on SheetDocument describe.
  */
 export class SheetDocument {
     /** The version this engine writes. */
-    static readonly currentVersion = 9;
+    static readonly currentVersion = 10;
 
     /** The oldest version this engine reads. */
     static readonly oldestReadableVersion = 1;
@@ -63,6 +65,9 @@ export class SheetDocument {
     /** The Linked Tables declared on the Sheet, in the order they were declared (ADR-0049). */
     readonly linkedTables: readonly SheetDocumentTable[];
 
+    /** Whether the Sheet is protected (ADR-0650): `false` for a document read from versions 1 to 9. */
+    readonly isProtected: boolean;
+
     /** @internal */
     constructor(
         culture: string,
@@ -78,6 +83,7 @@ export class SheetDocument {
         this.columns = layout.columns ?? []; // oxlint-disable-line ex-grid/no-stand-in-default -- a document that records no column format has none, as C#'s init default
         this.rows = layout.rows ?? []; // oxlint-disable-line ex-grid/no-stand-in-default -- none recorded is none
         this.columnWidths = layout.columnWidths ?? []; // oxlint-disable-line ex-grid/no-stand-in-default -- none recorded is none
+        this.isProtected = layout.isProtected === true;
     }
 
     /**
@@ -142,6 +148,8 @@ export class SheetDocument {
 
     /** What a Sheet records of its own: the formats on its columns and rows, its column widths and its cells. @internal */
     writeBody(json: JsonWriter): void {
+        // Written only for a Protected Sheet (version 10; ADR-0650).
+        if (this.isProtected) json.boolean('protected', true);
         writeAxis(json, 'columns', this.columns, run => `${CellAddress.columnName(run.first)}:${CellAddress.columnName(run.last)}`);
         writeAxis(json, 'rows', this.rows, run => `${String(run.first + 1)}:${String(run.last + 1)}`);
         if (this.columnWidths.length > 0) {
@@ -238,7 +246,7 @@ export function property(object: JsonElement & { kind: 'object' }, name: string)
 /** The Sheet as a Sheet Document declaring `tables`: none for a Sheet of a Workbook Document, which records them once (ADR-0331). @internal */
 export function sheetDocumentOf(sheet: Sheet, tables: readonly SheetDocumentTable[] = sheet.tableDeclarations): SheetDocument {
     const parts = sheet.toDocumentParts();
-    return new SheetDocument(sheet.culture.name, sheet.name, tables, parts.cells, parts);
+    return new SheetDocument(sheet.culture.name, sheet.name, tables, parts.cells, { ...parts, isProtected: sheet.isProtected });
 }
 
 /** A cell as a Sheet Document records it, one object of its `"cells"`. */
@@ -261,7 +269,7 @@ function writeCell(json: JsonWriter, cell: SheetDocumentCell): void {
             }
         }
     }
-    writeCellFormat(json, cell.numberFormat, cell.alignment, cell.font, cell.fill, cell.borders);
+    writeCellFormat(json, cell.numberFormat, cell.alignment, cell.font, cell.fill, cell.borders, cell.locked);
     json.endObject();
 }
 
@@ -271,7 +279,7 @@ function writeAxis(json: JsonWriter, name: string, runs: readonly SheetDocumentA
     for (const run of runs) {
         json.startObject();
         json.string('at', at(run));
-        writeCellFormat(json, run.numberFormat, run.alignment, run.font, run.fill, run.borders);
+        writeCellFormat(json, run.numberFormat, run.alignment, run.font, run.fill, run.borders, run.locked);
         json.endObject();
     }
     json.endArray();
@@ -279,12 +287,13 @@ function writeAxis(json: JsonWriter, name: string, runs: readonly SheetDocumentA
 
 /**
  * The parts of a Cell Format a cell, row or column records, each only where it records one: `"format"`, `"align"`,
- * `"font"` (only what differs from the default Font), `"fill"` (`"none"` or `"#RRGGBB"`) and `"borders"` (each side
- * that has a line, as `"style"` in Excel's file's name for it and `"color"`). An Automatic colour is not written.
+ * `"font"` (only what differs from the default Font), `"fill"` (`"none"` or `"#RRGGBB"`), `"borders"` (each side
+ * that has a line, as `"style"` in Excel's file's name for it and `"color"`) and `"locked"` (`true` or `false`,
+ * version 10; ADR-0650). An Automatic colour is not written.
  */
 function writeCellFormat(
     json: JsonWriter, format: NumberFormat | undefined, alignment: HorizontalAlignment | undefined, font: CellFont | undefined,
-    fill: CellFill | undefined, borders: CellBorders | undefined,
+    fill: CellFill | undefined, borders: CellBorders | undefined, locked: boolean | undefined,
 ): void {
     if (format !== undefined) json.string('format', format.code);
     if (alignment !== undefined) json.string('align', alignment);
@@ -306,6 +315,7 @@ function writeCellFormat(
         writeSide(json, 'right', borders.right);
         json.endObject();
     }
+    if (locked !== undefined) json.boolean('locked', locked);
 }
 
 function writeSide(json: JsonWriter, side: string, line: BorderLine): void {
@@ -330,6 +340,7 @@ function read(root: JsonElement & { kind: 'object' }, number: number, workbookCu
     let columns: SheetDocumentAxisFormat[] = [];
     let rows: SheetDocumentAxisFormat[] = [];
     let widths: SheetDocumentColumnWidth[] = [];
+    let isProtected = false;
     for (const [key, value] of root.properties) {
         if (key === 'version' && workbookCulture === undefined) continue;
         if (key === 'culture' && workbookCulture === undefined) {
@@ -342,6 +353,9 @@ function read(root: JsonElement & { kind: 'object' }, number: number, workbookCu
             if (why !== undefined) throw new SheetDocumentError(`'${name}' is not a Sheet's name: ${why}`);
         } else if (key === 'linkedTables' && number >= 2 && workbookCulture === undefined) {
             tables = SheetDocument.readTables(value, number);
+        } else if (key === 'protected' && number >= 10) {
+            if (value.kind !== 'true' && value.kind !== 'false') throw new SheetDocumentError(`'${jsonText(value)}' does not say whether the Sheet is protected.`);
+            isProtected = value.kind === 'true';
         } else if (key === 'columns' && number >= 3) {
             // The whole Sheet is recorded as whole columns (A:XFD), so a column run may span every row and every column.
             columns = readAxis(value, 'column', number, text => {
@@ -375,7 +389,7 @@ function read(root: JsonElement & { kind: 'object' }, number: number, workbookCu
     }
     SheetDocument.resolveCulture(culture);
     cells.sort((a, b) => a.address.compareTo(b.address));
-    return new SheetDocument(culture, name ?? Sheet.defaultName, tables, cells, { columns, rows, columnWidths: widths });
+    return new SheetDocument(culture, name ?? Sheet.defaultName, tables, cells, { columns, rows, columnWidths: widths, isProtected });
 }
 
 function readAxis(
@@ -391,6 +405,7 @@ function readAxis(
         let font: CellFont | undefined;
         let fill: CellFill | undefined;
         let borders: CellBorders | undefined;
+        let locked: boolean | undefined;
         for (const [key, value] of element.properties) {
             if (key === 'at') {
                 at = value.kind === 'string' ? parse(value.value) : undefined;
@@ -405,17 +420,19 @@ function readAxis(
                 fill = readFill(value);
             } else if (key === 'borders' && version >= 8) {
                 borders = readBorders(value);
+            } else if (key === 'locked' && version >= 10) {
+                locked = readLocked(value);
             } else {
                 throw new SheetDocumentError(`'${key}' is not part of a version ${String(version)} ${what} format.`);
             }
         }
         if (at === undefined) throw new SheetDocumentError(`A ${what} format says no ${what}.`);
         const [first, last] = at;
-        if (format === undefined && alignment === undefined && font === undefined && fill === undefined && borders === undefined) {
+        if (format === undefined && alignment === undefined && font === undefined && fill === undefined && borders === undefined && locked === undefined) {
             throw new SheetDocumentError(`The ${what} format at ${String(first)} sets nothing.`);
         }
         if (runs.some(r => r.first <= last && first <= r.last)) throw new SheetDocumentError(`A ${what} is formatted twice.`);
-        runs.push(new SheetDocumentAxisFormat(first, last, format, alignment, font, fill, borders));
+        runs.push(new SheetDocumentAxisFormat(first, last, format, alignment, font, fill, borders, locked));
     }
     runs.sort((a, b) => a.first - b.first);
     return runs;
@@ -514,6 +531,13 @@ function readFill(value: JsonElement): CellFill {
         if (rgb !== undefined) return CellFill.solid(rgb);
     }
     throw new SheetDocumentError(`'${jsonText(value)}' is not a Fill a Sheet Document records: a Fill is "none" or "#RRGGBB", and no other kind of colour is read.`);
+}
+
+/** Locked as version 10 records it: `true` or `false` (ADR-0650). */
+function readLocked(value: JsonElement): boolean {
+    if (value.kind === 'true') return true;
+    if (value.kind === 'false') return false;
+    throw new SheetDocumentError(`'${jsonText(value)}' does not say whether a cell is locked.`);
 }
 
 function readBorders(value: JsonElement): CellBorders {
@@ -624,6 +648,7 @@ function readCell(element: JsonElement, version: number): SheetDocumentCell {
     let font: CellFont | undefined;
     let fill: CellFill | undefined;
     let borders: CellBorders | undefined;
+    let locked: boolean | undefined;
     const single = (next: Entry): Entry => {
         if (entry !== undefined) throw new SheetDocumentError('A cell holds more than one Entry.');
         return next;
@@ -680,12 +705,13 @@ function readCell(element: JsonElement, version: number): SheetDocumentCell {
                 if (key === 'font' && version >= 8) font = readFont(value);
                 else if (key === 'fill' && version >= 8) fill = readFill(value);
                 else if (key === 'borders' && version >= 8) borders = readBorders(value);
+                else if (key === 'locked' && version >= 10) locked = readLocked(value);
                 else throw new SheetDocumentError(`'${key}' is not part of a version ${String(version)} cell.`);
         }
     }
     if (address === undefined) throw new SheetDocumentError('A cell has no address.');
-    if (entry === undefined && format === undefined && alignment === undefined && font === undefined && fill === undefined && borders === undefined) {
+    if (entry === undefined && format === undefined && alignment === undefined && font === undefined && fill === undefined && borders === undefined && locked === undefined) {
         throw new SheetDocumentError(`The cell ${address.toString()} holds nothing.`);
     }
-    return new SheetDocumentCell(address, entry, format, alignment, font, fill, borders);
+    return new SheetDocumentCell(address, entry, format, alignment, font, fill, borders, locked);
 }

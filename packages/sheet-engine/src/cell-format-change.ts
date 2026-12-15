@@ -8,21 +8,21 @@ import type { Entry } from './entry';
 import { NumberFormat } from './number-format';
 import type { Value } from './value';
 
-/** What a cell shows where no level records anything: General, General alignment, the default Font, no Fill and no Borders. */
-export const defaultCellFormat = new CellFormat(NumberFormat.general, 'general', CellFont.default, CellFill.none, CellBorders.none);
+/** What a cell shows where no level records anything: General, General alignment, the default Font, no Fill, no Borders, and Locked (ADR-0650). */
+export const defaultCellFormat = new CellFormat(NumberFormat.general, 'general', CellFont.default, CellFill.none, CellBorders.none, true);
 
 /** A part of a Cell Format: what `own` compares. */
 type Part = NumberFormat | CellFont | CellFill | CellBorders | BorderLine;
 
 /** Whether two parts, recorded or not, are the same. @internal */
-export function samePart<T extends Part | HorizontalAlignment>(a: T | undefined, b: T | undefined): boolean {
+export function samePart<T extends Part | HorizontalAlignment | boolean>(a: T | undefined, b: T | undefined): boolean {
     if (a === undefined || b === undefined) return a === b;
-    if (typeof a === 'string' || typeof b === 'string') return a === b;
+    if (typeof a === 'string' || typeof b === 'string' || typeof a === 'boolean' || typeof b === 'boolean') return a === b;
     return a.equals(b as never); // oxlint-disable-line typescript/no-unsafe-type-assertion -- both are the same kind of part, which T says
 }
 
 /** `value`, or `undefined` where it equals what shows under it anyway. @internal */
-export function own<T extends Part | HorizontalAlignment>(value: T, under: T): T | undefined {
+export function own<T extends Part | HorizontalAlignment | boolean>(value: T, under: T): T | undefined {
     return samePart(value, under) ? undefined : value;
 }
 
@@ -38,31 +38,37 @@ export class AxisFormat {
 
     readonly borders: CellBorders | undefined;
 
+    /** Locked (ADR-0650): `true` or `false` where the level records it. */
+    readonly locked: boolean | undefined;
+
     constructor(
         numberFormat: NumberFormat | undefined,
         alignment: HorizontalAlignment | undefined,
         font: CellFont | undefined,
         fill: CellFill | undefined,
         borders: CellBorders | undefined,
+        locked: boolean | undefined,
     ) {
         this.numberFormat = numberFormat;
         this.alignment = alignment;
         this.font = font;
         this.fill = fill;
         this.borders = borders;
+        this.locked = locked;
     }
 
     /** The level that records nothing. */
-    static readonly empty = new AxisFormat(undefined, undefined, undefined, undefined, undefined);
+    static readonly empty = new AxisFormat(undefined, undefined, undefined, undefined, undefined, undefined);
 
     get isEmpty(): boolean {
-        return this.numberFormat === undefined && this.alignment === undefined && this.font === undefined && this.fill === undefined && this.borders === undefined;
+        return this.numberFormat === undefined && this.alignment === undefined && this.font === undefined && this.fill === undefined && this.borders === undefined
+            && this.locked === undefined;
     }
 
     /** What the level shows over `under`: each part it records, else `under`'s. */
     over(under: CellFormat): CellFormat {
         return new CellFormat(this.numberFormat ?? under.numberFormat, this.alignment ?? under.alignment, this.font ?? under.font,
-            this.fill ?? under.fill, this.borders ?? under.borders);
+            this.fill ?? under.fill, this.borders ?? under.borders, this.locked ?? under.locked);
     }
 
     /** The level with each part `change` sets taken from `next`, and recorded as nothing where it equals what shows under the level anyway. */
@@ -72,27 +78,29 @@ export class AxisFormat {
             change.alignment === undefined ? this.alignment : own(next.alignment, under.alignment),
             change.setsFont ? own(next.font, under.font) : this.font,
             change.fill === undefined ? this.fill : own(next.fill, under.fill),
-            change.setsBorders ? own(next.borders, under.borders) : this.borders);
+            change.setsBorders ? own(next.borders, under.borders) : this.borders,
+            change.locked === undefined ? this.locked : own(next.locked, under.locked));
     }
 
     /** This level with the parts given replaced; a part given as `undefined` records nothing. */
-    replacing(parts: { numberFormat?: NumberFormat | undefined; alignment?: HorizontalAlignment | undefined; fill?: CellFill | undefined; borders?: CellBorders | undefined }): AxisFormat {
+    replacing(parts: { numberFormat?: NumberFormat | undefined; alignment?: HorizontalAlignment | undefined; fill?: CellFill | undefined; borders?: CellBorders | undefined; locked?: boolean | undefined }): AxisFormat {
         return new AxisFormat(
             'numberFormat' in parts ? parts.numberFormat : this.numberFormat,
             'alignment' in parts ? parts.alignment : this.alignment,
             this.font,
             'fill' in parts ? parts.fill : this.fill,
-            'borders' in parts ? parts.borders : this.borders);
+            'borders' in parts ? parts.borders : this.borders,
+            'locked' in parts ? parts.locked : this.locked);
     }
 
     /** A key two equal levels share and two different ones do not. */
     get key(): string {
-        return `${this.numberFormat === undefined ? '-' : `n${this.numberFormat.code}`}\u0000${this.alignment ?? '-'}\u0000${this.font?.key ?? '-'}\u0000${this.fill === undefined ? '-' : String(this.fill.key)}\u0000${this.borders?.key ?? '-'}`; // oxlint-disable-line ex-grid/no-stand-in-default -- '-' writes a part not recorded in the key
+        return `${this.numberFormat === undefined ? '-' : `n${this.numberFormat.code}`}\u0000${this.alignment ?? '-'}\u0000${this.font?.key ?? '-'}\u0000${this.fill === undefined ? '-' : String(this.fill.key)}\u0000${this.borders?.key ?? '-'}\u0000${this.locked === undefined ? '-' : this.locked ? 'l' : 'u'}`; // oxlint-disable-line ex-grid/no-stand-in-default -- '-' writes a part not recorded in the key
     }
 
     equals(other: AxisFormat): boolean {
         return samePart(this.numberFormat, other.numberFormat) && this.alignment === other.alignment && samePart(this.font, other.font)
-            && samePart(this.fill, other.fill) && samePart(this.borders, other.borders);
+            && samePart(this.fill, other.fill) && samePart(this.borders, other.borders) && this.locked === other.locked;
     }
 }
 
@@ -116,6 +124,8 @@ export interface CellFormatChangeParts {
     readonly fill?: CellFill | undefined;
     /** The Borders to set, relative to each range the change is set on. */
     readonly borders?: BorderChange | undefined;
+    /** Locked set on, or off (ADR-0650). */
+    readonly locked?: boolean | undefined;
 }
 
 /**
@@ -142,6 +152,8 @@ export class CellFormatChange implements CellFormatChangeParts {
     readonly fill: CellFill | undefined;
 /** {@inheritDoc CellFormatChangeParts.borders} */
     readonly borders: BorderChange | undefined;
+/** {@inheritDoc CellFormatChangeParts.locked} */
+    readonly locked: boolean | undefined;
 
     constructor(parts: CellFormatChangeParts) {
         this.numberFormat = parts.numberFormat;
@@ -153,6 +165,7 @@ export class CellFormatChange implements CellFormatChangeParts {
         this.strikethrough = parts.strikethrough;
         this.fill = parts.fill;
         this.borders = parts.borders;
+        this.locked = parts.locked;
     }
 
     /** This change with its Borders replaced. @internal */
@@ -163,13 +176,13 @@ export class CellFormatChange implements CellFormatChangeParts {
     #parts(): CellFormatChangeParts {
         return {
             numberFormat: this.numberFormat, alignment: this.alignment, fontColour: this.fontColour, bold: this.bold, italic: this.italic,
-            underline: this.underline, strikethrough: this.strikethrough, fill: this.fill, borders: this.borders,
+            underline: this.underline, strikethrough: this.strikethrough, fill: this.fill, borders: this.borders, locked: this.locked,
         };
     }
 
     /** Whether the change sets no part at all. */
     get isEmpty(): boolean {
-        return this.numberFormat === undefined && this.alignment === undefined && !this.setsFont && this.fill === undefined && !this.setsBorders;
+        return this.numberFormat === undefined && this.alignment === undefined && !this.setsFont && this.fill === undefined && !this.setsBorders && this.locked === undefined;
     }
 
     /** Whether the change sets any part of the Font. @internal */
@@ -188,7 +201,8 @@ export class CellFormatChange implements CellFormatChangeParts {
             || (this.alignment !== undefined && level.alignment !== undefined)
             || (this.setsFont && level.font !== undefined)
             || (this.fill !== undefined && level.fill !== undefined)
-            || (this.setsBorders && level.borders !== undefined);
+            || (this.setsBorders && level.borders !== undefined)
+            || (this.locked !== undefined && level.locked !== undefined);
     }
 
     /** What a cell that showed `shown` shows once the change is set on it, at `place` in its range. @internal */
@@ -198,7 +212,8 @@ export class CellFormatChange implements CellFormatChangeParts {
             this.alignment ?? shown.alignment,
             this.applyToFont(shown.font),
             this.fill ?? shown.fill,
-            this.borders === undefined ? shown.borders : this.borders.applyTo(shown.borders, place));
+            this.borders === undefined ? shown.borders : this.borders.applyTo(shown.borders, place),
+            this.locked ?? shown.locked);
     }
 
     /** `font` with the emphases and the colour the change sets. @internal */
@@ -384,6 +399,8 @@ export class CellState {
 
     readonly borders: CellBorders | undefined;
 
+    readonly locked: boolean | undefined;
+
     constructor(
         entry: Entry | undefined,
         value: Value | undefined,
@@ -392,6 +409,7 @@ export class CellState {
         font: CellFont | undefined,
         fill: CellFill | undefined,
         borders: CellBorders | undefined,
+        locked: boolean | undefined,
     ) {
         this.entry = entry;
         this.value = value;
@@ -400,23 +418,29 @@ export class CellState {
         this.font = font;
         this.fill = fill;
         this.borders = borders;
+        this.locked = locked;
     }
 
-    static readonly blank = new CellState(undefined, undefined, undefined, undefined, undefined, undefined, undefined);
+    static readonly blank = new CellState(undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined);
 
     /** The same cell as recorded: Entry and Cell Format, the Value left out. */
     get recorded(): CellState {
-        return this.value === undefined ? this : new CellState(this.entry, undefined, this.numberFormat, this.alignment, this.font, this.fill, this.borders);
+        return this.value === undefined ? this : new CellState(this.entry, undefined, this.numberFormat, this.alignment, this.font, this.fill, this.borders, this.locked);
     }
 
     /** This state with its Entry replaced. */
     withEntry(entry: Entry | undefined): CellState {
-        return new CellState(entry, this.value, this.numberFormat, this.alignment, this.font, this.fill, this.borders);
+        return new CellState(entry, this.value, this.numberFormat, this.alignment, this.font, this.fill, this.borders, this.locked);
     }
 
     /** This state with its Cell Format replaced, part by part. */
-    withFormat(format: { numberFormat: NumberFormat | undefined; alignment: HorizontalAlignment | undefined; font: CellFont | undefined; fill: CellFill | undefined; borders: CellBorders | undefined }): CellState {
-        return new CellState(this.entry, this.value, format.numberFormat, format.alignment, format.font, format.fill, format.borders);
+    withFormat(format: { numberFormat: NumberFormat | undefined; alignment: HorizontalAlignment | undefined; font: CellFont | undefined; fill: CellFill | undefined; borders: CellBorders | undefined; locked: boolean | undefined }): CellState {
+        return new CellState(this.entry, this.value, format.numberFormat, format.alignment, format.font, format.fill, format.borders, format.locked);
+    }
+
+    /** This state with its own record of Locked replaced (ADR-0650). */
+    withLocked(locked: boolean | undefined): CellState {
+        return new CellState(this.entry, this.value, this.numberFormat, this.alignment, this.font, this.fill, this.borders, locked);
     }
 
     sameRecord(other: CellState): boolean {
@@ -424,9 +448,9 @@ export class CellState {
     }
 
     /** Whether the two record the same Cell Format of their own. */
-    sameFormat(other: { numberFormat: NumberFormat | undefined; alignment: HorizontalAlignment | undefined; font: CellFont | undefined; fill: CellFill | undefined; borders: CellBorders | undefined }): boolean {
+    sameFormat(other: { numberFormat: NumberFormat | undefined; alignment: HorizontalAlignment | undefined; font: CellFont | undefined; fill: CellFill | undefined; borders: CellBorders | undefined; locked: boolean | undefined }): boolean {
         return samePart(this.numberFormat, other.numberFormat) && this.alignment === other.alignment && samePart(this.font, other.font)
-            && samePart(this.fill, other.fill) && samePart(this.borders, other.borders);
+            && samePart(this.fill, other.fill) && samePart(this.borders, other.borders) && this.locked === other.locked;
     }
 
     /** The Cell Format the state shows, where it records nothing of a part, the part's default. */
@@ -436,7 +460,8 @@ export class CellState {
             this.alignment ?? 'general', // oxlint-disable-line ex-grid/no-stand-in-default -- a part recorded nowhere shows its default
             this.font ?? CellFont.default,
             this.fill ?? CellFill.none,
-            this.borders ?? CellBorders.none);
+            this.borders ?? CellBorders.none,
+            this.locked ?? true); // oxlint-disable-line ex-grid/no-stand-in-default -- a cell no level records as unlocked is Locked (ADR-0650)
     }
 }
 

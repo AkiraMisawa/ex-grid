@@ -127,6 +127,12 @@ export interface XlsxSheetWriter {
     /** The sheet's name. */
     readonly name: string;
     /**
+     * Protects the sheet, at any time before it ends: it is written with a `sheetProtection` element whose `sheet`,
+     * `objects` and `scenarios` are 1, as Excel writes a sheet protected with its defaults and no password. A cell is then
+     * locked unless its cell format's protection says otherwise.
+     */
+    protect(): void;
+    /**
      * Adds an Excel Table over cells of this sheet (`tableParts`, and a table part of its own), before the first cell of its
      * header's row is written. Each cell of its header must then be written, as text equal to its column's name (a shared
      * or inline string, no Formula), or the cell, or the sheet's end, is refused; its rows of data hold whatever is written
@@ -613,6 +619,7 @@ class SheetWriter implements XlsxSheetWriter {
     readonly #xml = new XmlTextWriter();
     readonly #closed: (closing: Promise<void>) => void;
     readonly #tables: { readonly table: XlsxTable; readonly id: string; written: number }[] = [];
+    #protected = false;
     #rowOpen = false;
     #ended = false;
     #row = -1;
@@ -660,6 +667,12 @@ class SheetWriter implements XlsxSheetWriter {
             xml.end();
         }
         xml.start('sheetData');
+    }
+
+    /** Protects the sheet, at any time before it ends, as Excel writes one protected with its defaults and no password. */
+    protect(): void {
+        this.#checkOpen();
+        this.#protected = true;
     }
 
     #checkOpen(): void {
@@ -854,6 +867,14 @@ class SheetWriter implements XlsxSheetWriter {
         const xml = this.#xml;
         if (this.#rowOpen) xml.end();
         xml.end();
+        if (this.#protected) {
+            // After the cells and before everything else that follows them (CT_Worksheet's sequence), with Excel's defaults.
+            xml.start('sheetProtection');
+            xml.attribute('sheet', '1');
+            xml.attribute('objects', '1');
+            xml.attribute('scenarios', '1');
+            xml.end();
+        }
         if (this.#tables.length > 0) {
             xml.start('tableParts');
             xml.attribute('count', String(this.#tables.length));

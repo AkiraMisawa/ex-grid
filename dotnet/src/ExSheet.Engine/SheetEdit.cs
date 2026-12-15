@@ -52,7 +52,7 @@ public abstract class SheetEdit
     {
         ArgumentNullException.ThrowIfNull(addresses);
         var list = addresses.ToList();
-        return Wired(new CellsEdit(list, sheet => sheet.SetNumberFormat(list, format)), json =>
+        return Wired(new CellsEdit(list, sheet => sheet.SetNumberFormat(list, format), formats: true), json =>
         {
             json.WriteStartObject("setNumberFormat");
             SheetWire.WriteAddresses(json, "at", list);
@@ -66,7 +66,7 @@ public abstract class SheetEdit
     {
         ArgumentNullException.ThrowIfNull(addresses);
         var list = addresses.ToList();
-        return Wired(new CellsEdit(list, sheet => sheet.SetAlignment(list, alignment)), json =>
+        return Wired(new CellsEdit(list, sheet => sheet.SetAlignment(list, alignment), formats: true), json =>
         {
             json.WriteStartObject("setAlignment");
             SheetWire.WriteAddresses(json, "at", list);
@@ -106,6 +106,21 @@ public abstract class SheetEdit
             json.WriteString("alignment", SheetWire.Camel(alignment));
             json.WriteEndObject();
         });
+    }
+
+    /// <summary>
+    /// Excel's Delete (ADR-0054): every Entry inside <paramref name="ranges"/> cleared as one operation,
+    /// the Cell Formats left as they are. On a Protected Sheet it is judged on every cell the ranges
+    /// cover, whether or not it holds an Entry, so the same ranges get the same answer whatever they
+    /// hold (ADR-0650).
+    /// </summary>
+    /// <exception cref="ArgumentException">There is no range.</exception>
+    public static SheetEdit Clear(IEnumerable<CellRange> ranges)
+    {
+        ArgumentNullException.ThrowIfNull(ranges);
+        IReadOnlyList<CellRange> list = [.. ranges];
+        if (list.Count == 0) throw new ArgumentException("There is no range to clear.", nameof(ranges));
+        return Wired(new ClearEdit(list), json => SheetWire.WriteRanges(json, "clear", list));
     }
 
     /// <summary>
@@ -486,6 +501,13 @@ public abstract class SheetEdit
     /// <summary>Whether the Sheet would refuse this operation as it stands, and why. Changes nothing.</summary>
     internal virtual SheetRefusal? Check(Sheet sheet) => null;
 
+    /// <summary>
+    /// Why a Protected Sheet refuses this operation (ADR-0650): a write that covers a Locked cell, or a
+    /// change to a format, a width or the rows and columns. Asked only of a Protected Sheet, after
+    /// <see cref="Check"/>. An operation on the Workbook's Sheets is not refused.
+    /// </summary>
+    internal virtual SheetRefusal? CheckProtected(Sheet sheet) => null;
+
     internal abstract SheetStep Apply(Sheet sheet);
 
     /// <summary>
@@ -519,10 +541,17 @@ public abstract class SheetEdit
     /// An operation on cells in place: undone by putting back what those cells recorded before,
     /// redone by putting back what they recorded after.
     /// </summary>
-    internal sealed class CellsEdit(IEnumerable<CellAddress> touched, Func<Sheet, SheetChange> apply, IReadOnlyList<CellRange>? ranges = null) : SheetEdit
+    /// <param name="touched">The cells it names.</param>
+    /// <param name="apply">The operation.</param>
+    /// <param name="ranges">The ranges the cells were named from, when it was given them.</param>
+    /// <param name="formats">The operation sets a Cell Format, where every other sets Entries.</param>
+    internal sealed class CellsEdit(IEnumerable<CellAddress> touched, Func<Sheet, SheetChange> apply, IReadOnlyList<CellRange>? ranges = null, bool formats = false) : SheetEdit
     {
         // The cells it names, unless it was given the ranges they were named from.
         internal override IReadOnlyList<CellRange> Ranges => ranges ??= Bounding(touched);
+
+        // An Entry is judged on the cells it is written into; a format is refused whatever cells it names (ADR-0650).
+        internal override SheetRefusal? CheckProtected(Sheet sheet) => formats ? sheet.ProtectedRefusal() : sheet.LockedRefusalOf(touched);
 
         internal override SheetStep Apply(Sheet sheet)
         {
@@ -542,6 +571,8 @@ public abstract class SheetEdit
     {
         internal override SheetRefusal? Check(Sheet sheet) => refusal;
 
+        internal override SheetRefusal? CheckProtected(Sheet sheet) => sheet.LockedRefusal(ranges);
+
         internal override IReadOnlyList<CellRange> Ranges => ranges;
 
         internal override SheetStep Apply(Sheet sheet)
@@ -555,6 +586,9 @@ public abstract class SheetEdit
     internal sealed class FillEdit(CellRange source, CellRange target, FillDirection direction, bool copyOnly) : SheetEdit
     {
         internal override SheetRefusal? Check(Sheet sheet) => sheet.PlanFill(source, target, direction, copyOnly).Refusal;
+
+        // Judged on the cells the fill writes, never on its source (ADR-0035, ADR-0650).
+        internal override SheetRefusal? CheckProtected(Sheet sheet) => sheet.LockedRefusal([Sheet.FillTargetOf(source, target, direction)]);
 
         // The source and what it was extended over, as Excel's fill leaves them selected.
         internal override IReadOnlyList<CellRange> Ranges =>
@@ -579,6 +613,8 @@ public abstract class SheetEdit
     /// </summary>
     internal sealed class CellFormatEdit(CellRange range, CellFormatChange change) : SheetEdit
     {
+        internal override SheetRefusal? CheckProtected(Sheet sheet) => sheet.ProtectedRefusal();
+
         internal override IReadOnlyList<CellRange> Ranges => [range];
 
         internal override SheetStep Apply(Sheet sheet)
@@ -591,6 +627,8 @@ public abstract class SheetEdit
     /// <summary>A change set on several ranges: undone by every range's part undone in reverse, redone by setting it again.</summary>
     internal sealed class CellFormatsEdit(IReadOnlyList<CellRange> ranges, CellFormatChange change) : SheetEdit
     {
+        internal override SheetRefusal? CheckProtected(Sheet sheet) => sheet.ProtectedRefusal();
+
         internal override IReadOnlyList<CellRange> Ranges => ranges;
 
         internal override SheetStep Apply(Sheet sheet)
@@ -603,6 +641,8 @@ public abstract class SheetEdit
     /// <summary>A width set on columns: undone by every column's width put back, redone by the widths it left.</summary>
     internal sealed class ColumnWidthEdit(CellRange columns, SheetColumnWidth? width) : SheetEdit
     {
+        internal override SheetRefusal? CheckProtected(Sheet sheet) => sheet.ProtectedRefusal();
+
         internal override IReadOnlyList<CellRange> Ranges => [columns];
 
         internal override SheetStep Apply(Sheet sheet)
@@ -611,6 +651,18 @@ public abstract class SheetEdit
             var after = sheet.ColumnWidthsNow();
             return new SheetStep(sheet, change, s => s.RestoreColumnWidths(before), s => s.RestoreColumnWidths(after));
         }
+    }
+
+    /// <summary>Every Entry inside ranges cleared: undone by the Entries put back. Judged on every cell the ranges cover (ADR-0650).</summary>
+    internal sealed class ClearEdit(IReadOnlyList<CellRange> ranges) : SheetEdit
+    {
+        internal override IReadOnlyList<CellRange> Ranges => ranges;
+
+        internal override SheetRefusal? CheckProtected(Sheet sheet) => sheet.LockedRefusal(ranges);
+
+        // The cells that hold an Entry now are the ones it clears, and the ones its undo puts back.
+        internal override SheetStep Apply(Sheet sheet) =>
+            new CellsEdit(sheet.EntriesIn(ranges), s => s.ClearEntries(ranges), ranges).Apply(sheet);
     }
 
     /// <summary>A rename: undone by the old name and the Formulas it rewrote put back.</summary>
@@ -749,6 +801,8 @@ public abstract class SheetEdit
     internal sealed class StructureEdit(StructuralEdit edit) : SheetEdit
     {
         internal override SheetRefusal? Check(Sheet sheet) => sheet.CheckStructural(edit);
+
+        internal override SheetRefusal? CheckProtected(Sheet sheet) => sheet.ProtectedRefusal();
 
         // The whole rows or columns inserted, or deleted.
         internal override IReadOnlyList<CellRange> Ranges => edit.Axis == SheetAxis.Rows

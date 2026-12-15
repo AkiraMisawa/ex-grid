@@ -125,9 +125,14 @@ export function distinctNumbers(numbers: Iterable<number>): number[] {
  *   Sheet shown, is no longer the one it was read from (ADR-0100).
  * - `focusFormatChanged`: such a change, set once the Focus cell's Cell Format is no longer the one it was made from
  *   (ADR-0100).
+ * - `cellLocked`: a write that covers a Locked cell of a Protected Sheet (ADR-0650). The refusal carries the first
+ *   such cell.
+ * - `sheetProtected`: a Cell Format, a column's width, or rows or columns inserted or deleted, on a Protected Sheet
+ *   (ADR-0650).
  */
 export type SheetRefusalReason = 'entriesWouldLeaveSheet' | 'blockWouldLeaveSheet' | 'waitingForData' | 'fillPatternNotSupported'
-    | 'fillShapeNotSupported' | 'editIsOpen' | 'sheetNameTaken' | 'lastSheet' | 'sheetNotNamed' | 'selectionMoved' | 'focusFormatChanged';
+    | 'fillShapeNotSupported' | 'editIsOpen' | 'sheetNameTaken' | 'lastSheet' | 'sheetNotNamed' | 'selectionMoved' | 'focusFormatChanged'
+    | 'cellLocked' | 'sheetProtected';
 
 /** An operation a Sheet refused, and why, with the refusal in words naming what caused it. Nothing was changed. */
 export class SheetRefusal {
@@ -137,9 +142,13 @@ export class SheetRefusal {
 /** The refusal in words, naming what caused it. */
     readonly message: string;
 
-    constructor(reason: SheetRefusalReason, message: string) {
+    /** For `cellLocked`, the first Locked cell the operation covers, in reading order (ADR-0650); `undefined` for every other refusal. */
+    readonly cell: CellAddress | undefined;
+
+    constructor(reason: SheetRefusalReason, message: string, cell?: CellAddress) {
         this.reason = reason;
         this.message = message;
+        this.cell = cell;
     }
 
 /** Whether `other` is the same refusal, for the same reason and in the same words. */
