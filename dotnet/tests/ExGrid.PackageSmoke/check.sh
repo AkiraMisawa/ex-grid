@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Packs the family's sixteen packages — ExGrid and ExGrid.MudBlazor; ExSheet.Engine, ExSheet,
-# ExSheet.MudBlazor and ExSheet.Xlsx; ExGrid.Data, ExGrid.Data.Arrow and ExGrid.Data.Xlsx; ExPivot.Engine, ExPivot and
-# ExPivot.MudBlazor; ExChart.Engine, ExChart and ExChart.MudBlazor (ADR-0283); and ExBoard
+# Packs the family's seventeen packages — ExGrid and ExGrid.MudBlazor; ExSheet.Engine, ExSheet,
+# ExSheet.MudBlazor and ExSheet.Xlsx; ExGrid.Data, ExGrid.Data.Arrow and ExGrid.Data.Xlsx; ExPivot.Engine, ExPivot,
+# ExPivot.MudBlazor and ExPivot.Xlsx (ADR-0640); ExChart.Engine, ExChart and ExChart.MudBlazor (ADR-0283); and ExBoard
 # (ADR-0340) — reads back what
 # each declares, and builds and publishes an application that takes them from the packed files
 # alone (ADR-0042; the family ships at one version since its note of 2026-10-03). A Snapshot is written to an Arrow stream and read back through the packed data
@@ -38,7 +38,7 @@ rm -rf "$feed" "$cache" "$out" "$here/bin" "$here/obj" "$here/RoundTrip/bin" "$h
 mkdir -p "$feed"
 
 echo "== pack $version"
-packages="ExGrid ExGrid.MudBlazor ExSheet.Engine ExSheet ExSheet.MudBlazor ExSheet.Xlsx ExGrid.Data ExGrid.Data.Arrow ExGrid.Data.Xlsx ExPivot.Engine ExPivot ExPivot.MudBlazor ExChart.Engine ExChart ExChart.MudBlazor ExBoard"
+packages="ExGrid ExGrid.MudBlazor ExSheet.Engine ExSheet ExSheet.MudBlazor ExSheet.Xlsx ExGrid.Data ExGrid.Data.Arrow ExGrid.Data.Xlsx ExPivot.Engine ExPivot ExPivot.MudBlazor ExPivot.Xlsx ExChart.Engine ExChart ExChart.MudBlazor ExBoard"
 for project in $packages; do
   dotnet pack "$root/src/$project" -c Release -o "$feed" -p:Version="$version" --nologo
 done
@@ -147,6 +147,11 @@ xlsxdeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(group ExGrid.D
 sheetxlsxdeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(group ExSheet.Xlsx)" | sort)
 [ "$sheetxlsxdeps" = "$(printf '%s\n' "<dependency id=\"ExGrid.Data.Xlsx\" version=\"[$version]\"" "<dependency id=\"ExSheet.Engine\" version=\"[$version]\"" | sort)" ] \
   || fail "ExSheet.Xlsx's dependencies are not exactly ExGrid.Data.Xlsx $version and ExSheet.Engine $version: $sheetxlsxdeps"
+# ExPivot's xlsx package depends on exactly the file layer and the engine it was built with, and on
+# nothing else: no component, so a server writes a report's file with no Blazor (ADR-0640 §2).
+pivotxlsxdeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(group ExPivot.Xlsx)" | sort)
+[ "$pivotxlsxdeps" = "$(printf '%s\n' "<dependency id=\"ExGrid.Data.Xlsx\" version=\"[$version]\"" "<dependency id=\"ExPivot.Engine\" version=\"[$version]\"" | sort)" ] \
+  || fail "ExPivot.Xlsx's dependencies are not exactly ExGrid.Data.Xlsx $version and ExPivot.Engine $version: $pivotxlsxdeps"
 # ExPivot's engine depends on exactly the ExGrid.Data it was built with, and on nothing else: it
 # aggregates a Snapshot (ADR-0064, PV-1).
 enginedeps=$(grep -o '<dependency id="[^"]*" version="[^"]*"' <<<"$(group ExPivot.Engine)" | sort)

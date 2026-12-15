@@ -36,7 +36,7 @@ mounts it. The same keys, the same refusals and the same stylesheet under either
 |---|---|---|
 | The products | `@ex-grid/react`, `@ex-grid/sheet-react`, `@ex-grid/pivot-react`, `@ex-grid/chart-react`, `@ex-grid/board-react` | `ExGrid`, `ExSheet`, `ExPivot`, `ExChart`, `ExBoard` |
 | Design-system Wrappers | Mantine: `@ex-grid/mantine`, `@ex-grid/sheet-mantine`, `@ex-grid/pivot-mantine`, `@ex-grid/chart-mantine`<br>MUI: `@ex-grid/mui`, `@ex-grid/sheet-mui`, `@ex-grid/pivot-mui`, `@ex-grid/chart-mui` | MudBlazor: `ExGrid.MudBlazor`, `ExSheet.MudBlazor`, `ExPivot.MudBlazor`, `ExChart.MudBlazor` |
-| Without a UI | `@ex-grid/data`, `@ex-grid/sheet-engine`, `@ex-grid/pivot-engine`, `@ex-grid/data-xlsx`, `@ex-grid/sheet-xlsx` | `ExGrid.Data`, `ExSheet.Engine`, `ExPivot.Engine`, `ExChart.Engine`, `ExGrid.Data.Arrow`, `ExGrid.Data.Xlsx`, `ExSheet.Xlsx` |
+| Without a UI | `@ex-grid/data`, `@ex-grid/sheet-engine`, `@ex-grid/pivot-engine`, `@ex-grid/data-xlsx`, `@ex-grid/sheet-xlsx`, `@ex-grid/pivot-xlsx` | `ExGrid.Data`, `ExSheet.Engine`, `ExPivot.Engine`, `ExChart.Engine`, `ExGrid.Data.Arrow`, `ExGrid.Data.Xlsx`, `ExSheet.Xlsx`, `ExPivot.Xlsx` |
 
 ExBoard has no Wrapper of its own: it takes the other products' Chromes as they are, a Wrapper's included.
 
@@ -328,6 +328,7 @@ npm install @ex-grid/pivot-react@next   # the pivot table; @ex-grid/pivot-engine
 npm install @ex-grid/chart-react@next   # charts
 npm install @ex-grid/board-react@next   # a Board of grids, pivots and charts
 npm install @ex-grid/sheet-xlsx@next    # a Workbook opened from and saved to .xlsx
+npm install @ex-grid/pivot-xlsx@next    # a pivot report written to .xlsx
 
 # In a Mantine application (@mantine/core and @mantine/hooks), each product's Wrapper as well
 npm install @ex-grid/mantine@next @ex-grid/sheet-mantine@next @ex-grid/pivot-mantine@next @ex-grid/chart-mantine@next
@@ -388,6 +389,7 @@ dotnet add package ExChart.MudBlazor --prerelease
 dotnet add package ExBoard --prerelease             # a Board of grids, pivots and charts over typed inputs
 dotnet add package ExGrid.Data.Arrow --prerelease   # a Snapshot as Apache Arrow
 dotnet add package ExSheet.Xlsx --prerelease        # ExSheet opens and saves .xlsx; ExGrid.Data.Xlsx alone reads and writes the format
+dotnet add package ExPivot.Xlsx --prerelease        # a pivot report written to .xlsx
 ```
 
 Each product's NuGet package carries the same Script Core the npm packages do, bundled, so a Blazor application
@@ -397,7 +399,7 @@ needs no Node. Each package's own readme takes it from there:
 |---|---|
 | ExGrid | [`ExGrid`](dotnet/src/ExGrid/README.md), [`ExGrid.MudBlazor`](dotnet/src/ExGrid.MudBlazor/README.md) |
 | ExSheet | [`ExSheet`](dotnet/src/ExSheet/README.md), [`ExSheet.Engine`](dotnet/src/ExSheet.Engine/README.md), [`ExSheet.MudBlazor`](dotnet/src/ExSheet.MudBlazor/README.md), [`ExSheet.Xlsx`](dotnet/src/ExSheet.Xlsx/README.md) |
-| ExPivot | [`ExPivot`](dotnet/src/ExPivot/README.md), [`ExPivot.Engine`](dotnet/src/ExPivot.Engine/README.md), [`ExPivot.MudBlazor`](dotnet/src/ExPivot.MudBlazor/README.md) |
+| ExPivot | [`ExPivot`](dotnet/src/ExPivot/README.md), [`ExPivot.Engine`](dotnet/src/ExPivot.Engine/README.md), [`ExPivot.MudBlazor`](dotnet/src/ExPivot.MudBlazor/README.md), [`ExPivot.Xlsx`](dotnet/src/ExPivot.Xlsx/README.md) |
 | ExChart | [`ExChart`](dotnet/src/ExChart/README.md), [`ExChart.Engine`](dotnet/src/ExChart.Engine/README.md), [`ExChart.MudBlazor`](dotnet/src/ExChart.MudBlazor/README.md) |
 | ExBoard | [`ExBoard`](dotnet/src/ExBoard/README.md) |
 | Data | [`ExGrid.Data`](dotnet/src/ExGrid.Data/README.md), [`ExGrid.Data.Arrow`](dotnet/src/ExGrid.Data.Arrow/README.md), [`ExGrid.Data.Xlsx`](dotnet/src/ExGrid.Data.Xlsx/README.md) |

@@ -1,0 +1,36 @@
+{
+  "name": "@ex-grid/pivot-xlsx",
+  "version": "0.0.0-dev",
+  "description": "An ExPivot report written to .xlsx as the cells it shows, as ExPivot.Xlsx writes it, over @ex-grid/data-xlsx: labels, header tiers, values as numbers with the formats Excel has, report filters said above the report, and every refusal by name.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AkiraMisawa/ex-grid.git",
+    "directory": "packages/pivot-xlsx"
+  },
+  "homepage": "https://akiramisawa.github.io/ex-grid/",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/index.js",
+    "dist/index.js.map",
+    "dist/index.d.ts"
+  ],
+  "dependencies": {
+    "@ex-grid/data": "0.0.0-dev",
+    "@ex-grid/data-xlsx": "0.0.0-dev",
+    "@ex-grid/pivot-engine": "0.0.0-dev"
+  },
+  "scripts": {
+    "build": "node ../../tools/scripts/build.mjs",
+    "api": "node ../../tools/scripts/build.mjs --local",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  }
+}

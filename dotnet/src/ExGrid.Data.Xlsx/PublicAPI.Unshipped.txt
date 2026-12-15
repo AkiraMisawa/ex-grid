@@ -1,1 +1,16 @@
 #nullable enable
+ExGrid.Data.Xlsx.XlsxFrozenPanes
+ExGrid.Data.Xlsx.XlsxFrozenPanes.<Clone>$() -> ExGrid.Data.Xlsx.XlsxFrozenPanes!
+ExGrid.Data.Xlsx.XlsxFrozenPanes.Columns.get -> int
+ExGrid.Data.Xlsx.XlsxFrozenPanes.Columns.init -> void
+ExGrid.Data.Xlsx.XlsxFrozenPanes.Deconstruct(out int Rows, out int Columns) -> void
+ExGrid.Data.Xlsx.XlsxFrozenPanes.Equals(ExGrid.Data.Xlsx.XlsxFrozenPanes? other) -> bool
+ExGrid.Data.Xlsx.XlsxFrozenPanes.Rows.get -> int
+ExGrid.Data.Xlsx.XlsxFrozenPanes.Rows.init -> void
+ExGrid.Data.Xlsx.XlsxFrozenPanes.XlsxFrozenPanes(int Rows, int Columns) -> void
+ExGrid.Data.Xlsx.XlsxWriter.AddSheet(string! name, ExGrid.Data.Xlsx.XlsxFrozenPanes! frozen, System.Collections.Generic.IReadOnlyList<ExGrid.Data.Xlsx.XlsxColumn!>? columns = null, ExGrid.Data.Xlsx.XlsxSheetVisibility visibility = ExGrid.Data.Xlsx.XlsxSheetVisibility.Visible) -> ExGrid.Data.Xlsx.XlsxSheetWriter!
+override ExGrid.Data.Xlsx.XlsxFrozenPanes.Equals(object? obj) -> bool
+override ExGrid.Data.Xlsx.XlsxFrozenPanes.GetHashCode() -> int
+override ExGrid.Data.Xlsx.XlsxFrozenPanes.ToString() -> string!
+static ExGrid.Data.Xlsx.XlsxFrozenPanes.operator !=(ExGrid.Data.Xlsx.XlsxFrozenPanes? left, ExGrid.Data.Xlsx.XlsxFrozenPanes? right) -> bool
+static ExGrid.Data.Xlsx.XlsxFrozenPanes.operator ==(ExGrid.Data.Xlsx.XlsxFrozenPanes? left, ExGrid.Data.Xlsx.XlsxFrozenPanes? right) -> bool

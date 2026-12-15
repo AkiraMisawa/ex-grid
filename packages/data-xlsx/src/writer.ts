@@ -7,7 +7,7 @@ import { formatCell, maxColumns, maxRows } from './cell-reference';
 import { equalsIgnoreCase, grouped, roundTrip } from './invariant';
 import {
     isValidTableName, tableReference,
-    type XlsxCellInput, type XlsxColumnInput, type XlsxFormulaInput, type XlsxRow, type XlsxSheetVisibility, type XlsxTable,
+    type XlsxCellInput, type XlsxColumnInput, type XlsxFormulaInput, type XlsxFrozenPanes, type XlsxRow, type XlsxSheetVisibility, type XlsxTable,
 } from './model';
 import {
     contentTypesNamespace, dynamicArrayExtension, mainNamespace, officeDocumentType, packageRelationshipsNamespace, relationshipsContent,
@@ -110,8 +110,9 @@ export interface XlsxWriter {
      * surrogate pair, not beginning or ending with `'`, and no other sheet's in any case.
      * @param columns - The column widths: ranges that do not overlap, each naming a cell format the styles hold.
      * @param visibility - Whether the sheet is shown; `visible` when left out.
+     * @param frozen - The rows and columns the sheet's view freezes; none when left out.
      */
-    addSheet(name: string, columns?: readonly XlsxColumnInput[], visibility?: XlsxSheetVisibility): XlsxSheetWriter;
+    addSheet(name: string, columns?: readonly XlsxColumnInput[], visibility?: XlsxSheetVisibility, frozen?: XlsxFrozenPanes): XlsxSheetWriter;
     /** Ends the last worksheet, writes the parts that need every sheet, and returns the package. The workbook needs a sheet,
      * and the options' active sheet must name one of them. */
     complete(): Promise<Blob>;
@@ -211,10 +212,18 @@ class WorkbookWriter implements XlsxWriter {
      * surrogate pair, not beginning or ending with `'`, and no other sheet's in any case.
      * @param columns - The column widths: ranges that do not overlap, each naming a cell format the styles hold.
      * @param visibility - Whether the sheet is shown; `visible` when left out.
+     * @param frozen - The rows and columns the sheet's view freezes; none when left out.
      */
-    addSheet(name: string, columns: readonly XlsxColumnInput[] = [], visibility: XlsxSheetVisibility = 'visible'): XlsxSheetWriter {
+    addSheet(name: string, columns: readonly XlsxColumnInput[] = [], visibility: XlsxSheetVisibility = 'visible', frozen?: XlsxFrozenPanes): XlsxSheetWriter {
         this.#checkOpen();
         this.#checkName(name);
+        if (frozen !== undefined) {
+            if (!Number.isInteger(frozen.rows) || !Number.isInteger(frozen.columns) || frozen.rows < 0 || frozen.columns < 0
+                || frozen.rows >= maxRows || frozen.columns >= maxColumns) {
+                throw new TypeError(`The frozen panes, ${String(frozen.rows)} rows and ${String(frozen.columns)} columns, lie outside the sheet.`);
+            }
+            if (frozen.rows === 0 && frozen.columns === 0) throw new TypeError('Frozen panes freeze at least one row or one column.');
+        }
         const sorted = columns.toSorted((a, b) => a.first - b.first);
         let last = -1;
         for (const c of sorted) {
@@ -233,7 +242,7 @@ class WorkbookWriter implements XlsxWriter {
         const index = this.#sheets.length;
         this.#sheets.push({ name, visibility });
         const part = `xl/worksheets/sheet${String(index + 1)}.xml`;
-        this.#current = new SheetWriter(this.#side, index, name, part, this.#zip.entry(part), sorted, index === this.#activeSheet,
+        this.#current = new SheetWriter(this.#side, index, name, part, this.#zip.entry(part), sorted, index === this.#activeSheet, frozen,
             closing => this.#closing.push(closing));
         return this.#current;
     }
@@ -622,7 +631,7 @@ class SheetWriter implements XlsxSheetWriter {
     readonly name: string;
 
     constructor(owner: WorkbookSide, index: number, name: string, part: string, entry: ZipEntryWriter, columns: readonly XlsxColumnInput[],
-        active: boolean, closed: (closing: Promise<void>) => void) {
+        active: boolean, frozen: XlsxFrozenPanes | undefined, closed: (closing: Promise<void>) => void) {
         this.#owner = owner;
         this.#index = index;
         this.name = name;
@@ -637,6 +646,21 @@ class SheetWriter implements XlsxSheetWriter {
         xml.start('sheetView');
         if (active) xml.attribute('tabSelected', '1');
         xml.attribute('workbookViewId', '0');
+        if (frozen !== undefined) {
+            // The pane as Excel writes a frozen one: the split in rows and columns, the first cell that scrolls, and the
+            // pane that holds it, which is the one selected.
+            const pane = frozen.rows > 0 ? (frozen.columns > 0 ? 'bottomRight' : 'bottomLeft') : 'topRight';
+            xml.start('pane');
+            if (frozen.columns > 0) xml.attribute('xSplit', String(frozen.columns));
+            if (frozen.rows > 0) xml.attribute('ySplit', String(frozen.rows));
+            xml.attribute('topLeftCell', formatCell(frozen.rows, frozen.columns));
+            xml.attribute('activePane', pane);
+            xml.attribute('state', 'frozen');
+            xml.end();
+            xml.start('selection');
+            xml.attribute('pane', pane);
+            xml.end();
+        }
         xml.end();
         xml.end();
         xml.start('sheetFormatPr');

@@ -3332,6 +3332,352 @@
           }
         ]
       }
+    },
+    {
+      "name": "ADR-0640 §7: a sheet's view freezes the rows and columns it is given, in the pane Excel writes, and reads back as frozen",
+      "steps": [
+        {
+          "addSheet": "Both",
+          "frozen": [
+            3,
+            2
+          ]
+        },
+        {
+          "write": {
+            "at": "A1",
+            "type": "number",
+            "value": "1"
+          }
+        },
+        {
+          "addSheet": "Rows",
+          "frozen": [
+            1,
+            0
+          ]
+        },
+        {
+          "addSheet": "Columns",
+          "frozen": [
+            0,
+            1
+          ],
+          "columns": [
+            {
+              "first": 0,
+              "last": 0,
+              "width": 20
+            }
+          ]
+        },
+        {
+          "addSheet": "None"
+        },
+        {
+          "complete": true
+        }
+      ],
+      "parts": true,
+      "read": [
+        "sheets"
+      ],
+      "expect": {
+        "create": null,
+        "outcomes": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "parts": [
+          [
+            "xl/worksheets/sheet1.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView tabSelected=\"1\" workbookViewId=\"0\"><pane xSplit=\"2\" ySplit=\"3\" topLeftCell=\"C4\" activePane=\"bottomRight\" state=\"frozen\" /><selection pane=\"bottomRight\" /></sheetView></sheetViews><sheetFormatPr defaultRowHeight=\"15\" /><sheetData><row r=\"1\"><c r=\"A1\"><v>1</v></c></row></sheetData></worksheet>"
+          ],
+          [
+            "xl/worksheets/sheet2.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView workbookViewId=\"0\"><pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\" /><selection pane=\"bottomLeft\" /></sheetView></sheetViews><sheetFormatPr defaultRowHeight=\"15\" /><sheetData /></worksheet>"
+          ],
+          [
+            "xl/worksheets/sheet3.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView workbookViewId=\"0\"><pane xSplit=\"1\" topLeftCell=\"B1\" activePane=\"topRight\" state=\"frozen\" /><selection pane=\"topRight\" /></sheetView></sheetViews><sheetFormatPr defaultRowHeight=\"15\" /><cols><col min=\"1\" max=\"1\" width=\"20\" customWidth=\"1\" /></cols><sheetData /></worksheet>"
+          ],
+          [
+            "xl/worksheets/sheet4.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView workbookViewId=\"0\" /></sheetViews><sheetFormatPr defaultRowHeight=\"15\" /><sheetData /></worksheet>"
+          ],
+          [
+            "xl/styles.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><fonts count=\"1\"><font><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font></fonts><fills count=\"2\"><fill><patternFill patternType=\"none\" /></fill><fill><patternFill patternType=\"gray125\" /></fill></fills><borders count=\"1\"><border><left /><right /><top /><bottom /><diagonal /></border></borders><cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" /></cellStyleXfs><cellXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" /></cellXfs><cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\" /></cellStyles></styleSheet>"
+          ],
+          [
+            "xl/workbook.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><workbook xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><bookViews><workbookView /></bookViews><sheets><sheet name=\"Both\" sheetId=\"1\" r:id=\"rId1\" /><sheet name=\"Rows\" sheetId=\"2\" r:id=\"rId2\" /><sheet name=\"Columns\" sheetId=\"3\" r:id=\"rId3\" /><sheet name=\"None\" sheetId=\"4\" r:id=\"rId4\" /></sheets><calcPr calcId=\"191029\" /></workbook>"
+          ],
+          [
+            "xl/_rels/workbook.xml.rels",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet1.xml\" /><Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet2.xml\" /><Relationship Id=\"rId3\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet3.xml\" /><Relationship Id=\"rId4\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet4.xml\" /><Relationship Id=\"rId5\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\" /></Relationships>"
+          ],
+          [
+            "_rels/.rels",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\" /></Relationships>"
+          ],
+          [
+            "[Content_Types].xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\" /><Default Extension=\"xml\" ContentType=\"application/xml\" /><Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\" /><Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\" /><Override PartName=\"/xl/worksheets/sheet2.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\" /><Override PartName=\"/xl/worksheets/sheet3.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\" /><Override PartName=\"/xl/worksheets/sheet4.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\" /><Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\" /></Types>"
+          ]
+        ],
+        "read": {
+          "sheets": [
+            {
+              "columns": [],
+              "rows": [],
+              "cells": [
+                {
+                  "at": "A1",
+                  "type": "number",
+                  "value": "1"
+                }
+              ],
+              "otherElements": [
+                {
+                  "name": "sheetViews",
+                  "children": [
+                    {
+                      "name": "sheetView",
+                      "attributes": {
+                        "tabSelected": "1",
+                        "workbookViewId": "0"
+                      },
+                      "children": [
+                        {
+                          "name": "pane",
+                          "attributes": {
+                            "xSplit": "2",
+                            "ySplit": "3",
+                            "topLeftCell": "C4",
+                            "activePane": "bottomRight",
+                            "state": "frozen"
+                          }
+                        },
+                        {
+                          "name": "selection",
+                          "attributes": {
+                            "pane": "bottomRight"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "sheetFormatPr",
+                  "attributes": {
+                    "defaultRowHeight": "15"
+                  }
+                }
+              ],
+              "customRowHeights": false,
+              "hiddenRows": false,
+              "frozenPanes": true
+            },
+            {
+              "columns": [],
+              "rows": [],
+              "cells": [],
+              "otherElements": [
+                {
+                  "name": "sheetViews",
+                  "children": [
+                    {
+                      "name": "sheetView",
+                      "attributes": {
+                        "workbookViewId": "0"
+                      },
+                      "children": [
+                        {
+                          "name": "pane",
+                          "attributes": {
+                            "ySplit": "1",
+                            "topLeftCell": "A2",
+                            "activePane": "bottomLeft",
+                            "state": "frozen"
+                          }
+                        },
+                        {
+                          "name": "selection",
+                          "attributes": {
+                            "pane": "bottomLeft"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "sheetFormatPr",
+                  "attributes": {
+                    "defaultRowHeight": "15"
+                  }
+                }
+              ],
+              "customRowHeights": false,
+              "hiddenRows": false,
+              "frozenPanes": true
+            },
+            {
+              "columns": [
+                {
+                  "first": 0,
+                  "last": 0,
+                  "width": 20,
+                  "hidden": false,
+                  "style": 0,
+                  "bestFit": false,
+                  "customWidth": true
+                }
+              ],
+              "rows": [],
+              "cells": [],
+              "otherElements": [
+                {
+                  "name": "sheetViews",
+                  "children": [
+                    {
+                      "name": "sheetView",
+                      "attributes": {
+                        "workbookViewId": "0"
+                      },
+                      "children": [
+                        {
+                          "name": "pane",
+                          "attributes": {
+                            "xSplit": "1",
+                            "topLeftCell": "B1",
+                            "activePane": "topRight",
+                            "state": "frozen"
+                          }
+                        },
+                        {
+                          "name": "selection",
+                          "attributes": {
+                            "pane": "topRight"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "sheetFormatPr",
+                  "attributes": {
+                    "defaultRowHeight": "15"
+                  }
+                }
+              ],
+              "customRowHeights": false,
+              "hiddenRows": false,
+              "frozenPanes": true
+            },
+            {
+              "columns": [],
+              "rows": [],
+              "cells": [],
+              "otherElements": [
+                {
+                  "name": "sheetViews",
+                  "children": [
+                    {
+                      "name": "sheetView",
+                      "attributes": {
+                        "workbookViewId": "0"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "sheetFormatPr",
+                  "attributes": {
+                    "defaultRowHeight": "15"
+                  }
+                }
+              ],
+              "customRowHeights": false,
+              "hiddenRows": false,
+              "frozenPanes": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ADR-0640 §7: frozen panes that freeze nothing, or lie outside the sheet, are refused before the sheet begins",
+      "steps": [
+        {
+          "addSheet": "Zero",
+          "frozen": [
+            0,
+            0
+          ]
+        },
+        {
+          "addSheet": "Negative",
+          "frozen": [
+            -1,
+            0
+          ]
+        },
+        {
+          "addSheet": "TooManyRows",
+          "frozen": [
+            1048576,
+            0
+          ]
+        },
+        {
+          "addSheet": "TooManyColumns",
+          "frozen": [
+            0,
+            16384
+          ]
+        },
+        {
+          "addSheet": "Kept",
+          "frozen": [
+            1048575,
+            16383
+          ]
+        },
+        {
+          "complete": true
+        }
+      ],
+      "expect": {
+        "create": null,
+        "outcomes": [
+          {
+            "kind": "argument",
+            "message": "Frozen panes freeze at least one row or one column."
+          },
+          {
+            "kind": "argument",
+            "message": "The frozen panes, -1 rows and 0 columns, lie outside the sheet."
+          },
+          {
+            "kind": "argument",
+            "message": "The frozen panes, 1048576 rows and 0 columns, lie outside the sheet."
+          },
+          {
+            "kind": "argument",
+            "message": "The frozen panes, 0 rows and 16384 columns, lie outside the sheet."
+          },
+          null,
+          null
+        ]
+      }
     }
   ]
 }

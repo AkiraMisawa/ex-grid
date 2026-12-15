@@ -23,6 +23,9 @@
     <InternalsVisibleTo Include="ExPivot.Components.Tests" />
     <!-- The differential runs hold @ex-grid/pivot-engine to the whole-report path (ADR-0370, section 2). -->
     <InternalsVisibleTo Include="ExPivot.Oracle" />
+    <!-- ExPivot.Xlsx's shared cases open a case's Pivot Source with the engine's own case reader, which
+         is compiled into that test project and reads the whole-report path (ADR-0640). -->
+    <InternalsVisibleTo Include="ExPivot.Xlsx.Tests" />
   </ItemGroup>
 
   <!-- The engine depends on exactly the ExGrid.Data it was built with (PV-1), as ExPivot depends

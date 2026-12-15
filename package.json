@@ -12,6 +12,7 @@
     "packages/chart",
     "packages/pivot-engine",
     "packages/pivot",
+    "packages/pivot-xlsx",
     "packages/board",
     "packages/react",
     "packages/chart-react",
