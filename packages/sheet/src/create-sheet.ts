@@ -958,7 +958,7 @@ class SheetView {
     #refusalWords(refusal: SheetRefusal, sheet: Sheet = this.#source.sheet): string {
         if (refusal.reason === 'cellLocked' && refusal.cell !== undefined) return this.#words.cellLocked(refusal.cell, sheet.name);
         if (refusal.reason === 'sheetProtected') return this.#words.sheetProtected(sheet.name);
-        return this.#refusalWords(refusal);
+        return this.#words.refused(refusal);
     }
 
     // A change to formats asked for by the user on a Protected Sheet: nothing opens and nothing is set, and the notice
