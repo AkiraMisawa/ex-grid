@@ -63,7 +63,16 @@
     <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(ScriptCoreWorkspace)" />
   </Target>
 
-  <Target Name="BuildScriptCore" DependsOnTargets="InstallScriptCore"
+  <!-- Once per project, never once per target framework: each inner build (net10.0, net11.0) asks the project
+       without its TargetFramework for the module, and MSBuild runs a target once for a project and its global
+       properties, so the second inner build waits on the first and finds the work done. Run in each inner build, the
+       two ran npm ci together, and wrote the same module and map at once, so that one read the other's half-written
+       map (CI, 2026-12-15). Every product that bundles its module does the same. -->
+  <Target Name="BuildScriptCore">
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="BundleScriptCore" RemoveProperties="TargetFramework;RuntimeIdentifier" />
+  </Target>
+
+  <Target Name="BundleScriptCore" DependsOnTargets="InstallScriptCore"
           Inputs="@(ScriptCoreSource)" Outputs="$(ScriptCoreModule);$(MSBuildThisFileDirectory)wwwroot/ex-grid-script.min.js;$(ScriptCoreConstants)">
     <Exec Command="node ../../tools/scripts/build-blazor.mjs --out &quot;$(MSBuildThisFileDirectory)wwwroot&quot; --stamp &quot;$(MSBuildThisFileDirectory)$(BaseIntermediateOutputPath)ScriptCore/ex-grid-core.stamp.json&quot; --cs &quot;$(ScriptCoreConstants)&quot; --ships-shared"
           WorkingDirectory="$(ScriptCoreWorkspace)packages/blazor" />
