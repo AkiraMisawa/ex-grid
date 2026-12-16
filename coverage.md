@@ -10,7 +10,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 | ExPivot | 92.9% | 81.8% | 85.3% | 81.1% |
 | ExChart | 92.3% | 83.3% | 90.3% | 84.3% |
 | ExBoard | 93.2% | 75.8% | 66.1% | 58.8% |
-| Data | 94.6% | 84.1% | 94.9% | 90.1% |
+| Data | 94.6% | 84.1% | 94.8% | 90.1% |
 | **Total** | **93.6%** | **84.2%** | **86.7%** | **82.2%** |
 
 <details><summary>TypeScript coverage per package</summary>
@@ -53,14 +53,14 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 |||
 |:---|:---|
-| Generated on: | 12/16/2026 - 00:48:42 |
+| Generated on: | 12/16/2026 - 02:32:17 |
 | Parser: | MultiReport (42x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1156 |
 | Files: | 512 |
-| **Line coverage:** | 86.7% (62791 of 72379) |
-| Covered lines: | 62791 |
-| Uncovered lines: | 9588 |
+| **Line coverage:** | 86.7% (62790 of 72379) |
+| Covered lines: | 62790 |
+| Uncovered lines: | 9589 |
 | Coverable lines: | 72379 |
 | Total lines: | 108961 |
 | **Branch coverage:** | 82.2% (36971 of 44940) |
@@ -551,7 +551,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 
 |**Name**|**Line**|**Branch**|
 |:---|---:|---:|
-|**ExGrid.Data**|**96.2%**|**92.7%**|
+|**ExGrid.Data**|**96.2%**|**92.6%**|
 |ExGrid.Cultures.ConventionsName|100%|75%|
 |ExGrid.Cultures.CulturesWithConventions|98.3%|97%|
 |ExGrid.Cultures.CulturesWithConventions.Carried|100%||
@@ -660,7 +660,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExGrid.Data.Storage.DoubleColumnWriter|100%||
 |ExGrid.Data.Storage.DoubleData|100%||
 |ExGrid.Data.Storage.DoubleObjectColumn<T>|100%|100%|
-|ExGrid.Data.Storage.FixedCodes|96.7%|87.5%|
+|ExGrid.Data.Storage.FixedCodes|93.5%|75%|
 |ExGrid.Data.Storage.Gather|98.8%|96.1%|
 |ExGrid.Data.Storage.Int32ObjectColumn<T>|82.3%|100%|
 |ExGrid.Data.Storage.IntegerColumnWriter|100%||
@@ -1018,8 +1018,8 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExPivot.Engine.RecordColumns.FieldColumns<TRecord>|89.7%|93.7%|
 |ExPivot.Engine.RecordColumns<TRecord>|91.5%|94%|
 |ExPivot.Engine.RecordColumns<TRecord>|90%|90%|
-|ExPivot.Engine.RecordPivotSource<TRecord>|100%|100%|
 |ExPivot.Engine.RecordPivotSource<TRecord>|94.1%|56.2%|
+|ExPivot.Engine.RecordPivotSource<TRecord>|100%|100%|
 |ExPivot.Engine.ReportBuilder|99.8%|99.3%|
 |ExPivot.Engine.ReportBuilder.ChildOrder|100%|100%|
 |ExPivot.Engine.ReportBuilder.CollapseState|100%|100%|
@@ -1235,7 +1235,7 @@ the sixteen NuGet packages' assemblies (.NET). Each is counted against every tes
 |ExSheet.Engine.RangeEdgeLines|100%||
 |ExSheet.Engine.ReferenceCycle|100%||
 |ExSheet.Engine.RepeatedKeyException|100%|88.8%|
-|ExSheet.Engine.Sheet|98.5%|95.1%|
+|ExSheet.Engine.Sheet|98.5%|95.2%|
 |ExSheet.Engine.Sheet.Cell|100%|100%|
 |ExSheet.Engine.Sheet.CellFormatOutcome|100%||
 |ExSheet.Engine.Sheet.CellFormatsOutcome|100%||
