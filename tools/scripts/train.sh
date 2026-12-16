@@ -11,7 +11,8 @@
 # its number, and the train's description then names the failing job and why. A stacked pull request is taken once the one beneath it is
 # earlier in the same train, or already in main.
 #
-# The script pushes nothing and opens nothing: it stops at a conflict, which is resolved and committed in
+# The script pushes nothing and opens nothing, and changes one thing on GitHub: a stacked pull request's base
+# becomes main, so that GitHub marks it merged when the train lands. It it stops at a conflict, which is resolved and committed in
 # the train's own merge commit (`git commit --no-edit`, then run the script again with the numbers not yet
 # merged), and it prints what is left to do. It needs `gh` with access to the repository, and git.
 set -euo pipefail
@@ -34,6 +35,7 @@ git fetch --quiet origin main
 # Every pull request is checked before anything is merged, so a refusal leaves no half-built branch.
 declare -a heads titles
 taken=()
+retarget=()
 for number in "$@"; do
   pr=$(gh api "repos/${repo}/pulls/${number}")
   state=$(jq -r .state <<<"${pr}")
@@ -53,6 +55,10 @@ for number in "$@"; do
     if [ "${merged}" != true ] && [[ " ${taken[*]} " != *" ${below} "* ]]; then
       echo "#${number} stands on #${below}, which is neither merged nor earlier in this train" >&2; exit 1
     fi
+    # GitHub marks a pull request merged when its head reaches its own base, and refuses to retarget it to main
+    # once main holds every commit: a stacked one whose base is left on the branch beneath it stays open after its
+    # train (#647 on the first). Its base becomes main now, while that is still allowed; its head does not change.
+    retarget+=("${number}")
   fi
   # CI on the head as it stands: the newest run of the CI workflow for that commit, finished and green.
   run=$(gh api "repos/${repo}/actions/runs?head_sha=${head}&per_page=100" \
@@ -69,6 +75,11 @@ for number in "$@"; do
   titles[${number}]=${title}
   taken+=("${number}")
   echo "#${number} ready: ${title} (head ${head:0:8})"
+done
+
+for number in "${retarget[@]}"; do
+  gh api -X PATCH "repos/${repo}/pulls/${number}" -f base=main --silent
+  echo "#${number} now targets main"
 done
 
 if git rev-parse --verify --quiet "refs/heads/${branch}" >/dev/null; then
