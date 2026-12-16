@@ -1275,6 +1275,7 @@
               "sheets": [
                 {
                   "name": "Trades",
+                  "protected": true,
                   "cells": [
                     {
                       "at": "A1",
@@ -1312,12 +1313,6 @@
                   "sheet": "Trades",
                   "detail": null,
                   "description": "'Trades' has frozen panes, which are not carried."
-                },
-                {
-                  "kind": "protection",
-                  "sheet": "Trades",
-                  "detail": null,
-                  "description": "'Trades' is protected in the file; the protection is not carried."
                 },
                 {
                   "kind": "autoFilter",

@@ -57,6 +57,13 @@
                 function ExSheet does not support, which open as <code>#NAME?</code>. ExSheet shows nothing of it; the
                 Example below lists it. Saving again loses what it lists.
             </li>
+            <li>
+                <b>Protection is carried</b>: a cell format's Locked and a worksheet's Protect Sheet open as
+                <a href="exsheet/workbook#protecting-a-sheet">a Protected Sheet</a> and are written again. A password,
+                a list of allowances other than Excel's defaults, ranges users may edit and hidden Formulas are not:
+                the Sheet opens protected, without them, and the Open Report says each. Protect Workbook is not
+                read.
+            </li>
         </ul>
     </DocsSection>
 

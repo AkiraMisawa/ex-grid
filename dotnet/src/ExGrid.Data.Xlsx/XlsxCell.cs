@@ -95,6 +95,14 @@ public readonly record struct XlsxCell(
 public sealed record XlsxColumn(int First, int Last, double? Width, bool Hidden = false, int StyleIndex = 0, bool BestFit = false, bool CustomWidth = true);
 
 /// <summary>
+/// The rows and columns a sheet's view freezes (<c>&lt;pane state="frozen"&gt;</c>): the first <paramref name="Rows"/> rows stay
+/// at the top and the first <paramref name="Columns"/> columns at the left while the rest scrolls. One of them is at least 1.
+/// </summary>
+/// <param name="Rows">The rows frozen at the top, from the first: 0 for none.</param>
+/// <param name="Columns">The columns frozen at the left, from the first: 0 for none.</param>
+public sealed record XlsxFrozenPanes(int Rows, int Columns);
+
+/// <summary>
 /// A row that records a cell format of its own (<c>&lt;row s="…" customFormat="1"&gt;</c>): the format its cells take where the
 /// row holds no cell, in place of their columns'.
 /// </summary>

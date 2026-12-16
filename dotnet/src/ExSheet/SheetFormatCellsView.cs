@@ -32,7 +32,13 @@ public sealed record SheetFormatCellsView(
     IReadOnlyList<SheetFormatCellsChoice> Alignments,
     SheetFormatCellsFont Font,
     SheetFormatCellsBorder Border,
-    SheetFormatCellsPalette Fill);
+    SheetFormatCellsPalette Fill)
+{
+    /// <summary>The Protection tab (ADR-0650 section 9): whether the draft holds Locked, or <c>null</c> while it
+    /// differs across the Selection and the user has not set it. Its control is a checkbox marked <c>locked</c>,
+    /// which the browser's Sheet checks, unchecks and shows mixed.</summary>
+    public bool? Locked { get; init; } = true;
+}
 
 /// <summary>One choice Format Cells offers (ADR-0071).</summary>
 /// <param name="Value">What the control that makes it carries, as <see cref="SheetScriptSlotAttributes.FormatValue"/>.</param>
@@ -85,7 +91,14 @@ public sealed record SheetFormatCellsLabels(
     string Preview,
     string MoreColours,
     string Ok,
-    string Cancel);
+    string Cancel)
+{
+    /// <summary>The Protection tab's Locked (ADR-0650 section 9).</summary>
+    public string Locked { get; init; } = "Locked";
+
+    /// <summary>What Locked does, said under it: nothing until the Sheet is protected.</summary>
+    public string LockedHint { get; init; } = "";
+}
 
 /// <summary>The Number tab (ADR-0071): its categories, and the options the category chosen takes.</summary>
 /// <param name="Categories">The categories, in Excel's order, the three ExSheet does not read disabled with their

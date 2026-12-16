@@ -310,7 +310,11 @@ nix develop .#browser -c bash -c 'npm ci && npm test'           # layers 1 and 2
     local failure in a spec the change does not touch is left to CI, not settled by a full run
     of the base.
   - **CI runs a pull request only while it merges cleanly with its base**, so resolve conflicts
-    before waiting on it.
+    before waiting on it. **Two or more pull requests ready together go in on a train**
+    ([ADR-0690](docs/adr/0690-ready-pull-requests-merge-together-on-a-train-that-ci-judges-once.md)):
+    `tools/scripts/train.sh claude/train-<name> <pr> …` merges each green head onto one branch, its
+    pull request is judged once and merged with a merge commit, and a conflict between them is resolved
+    there, never by pushing to a pull request that is already green. A release cut still merges alone.
   - **A background agent's brief carries the same scope.** An agent that writes or rewrites a spec
     runs it as above before it reports, under the one-at-a-time rule of "Working in parallel"; when
     agents work at once, the orchestrator runs their specs in turn before the push.

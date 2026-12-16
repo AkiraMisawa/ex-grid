@@ -204,7 +204,8 @@
 .mud-ex-pivot-panel .mud-ex-pivot-source,
 .mud-ex-pivot-panel .mud-ex-pivot-legend,
 .mud-ex-pivot-panel .mud-ex-pivot-note,
-.mud-ex-pivot-panel .mud-ex-pivot-sample {
+.mud-ex-pivot-panel .mud-ex-pivot-sample,
+.mud-ex-pivot-panel .mud-ex-pivot-label-hint {
     color: var(--mud-palette-text-secondary);
 }
 .mud-ex-pivot-panel-actions {

@@ -1,11 +1,12 @@
 import { useMemo, useState, type ReactElement } from 'react';
-import { CellAddress, SheetEdit, Workbook, type WorkbookDocument } from '@ex-grid/sheet-engine';
+import { CellAddress, CellFormatChange, CellRange, SheetEdit, Workbook, type WorkbookDocument } from '@ex-grid/sheet-engine';
 import { ExSheet } from '@ex-grid/sheet-react';
 import { DemoNav } from '../demo-nav';
 import { enUs } from '../sheet-cases';
+import { useQuery } from '../router';
 
 // A claim, and a summary that reads it with References qualified by the claim's name, as WorkbookPage.razor builds them.
-function build(): WorkbookDocument {
+function build(protect: boolean): WorkbookDocument {
     const workbook = new Workbook(enUs, ['Claim', 'Summary']);
     const claim = [
         ['Item', 'Qty', 'Unit cost', 'Amount'],
@@ -29,13 +30,20 @@ function build(): WorkbookDocument {
     fill('Summary', summary);
     // Rows enough on Claim to scroll it, so a test can see each Sheet keep its own position.
     for (let row = 40; row < 200; row++) workbook.do('Claim', SheetEdit.enter(new CellAddress(row, 0), `Row ${String(row + 1)}`));
+    // ?protect=1 (ADR-0650): Claim's quantities and unit costs, B2:C4, unlocked, and Claim protected; Summary is not.
+    if (protect) {
+        workbook.do('Claim', SheetEdit.setCellFormat([CellRange.parse('B2:C4')], new CellFormatChange({ locked: false })));
+        workbook.protect('Claim');
+    }
     return workbook.toDocument();
 }
 
 /** The page /workbook of the Blazor hosts, WorkbookPage.razor: one ExSheet holding a Workbook of two Sheets behind
- * Sheet Tabs (ADR-0331). */
+ * Sheet Tabs (ADR-0331). ?protect=1, the React host's alone, protects Claim with B2:C4 unlocked and offers Protect
+ * and Unprotect in the tabs' menu (ADR-0650). */
 export function WorkbookDemo(): ReactElement {
-    const document = useMemo(build, []);
+    const protect = useQuery('protect') === '1';
+    const document = useMemo(() => build(protect), [protect]);
     const [shown, setShown] = useState(document.shown);
     return (
         <>
@@ -48,7 +56,7 @@ export function WorkbookDemo(): ReactElement {
                 position.
             </p>
             <div id="workbook">
-                <ExSheet document={document} viewportHeight={360} viewportWidth={640} onWorkbookChanged={changed => { setShown(changed.shown); }} />
+                <ExSheet document={document} allowSheetProtection={protect} viewportHeight={360} viewportWidth={640} onWorkbookChanged={changed => { setShown(changed.shown); }} />
             </div>
             <p>Shown: <span id="workbook-shown">{shown}</span></p>
         </>

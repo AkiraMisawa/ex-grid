@@ -237,7 +237,9 @@ async function build(snapshot: Snapshot, maxCells: number, maxBytes: number, pac
     const hasSheet = (name: string): boolean => snapshot.sheetNames.has(foldCase(name));
     try {
         for (const { sheet, plan, cells: recorded, spills } of sheets) {
-            const out = new Paced(writer.addSheet(sheet.name, plan.columns), pacer);
+            const added = writer.addSheet(sheet.name, plan.columns);
+            if (sheet.document.isProtected) added.protect();
+            const out = new Paced(added, pacer);
             await writeSheet(out, sheet, plan, recorded, spills, hasSheet, columnsOf);
             pacer.sheet++;
         }
@@ -402,7 +404,7 @@ function ownCells(sheet: SheetSnapshot): OwnCell[] {
     const cells = new Map<number, OwnCell>();
     for (const cell of sheet.document.cells) {
         cells.set(cell.address.key, {
-            at: cell.address, entry: cell.entry, own: new FormatParts(cell.numberFormat, cell.alignment, cell.font, cell.fill, cell.borders),
+            at: cell.address, entry: cell.entry, own: new FormatParts(cell.numberFormat, cell.alignment, cell.font, cell.fill, cell.borders, cell.locked),
         });
     }
     for (const [key, { at }] of sheet.spilledFrom) {

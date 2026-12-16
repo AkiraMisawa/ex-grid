@@ -179,6 +179,30 @@ describe('the Cell Editor on a column that asks the row (ADR-0520 section 2)', (
         expect([editor(root).value, listener.doubleClicks]).toEqual(['30', []]);
     });
 
+    it('ED-43 (ADR-0650 section 7): an edit asked for where the row answers no is told to the Consumer, once per gesture, and nothing else is', async () => {
+        const told: CellPosition[] = [];
+        const listener = heard();
+        const root = await grid(listener, { onEditNotOpened: cell => { told.push(cell); } });
+        press(root, kind, rowY(2));
+        await painted();
+        // Selecting the cell asks for no edit.
+        expect(told).toEqual([]);
+        for (const name of ['W', 'F2', 'Backspace']) key(name);
+        mouse(root, 'dblclick', kind, rowY(2));
+        await painted();
+        expect([hasEditor(root), told, announced(root)]).toEqual([false, [{ row: 2, column: 0 }, { row: 2, column: 0 }, { row: 2, column: 0 }, { row: 2, column: 0 }], '']);
+
+        // A cell that edits tells nothing, and neither does a column that is not Editable at all.
+        told.length = 0;
+        press(root, kind, rowY(12));
+        await painted();
+        key('S');
+        await painted();
+        key('Escape');
+        await painted();
+        expect(told).toEqual([]);
+    });
+
     it('ED-41: the row is asked again at the commit, and one that answers no by then discards the edit by its own reason', async () => {
         const listener = heard();
         const all = lines(20, 10);

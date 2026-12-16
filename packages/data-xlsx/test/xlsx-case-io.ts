@@ -3,7 +3,7 @@
 import { expect } from 'vitest';
 import {
     XlsxError, automaticColor, defaultStyles, formatCell, indexedColor, openXlsx, parseCell, rgbColor, themeColor,
-    type XlsxAlignment, type XlsxBorderEdge, type XlsxBorderStyle, type XlsxCell, type XlsxCellInput, type XlsxCellType, type XlsxColor,
+    type XlsxAlignment, type XlsxProtection, type XlsxBorderEdge, type XlsxBorderStyle, type XlsxCell, type XlsxCellInput, type XlsxCellType, type XlsxColor,
     type XlsxColumn, type XlsxColumnInput, type XlsxElement, type XlsxFormulaInput, type XlsxFormulaKind, type XlsxHorizontalAlignment,
     type XlsxReadOptions, type XlsxStyles, type XlsxTable, type XlsxTheme, type XlsxUnderline, type XlsxVerticalAlignment,
     type XlsxWriteOptions,
@@ -175,6 +175,7 @@ export function stylesAnswer(styles: XlsxStyles, theme: XlsxTheme): Json {
                 if (a.shrinkToFit) alignment['shrinkToFit'] = true;
                 shown['alignment'] = alignment;
             }
+            if (format.protection !== null) shown['protection'] = { locked: format.protection.locked, hidden: format.protection.hidden };
             return shown;
         }),
         indexedColors: styles.indexedColors === null ? null : styles.indexedColors.map(hex),
@@ -301,6 +302,9 @@ function stylesInput(styles: JsonObject): XlsxStyles {
             fillId: optional(x, 'fill', number, 0),
             borderId: optional(x, 'border', number, 0),
             alignment: optional<XlsxAlignment | null>(x, 'alignment', a => alignmentInput(object(a)), null),
+            protection: optional<XlsxProtection | null>(x, 'protection', p => ({
+                locked: optional(object(p), 'locked', flag, true), hidden: optional(object(p), 'hidden', flag, false),
+            }), null),
         })), defaultStyles.cellFormats),
         indexedColors: optional<readonly number[] | null>(styles, 'indexedColors', v => (v === null ? null : list(v).map(parseHex)), defaultStyles.indexedColors),
     };

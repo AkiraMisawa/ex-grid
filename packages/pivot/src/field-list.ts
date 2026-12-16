@@ -11,11 +11,16 @@
 import { machineLocale } from '@ex-grid/data';
 import {
     formatPivotCount, isValuesPseudoField, moveEntry, pivotLeafBound, placeField, placementOf, placementsIn, placesField, removeEntry,
-    tickField, untickField, valuesPseudoField, type PivotArea, type PivotEntry, type PivotField, type PivotItemCounts, type PivotLayout,
+    tickField, untickField, valuesPseudoField, type PivotArea, type PivotEntry, type PivotField, type PivotFieldPlacement, type PivotItemCounts, type PivotLayout,
 } from '@ex-grid/pivot-engine';
 import { element } from './dom';
 import { defined, elementAt } from './must';
 import type { PivotScreenWords } from './words';
+
+/** Whether a placed field shows the filter mark: it hides Items, unticked or by a Label or Value Filter (ADR-0641). */
+export function isFilteredPlacement(placement: PivotFieldPlacement): boolean {
+    return placement.hiddenItems.length > 0 || placement.labelFilter !== undefined || placement.valueFilter !== undefined;
+}
 
 /** The Areas in the order Excel's pane lays them out, two by two. */
 export const areaOrder: readonly PivotArea[] = Object.freeze(['filters', 'columns', 'rows', 'values']);
@@ -394,7 +399,7 @@ export class FieldListView {
                     if (count.parentNode !== item) item.insertBefore(count, filtered.parentNode === item ? filtered : null);
                 }
                 const at = placementOf(model.layout, field.name);
-                if (at !== undefined && elementAt(placementsIn(model.layout, at.area), at.index).hiddenItems.length > 0) {
+                if (at !== undefined && isFilteredPlacement(elementAt(placementsIn(model.layout, at.area), at.index))) {
                     const word = model.words.word('filtered');
                     filtered.setAttribute('aria-label', word);
                     filtered.title = word;
@@ -492,7 +497,7 @@ export class FieldListView {
             } else {
                 placementsIn(layout, area).forEach((placement, i) => {
                     const field = model.fields.find(f => f.name === placement.field);
-                    add({ area, index: i }, defined(field, `the field '${placement.field}'`).caption, placement.hiddenItems.length > 0);
+                    add({ area, index: i }, defined(field, `the field '${placement.field}'`).caption, isFilteredPlacement(placement));
                 });
                 if (layout.values.length >= 2 && area === (layout.valuesAxis === 'rows' ? 'rows' : 'columns')) {
                     add(valuesPseudoField(layout.valuesAxis), words.word('values-pseudo-field'), false);

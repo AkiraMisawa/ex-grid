@@ -10,7 +10,8 @@ export { createPivot } from './create-pivot';
 export type {
     PivotChoice, PivotChrome, PivotChromeSlot, PivotChromeStylesheet, PivotDetailsDialogSlotContext, PivotDetailsDialogView, PivotDetailsTabsSlotContext, PivotDetailsTabsView,
     PivotDetailsTabView, PivotDragSubject, PivotFieldListAreaView, PivotFieldListEntryView, PivotFieldListFieldView,
-    PivotFieldListSlotContext, PivotFieldListView, PivotFieldSettingsSlotContext, PivotFieldSettingsView, PivotItemChoice, PivotItemFilterSlotContext,
+    PivotFieldListSlotContext, PivotFieldListView, PivotFieldSettingsSlotContext, PivotFieldSettingsView, PivotItemChoice, PivotItemFilterSlotContext, PivotLabelFilterSlotContext,
+    PivotLabelFilterView, PivotValueFilterSlotContext, PivotValueFilterView,
     PivotItemFilterView, PivotMenuCommand, PivotMenuSlotContext, PivotMenuView, PivotPanelSlotContext, PivotPartRef, PivotPartSlotContext, PivotReportFilterView,
     PivotReportFiltersSlotContext, PivotReportFiltersView, PivotStaleReportSlotContext, PivotStaleReportView, PivotStandingSlotContext, PivotToolbarSlotContext,
     PivotToolbarView, PivotValueFieldSettingsSlotContext, PivotValueFieldSettingsView,

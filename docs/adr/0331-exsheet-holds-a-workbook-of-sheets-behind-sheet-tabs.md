@@ -204,3 +204,11 @@ Excel does; the draw names its Sheet, decided with the user and recorded in ADR-
 - ADR-0330 is rewritten to read and write a whole Workbook.
 - The Docs Site's ExSheet pages and their Examples move to the Workbook, and the Showcases that show a
   Sheet are re-recorded if they change.
+
+## A Sheet Tab protects its Sheet, and shows that it is protected *(2026-12-15)*
+
+[ADR-0650](./0650-a-sheet-is-protected-as-excels-is-cells-are-locked-and-a-protected-sheet-refuses-what-would-change-them.md) sections 8 and 9: where the application sets
+`allowSheetProtection`, a Sheet Tab's menu gains Protect Sheet or Unprotect Sheet, after section 4's
+commands, and the commands a Chrome's tabs call back with gain `protect` and `unprotect`. A Protected
+Sheet's tab carries a lock mark and says "protected" in its accessible name, whether or not the menu
+offers the command. Protecting is not a step of section 3's stack: it empties it.

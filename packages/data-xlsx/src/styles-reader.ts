@@ -5,7 +5,7 @@ import { parseHex32 } from './invariant';
 import { Package } from './package';
 import {
     borderStyleNames, defaultStyles, firstCustomNumberFormat, horizontalNames, noBorderEdge, noFill, verticalNames,
-    type XlsxAlignment, type XlsxBorder, type XlsxBorderEdge, type XlsxBorderStyle, type XlsxCellFormat, type XlsxColor,
+    type XlsxAlignment, type XlsxBorder, type XlsxBorderEdge, type XlsxBorderStyle, type XlsxCellFormat, type XlsxColor, type XlsxProtection,
     type XlsxFill, type XlsxFont, type XlsxStyles, type XlsxUnderline,
 } from './styles';
 import { decodeXString } from './x-string';
@@ -275,10 +275,14 @@ function readCellFormat(xml: XmlReader, part: string): XlsxCellFormat {
     const fillId = id('fillId');
     const borderId = id('borderId');
     let alignment: XlsxAlignment | null = null;
+    let protection: XlsxProtection | null = null;
     subtree(xml, depth => {
-        if (xml.nodeType() === 'element' && depth === 1 && xml.localName() === 'alignment') alignment = readAlignment(xml, part);
+        if (xml.nodeType() !== 'element' || depth !== 1) return;
+        if (xml.localName() === 'alignment') alignment = readAlignment(xml, part);
+        // `locked` is true and `hidden` false where the element leaves them out (ECMA-376 Part 1, §18.8.33).
+        else if (xml.localName() === 'protection') protection = Object.freeze({ locked: xml.getAttribute('locked') === undefined || bool(xml.getAttribute('locked')), hidden: bool(xml.getAttribute('hidden')) });
     });
-    return Object.freeze({ numberFormatId, fontId, fillId, borderId, alignment });
+    return Object.freeze({ numberFormatId, fontId, fillId, borderId, alignment, protection });
 }
 
 function readAlignment(xml: XmlReader, part: string): XlsxAlignment {

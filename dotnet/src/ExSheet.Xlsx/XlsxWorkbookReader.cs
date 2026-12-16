@@ -224,12 +224,15 @@ public static class XlsxWorkbookReader
                         : InsideSpill(spills, new CellAddress(cell.Row, cell.Column)) ? null : Constant(name, cell);
                     var own = ReadCell(name, cell, columns, rowLevels.TryGetValue(cell.Row, out var rowLevel) ? rowLevel : default, formats);
                     if (entry is not null || !own.IsEmpty)
-                        cells.Add(new SheetDocumentCell(new CellAddress(cell.Row, cell.Column), entry, own.NumberFormat, own.Alignment, own.Font, own.Fill, own.Borders));
+                        cells.Add(new SheetDocumentCell(new CellAddress(cell.Row, cell.Column), entry, own.NumberFormat, own.Alignment, own.Font, own.Fill, own.Borders) { Locked = own.Locked });
                 }
             }
             columns ??= ReadColumns(name, sheet.Columns, formats);
             SheetElements(name, sheet, richCells, firstRich, printNames, formats);
-            return new SheetDocument(culture, name, cells) { Columns = columns.Runs, Rows = rowRuns, ColumnWidths = Widths(sheet.Columns) };
+            return new SheetDocument(culture, name, cells)
+            {
+                Columns = columns.Runs, Rows = rowRuns, ColumnWidths = Widths(sheet.Columns), IsProtected = global::ExSheet.Xlsx.SheetElements.ProtectsSheet(sheet.OtherElements),
+            };
         }
 
         /// <summary>
@@ -267,14 +270,15 @@ public static class XlsxWorkbookReader
                 if (runs.Count > 0 && runs[^1] is var last && last.Last == range.First - 1 && Parts(last) == level)
                     runs[^1] = last with { Last = range.Last };
                 else
-                    runs.Add(new SheetDocumentAxisFormat(range.First, range.Last, level.NumberFormat, level.Alignment, level.Font, level.Fill, level.Borders));
+                    runs.Add(new SheetDocumentAxisFormat(range.First, range.Last, level.NumberFormat, level.Alignment, level.Font, level.Fill, level.Borders) { Locked = level.Locked });
             }
             var recorded = new FormatParts(
                 runs.Any(r => r.NumberFormat is not null) ? NumberFormat.General : null,
                 runs.Any(r => r.Alignment is not null) ? HorizontalAlignment.General : null,
                 runs.Any(r => r.Font is not null) ? CellFont.Default : null,
                 runs.Any(r => r.Fill is not null) ? CellFill.None : null,
-                runs.Any(r => r.Borders is not null) ? CellBorders.None : null);
+                runs.Any(r => r.Borders is not null) ? CellBorders.None : null,
+                runs.Any(r => r.Locked is not null) ? true : null);
             return new ColumnLevels(byColumn, runs, recorded);
         }
 
@@ -293,7 +297,8 @@ public static class XlsxWorkbookReader
                 differing.Alignment ?? (recorded.Alignment is null ? null : format.Alignment),
                 differing.Font ?? (recorded.Font is null ? null : format.Font),
                 differing.Fill ?? (recorded.Fill is null ? null : format.Fill),
-                differing.Borders ?? (recorded.Borders is null ? null : format.Borders));
+                differing.Borders ?? (recorded.Borders is null ? null : format.Borders),
+                differing.Locked ?? (recorded.Locked is null ? null : format.Locked));
         }
 
         /// <summary>A cell's own level: the parts of its format that differ from what its row and column give it. In the file a cell's format stands alone.</summary>
@@ -304,7 +309,7 @@ public static class XlsxWorkbookReader
             return FormatParts.Differing(format, row.Over(column.Over(CellFormat.Default)));
         }
 
-        private static FormatParts Parts(SheetDocumentAxisFormat run) => new(run.NumberFormat, run.Alignment, run.Font, run.Fill, run.Borders);
+        private static FormatParts Parts(SheetDocumentAxisFormat run) => new(run.NumberFormat, run.Alignment, run.Font, run.Fill, run.Borders, run.Locked);
 
         /// <summary>Adds a formatted row to the runs, joining the run before it when it is the next row, formatted alike.</summary>
         private static void AddRun(List<SheetDocumentAxisFormat> runs, int row, FormatParts level)
@@ -313,7 +318,7 @@ public static class XlsxWorkbookReader
             if (runs.Count > 0 && runs[^1] is var last && last.Last == row - 1 && Parts(last) == level)
                 runs[^1] = last with { Last = row };
             else
-                runs.Add(new SheetDocumentAxisFormat(row, row, level.NumberFormat, level.Alignment, level.Font, level.Fill, level.Borders));
+                runs.Add(new SheetDocumentAxisFormat(row, row, level.NumberFormat, level.Alignment, level.Font, level.Fill, level.Borders) { Locked = level.Locked });
         }
 
         /// <summary>The columns' widths in the engine's unit (<see cref="ColumnWidthUnit"/>), a run wherever adjacent columns share one; a width fitted to an entry (<c>bestFit</c>) is one an entry widened.</summary>
@@ -525,7 +530,14 @@ public static class XlsxWorkbookReader
             NotCarriedKind.NotesAndComments => $"'{sheet}' has notes or comments, which are not carried.",
             NotCarriedKind.Hyperlinks => $"'{sheet}' has hyperlinks; their cells' text is carried, the links are not.",
             NotCarriedKind.PicturesAndCharts => $"'{sheet}' has pictures, charts, shapes or controls, which are not carried.",
-            NotCarriedKind.Protection => $"'{sheet}' is protected in the file; the protection is not carried.",
+            // The protection itself is carried; these are the parts of it ExSheet's has no place for (ADR-0650).
+            NotCarriedKind.Protection => detail switch
+            {
+                "password" => $"'{sheet}' is protected with a password in the file; it opens protected, and the password is not carried.",
+                "allowances" => $"The protection of '{sheet}' allows or refuses other things than Excel's defaults (formatting, inserting, sorting, selecting and the like); it opens protected as ExSheet protects a Sheet, and those settings are not carried.",
+                _ => $"'{sheet}' has ranges users may edit while it is protected, which are not carried.",
+            },
+            NotCarriedKind.HiddenFormulas => $"Cells of '{sheet}', the first at {detail}, hide their Formulas while the Sheet is protected, which is not carried; they open showing them.",
             NotCarriedKind.PrintSettings => $"'{sheet}' has print settings beyond Excel's defaults (margins, a header or footer, page breaks, a print area, a scale or the like), which are not carried.",
             NotCarriedKind.View => $"'{sheet}' has view settings (hidden gridlines, headings or zeros, Formulas shown, right to left, a zoom or a page layout), which are not carried.",
             NotCarriedKind.AutoFilter => $"'{sheet}' has an AutoFilter, which is not carried; every row opens shown.",

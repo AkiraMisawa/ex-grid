@@ -323,6 +323,24 @@ export class Workbook {
             SheetEdit.bounding(edits.filter((_, i) => targets[i] === first).flatMap(([, edit]) => edit.ranges).flatMap(r => [r.first, r.last])));
     }
 
+    /**
+     * Protects the Sheet named `sheet` (CONTEXT.md; ADR-0650): from then on it refuses a write that covers a Locked
+     * cell, and every change to a Cell Format, a column's width and its rows and columns. Whether that changed
+     * anything: `false` for a Sheet protected already. No Value changes, and nothing is recalculated.
+     *
+     * It is not an operation a user undoes, and returns no step. A step made before it may put back what the Sheet now
+     * refuses, so whoever keeps steps drops them here, as ExSheet empties its undo stack. Throws a RangeError when no
+     * Sheet is named so.
+     */
+    protect(sheet: string): boolean {
+        return this.#named(sheet).setProtected(true);
+    }
+
+    /** Takes the protection off the Sheet named `sheet`, as `protect` puts it on (ADR-0650). */
+    unprotect(sheet: string): boolean {
+        return this.#named(sheet).setProtected(false);
+    }
+
     /** Whether `do` would refuse `edit` on the Sheet named `sheet` as it stands, and why; `undefined` when it would not. */
     check(sheet: string, edit: SheetEdit): SheetRefusal | undefined {
         return this.#named(sheet).check(edit);

@@ -174,7 +174,7 @@ jobs:
           }
           product ExGrid  "+ExGrid;+ExGrid.MudBlazor"
           product ExSheet "+ExSheet;+ExSheet.Engine;+ExSheet.MudBlazor;+ExSheet.Xlsx"
-          product ExPivot "+ExPivot;+ExPivot.Engine;+ExPivot.MudBlazor"
+          product ExPivot "+ExPivot;+ExPivot.Engine;+ExPivot.MudBlazor;+ExPivot.Xlsx"
           product ExChart "+ExChart;+ExChart.Engine;+ExChart.MudBlazor"
           product ExBoard "+ExBoard"
           product Data    "+ExGrid.Data;+ExGrid.Data.Arrow;+ExGrid.Data.Xlsx"
@@ -950,7 +950,9 @@ jobs:
   browser-repeat:
     name: Changed specs, three times, against ${{ matrix.hosting }} on ${{ matrix.project }} (Linux, headed)
     needs: hosts
-    if: github.event_name == 'pull_request'
+    # Not on a train (ADR-0690): each pull request it carries had its changed specs repeated on its own
+    # head before it was taken, and repeating them all again together is hours of runners for nothing new.
+    if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'claude/train-')
     runs-on: ubuntu-24.04
     # Three times over is three full runs of each file, on one runner: a pull request that changes
     # a third of the suite takes about two hours.
@@ -1052,7 +1054,7 @@ jobs:
         with:
           fallback: ${{ !inputs.version }}
 
-      # Packs the family's sixteen and the Starter for Blazor, reads back what each .nuspec declares, publishes a
+      # Packs the family's seventeen and the Starter for Blazor, reads back what each .nuspec declares, publishes a
       # net10.0 application that restores them from the packed files alone, and opens what the Starter writes in the
       # installed Chrome (ADR-0550).
       - name: Pack, read back, and consume
@@ -1187,7 +1189,7 @@ jobs:
             echo '## Coverage per product'
             echo
             echo 'Line and branch coverage of what ships: the npm packages'"'"' sources under `packages/*/src` (TypeScript), and'
-            echo 'the sixteen NuGet packages'"'"' assemblies (.NET). Each is counted against every test of its platform.'
+            echo 'the seventeen NuGet packages'"'"' assemblies (.NET). Each is counted against every test of its platform.'
             echo
             echo '| Product | TS line | TS branch | .NET line | .NET branch |'
             echo '|---|---|---|---|---|'

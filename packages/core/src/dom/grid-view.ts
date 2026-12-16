@@ -567,6 +567,14 @@ export interface GridOptions<Row> extends CellPaintOptions<Row>, FormulaBarOptio
      * and what a Consumer owes the user is the reason, since nobody asked for it to happen. */
     readonly onEditDiscarded?: (reason: EditDiscardReason) => void;
     /**
+     * Hears that an edit was asked for and not opened because the cell's row answered no (ADR-0650 section 7,
+     * ADR-0050 item 15): a printable key, typed text, F2, Backspace or a double click on a cell whose column is
+     * `editable` and asks the row (ADR-0520). The grid opens nothing, paints nothing and says nothing; a Consumer
+     * that shows its user no reason for such a cell says it here. It is told where the grid decides, in its place
+     * in the Input Order, so a key held behind a Pending Commit is told against the cell it lands on.
+     */
+    readonly onEditNotOpened?: (cell: CellPosition) => void;
+    /**
      * Hears the Overwrite Notice (ADR-0142, LV-11, LV-21): a Cell Editor commit — Enter, Tab, an arrow in
      * Overwrite, a press elsewhere, Ctrl+Enter — landed, accepted, over a cell whose painted text changed while
      * the editor covered it, the one change the user could not see. It carries the Edit Intent's two texts, and
@@ -1182,6 +1190,7 @@ interface Taken<Row> {
     readonly onEdit: ((intent: GridEditIntent<Row>) => void | PromiseLike<void>) | undefined;
     readonly onEditingChanged: ((open: boolean) => void) | undefined;
     readonly onEditDiscarded: ((reason: EditDiscardReason) => void) | undefined;
+    readonly onEditNotOpened: ((cell: CellPosition) => void) | undefined;
     readonly onOverwriteNotice: ((notice: GridOverwriteNotice) => void) | undefined;
     readonly onCellDoubleClick: ((cell: CellPosition) => void) | undefined;
     readonly onLeave: (() => void) | undefined;
@@ -1979,6 +1988,7 @@ export class GridView<Row> {
     #editHeard: ((intent: GridEditIntent<Row>) => void | PromiseLike<void>) | undefined;
     #onEditingChanged: ((open: boolean) => void) | undefined;
     #onEditDiscarded: ((reason: EditDiscardReason) => void) | undefined;
+    #onEditNotOpened: ((cell: CellPosition) => void) | undefined;
     #onOverwriteNotice: ((notice: GridOverwriteNotice) => void) | undefined;
     #onCellDoubleClick: ((cell: CellPosition) => void) | undefined;
     #leaveHeard: (() => void) | undefined;
@@ -3023,14 +3033,14 @@ export class GridView<Row> {
             throw new RangeError(`pinnedColumnCount is a whole number of at least 0, not ${pinnedColumnCount}.`);
         }
         const {
-            onSelectionChanged, onRefused, onAction, onPaste, pasteMaySpill, onClear, onUndo, onRedo, onEdit, onEditingChanged, onEditDiscarded,
+            onSelectionChanged, onRefused, onAction, onPaste, pasteMaySpill, onClear, onUndo, onRedo, onEdit, onEditingChanged, onEditDiscarded, onEditNotOpened,
             onOverwriteNotice, onCellDoubleClick, onLeave, onColumnWidthChanged, onColumnOrderChanged, contextCommands, commandLabel, hideCopyWithHeaders,
             hideColumnMenu, onColumnHidden, onPinnedCountChanged, onParentWithoutHeight,
         }: {
             readonly onSelectionChanged?: unknown; readonly onRefused?: unknown; readonly onAction?: unknown; readonly onPaste?: unknown;
             readonly pasteMaySpill?: unknown;
             readonly onClear?: unknown; readonly onUndo?: unknown; readonly onRedo?: unknown;
-            readonly onEdit?: unknown; readonly onEditingChanged?: unknown; readonly onEditDiscarded?: unknown;
+            readonly onEdit?: unknown; readonly onEditingChanged?: unknown; readonly onEditDiscarded?: unknown; readonly onEditNotOpened?: unknown;
             readonly onOverwriteNotice?: unknown; readonly onCellDoubleClick?: unknown; readonly onLeave?: unknown;
             readonly onColumnWidthChanged?: unknown; readonly onColumnOrderChanged?: unknown;
             readonly contextCommands?: unknown; readonly commandLabel?: unknown; readonly hideCopyWithHeaders?: unknown;
@@ -3142,6 +3152,9 @@ export class GridView<Row> {
         }
         if (onEditDiscarded !== undefined && typeof onEditDiscarded !== 'function') {
             throw new TypeError('onEditDiscarded is a function of the reason.');
+        }
+        if (onEditNotOpened !== undefined && typeof onEditNotOpened !== 'function') {
+            throw new TypeError('onEditNotOpened is a function of the cell.');
         }
         if (onOverwriteNotice !== undefined && typeof onOverwriteNotice !== 'function') {
             throw new TypeError('onOverwriteNotice is a function of the notice.');
@@ -3269,6 +3282,7 @@ export class GridView<Row> {
             rangeRequestMargin: options.rangeRequestMargin ?? 0,
             onUndo: options.onUndo, onRedo: options.onRedo,
             onEdit: options.onEdit, onEditingChanged: options.onEditingChanged, onEditDiscarded: options.onEditDiscarded,
+            onEditNotOpened: options.onEditNotOpened,
             onOverwriteNotice: options.onOverwriteNotice, onCellDoubleClick: options.onCellDoubleClick, onLeave: options.onLeave,
             onColumnWidthChanged: options.onColumnWidthChanged, onColumnOrderChanged: options.onColumnOrderChanged,
             contextCommands: options.contextCommands, commandLabel: options.commandLabel, ariaLabel: options.ariaLabel, hideCopyWithHeaders: options.hideCopyWithHeaders === true,
@@ -3544,6 +3558,7 @@ export class GridView<Row> {
         this.#editHeard = taken.onEdit;
         this.#onEditingChanged = taken.onEditingChanged;
         this.#onEditDiscarded = taken.onEditDiscarded;
+        this.#onEditNotOpened = taken.onEditNotOpened;
         this.#onOverwriteNotice = taken.onOverwriteNotice;
         this.#onCellDoubleClick = taken.onCellDoubleClick;
         this.#leaveHeard = taken.onLeave;
@@ -5249,6 +5264,19 @@ export class GridView<Row> {
         return column.editableOf === undefined || column.editableOf(held.row);
     }
 
+    // Tells the Consumer that an edit was asked for on a cell whose column is Editable and whose row answers no
+    // (ADR-0650 section 7). A cell that does not edit for any other reason, its column not Editable or its row not
+    // in hand, is not told: it looks display-only, and is.
+    #tellEditNotOpened(at: CellPosition): void {
+        const heard = this.#onEditNotOpened;
+        if (heard === undefined || this.#editHeard === undefined || at.column < 0 || at.column >= this.#columns.length) return;
+        const column = itemAt(this.#columns, at.column);
+        if (!column.editable || column.editableOf === undefined) return;
+        const held = this.#placeholderMode && this.#bandOf(at.row) === undefined ? undefined : this.#rowAt(at.row);
+        if (held === undefined || column.editableOf(held.row)) return;
+        heard(at);
+    }
+
     // The row the Window holds at a position, or a Pinned Row the source hands beside it, or none.
     #rowAt(row: number): { readonly row: Row } | undefined {
         const slice = row - this.#state.windowStart;
@@ -5318,7 +5346,10 @@ export class GridView<Row> {
             selection = selection.click(start, extent);
         }
         const focus = defined(selection.focus, 'the Focus of a Selection that is not empty');
-        if (!this.#isEditableCell(focus)) return false;
+        if (!this.#isEditableCell(focus)) {
+            this.#tellEditNotOpened(focus);
+            return false;
+        }
         this.#apply(selection);
         if (typed === undefined) this.#startEdit(focus, mode, this.#openingTextAt(focus), 'cell', true);
         else this.#startEdit(focus, mode, typed);
@@ -11026,6 +11057,7 @@ export class GridView<Row> {
             this.#startEdit(at, 'caret', this.#openingTextAt(at), 'cell', true);
             return;
         }
+        this.#tellEditNotOpened(at);
         this.#onCellDoubleClick?.(at);
     };
 

@@ -114,18 +114,153 @@ internal sealed class PivotComputationSession : IDisposable
         ArgumentNullException.ThrowIfNull(layout);
         ObjectDisposedException.ThrowIf(_disposed, this);
         await _compute.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            // A layout that carries Label or Value Filters is asked and laid out as its effective
+            // layout (ADR-0641): the Items that fail each Label Filter, and the Items or Item paths
+            // that fail each Value Filter, are judged here, from answers of their own, and hidden. The
+            // report is of the Source Version they were judged under, or they are judged again: an
+            // Item the data brought in between is never shown unjudged.
+            var filtered = PivotEffectiveLayout.Filtered(layout);
+            if (filtered.Length == 0 && !PivotValueFilters.Any(layout))
+            {
+                _judged = null;
+                return await ComputeLaidOutAsync(layout, options, maxLeaves, slicing, cancellationToken, refreshData, preferHeld).ConfigureAwait(false);
+            }
+            for (var attempt = 0; attempt < JudgingAttempts; attempt++)
+            {
+                var (judged, refusal) = await JudgeAsync(layout, filtered, options ?? PivotOptions.Default, maxLeaves, slicing ?? PivotSlicing.Default,
+                    cancellationToken, refreshData).ConfigureAwait(false);
+                if (refusal is not null)
+                    return new(null, refusal, true);
+                if (judged is null)
+                    continue;
+                var result = await ComputeLaidOutAsync(judged.Valued ?? PivotEffectiveLayout.Of(layout, judged.Hidden), options, maxLeaves, slicing,
+                    cancellationToken, refreshData, preferHeld).ConfigureAwait(false);
+                if (result.Report is null || result.Report.Cube.SourceVersion == judged.SourceVersion)
+                    return result;
+                // The data moved between the judging and the answer. What was adopted was never
+                // returned, so the next result is a whole one.
+                _judged = null;
+                Clear();
+                _layout = null;
+                _options = null;
+            }
+            return new(null, new PivotSourceRefusal(PivotSourceRefusalKind.SourceVersionNotHeld,
+                $"The data changed {JudgingAttempts} times while the report's filters were applied; ask again."), true);
+        }
+        finally
+        {
+            if (_disposed) Clear();
+            _compute.Release();
+        }
+    }
+
+    // How many times the Items are judged again because the data moved under the judging, before
+    // the report is refused.
+    private const int JudgingAttempts = 3;
+
+    // What a layout's Label and Value Filters hide, judged under one Source Version, and what it was
+    // judged for: the Items each Label Filter hides, and, where the layout carries Value Filters, the
+    // effective layout they were judged into, which holds for that layout alone.
+    private sealed record Judged(string Key, long Epoch, string SourceVersion, IReadOnlyDictionary<string, IReadOnlyList<PivotItemKey>> Hidden, PivotLayout? Valued);
+
+    private Judged? _judged;
+
+    // What the layout's filters hide, and the Source Version it was judged under; the source's
+    // refusal of a question; or neither, when two answers came under two versions. Kept while the
+    // filters, the options and the data are the ones it was judged for; where Value Filters are
+    // judged, while the layout is.
+    private async ValueTask<(Judged?, PivotSourceRefusal?)> JudgeAsync(PivotLayout layout, PivotFieldPlacement[] filtered, PivotOptions options, int maxLeaves,
+        PivotSlicing pacing, CancellationToken cancellationToken, bool refreshData)
+    {
+        var valued = PivotValueFilters.Any(layout);
+        var key = string.Join('\u0001', filtered.Where(p => p.LabelFilter is not null).Select(p =>
+            $"{p.Field}\u0002{p.LabelFilter!.Comparison}\u0002{p.LabelFilter.Value}\u0002{p.LabelFilter.Value2}")) + $"\u0001{maxLeaves}"
+            + (valued ? $"\u0001{PivotLayoutJson.Write(layout)}" : "");
+        var epoch = Volatile.Read(ref _sourceEpoch);
+        var snapshots = _source as SnapshotPivotSource;
+        (Snapshot Snapshot, string Version)? captured = snapshots?.Capture();
+        if (_judged is { } held && held.Key == key && Equals(_judgedOptions, options) && !refreshData && held.Epoch == epoch
+            && (captured is not { } now || held.SourceVersion == now.Version))
+            return (held, null);
+        var metas = FieldMeta.Of(_fields);
+        var hidden = new Dictionary<string, IReadOnlyList<PivotItemKey>>(StringComparer.Ordinal);
+        string? sourceVersion = null;
+        var aside = Slicer.Of(pacing, cancellationToken);
+
+        async ValueTask<PivotAnswer> AskAsync(PivotQuery query)
+        {
+            if (snapshots is not null && captured is { } read)
+            {
+                var bindings = FieldBinding.Of(read.Snapshot, snapshots.Fields).Item2;
+                var pass = new AggregationPass(read.Snapshot, bindings, query, false, pacing.RowsRead);
+                await aside.PassAsync(pass.RowCount, pass.Step).ConfigureAwait(false);
+                await pass.CompleteAsync(aside).ConfigureAwait(false);
+                return await pass.AnswerAsync(read.Version, aside).ConfigureAwait(false);
+            }
+            return await _source.AggregateAsync(query, cancellationToken).AsTask().WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        foreach (var placement in filtered.Where(p => p.LabelFilter is not null))
+        {
+            var query = PivotEffectiveLayout.Question(placement.Field, maxLeaves);
+            if (_source.Refusal(query) is { } unanswerable)
+                return (null, unanswerable);
+            var answer = await AskAsync(query).ConfigureAwait(false);
+            if (answer.IsRefused)
+                return (null, answer.Refusal);
+            // The data moved between two answers: nothing is kept, and the caller judges again.
+            if (sourceVersion is not null && answer.SourceVersion != sourceVersion)
+                return (null, null);
+            sourceVersion = answer.SourceVersion;
+            if (!metas.TryGetValue(placement.Field, out var meta))
+                throw new InvalidOperationException($"The layout filters '{placement.Field}', which the source does not declare.");
+            hidden[placement.Field] = PivotEffectiveLayout.Failing(placement, answer.Rows[0].Items, meta, options);
+        }
+        PivotLayout? working = null;
+        if (valued)
+        {
+            // Each Value Filter on what the Label Filters and the Value Filters before it left (ADR-0641).
+            working = PivotEffectiveLayout.Of(layout, hidden);
+            foreach (var step in PivotValueFilters.Steps(working))
+            {
+                var question = PivotValueFilters.Question(working, step, maxLeaves);
+                if (_source.Refusal(question.Query) is { } unanswerable)
+                    return (null, unanswerable);
+                var answer = await AskAsync(question.Query).ConfigureAwait(false);
+                if (answer.IsRefused)
+                    return (null, answer.Refusal);
+                if (sourceVersion is not null && answer.SourceVersion != sourceVersion)
+                    return (null, null);
+                sourceVersion = answer.SourceVersion;
+                var cube = await PivotCube.BuildAsync(question.Query, answer, metas, aside).ConfigureAwait(false);
+                working = PivotValueFilters.WithJudged(working, step, PivotValueFilters.Failing(working, step, cube));
+            }
+        }
+        var judged = new Judged(key, epoch, sourceVersion ?? throw new InvalidOperationException("Internal: no filter was judged."), hidden, working);
+        _judged = judged;
+        _judgedOptions = options;
+        return (judged, null);
+    }
+
+    private PivotOptions? _judgedOptions;
+
+    private async ValueTask<PivotComputationResult> ComputeLaidOutAsync(PivotLayout layout, PivotOptions? options,
+        int maxLeaves, PivotSlicing? slicing, CancellationToken cancellationToken, bool refreshData, bool preferHeld)
+    {
         // Set while the held computation is changed in place: a failure then — never a
         // cancellation, which is not observed there — leaves it half made, and it is dropped.
         var inPlace = false;
         try
         {
-            ObjectDisposedException.ThrowIf(_disposed, this);
             var query = PivotQuery.For(layout, maxLeaves);
             var sourceEpoch = Volatile.Read(ref _sourceEpoch);
             if (_source.Refusal(query) is { } refusal)
                 return new(null, refusal, false);
             var chosen = options ?? PivotOptions.Default;
-            var layoutName = PivotLayoutJson.Write(layout);
+            var layoutName = PivotLayoutJson.Write(layout) + PivotValueFilters.PathsName(layout);
             var pacing = slicing ?? PivotSlicing.Default;
             // Where a cancellation is observed: work that changes nothing the session keeps.
             var aside = Slicer.Of(pacing, cancellationToken);
@@ -276,11 +411,6 @@ internal sealed class PivotComputationSession : IDisposable
             _layout = null;
             _options = null;
             throw;
-        }
-        finally
-        {
-            if (_disposed) Clear();
-            _compute.Release();
         }
     }
 

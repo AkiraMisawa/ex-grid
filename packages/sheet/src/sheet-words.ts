@@ -36,13 +36,13 @@ export type FormatCellsLabel =
     | 'tabs' | 'category' | 'generalHint' | 'textHint' | 'decimalPlaces' | 'thousandsSeparator' | 'negativeNumbers'
     | 'type' | 'codes' | 'horizontal' | 'fontStyle' | 'underline' | 'underlineNone' | 'underlineSingle'
     | 'strikethrough' | 'normalFont' | 'colour' | 'lineStyle' | 'presets' | 'border' | 'preview' | 'backgroundColour'
-    | 'automatic' | 'noColour' | 'moreColours' | 'ok' | 'cancel';
+    | 'automatic' | 'noColour' | 'moreColours' | 'locked' | 'lockedHint' | 'ok' | 'cancel';
 
 /** The words the Sheet's find panel adds to the grid's (ADR-0332 §5): the Within choice and its two answers. */
 export type SheetFindWithinWord = 'within' | 'withinSheet' | 'withinWorkbook';
 
 /** One of the commands of a Sheet Tab's menu (ADR-0331 §4), in the order the menu offers them. */
-export type SheetTabCommand = 'rename' | 'delete' | 'moveLeft' | 'moveRight' | 'copy';
+export type SheetTabCommand = 'rename' | 'delete' | 'moveLeft' | 'moveRight' | 'copy' | 'protect' | 'unprotect';
 
 /** One of ExSheet's own Context Menu commands (ADR-0036). */
 export type SheetContextCommand = 'insertRows' | 'deleteRows' | 'insertColumns' | 'deleteColumns' | 'formatCells';
@@ -70,6 +70,7 @@ export type SheetWordId =
     | `toolbar.border.${SheetToolbarBorder}` | 'toolbar.moreNumberFormats' | 'sheetTabsName' | 'editSheetGone'
     | 'sheetSwitchWhileEditing' | 'sheetOperationWhileEditing' | 'sheetAdded'
     | 'sheetRenamed' | 'sheetDeleted' | 'sheetMoved' | 'sheetCopied'
+    | 'cellLocked' | 'sheetProtected' | 'writeCoversLocked' | 'sheetNowProtected' | 'sheetNowUnprotected' | 'protectedSheetTabName'
     | 'sheetNotRenamed' | 'newSheetName' | 'sheetNameField' | 'sheetMenuName' | `tabCommand.${SheetTabCommand}`
     | 'onlySheet' | 'sheetGone' | 'sheetNotChanged' | 'firstSheet'
     | 'lastSheet' | 'commaStyleUnread' | 'editDiscardedByNewDocument'
@@ -389,6 +390,38 @@ export class SheetWords {
     /** The accessible name of the field a Sheet is renamed in. */
     get sheetNameField(): string {
         return this.word('sheetNameField');
+    }
+
+    /** A write refused because it covers `cell`, Locked on the Protected Sheet `sheet` (ADR-0650 section 3), and an
+     * edit not opened there (section 6). */
+    cellLocked(cell: CellAddress, sheet: string): string {
+        return this.#say('cellLocked', cell.toString(), sheet);
+    }
+
+    /** A change to a format, a width or the rows and columns of the Protected Sheet `sheet`, refused (ADR-0650
+     * section 4). */
+    sheetProtected(sheet: string): string {
+        return this.#say('sheetProtected', sheet);
+    }
+
+    /** A write the grid refused over cells of the Protected Sheet `sheet` that the Selection does not name. */
+    writeCoversLocked(sheet: string): string {
+        return this.#say('writeCoversLocked', sheet);
+    }
+
+    /** Said when `sheet` is protected from its tab's menu. */
+    sheetNowProtected(sheet: string): string {
+        return this.#say('sheetNowProtected', sheet);
+    }
+
+    /** Said when `sheet`'s protection is taken off from its tab's menu. */
+    sheetNowUnprotected(sheet: string): string {
+        return this.#say('sheetNowUnprotected', sheet);
+    }
+
+    /** The accessible name of a Protected Sheet's tab (ADR-0650 section 9). */
+    protectedSheetTabName(sheet: string): string {
+        return this.#say('protectedSheetTabName', sheet);
     }
 
     /** The accessible name of a Sheet Tab's menu. */

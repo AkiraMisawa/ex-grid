@@ -7,13 +7,13 @@ namespace ExSheet.Xlsx;
 /// The parts of a Cell Format one level records — a cell, a row or a column (ADR-0047, ADR-0071) — each null where the level
 /// takes it from the level beneath.
 /// </summary>
-internal readonly record struct FormatParts(NumberFormat? NumberFormat, HorizontalAlignment? Alignment, CellFont? Font, CellFill? Fill, CellBorders? Borders)
+internal readonly record struct FormatParts(NumberFormat? NumberFormat, HorizontalAlignment? Alignment, CellFont? Font, CellFill? Fill, CellBorders? Borders, bool? Locked)
 {
-    public bool IsEmpty => NumberFormat is null && Alignment is null && Font is null && Fill is null && Borders is null;
+    public bool IsEmpty => NumberFormat is null && Alignment is null && Font is null && Fill is null && Borders is null && Locked is null;
 
     /// <summary>This level over <paramref name="under"/>, part by part.</summary>
     public CellFormat Over(CellFormat under) => new(
-        NumberFormat ?? under.NumberFormat, Alignment ?? under.Alignment, Font ?? under.Font, Fill ?? under.Fill, Borders ?? under.Borders);
+        NumberFormat ?? under.NumberFormat, Alignment ?? under.Alignment, Font ?? under.Font, Fill ?? under.Fill, Borders ?? under.Borders) { Locked = Locked ?? under.Locked };
 
     /// <summary>The parts of <paramref name="format"/> that differ from <paramref name="under"/>: what a level records so that it shows <paramref name="format"/> over it.</summary>
     public static FormatParts Differing(CellFormat format, CellFormat under) => new(
@@ -21,7 +21,8 @@ internal readonly record struct FormatParts(NumberFormat? NumberFormat, Horizont
         format.Alignment == under.Alignment ? null : format.Alignment,
         format.Font == under.Font ? null : format.Font,
         format.Fill == under.Fill ? null : format.Fill,
-        format.Borders == under.Borders ? null : format.Borders);
+        format.Borders == under.Borders ? null : format.Borders,
+        format.Locked == under.Locked ? null : format.Locked);
 }
 
 /// <summary>A cell format of the file read into the engine's Cell Format: what crosses, what cannot, and what is not carried.</summary>
@@ -119,7 +120,11 @@ internal sealed class StyleReading(XlsxStyles styles, XlsxTheme theme)
         BorderLine Line(XlsxBorderEdge edge) => edge.Style == XlsxBorderStyle.None ? BorderLine.None : new BorderLine(LineStyle(edge.Style), Colour(edge.Color));
         var borders = new CellBorders(Line(b.Top), Line(b.Bottom), Line(b.Left), Line(b.Right));
 
-        return new ReadFormat(new CellFormat(numberFormat, alignment ?? HorizontalAlignment.General, font, fill, borders), refusal, held, notCarried, namesTheme);
+        // Locked is carried (ADR-0650); a Formula hidden on a protected sheet is not, and is said.
+        var locked = xf.Protection is not { Locked: false };
+        if (xf.Protection is { Hidden: true }) Note(NotCarriedKind.HiddenFormulas);
+
+        return new ReadFormat(new CellFormat(numberFormat, alignment ?? HorizontalAlignment.General, font, fill, borders) { Locked = locked }, refusal, held, notCarried, namesTheme);
     }
 
     /// <summary>

@@ -1,0 +1,158 @@
+@page "/expivot/xlsx"
+@using ExGrid.Docs.Examples.Pivot
+
+<DocsPage Product="ExPivot" Title="Write a report to .xlsx"
+          Lead="The report a layout makes, written to an Excel file as the cells it shows: the report filters above it, its headers, its labels and its values as numbers, with the header rows and the label columns frozen. A report that does not fit a worksheet is refused by name, never cut short.">
+
+    <DocsSection Title="Two packages, and no component">
+        <p>
+            <code>ExPivot.Xlsx</code> writes the report of a <b>report source</b> and a <b>Pivot Layout</b> to a stream,
+            over <code>ExGrid.Data.Xlsx</code>, which writes the file itself. In TypeScript,
+            <code>@@ex-grid/pivot-xlsx</code> does the same over <code>@@ex-grid/data-xlsx</code> and answers a
+            <code>Blob</code>. Neither references a component, so a server writes a scheduled report with no browser
+            and no Blazor in the process, and an application that never writes a file carries neither.
+        </p>
+        <p>
+            ExPivot draws no export button. <b>Offering the file and delivering it are your application's</b>, as they
+            are for a Workbook (<a href="exsheet/xlsx">Open and save .xlsx</a>): the Example below adds a button and a
+            download link. Both packages write the same file, character for character, because both run the same cases.
+        </p>
+        <p>
+            Install <code>ExPivot.Xlsx</code> (<code>dotnet add package ExPivot.Xlsx --prerelease</code>) or
+            <code>@@ex-grid/pivot-xlsx</code> (<code>npm install @@ex-grid/pivot-xlsx</code>) beside the pivot's own
+            package; each brings the file layer and the engine at exactly its own version.
+        </p>
+    </DocsSection>
+
+    <DocsSection Title="The file holds the report, not a PivotTable">
+        <p>
+            Excel opens plain cells: the numbers on the sheet are the ones ExPivot computed, under its own rules for
+            Items, exact money and Error Values. Nothing is refreshed when the file opens, and the file holds no
+            records, so it is the same for a Pivot Source in the browser and for one a server answers. A reader cannot
+            pivot it again in Excel.
+        </p>
+        <ul>
+            <li>
+                <b>One Report Version.</b> The write asks the source for one Window of the whole report, as the data
+                stands at that moment. With live data the file may be one change newer than the screen, and it never
+                mixes two versions.
+            </li>
+            <li>
+                <b>The layout you hand in</b> is the one written: bind the component's layout, as the Example does, and
+                the file follows every change the user made, a collapsed Item included. A collapsed Item's children
+                are not in the file.
+            </li>
+            <li>
+                <b>The settings you hand in</b> are the ones you give the component: the culture, the words and the
+                Order Key policies. Left out, they are the component's defaults.
+            </li>
+        </ul>
+    </DocsSection>
+
+    <DocsSection Title="How the report lies on the sheet">
+        <ul>
+            <li>
+                <b>The report filters come first</b>, one row each: the field's caption, and <code>(All)</code>, the
+                one Item shown or <code>(Multiple Items)</code>, in the report's words. A total that leaves the
+                application without saying what it was filtered by reads as the total of everything. An empty row
+                follows them.
+            </li>
+            <li>
+                <b>The column header</b> takes one row per tier and one for the leaf headers. A group's label stands in
+                the first cell of its span, and no cells are merged.
+            </li>
+            <li>
+                <b>Labels are text</b>, as the report shows them, a number Item's and a date Item's included. The
+                Compact form's indent is the cell's indent.
+            </li>
+            <li>
+                <b>Values are numbers.</b> One computed exactly is written from its own digits, any other as the
+                shortest text that reads back as the same double; Excel itself holds fifteen significant digits. An
+                Error Value such as <code>#DIV/0!</code> is an error cell, and a blank cell is not written.
+            </li>
+            <li>
+                <b>The header, group rows, subtotals and grand totals are bold.</b> No colour is written: the report's
+                colours belong to your theme.
+            </li>
+            <li>
+                <b>The header rows and the label columns are frozen</b>, and each column is about as wide as its
+                longest text.
+            </li>
+        </ul>
+    </DocsSection>
+
+    <DocsSection Title="Number formats">
+        <p>
+            A Value Field's number format is a .NET format string, and a cell's format in a file is an Excel format
+            code. They overlap, and are not one language.
+        </p>
+        <ul>
+            <li>
+                <b>Carried:</b> no format (General); a Show Values As percentage with no format of its own
+                (<code>0.00%</code>); the standard formats <code>N</code>, <code>F</code>, <code>P</code>,
+                <code>C</code> and <code>E</code> with their precision, laid out as the report's culture lays them out,
+                the currency symbol written as text; and a custom format made of digit placeholders, the decimal point,
+                the group separator, <code>%</code>, a capital <code>E</code> exponent, text in quotes or escaped, and
+                up to three sections.
+            </li>
+            <li>
+                <b>Not carried, and said:</b> any other format, such as <code>G5</code> or a per mille sign. Its cells
+                are numbers in General, and the write's answer lists the Value Field, its caption and the format in
+                <code>NotCarried</code> (<code>notCarried</code>), for you to tell the user. No value is ever written
+                as text.
+            </li>
+            <li>
+                <b>Excel writes separators as its own locale does.</b> A format code names the group and decimal
+                separators by position, so a report laid out under <code>de-DE</code> opens in an English Excel with
+                English separators and the same numbers.
+            </li>
+        </ul>
+        <p>
+            <code>ExcelFormatCode.Of(format, numbers)</code> (<code>excelFormatCode</code>) answers the code for one
+            format, or nothing, so you can say which formats a file will carry before it is written.
+        </p>
+    </DocsSection>
+
+    <DocsSection Title="What refuses the write">
+        <p>
+            By name, with nothing written: a <code>PivotXlsxException</code> (<code>PivotXlsxError</code>) whose reason
+            is one of four.
+        </p>
+        <ul>
+            <li><b>Source:</b> the report source refused the report, with its own words: its caps, an Order Key that failed, a server that did not answer.</li>
+            <li><b>TooManyRows</b> and <b>TooManyColumns:</b> the report has more rows than a worksheet's 1,048,576 or more columns than its 16,384, the filter and header rows and the label columns counted.</li>
+            <li><b>Text:</b> a label, a header or a caption is longer than the 32,767 characters a cell of Excel holds, or holds half of a surrogate pair.</li>
+        </ul>
+        <p>
+            A sheet name Excel would not take (longer than 31 characters, or holding one of
+            <code>[ ] : * ? / \</code>) is the file layer's own refusal, an <code>ArgumentException</code>
+            (a <code>TypeError</code>). A cancellation token or an <code>AbortSignal</code> cancels the write. In .NET
+            nothing reaches the stream in any of these cases.
+        </p>
+    </DocsSection>
+
+    <DocsSection Title="Example">
+        <p>
+            Change the report (drag a field, collapse a region, hide an Item of the filter) and write it. The Example
+            keeps the file in a link you click to download. Under Blazor the link carries the file in its address, and
+            a browser takes at most 2 MB there, so a larger file is said and given no link; under React the file is a
+            <code>Blob</code> and its link an object URL.
+        </p>
+        <DocsExample Builtin="typeof(ReportXlsx)" Mud="typeof(ReportXlsxMud)" Files="@(["Examples/Pivot/Sales.cs"])" CodeOpen="true" />
+    </DocsSection>
+
+    <DocsSection Title="On a server">
+        <p>
+            The same call writes a file with no component: a report source over your Pivot Source, a layout read from
+            where you store it, and a stream.
+        </p>
+        <CodeBlock Path="Examples/Pivot/ReportXlsxOnServer.cs" />
+    </DocsSection>
+
+    <DocsSection Title="API">
+        <ApiTable Type="typeof(global::ExPivot.Xlsx.PivotReportXlsxWriter)" />
+        <ApiTable Type="typeof(global::ExPivot.Xlsx.PivotXlsxOptions)" />
+        <ApiTable Type="typeof(global::ExPivot.Xlsx.PivotXlsxResult)" />
+        <ApiTable Type="typeof(global::ExPivot.Xlsx.ExcelFormatCode)" />
+    </DocsSection>
+</DocsPage>

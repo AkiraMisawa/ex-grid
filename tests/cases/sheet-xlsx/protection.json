@@ -1,0 +1,1274 @@
+{
+  "kind": "sheetXlsx",
+  "note": "A sheet's protection and a format's Locked across a file (ADR-0650 §10, ADR-0330 §4): the switch and Locked are carried both ways; a password, the file's own allowances, the ranges a password opens and hidden formulas are not, and are said. The inputs are files as the standard describes them; no case here is a claim about what Excel answers.",
+  "culture": "en-US",
+  "cases": [
+    {
+      "name": "ADR-0650 §10, ADR-0330 §4: a protected sheet opens as a Protected Sheet with its unlocked cells, and nothing of it is listed",
+      "steps": [
+        {
+          "open": {
+            "pages": [
+              {
+                "name": "Trades",
+                "cells": [
+                  {
+                    "at": "A1",
+                    "type": "number",
+                    "value": "1"
+                  },
+                  {
+                    "at": "B2",
+                    "type": "number",
+                    "value": "2",
+                    "style": 1
+                  }
+                ]
+              }
+            ],
+            "options": {
+              "styles": {
+                "numberFormats": {},
+                "fonts": [
+                  {
+                    "name": "Calibri",
+                    "size": 11,
+                    "color": {
+                      "kind": "theme",
+                      "value": 1
+                    }
+                  }
+                ],
+                "fills": [
+                  {
+                    "pattern": "none"
+                  },
+                  {
+                    "pattern": "gray125"
+                  }
+                ],
+                "borders": [
+                  {
+                    "left": {
+                      "style": "none"
+                    },
+                    "right": {
+                      "style": "none"
+                    },
+                    "top": {
+                      "style": "none"
+                    },
+                    "bottom": {
+                      "style": "none"
+                    },
+                    "diagonal": {
+                      "style": "none"
+                    }
+                  }
+                ],
+                "cellFormats": [
+                  {},
+                  {
+                    "protection": {
+                      "locked": false,
+                      "hidden": false
+                    }
+                  }
+                ]
+              }
+            },
+            "edits": [
+              {
+                "part": "xl/worksheets/sheet1.xml",
+                "replace": [
+                  [
+                    "</sheetData>",
+                    "</sheetData><sheetProtection sheet=\"1\" objects=\"1\" scenarios=\"1\"/>"
+                  ]
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "document": {
+              "workbookVersion": 1,
+              "culture": "en-US",
+              "shown": "Trades",
+              "sheets": [
+                {
+                  "name": "Trades",
+                  "protected": true,
+                  "cells": [
+                    {
+                      "at": "A1",
+                      "number": 1
+                    },
+                    {
+                      "at": "B2",
+                      "number": 2,
+                      "locked": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "report": {
+              "isEmpty": true,
+              "notCarried": [],
+              "unsupportedFunctions": []
+            }
+          }
+        },
+        {
+          "read": true,
+          "expect": {
+            "protected": true,
+            "locked": {
+              "A1": true,
+              "B2": false,
+              "C3": true
+            }
+          }
+        },
+        {
+          "check": {
+            "enter": {
+              "A1": "5"
+            }
+          },
+          "expect": {
+            "refusal": {
+              "reason": "cellLocked",
+              "saying": "Nothing was changed: A1 is locked, and Trades is protected.",
+              "cell": "A1"
+            }
+          }
+        },
+        {
+          "do": {
+            "enter": {
+              "B2": "7"
+            }
+          },
+          "expect": {
+            "values": {
+              "A1": 1,
+              "B2": 7
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ADR-0650 §10, ADR-0330 §4: an unlocked cell of a sheet that is not protected opens unlocked on a Sheet that is not protected",
+      "steps": [
+        {
+          "open": {
+            "pages": [
+              {
+                "name": "Trades",
+                "cells": [
+                  {
+                    "at": "A1",
+                    "type": "number",
+                    "value": "1"
+                  },
+                  {
+                    "at": "B2",
+                    "type": "number",
+                    "value": "2",
+                    "style": 1
+                  }
+                ]
+              }
+            ],
+            "options": {
+              "styles": {
+                "numberFormats": {},
+                "fonts": [
+                  {
+                    "name": "Calibri",
+                    "size": 11,
+                    "color": {
+                      "kind": "theme",
+                      "value": 1
+                    }
+                  }
+                ],
+                "fills": [
+                  {
+                    "pattern": "none"
+                  },
+                  {
+                    "pattern": "gray125"
+                  }
+                ],
+                "borders": [
+                  {
+                    "left": {
+                      "style": "none"
+                    },
+                    "right": {
+                      "style": "none"
+                    },
+                    "top": {
+                      "style": "none"
+                    },
+                    "bottom": {
+                      "style": "none"
+                    },
+                    "diagonal": {
+                      "style": "none"
+                    }
+                  }
+                ],
+                "cellFormats": [
+                  {},
+                  {
+                    "protection": {
+                      "locked": false,
+                      "hidden": false
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "expect": {
+            "document": {
+              "workbookVersion": 1,
+              "culture": "en-US",
+              "shown": "Trades",
+              "sheets": [
+                {
+                  "name": "Trades",
+                  "cells": [
+                    {
+                      "at": "A1",
+                      "number": 1
+                    },
+                    {
+                      "at": "B2",
+                      "number": 2,
+                      "locked": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "report": {
+              "isEmpty": true,
+              "notCarried": [],
+              "unsupportedFunctions": []
+            }
+          }
+        },
+        {
+          "read": true,
+          "expect": {
+            "protected": false,
+            "locked": {
+              "A1": true,
+              "B2": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ADR-0650 §10, ADR-0330 §4: a column's and a row's formats carry Locked, a cell's over its row's over its column's",
+      "steps": [
+        {
+          "open": {
+            "pages": [
+              {
+                "name": "Trades",
+                "cells": [
+                  {
+                    "at": "A1",
+                    "type": "number",
+                    "value": "1"
+                  },
+                  {
+                    "at": "B1",
+                    "type": "number",
+                    "value": "2",
+                    "style": 1
+                  },
+                  {
+                    "at": "B3",
+                    "type": "number",
+                    "value": "3",
+                    "style": 2
+                  },
+                  {
+                    "at": "C3",
+                    "type": "number",
+                    "value": "4",
+                    "style": 1
+                  }
+                ],
+                "columns": [
+                  {
+                    "first": 1,
+                    "last": 1,
+                    "style": 1
+                  }
+                ],
+                "rows": [
+                  [
+                    2,
+                    1
+                  ]
+                ]
+              }
+            ],
+            "options": {
+              "styles": {
+                "numberFormats": {},
+                "fonts": [
+                  {
+                    "name": "Calibri",
+                    "size": 11,
+                    "color": {
+                      "kind": "theme",
+                      "value": 1
+                    }
+                  }
+                ],
+                "fills": [
+                  {
+                    "pattern": "none"
+                  },
+                  {
+                    "pattern": "gray125"
+                  }
+                ],
+                "borders": [
+                  {
+                    "left": {
+                      "style": "none"
+                    },
+                    "right": {
+                      "style": "none"
+                    },
+                    "top": {
+                      "style": "none"
+                    },
+                    "bottom": {
+                      "style": "none"
+                    },
+                    "diagonal": {
+                      "style": "none"
+                    }
+                  }
+                ],
+                "cellFormats": [
+                  {},
+                  {
+                    "protection": {
+                      "locked": false,
+                      "hidden": false
+                    }
+                  },
+                  {
+                    "protection": {
+                      "locked": true,
+                      "hidden": false
+                    }
+                  }
+                ]
+              }
+            },
+            "edits": [
+              {
+                "part": "xl/worksheets/sheet1.xml",
+                "replace": [
+                  [
+                    "</sheetData>",
+                    "</sheetData><sheetProtection sheet=\"1\" objects=\"1\" scenarios=\"1\"/>"
+                  ]
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "document": {
+              "workbookVersion": 1,
+              "culture": "en-US",
+              "shown": "Trades",
+              "sheets": [
+                {
+                  "name": "Trades",
+                  "protected": true,
+                  "columns": [
+                    {
+                      "at": "B:B",
+                      "locked": false
+                    }
+                  ],
+                  "rows": [
+                    {
+                      "at": "3:3",
+                      "locked": false
+                    }
+                  ],
+                  "cells": [
+                    {
+                      "at": "A1",
+                      "number": 1
+                    },
+                    {
+                      "at": "B1",
+                      "number": 2
+                    },
+                    {
+                      "at": "B3",
+                      "number": 3,
+                      "locked": true
+                    },
+                    {
+                      "at": "C3",
+                      "number": 4
+                    }
+                  ]
+                }
+              ]
+            },
+            "report": {
+              "isEmpty": true,
+              "notCarried": [],
+              "unsupportedFunctions": []
+            }
+          }
+        },
+        {
+          "read": true,
+          "expect": {
+            "protected": true,
+            "locked": {
+              "A1": true,
+              "B1": false,
+              "B2": false,
+              "B3": true,
+              "C3": false,
+              "D3": false,
+              "A4": true
+            },
+            "firstLocked": {
+              "B1:B2": null,
+              "B1:B3": "B3",
+              "A3:D3": "B3"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ADR-0650 §10, ADR-0330 §4: a password is not carried and is said: the Sheet opens protected, and nothing asks for the password",
+      "steps": [
+        {
+          "open": {
+            "pages": [
+              {
+                "name": "Trades",
+                "cells": [
+                  {
+                    "at": "A1",
+                    "type": "number",
+                    "value": "1"
+                  }
+                ]
+              }
+            ],
+            "edits": [
+              {
+                "part": "xl/worksheets/sheet1.xml",
+                "replace": [
+                  [
+                    "</sheetData>",
+                    "</sheetData><sheetProtection algorithmName=\"SHA-512\" hashValue=\"AAAA\" saltValue=\"BBBB\" spinCount=\"100000\" sheet=\"1\" objects=\"1\" scenarios=\"1\"/>"
+                  ]
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "document": {
+              "workbookVersion": 1,
+              "culture": "en-US",
+              "shown": "Trades",
+              "sheets": [
+                {
+                  "name": "Trades",
+                  "protected": true,
+                  "cells": [
+                    {
+                      "at": "A1",
+                      "number": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            "report": {
+              "isEmpty": false,
+              "notCarried": [
+                {
+                  "kind": "protection",
+                  "sheet": "Trades",
+                  "detail": "password",
+                  "description": "'Trades' is protected with a password in the file; it opens protected, and the password is not carried."
+                }
+              ],
+              "unsupportedFunctions": []
+            }
+          }
+        },
+        {
+          "read": true,
+          "expect": {
+            "protected": true
+          }
+        },
+        {
+          "protect": false,
+          "expect": {
+            "switched": true,
+            "protected": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "ADR-0650 §10, ADR-0330 §4: a legacy password is said the same way",
+      "steps": [
+        {
+          "open": {
+            "pages": [
+              {
+                "name": "Trades",
+                "cells": [
+                  {
+                    "at": "A1",
+                    "type": "number",
+                    "value": "1"
+                  }
+                ]
+              }
+            ],
+            "edits": [
+              {
+                "part": "xl/worksheets/sheet1.xml",
+                "replace": [
+                  [
+                    "</sheetData>",
+                    "</sheetData><sheetProtection password=\"CC1A\" sheet=\"1\"/>"
+                  ]
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "document": {
+              "workbookVersion": 1,
+              "culture": "en-US",
+              "shown": "Trades",
+              "sheets": [
+                {
+                  "name": "Trades",
+                  "protected": true,
+                  "cells": [
+                    {
+                      "at": "A1",
+                      "number": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            "report": {
+              "isEmpty": false,
+              "notCarried": [
+                {
+                  "kind": "protection",
+                  "sheet": "Trades",
+                  "detail": "password",
+                  "description": "'Trades' is protected with a password in the file; it opens protected, and the password is not carried."
+                }
+              ],
+              "unsupportedFunctions": []
+            }
+          }
+        },
+        {
+          "read": true,
+          "expect": {
+            "protected": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "ADR-0650 §10, ADR-0330 §4: what the file allows on its protected sheet beyond Excel's defaults is not carried and is said, once",
+      "steps": [
+        {
+          "open": {
+            "pages": [
+              {
+                "name": "Trades",
+                "cells": [
+                  {
+                    "at": "A1",
+                    "type": "number",
+                    "value": "1"
+                  }
+                ]
+              }
+            ],
+            "edits": [
+              {
+                "part": "xl/worksheets/sheet1.xml",
+                "replace": [
+                  [
+                    "</sheetData>",
+                    "</sheetData><sheetProtection sheet=\"1\" objects=\"1\" scenarios=\"1\" formatCells=\"0\" formatColumns=\"0\" insertRows=\"0\" sort=\"0\"/>"
+                  ]
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "document": {
+              "workbookVersion": 1,
+              "culture": "en-US",
+              "shown": "Trades",
+              "sheets": [
+                {
+                  "name": "Trades",
+                  "protected": true,
+                  "cells": [
+                    {
+                      "at": "A1",
+                      "number": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            "report": {
+              "isEmpty": false,
+              "notCarried": [
+                {
+                  "kind": "protection",
+                  "sheet": "Trades",
+                  "detail": "allowances",
+                  "description": "The protection of 'Trades' allows or refuses other things than Excel's defaults (formatting, inserting, sorting, selecting and the like); it opens protected as ExSheet protects a Sheet, and those settings are not carried."
+                }
+              ],
+              "unsupportedFunctions": []
+            }
+          }
+        },
+        {
+          "read": true,
+          "expect": {
+            "protected": true
+          }
+        },
+        {
+          "check": {
+            "setCellFormat": {
+              "ranges": [
+                "A1"
+              ],
+              "change": {
+                "bold": true
+              }
+            }
+          },
+          "expect": {
+            "refusal": {
+              "reason": "sheetProtected",
+              "saying": "Nothing was changed: Trades is protected, so its formats, its column widths and its rows and columns stay as they are."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ADR-0650 §10, ADR-0330 §4: selecting withheld on a protected sheet is an allowance too, and is said",
+      "steps": [
+        {
+          "open": {
+            "pages": [
+              {
+                "name": "Trades",
+                "cells": [
+                  {
+                    "at": "A1",
+                    "type": "number",
+                    "value": "1"
+                  }
+                ]
+              }
+            ],
+            "edits": [
+              {
+                "part": "xl/worksheets/sheet1.xml",
+                "replace": [
+                  [
+                    "</sheetData>",
+                    "</sheetData><sheetProtection sheet=\"1\" selectLockedCells=\"1\"/>"
+                  ]
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "document": {
+              "workbookVersion": 1,
+              "culture": "en-US",
+              "shown": "Trades",
+              "sheets": [
+                {
+                  "name": "Trades",
+                  "protected": true,
+                  "cells": [
+                    {
+                      "at": "A1",
+                      "number": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            "report": {
+              "isEmpty": false,
+              "notCarried": [
+                {
+                  "kind": "protection",
+                  "sheet": "Trades",
+                  "detail": "allowances",
+                  "description": "The protection of 'Trades' allows or refuses other things than Excel's defaults (formatting, inserting, sorting, selecting and the like); it opens protected as ExSheet protects a Sheet, and those settings are not carried."
+                }
+              ],
+              "unsupportedFunctions": []
+            }
+          }
+        },
+        {
+          "read": true,
+          "expect": {
+            "protected": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "ADR-0650 §10, ADR-0330 §4: a sheetProtection that does not protect the sheet opens a Sheet that is not protected, and says nothing",
+      "steps": [
+        {
+          "open": {
+            "pages": [
+              {
+                "name": "Trades",
+                "cells": [
+                  {
+                    "at": "A1",
+                    "type": "number",
+                    "value": "1"
+                  }
+                ]
+              }
+            ],
+            "edits": [
+              {
+                "part": "xl/worksheets/sheet1.xml",
+                "replace": [
+                  [
+                    "</sheetData>",
+                    "</sheetData><sheetProtection objects=\"1\" scenarios=\"1\"/>"
+                  ]
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "document": {
+              "workbookVersion": 1,
+              "culture": "en-US",
+              "shown": "Trades",
+              "sheets": [
+                {
+                  "name": "Trades",
+                  "cells": [
+                    {
+                      "at": "A1",
+                      "number": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            "report": {
+              "isEmpty": true,
+              "notCarried": [],
+              "unsupportedFunctions": []
+            }
+          }
+        },
+        {
+          "read": true,
+          "expect": {
+            "protected": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "ADR-0650 §10, ADR-0330 §4: ranges a password or a user may edit are not carried and are said",
+      "steps": [
+        {
+          "open": {
+            "pages": [
+              {
+                "name": "Trades",
+                "cells": [
+                  {
+                    "at": "A1",
+                    "type": "number",
+                    "value": "1"
+                  }
+                ]
+              }
+            ],
+            "edits": [
+              {
+                "part": "xl/worksheets/sheet1.xml",
+                "replace": [
+                  [
+                    "</sheetData>",
+                    "</sheetData><sheetProtection sheet=\"1\" objects=\"1\" scenarios=\"1\"/><protectedRanges><protectedRange sqref=\"A1:B2\" name=\"Desk\"/></protectedRanges>"
+                  ]
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "document": {
+              "workbookVersion": 1,
+              "culture": "en-US",
+              "shown": "Trades",
+              "sheets": [
+                {
+                  "name": "Trades",
+                  "protected": true,
+                  "cells": [
+                    {
+                      "at": "A1",
+                      "number": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            "report": {
+              "isEmpty": false,
+              "notCarried": [
+                {
+                  "kind": "protection",
+                  "sheet": "Trades",
+                  "detail": "ranges",
+                  "description": "'Trades' has ranges users may edit while it is protected, which are not carried."
+                }
+              ],
+              "unsupportedFunctions": []
+            }
+          }
+        },
+        {
+          "read": true,
+          "expect": {
+            "protected": true,
+            "locked": {
+              "A1": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ADR-0650 §10, ADR-0330 §4: a format that hides its formulas is said, once per Sheet; Locked is carried beside it",
+      "steps": [
+        {
+          "open": {
+            "pages": [
+              {
+                "name": "Trades",
+                "cells": [
+                  {
+                    "at": "A1",
+                    "type": "number",
+                    "value": "1",
+                    "style": 1
+                  },
+                  {
+                    "at": "A2",
+                    "type": "number",
+                    "value": "2",
+                    "style": 2
+                  },
+                  {
+                    "at": "A3",
+                    "type": "number",
+                    "value": "3",
+                    "style": 1
+                  }
+                ]
+              }
+            ],
+            "options": {
+              "styles": {
+                "numberFormats": {},
+                "fonts": [
+                  {
+                    "name": "Calibri",
+                    "size": 11,
+                    "color": {
+                      "kind": "theme",
+                      "value": 1
+                    }
+                  }
+                ],
+                "fills": [
+                  {
+                    "pattern": "none"
+                  },
+                  {
+                    "pattern": "gray125"
+                  }
+                ],
+                "borders": [
+                  {
+                    "left": {
+                      "style": "none"
+                    },
+                    "right": {
+                      "style": "none"
+                    },
+                    "top": {
+                      "style": "none"
+                    },
+                    "bottom": {
+                      "style": "none"
+                    },
+                    "diagonal": {
+                      "style": "none"
+                    }
+                  }
+                ],
+                "cellFormats": [
+                  {},
+                  {
+                    "protection": {
+                      "locked": true,
+                      "hidden": true
+                    }
+                  },
+                  {
+                    "protection": {
+                      "locked": false,
+                      "hidden": true
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "expect": {
+            "document": {
+              "workbookVersion": 1,
+              "culture": "en-US",
+              "shown": "Trades",
+              "sheets": [
+                {
+                  "name": "Trades",
+                  "cells": [
+                    {
+                      "at": "A1",
+                      "number": 1
+                    },
+                    {
+                      "at": "A2",
+                      "number": 2,
+                      "locked": false
+                    },
+                    {
+                      "at": "A3",
+                      "number": 3
+                    }
+                  ]
+                }
+              ]
+            },
+            "report": {
+              "isEmpty": false,
+              "notCarried": [
+                {
+                  "kind": "hiddenFormulas",
+                  "sheet": "Trades",
+                  "detail": "A1",
+                  "description": "Cells of 'Trades', the first at A1, hide their Formulas while the Sheet is protected, which is not carried; they open showing them."
+                }
+              ],
+              "unsupportedFunctions": []
+            }
+          }
+        },
+        {
+          "read": true,
+          "expect": {
+            "protected": false,
+            "locked": {
+              "A1": true,
+              "A2": false,
+              "A3": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ADR-0650 §10, ADR-0330 §4: a Protected Sheet and its unlocked cells are saved as Excel writes them, and come back",
+      "steps": [
+        {
+          "do": {
+            "enter": {
+              "A1": "1",
+              "B2": "2"
+            }
+          }
+        },
+        {
+          "do": {
+            "setCellFormat": {
+              "ranges": [
+                "B2",
+                "D:D",
+                "5:5"
+              ],
+              "change": {
+                "locked": false
+              }
+            }
+          }
+        },
+        {
+          "do": {
+            "setCellFormat": {
+              "ranges": [
+                "D5"
+              ],
+              "change": {
+                "locked": true,
+                "bold": true
+              }
+            }
+          }
+        },
+        {
+          "protect": true
+        },
+        {
+          "keep": "before"
+        },
+        {
+          "save": {},
+          "parts": [
+            "xl/worksheets/sheet1.xml",
+            "xl/styles.xml"
+          ],
+          "expect": {
+            "partNames": [
+              "xl/worksheets/sheet1.xml",
+              "xl/styles.xml",
+              "xl/workbook.xml",
+              "xl/_rels/workbook.xml.rels",
+              "_rels/.rels",
+              "[Content_Types].xml"
+            ],
+            "parts": [
+              [
+                "xl/worksheets/sheet1.xml",
+                "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView tabSelected=\"1\" workbookViewId=\"0\" /></sheetViews><sheetFormatPr defaultRowHeight=\"15\" /><cols><col min=\"4\" max=\"4\" width=\"9.140625\" style=\"1\" /></cols><sheetData><row r=\"1\"><c r=\"A1\"><v>1</v></c></row><row r=\"2\"><c r=\"B2\" s=\"1\"><v>2</v></c></row><row r=\"5\" s=\"1\" customFormat=\"1\"><c r=\"D5\" s=\"2\" /></row></sheetData><sheetProtection sheet=\"1\" objects=\"1\" scenarios=\"1\" /></worksheet>"
+              ],
+              [
+                "xl/styles.xml",
+                "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><fonts count=\"2\"><font><sz val=\"11\" /><name val=\"Calibri\" /></font><font><b /><sz val=\"11\" /><name val=\"Calibri\" /></font></fonts><fills count=\"2\"><fill><patternFill patternType=\"none\" /></fill><fill><patternFill patternType=\"gray125\" /></fill></fills><borders count=\"1\"><border><left /><right /><top /><bottom /><diagonal /></border></borders><cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" /></cellStyleXfs><cellXfs count=\"3\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" /><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyProtection=\"1\"><protection locked=\"0\" /></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" /></cellXfs><cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\" /></cellStyles></styleSheet>"
+              ]
+            ]
+          }
+        },
+        {
+          "open": "saved",
+          "expect": {
+            "document": {
+              "workbookVersion": 1,
+              "culture": "en-US",
+              "shown": "Sheet1",
+              "sheets": [
+                {
+                  "name": "Sheet1",
+                  "protected": true,
+                  "columns": [
+                    {
+                      "at": "D:D",
+                      "locked": false
+                    }
+                  ],
+                  "rows": [
+                    {
+                      "at": "5:5",
+                      "locked": false
+                    }
+                  ],
+                  "cells": [
+                    {
+                      "at": "A1",
+                      "number": 1
+                    },
+                    {
+                      "at": "B2",
+                      "number": 2,
+                      "locked": false
+                    },
+                    {
+                      "at": "D5",
+                      "font": {
+                        "bold": true
+                      },
+                      "locked": true
+                    }
+                  ]
+                }
+              ]
+            },
+            "report": {
+              "isEmpty": true,
+              "notCarried": [],
+              "unsupportedFunctions": []
+            }
+          }
+        },
+        {
+          "sameAs": {
+            "kept": "before",
+            "range": "A1:F6"
+          }
+        },
+        {
+          "read": true,
+          "expect": {
+            "protected": true,
+            "locked": {
+              "A1": true,
+              "B2": false,
+              "D1": false,
+              "A5": false,
+              "D5": true,
+              "E6": true
+            },
+            "firstLocked": {
+              "B2": null,
+              "A5:E5": "D5"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ADR-0650 §10, ADR-0330 §4: a Sheet that is not protected is saved without a sheetProtection, and its unlocked cells still come back",
+      "steps": [
+        {
+          "do": {
+            "enter": {
+              "A1": "1"
+            }
+          }
+        },
+        {
+          "do": {
+            "setCellFormat": {
+              "ranges": [
+                "A1"
+              ],
+              "change": {
+                "locked": false
+              }
+            }
+          }
+        },
+        {
+          "save": {},
+          "parts": [
+            "xl/worksheets/sheet1.xml"
+          ],
+          "expect": {
+            "partNames": [
+              "xl/worksheets/sheet1.xml",
+              "xl/styles.xml",
+              "xl/workbook.xml",
+              "xl/_rels/workbook.xml.rels",
+              "_rels/.rels",
+              "[Content_Types].xml"
+            ],
+            "parts": [
+              [
+                "xl/worksheets/sheet1.xml",
+                "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView tabSelected=\"1\" workbookViewId=\"0\" /></sheetViews><sheetFormatPr defaultRowHeight=\"15\" /><sheetData><row r=\"1\"><c r=\"A1\" s=\"1\"><v>1</v></c></row></sheetData></worksheet>"
+              ]
+            ]
+          }
+        },
+        {
+          "open": "saved",
+          "expect": {
+            "document": {
+              "workbookVersion": 1,
+              "culture": "en-US",
+              "shown": "Sheet1",
+              "sheets": [
+                {
+                  "name": "Sheet1",
+                  "cells": [
+                    {
+                      "at": "A1",
+                      "number": 1,
+                      "locked": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "report": {
+              "isEmpty": true,
+              "notCarried": [],
+              "unsupportedFunctions": []
+            }
+          }
+        },
+        {
+          "read": true,
+          "expect": {
+            "protected": false,
+            "locked": {
+              "A1": false,
+              "A2": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

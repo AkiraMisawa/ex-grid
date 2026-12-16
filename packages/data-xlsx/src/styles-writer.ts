@@ -152,8 +152,11 @@ function writeCellFormat(w: XmlTextWriter, format: XlsxCellFormat): void {
     if (format.fillId !== 0) w.attribute('applyFill', '1');
     if (format.borderId !== 0) w.attribute('applyBorder', '1');
     const a = format.alignment;
+    const p = format.protection;
+    // Attributes before children: both are said before the alignment is written.
+    if (a !== null) w.attribute('applyAlignment', '1');
+    if (p !== null) w.attribute('applyProtection', '1');
     if (a !== null) {
-        w.attribute('applyAlignment', '1');
         w.start('alignment');
         if (a.horizontal !== 'general') w.attribute('horizontal', a.horizontal);
         if (a.vertical !== 'bottom') w.attribute('vertical', a.vertical);
@@ -161,6 +164,12 @@ function writeCellFormat(w: XmlTextWriter, format: XlsxCellFormat): void {
         if (a.wrapText) w.attribute('wrapText', '1');
         if (a.indent !== 0) w.attribute('indent', String(a.indent));
         if (a.shrinkToFit) w.attribute('shrinkToFit', '1');
+        w.end();
+    }
+    if (p !== null) {
+        w.start('protection');
+        if (!p.locked) w.attribute('locked', '0');
+        if (p.hidden) w.attribute('hidden', '1');
         w.end();
     }
     w.end();

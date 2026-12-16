@@ -305,6 +305,13 @@ rules.evaluate(trades, columns);   // after each apply, over the whole collectio
             cells it fills, not on the row it reads from.
         </p>
         <p>
+            <strong>The grid says nothing when such a cell does not open</strong>, since it looks as a display-only
+            cell looks. If your user would not know why, <code>OnEditNotOpened</code>
+            (<code>onEditNotOpened</code>) hears the cell each time a key, typed text or a double click would have
+            opened the editor there, so your application can say it in its own words. ExSheet uses it to say that
+            a cell is locked on <a href="exsheet/workbook#protecting-a-sheet">a Protected Sheet</a>.
+        </p>
+        <p>
             <strong>The answer reads the row and nothing else</strong>, as a column's <code>value</code> does: a
             row whose answer changes is a new instance, which is what repaints it. If the row under an open
             editor is replaced by one that answers no, the commit writes nothing, the editor closes, and

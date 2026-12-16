@@ -229,7 +229,11 @@ public static class PivotLayoutEdits
             return Replace(layout, area, reordered);
         }
         var removed = Replace(layout, entry.Area, from.Where((_, i) => i != entry.Index).ToArray());
-        return Insert(removed, area, placement, index);
+        // A field in Filters carries no Label or Value Filter (ADR-0641): one moving there leaves it behind.
+        var moved = area == PivotArea.Filters && (placement.LabelFilter is not null || placement.ValueFilter is not null)
+            ? placement with { LabelFilter = null, ValueFilter = null }
+            : placement;
+        return Insert(removed, area, moved, index);
     }
 
     /// <summary>Removing an entry — Remove Field, or dragging it back to the list of fields
@@ -268,7 +272,47 @@ public static class PivotLayoutEdits
         var hiddenSet = set.ToHashSet();
         if (items.Count > 0 && items.All(hiddenSet.Contains))
             return new PivotEditResult(layout, PivotRefusal.HidesEveryItem);
-        return new PivotEditResult(Update(layout, field, p => p with { HiddenItems = set }));
+        return new PivotEditResult(Update(layout, field, p => p with { HiddenItems = set, LabelFilter = null, ValueFilter = null }));
+    }
+
+    /// <summary>
+    /// A field's Label Filter, as Label Filters… applies it, or null as Clear Filter removes it
+    /// (ADR-0641). A field carries one filter at a time, so setting one clears the field's Hidden
+    /// Items. Refused for a field in Filters, which carries none.
+    /// </summary>
+    public static PivotLayout SetLabelFilter(PivotLayout layout, string field, PivotLabelFilter? filter)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        ArgumentNullException.ThrowIfNull(field);
+        if (layout.PlacementOf(field) is { Area: PivotArea.Filters })
+            throw new ArgumentException($"'{field}' stands in Filters; only a row or column field carries a Label Filter (ADR-0641).", nameof(field));
+        return Update(layout, field, p =>
+        {
+            if (filter is null)
+                return p.LabelFilter is null ? p : p with { LabelFilter = null };
+            return p.LabelFilter == filter ? p : p with { HiddenItems = [], LabelFilter = filter, ValueFilter = null };
+        });
+    }
+
+    /// <summary>
+    /// A field's Value Filter, as Value Filters… or Top 10… applies it, or null as Clear Filter
+    /// removes it (ADR-0641). Setting one clears the field's Hidden Items and Label Filter. Refused
+    /// for a field in Filters, and for a Value Field the layout does not have.
+    /// </summary>
+    public static PivotLayout SetValueFilter(PivotLayout layout, string field, PivotValueFilter? filter)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        ArgumentNullException.ThrowIfNull(field);
+        if (layout.PlacementOf(field) is { Area: PivotArea.Filters })
+            throw new ArgumentException($"'{field}' stands in Filters; only a row or column field carries a Value Filter (ADR-0641).", nameof(field));
+        return Update(layout, field, p =>
+        {
+            if (filter is null)
+                return p.ValueFilter is null ? p : p with { ValueFilter = null };
+            if (filter.Value >= layout.Values.Count)
+                throw new ArgumentOutOfRangeException(nameof(filter), filter.Value, $"The layout has {layout.Values.Count} Value Fields, and the Value Filter names {filter.Value}.");
+            return p.ValueFilter == filter ? p : p with { HiddenItems = [], LabelFilter = null, ValueFilter = filter };
+        });
     }
 
     /// <summary>A field's Item order — Sort A to Z, Z to A, or by a Value Field.</summary>
@@ -510,6 +554,11 @@ public static class PivotLayoutEdits
             .Select(p => p.Sort.ByValue is { } old
                 ? p with { Sort = new PivotSort(p.Sort.Direction, map(old)) }
                 : p)
+            // A Value Filter follows its Value Field, and leaves with it (ADR-0641).
+            .Select(p => p.ValueFilter is not { } filter ? p
+                : map(filter.Value) is not { } now ? p with { ValueFilter = null }
+                : now == filter.Value ? p
+                : p with { ValueFilter = new PivotValueFilter(now, filter.Comparison, filter.Operand, filter.Operand2, filter.Basis) })
             .ToArray();
         return layout with { Filters = Mapped(layout.Filters), Rows = Mapped(layout.Rows), Columns = Mapped(layout.Columns) };
     }

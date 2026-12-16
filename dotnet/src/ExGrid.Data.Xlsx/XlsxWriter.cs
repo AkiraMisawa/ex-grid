@@ -97,10 +97,35 @@ public sealed class XlsxWriter : IAsyncDisposable
     /// <param name="columns">The column widths, or null: ranges that do not overlap, each naming a cell format the styles
     /// hold.</param>
     /// <param name="visibility">Whether the sheet is shown.</param>
-    public XlsxSheetWriter AddSheet(string name, IReadOnlyList<XlsxColumn>? columns = null, XlsxSheetVisibility visibility = XlsxSheetVisibility.Visible)
+    public XlsxSheetWriter AddSheet(string name, IReadOnlyList<XlsxColumn>? columns = null, XlsxSheetVisibility visibility = XlsxSheetVisibility.Visible) =>
+        AddSheet(name, columns, visibility, null);
+
+    /// <summary>
+    /// Begins the next worksheet as <see cref="AddSheet(string, IReadOnlyList{XlsxColumn}?, XlsxSheetVisibility)"/> does, its
+    /// view freezing rows and columns.
+    /// </summary>
+    /// <param name="name">The sheet's name, as the other overload takes it.</param>
+    /// <param name="frozen">The rows and columns the sheet's view freezes.</param>
+    /// <param name="columns">The column widths, or null.</param>
+    /// <param name="visibility">Whether the sheet is shown.</param>
+    public XlsxSheetWriter AddSheet(string name, XlsxFrozenPanes frozen, IReadOnlyList<XlsxColumn>? columns = null,
+        XlsxSheetVisibility visibility = XlsxSheetVisibility.Visible)
+    {
+        ArgumentNullException.ThrowIfNull(frozen);
+        return AddSheet(name, columns, visibility, frozen);
+    }
+
+    private XlsxSheetWriter AddSheet(string name, IReadOnlyList<XlsxColumn>? columns, XlsxSheetVisibility visibility, XlsxFrozenPanes? frozen)
     {
         ObjectDisposedException.ThrowIf(completed, this);
         CheckName(name);
+        if (frozen is not null)
+        {
+            if (frozen.Rows < 0 || frozen.Columns < 0 || frozen.Rows >= XlsxCellReference.MaxRows || frozen.Columns >= XlsxCellReference.MaxColumns)
+                throw new ArgumentException($"The frozen panes, {frozen.Rows} rows and {frozen.Columns} columns, lie outside the sheet.", nameof(frozen));
+            if (frozen.Rows == 0 && frozen.Columns == 0)
+                throw new ArgumentException("Frozen panes freeze at least one row or one column.", nameof(frozen));
+        }
         var last = -1;
         foreach (var c in (columns ?? []).OrderBy(c => c.First))
         {
@@ -117,7 +142,8 @@ public sealed class XlsxWriter : IAsyncDisposable
         var index = sheets.Count;
         sheets.Add((name, visibility));
         var entry = zip.CreateEntry($"xl/worksheets/sheet{index + 1}.xml", CompressionLevel.Optimal);
-        current = new XlsxSheetWriter(this, index, name, XmlWriter.Create(new CountedPart(this, entry.Open(), entry.FullName, name), Settings), columns, index == options.ActiveSheet);
+        current = new XlsxSheetWriter(this, index, name, XmlWriter.Create(new CountedPart(this, entry.Open(), entry.FullName, name), Settings), columns,
+            index == options.ActiveSheet, frozen);
         return current;
     }
 
@@ -586,7 +612,7 @@ public sealed class XlsxWriter : IAsyncDisposable
 }
 
 /// <summary>
-/// One worksheet being written (<see cref="XlsxWriter.AddSheet"/>): its cells, row by row and left to right. A cell out of
+/// One worksheet being written (<see cref="XlsxWriter.AddSheet(string, IReadOnlyList{XlsxColumn}?, XlsxSheetVisibility)"/>): its cells, row by row and left to right. A cell out of
 /// that order, or one written twice, is refused.
 /// </summary>
 public sealed class XlsxSheetWriter
@@ -595,12 +621,14 @@ public sealed class XlsxSheetWriter
     private readonly XmlWriter xml;
     private readonly int index;
     private readonly List<(XlsxTable Table, string RelationshipId, int[] Header)> tables = [];
+    private bool isProtected;
     private bool rowOpen;
     private bool ended;
     private int row = -1;
     private int column = -1;
 
-    internal XlsxSheetWriter(XlsxWriter owner, int index, string name, XmlWriter xml, IReadOnlyList<XlsxColumn>? columns, bool active)
+    internal XlsxSheetWriter(XlsxWriter owner, int index, string name, XmlWriter xml, IReadOnlyList<XlsxColumn>? columns, bool active,
+        XlsxFrozenPanes? frozen)
     {
         this.owner = owner;
         this.xml = xml;
@@ -614,6 +642,24 @@ public sealed class XlsxSheetWriter
         if (active)
             xml.WriteAttributeString("tabSelected", "1");
         xml.WriteAttributeString("workbookViewId", "0");
+        if (frozen is not null)
+        {
+            // The pane as Excel writes a frozen one: the split in rows and columns, the first cell that scrolls, and the
+            // pane that holds it, which is the one selected.
+            var pane = frozen.Rows > 0 ? (frozen.Columns > 0 ? "bottomRight" : "bottomLeft") : "topRight";
+            xml.WriteStartElement("pane");
+            if (frozen.Columns > 0)
+                xml.WriteAttributeString("xSplit", frozen.Columns.ToString(CultureInfo.InvariantCulture));
+            if (frozen.Rows > 0)
+                xml.WriteAttributeString("ySplit", frozen.Rows.ToString(CultureInfo.InvariantCulture));
+            xml.WriteAttributeString("topLeftCell", XlsxCellReference.Format(frozen.Rows, frozen.Columns));
+            xml.WriteAttributeString("activePane", pane);
+            xml.WriteAttributeString("state", "frozen");
+            xml.WriteEndElement();
+            xml.WriteStartElement("selection");
+            xml.WriteAttributeString("pane", pane);
+            xml.WriteEndElement();
+        }
         xml.WriteEndElement();
         xml.WriteEndElement();
         xml.WriteStartElement("sheetFormatPr");
@@ -648,6 +694,19 @@ public sealed class XlsxSheetWriter
 
     /// <summary>The sheet's name.</summary>
     public string Name { get; }
+
+    /// <summary>
+    /// Protects the sheet, at any time before it ends: it is written with
+    /// <c>&lt;sheetProtection sheet="1" objects="1" scenarios="1"/&gt;</c>, as Excel writes a sheet protected with its defaults
+    /// and no password. A cell is then locked unless its cell format's protection says otherwise.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The sheet is ended.</exception>
+    public void Protect()
+    {
+        if (ended)
+            throw new InvalidOperationException($"The sheet '{Name}' is ended: another sheet was begun, or the workbook completed.");
+        isProtected = true;
+    }
 
     /// <summary>
     /// Adds an Excel Table over cells of this sheet (<c>tableParts</c>, and a table part of its own), before the first cell of
@@ -893,6 +952,15 @@ public sealed class XlsxSheetWriter
         if (rowOpen)
             xml.WriteEndElement();
         xml.WriteEndElement();
+        if (isProtected)
+        {
+            // After the cells and before everything else that follows them (CT_Worksheet's sequence), with Excel's defaults.
+            xml.WriteStartElement("sheetProtection");
+            xml.WriteAttributeString("sheet", "1");
+            xml.WriteAttributeString("objects", "1");
+            xml.WriteAttributeString("scenarios", "1");
+            xml.WriteEndElement();
+        }
         if (tables.Count > 0)
         {
             xml.WriteStartElement("tableParts");

@@ -13,14 +13,18 @@
 // the result returned before it, whenever the cancellations landed.
 
 import type { SnapshotChange } from '@ex-grid/data';
-import type { PivotSourceRefusal } from '../cube/answer';
+import { PivotAnswer, type PivotSourceRefusal } from '../cube/answer';
 import { buildCubeSteps, cubeParts, type CubeBuild, type PivotCube } from '../cube/cube';
-import { levelQueryForLayout, queriesEqual, queryForLayout, type PivotLevelWindowInput, type PivotQuery } from '../cube/query';
+import { hiddenPathsName, levelQueryForLayout, queriesEqual, queryForLayout, type PivotLevelWindowInput, type PivotQuery } from '../cube/query';
 import { checkCubeHolds } from '../engine';
 import { fieldMetas, type PivotField } from '../fields/pivot-field';
 import { writePivotLayoutJson } from '../layout/layout-json';
-import type { PivotLayout } from '../layout/pivot-layout';
+import type { PivotItemKey } from '../items/item-key';
+import type { PivotFieldPlacement, PivotLayout } from '../layout/pivot-layout';
+import { elementAt } from '../must';
+import { effectiveLayout, failingItems, labelFilteredPlacements, labelQuestion } from '../report/effective-layout';
 import type { ResolvedOptions } from '../report/labels';
+import { failingPaths, hasValueFilters, valueFilterQuestion, valueFilterSteps, withJudged } from '../report/value-filter';
 import { ReportBuilder, type PivotReport, type PivotReportRow, type PivotRowKey } from '../report/report';
 import { AggregationPass, chunkRows } from '../source/aggregation-pass';
 import type { FieldBinding } from '../source/binding';
@@ -75,6 +79,20 @@ export interface PivotComputationRequest {
     readonly window?: PivotLevelWindowInput;
 }
 
+// What a layout's Label and Value Filters hide, judged under one Source Version: the Items each Label Filter hides,
+// and, where the layout carries Value Filters, the effective layout they were judged into, which holds for that
+// layout alone; or the source's refusal of a question; or `moved`, when two answers came under two versions.
+type Judged =
+    | { readonly refusal: PivotSourceRefusal }
+    | {
+        readonly refusal: undefined; readonly key: string; readonly notices: number; readonly sourceVersion: string;
+        readonly hidden: ReadonlyMap<string, readonly PivotItemKey[]>; readonly valued: PivotLayout | undefined;
+        readonly moved: boolean;
+    };
+
+// How many times the Items are judged again because the data moved under the judging, before the report is refused.
+const judgingAttempts = 3;
+
 interface Pending {
     readonly change: SnapshotChange;
     readonly bindings: ReadonlyMap<string, FieldBinding>;
@@ -106,6 +124,8 @@ export class PivotComputationSession {
     #options: string | undefined;
     // The questions without windows that the source refused past the cap, newest first: asked with windows from then on.
     #windowed: PivotQuery[] = [];
+    // What the layout's Label Filters hide, as last judged (ADR-0641).
+    #judged: Judged | undefined;
     #busy = false;
     #disposed = false;
 
@@ -163,8 +183,108 @@ export class PivotComputationSession {
         }
     }
 
+    // A layout that carries Label or Value Filters is asked and laid out as its effective layout (ADR-0641): the
+    // Items that fail each Label Filter, and the Items or Item paths that fail each Value Filter, are judged here,
+    // from answers of their own, and hidden. The report is of the Source Version they were judged under, or they
+    // are judged again: an Item the data brought in between is never shown unjudged.
     async #compute(request: PivotComputationRequest, inPlace: (changing: boolean) => void): Promise<PivotComputationResult> {
-        const { layout, options, maxLeaves, slicing } = request;
+        const filtered = labelFilteredPlacements(request.layout);
+        if (filtered.length === 0 && !hasValueFilters(request.layout)) {
+            this.#judged = undefined;
+            return this.#computeLaidOut(request, request.layout, inPlace);
+        }
+        for (let attempt = 0; attempt < judgingAttempts; attempt++) {
+            const judged = await this.#judge(request, filtered);
+            if (judged.refusal !== undefined) return refused(judged.refusal, true);
+            if (judged.moved) continue;
+            const laidOut = judged.valued ?? effectiveLayout(request.layout, judged.hidden);
+            const result = await this.#computeLaidOut(request, laidOut, inPlace);
+            if (result.report === undefined || result.report.cube.sourceVersion === judged.sourceVersion) return result;
+            // The data moved between the judging and the answer. What was adopted was never returned, so the next
+            // result is a whole one.
+            this.#judged = undefined;
+            this.#drop();
+        }
+        return refused(Object.freeze({
+            kind: 'sourceVersionNotHeld' as const,
+            message: `The data changed ${judgingAttempts} times while the report's filters were applied; ask again.`,
+        }), true);
+    }
+
+    // What the layout's filters hide, and the Source Version it was judged under. Kept while the filters, the
+    // options and the data are the ones it was judged for; where Value Filters are judged, while the layout is.
+    async #judge(request: PivotComputationRequest, filtered: readonly PivotFieldPlacement[]): Promise<Judged> {
+        const link = this.#link;
+        const valued = hasValueFilters(request.layout);
+        const key = JSON.stringify([
+            request.optionsKey, request.maxLeaves, filtered.map(p => [p.field, p.labelFilter]), valued ? writePivotLayoutJson(request.layout) : '',
+        ]);
+        const held = this.#judged;
+        if (held !== undefined && held.refusal === undefined && held.key === key && !request.refreshData && held.notices === this.#notices
+            && (link === undefined || held.sourceVersion === link.versionOf(link.capture().snapshot))) {
+            return held;
+        }
+        const metas = fieldMetas(this.#fields);
+        const hidden = new Map<string, readonly PivotItemKey[]>();
+        const notices = this.#notices;
+        let sourceVersion: string | undefined;
+        const moved: Judged = { refusal: undefined, key, notices, sourceVersion: '', hidden: new Map(), valued: undefined, moved: true };
+        const captured = link?.capture();
+        for (const placement of filtered) {
+            const answer = await this.#ask(request, labelQuestion(placement.field, request.maxLeaves), captured);
+            if (answer.refusal !== undefined) return { refusal: answer.refusal };
+            // The data moved between two answers: nothing is kept, and the caller judges again.
+            if (sourceVersion !== undefined && answer.sourceVersion !== sourceVersion) return moved;
+            sourceVersion = answer.sourceVersion;
+            const axis = elementAt(answer.rows, 0);
+            const meta = metas.get(placement.field);
+            if (meta === undefined) throw new Error(`The layout filters '${placement.field}', which the source does not declare.`);
+            hidden.set(placement.field, failingItems(placement, axis.items, meta, request.options));
+        }
+        let working: PivotLayout | undefined;
+        if (valued) {
+            // Each Value Filter on what the Label Filters and the Value Filters before it left (ADR-0641).
+            working = effectiveLayout(request.layout, hidden);
+            for (const step of valueFilterSteps(working)) {
+                const question = valueFilterQuestion(working, step, request.maxLeaves);
+                const answer = await this.#ask(request, question.query, captured);
+                if (answer.refusal !== undefined) return { refusal: answer.refusal };
+                if (sourceVersion !== undefined && answer.sourceVersion !== sourceVersion) return moved;
+                sourceVersion = answer.sourceVersion;
+                const cube = await request.slicer.run(buildCubeSteps(question.query, answer, metas));
+                working = withJudged(working, step, failingPaths(working, step, cube));
+            }
+        }
+        if (sourceVersion === undefined) throw new Error('Internal: no filter was judged.');
+        const judged: Judged = Object.freeze({ refusal: undefined, key, notices, sourceVersion, hidden, valued: working, moved: false });
+        this.#judged = judged;
+        return judged;
+    }
+
+    // One question asked to judge a filter: of the snapshot captured, for a Live Snapshot, or of the source.
+    async #ask(request: PivotComputationRequest, query: PivotQuery, captured: ReturnType<SnapshotSourceLink['capture']> | undefined): Promise<PivotAnswer> {
+        const source = this.#source;
+        const signal = request.slicer.signal;
+        if (captured !== undefined) {
+            const refusal = queryRefusal(source.fields, source.features, query);
+            if (refusal !== undefined) return PivotAnswer.refused(refusal);
+            const pass = new AggregationPass(captured.snapshot, captured.bindings, query);
+            for (let at = 0; at < pass.rowCount;) {
+                const to = Math.min(pass.rowCount, at + chunkRows);
+                if (!pass.step(to)) break;
+                at = to;
+                await request.slicer.step();
+            }
+            return request.slicer.run(pass.answerSteps(captured.version));
+        }
+        await request.slicer.step();
+        const answer = await source.aggregate(query, signal);
+        signal?.throwIfAborted();
+        return answer;
+    }
+
+    async #computeLaidOut(request: PivotComputationRequest, layout: PivotLayout, inPlace: (changing: boolean) => void): Promise<PivotComputationResult> {
+        const { options, maxLeaves, slicing } = request;
         // Where a cancellation is heard: work that changes nothing the session keeps.
         const aside = request.slicer;
         const signal = aside.signal;
@@ -178,7 +298,7 @@ export class PivotComputationSession {
         const windowed = request.window === undefined || !source.features.answersLevels ? undefined : levelQueryForLayout(layout, maxLeaves, request.window);
         const windowable = windowed?.levels?.rows.some(rule => rule.order !== undefined) === true;
         let query = windowable && this.#windowed.some(asked => queriesEqual(asked, unwindowed)) ? windowed : unwindowed;
-        const layoutName = writePivotLayoutJson(layout);
+        const layoutName = writePivotLayoutJson(layout) + hiddenPathsName(layout);
         // Where it is not: the work that carries batches folded in place through to a whole state.
         let whole: Slicer | undefined;
         let cube: PivotCube;
@@ -313,6 +433,7 @@ export class PivotComputationSession {
     }
 
     #drop(): void {
+        this.#judged = undefined;
         this.#windowed = [];
         this.#pass = undefined;
         this.#bindings = undefined;

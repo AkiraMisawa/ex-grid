@@ -16,7 +16,7 @@ import { defined, elementAt, unreachable } from './must';
 import { XlsxOpenError } from './open-error';
 import { OpenReport, type NotCarried, type NotCarriedKind, type UnsupportedFunctionCell, type XlsxOpenResult } from './open-report';
 import { partsOf } from './sheet-format-plan';
-import { elementNotCarried } from './sheet-elements';
+import { elementNotCarried, protectsSheet } from './sheet-elements';
 import { readStoredFormula, stripPrefixes } from './stored-formula';
 import { StyleReading, type ReadFormat } from './style-reading';
 import { equalsIgnoreCase, foldCase, startsWithIgnoreCase } from './text-casing';
@@ -246,13 +246,15 @@ class Mapping {
                     const rowLevel = rowLevels.get(cell.row);
                     const own = this.#readCell(name, cell, at, columns, rowLevel === undefined ? FormatParts.empty : rowLevel, formats);
                     if (entry !== undefined || !own.isEmpty) {
-                        cells.push(new SheetDocumentCell(address, entry, own.numberFormat, own.alignment, own.font, own.fill, own.borders));
+                        cells.push(new SheetDocumentCell(address, entry, own.numberFormat, own.alignment, own.font, own.fill, own.borders, own.locked));
                     }
                 }
             }
             columns ??= this.#readColumns(name, sheet.columns, formats);
             this.#sheetElements(name, sheet, richCells, firstRich, printNames, formats);
-            return SheetDocument.of(this.#culture, name, cells, { columns: columns.runs, rows: rowRuns, columnWidths: widths(sheet.columns) });
+            return SheetDocument.of(this.#culture, name, cells, {
+                columns: columns.runs, rows: rowRuns, columnWidths: widths(sheet.columns), isProtected: protectsSheet(sheet.otherElements),
+            });
         } finally {
             await sheet.close();
         }
@@ -290,7 +292,8 @@ class Mapping {
             runs.some(r => r.alignment !== undefined) ? 'general' : undefined,
             runs.some(r => r.font !== undefined) ? CellFont.default : undefined,
             runs.some(r => r.fill !== undefined) ? CellFill.none : undefined,
-            runs.some(r => r.borders !== undefined) ? CellBorders.none : undefined);
+            runs.some(r => r.borders !== undefined) ? CellBorders.none : undefined,
+            runs.some(r => r.locked !== undefined) ? true : undefined);
         return { byColumn, runs, recorded };
     }
 
@@ -308,7 +311,8 @@ class Mapping {
             differing.alignment ?? (recorded.alignment === undefined ? undefined : format.alignment),
             differing.font ?? (recorded.font === undefined ? undefined : format.font),
             differing.fill ?? (recorded.fill === undefined ? undefined : format.fill),
-            differing.borders ?? (recorded.borders === undefined ? undefined : format.borders));
+            differing.borders ?? (recorded.borders === undefined ? undefined : format.borders),
+            differing.locked ?? (recorded.locked === undefined ? undefined : format.locked));
     }
 
     /** A cell's own level: the parts of its format that differ from what its row and column give it. In the file a cell's format stands alone. */
@@ -506,7 +510,7 @@ function byFirst(columns: readonly XlsxColumn[]): XlsxColumn[] {
 }
 
 function axisFormat(first: number, last: number, level: FormatParts): SheetDocumentAxisFormat {
-    return new SheetDocumentAxisFormat(first, last, level.numberFormat, level.alignment, level.font, level.fill, level.borders);
+    return new SheetDocumentAxisFormat(first, last, level.numberFormat, level.alignment, level.font, level.fill, level.borders, level.locked);
 }
 
 /** Adds a formatted row to the runs, joining the run before it when it is the next row, formatted alike. */
@@ -572,7 +576,14 @@ function describe(kind: NotCarriedKind, sheet: string, detail: string | undefine
         case 'notesAndComments': return `'${sheet}' has notes or comments, which are not carried.`;
         case 'hyperlinks': return `'${sheet}' has hyperlinks; their cells' text is carried, the links are not.`;
         case 'picturesAndCharts': return `'${sheet}' has pictures, charts, shapes or controls, which are not carried.`;
-        case 'protection': return `'${sheet}' is protected in the file; the protection is not carried.`;
+        case 'protection':
+            // The protection itself is carried; these are the parts of it ExSheet's has no place for (ADR-0650).
+            if (detail === 'password') return `'${sheet}' is protected with a password in the file; it opens protected, and the password is not carried.`;
+            if (detail === 'allowances') {
+                return `The protection of '${sheet}' allows or refuses other things than Excel's defaults (formatting, inserting, sorting, selecting and the like); it opens protected as ExSheet protects a Sheet, and those settings are not carried.`;
+            }
+            return `'${sheet}' has ranges users may edit while it is protected, which are not carried.`;
+        case 'hiddenFormulas': return `Cells of '${sheet}', the first at ${at}, hide their Formulas while the Sheet is protected, which is not carried; they open showing them.`;
         case 'printSettings':
             return `'${sheet}' has print settings beyond Excel's defaults (margins, a header or footer, page breaks, a print area, a scale or the like), which are not carried.`;
         case 'view':

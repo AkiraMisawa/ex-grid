@@ -146,6 +146,7 @@ export interface XlsxCellFormat {
     readonly fillId: number;
     readonly fontId: number;
     readonly numberFormatId: number;
+    readonly protection: XlsxProtection | null;
 }
 
 // @public
@@ -301,6 +302,12 @@ export type XlsxFormulaKind =
 | 'dataTable';
 
 // @public
+export interface XlsxFrozenPanes {
+    readonly columns: number;
+    readonly rows: number;
+}
+
+// @public
 export type XlsxHorizontalAlignment = 'general' | 'left' | 'center' | 'right' | 'fill' | 'justify' | 'centerContinuous' | 'distributed';
 
 // @public
@@ -323,6 +330,12 @@ export interface XlsxProgress {
     readonly sheet: number;
     readonly sheets: number;
     readonly totalBytes: number;
+}
+
+// @public
+export interface XlsxProtection {
+    readonly hidden: boolean;
+    readonly locked: boolean;
 }
 
 // @public
@@ -437,6 +450,7 @@ export interface XlsxSheetWriter {
     addTable(table: XlsxTable): void;
     flush(): Promise<void>;
     readonly name: string;
+    protect(): void;
     write(cell: XlsxCellInput): void;
     writeAll(cells: Iterable<XlsxCellInput>): Promise<void>;
     writeRow(row: XlsxRow): void;
@@ -502,7 +516,7 @@ export interface XlsxWriteOptions {
 // @public
 export interface XlsxWriter {
     abandon(): Promise<void>;
-    addSheet(name: string, columns?: readonly XlsxColumnInput[], visibility?: XlsxSheetVisibility): XlsxSheetWriter;
+    addSheet(name: string, columns?: readonly XlsxColumnInput[], visibility?: XlsxSheetVisibility, frozen?: XlsxFrozenPanes): XlsxSheetWriter;
     complete(): Promise<Blob>;
 }
 

@@ -30,6 +30,9 @@ export class SheetDocumentCell {
 /** The Borders the cell records itself; `undefined` for none (ADR-0071). */
     readonly borders: CellBorders | undefined;
 
+    /** Locked as the cell records it itself; `undefined` when it takes its row's or column's (version 10; ADR-0650). */
+    readonly locked: boolean | undefined;
+
     constructor(
         address: CellAddress,
         entry: Entry | undefined,
@@ -38,6 +41,7 @@ export class SheetDocumentCell {
         font?: CellFont,
         fill?: CellFill,
         borders?: CellBorders,
+        locked?: boolean,
     ) {
         this.address = address;
         this.entry = entry;
@@ -46,6 +50,7 @@ export class SheetDocumentCell {
         this.font = font;
         this.fill = fill;
         this.borders = borders;
+        this.locked = locked;
     }
 }
 
@@ -75,6 +80,9 @@ export class SheetDocumentAxisFormat {
 /** The Borders the run records; `undefined` for none. */
     readonly borders: CellBorders | undefined;
 
+    /** Locked as the run records it; `undefined` for none (version 10; ADR-0650). */
+    readonly locked: boolean | undefined;
+
     constructor(
         first: number,
         last: number,
@@ -83,6 +91,7 @@ export class SheetDocumentAxisFormat {
         font: CellFont | undefined,
         fill: CellFill | undefined,
         borders: CellBorders | undefined,
+        locked?: boolean,
     ) {
         this.first = first;
         this.last = last;
@@ -91,11 +100,12 @@ export class SheetDocumentAxisFormat {
         this.font = font;
         this.fill = fill;
         this.borders = borders;
+        this.locked = locked;
     }
 
     /** The level each row (column) of the run records. @internal */
     get level(): AxisFormat {
-        return new AxisFormat(this.numberFormat, this.alignment, this.font, this.fill, this.borders);
+        return new AxisFormat(this.numberFormat, this.alignment, this.font, this.fill, this.borders, this.locked);
     }
 }
 

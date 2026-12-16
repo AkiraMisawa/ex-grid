@@ -63,13 +63,7 @@ public sealed partial class Sheet
         var forward = direction is FillDirection.Down or FillDirection.Right;
         var states = new List<(CellAddress, CellState)>();
 
-        // The target may be given as the extension alone, or as the whole extended range.
-        if (target.Contains(source.First) && target.Contains(source.Last) && target != source)
-        {
-            target = forward
-                ? new CellRange(vertical ? new CellAddress(source.Last.Row + 1, target.First.Column) : new CellAddress(target.First.Row, source.Last.Column + 1), target.Last)
-                : new CellRange(target.First, vertical ? new CellAddress(source.First.Row - 1, target.Last.Column) : new CellAddress(target.Last.Row, source.First.Column - 1));
-        }
+        target = FillTargetOf(source, target, direction);
         var adjacent = vertical
             ? target.First.Column == source.First.Column && target.Last.Column == source.Last.Column
               && (forward ? target.First.Row == source.Last.Row + 1 : target.Last.Row == source.First.Row - 1)
@@ -157,6 +151,16 @@ public sealed partial class Sheet
     /// Does a fill planned with levels (<see cref="FillPlan.Levels"/>): the target columns' (rows')
     /// formats first, then each cell's state settled against them, as one step that undoes both.
     /// </summary>
+    /// <summary>The cells a fill writes: <paramref name="target"/> may be given as the extension alone, or as the whole extended range.</summary>
+    internal static CellRange FillTargetOf(CellRange source, CellRange target, FillDirection direction)
+    {
+        if (!target.Contains(source.First) || !target.Contains(source.Last) || target == source) return target;
+        var vertical = direction is FillDirection.Down or FillDirection.Up;
+        return direction is FillDirection.Down or FillDirection.Right
+            ? new CellRange(vertical ? new CellAddress(source.Last.Row + 1, target.First.Column) : new CellAddress(target.First.Row, source.Last.Column + 1), target.Last)
+            : new CellRange(target.First, vertical ? new CellAddress(source.First.Row - 1, target.Last.Column) : new CellAddress(target.Last.Row, source.First.Column - 1));
+    }
+
     internal SheetStep DoFillWithLevels(FillPlan plan)
     {
         var levels = plan.Levels!;
@@ -166,7 +170,12 @@ public sealed partial class Sheet
         var columnsBefore = new Dictionary<int, AxisFormat>(_columnFormats);
         var rowsAfter = new Dictionary<int, AxisFormat>(_rowFormats);
         var columnsAfter = new Dictionary<int, AxisFormat>(_columnFormats);
-        foreach (var (index, level) in levels.Levels) SetAxis(levels.Columns ? columnsAfter : rowsAfter, index, level);
+        foreach (var (index, level) in levels.Levels)
+        {
+            var along = levels.Columns ? columnsAfter : rowsAfter;
+            // On a Protected Sheet the target keeps the Locked its own level records, as its cells keep theirs (ADR-0650).
+            SetAxis(along, index, IsProtected ? level with { Locked = along.GetValueOrDefault(index).Locked } : level);
+        }
         var change = PutLevelsAndCells(rowsAfter, columnsAfter, plan.States, settle: true);
         var after = Record(addresses);
         return new SheetStep(this, change,

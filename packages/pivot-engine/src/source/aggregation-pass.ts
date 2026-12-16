@@ -713,6 +713,7 @@ export class AggregationPass {
     // stands, a record added a place after every other; so a leaf's first row by place is where a fresh pass
     // first meets it, though the rows are numbered again (ADR-0153).
     #places: Int32Array | undefined;
+    readonly #paths: readonly { readonly first: number; readonly last: number; readonly ids: ReadonlySet<string> }[];
     #nextPlace = 0;
     // Whether a batch has been folded in: the Items and leaves are then numbered as they came, and the
     // answer lists them in the order a fresh pass would have met them.
@@ -728,6 +729,10 @@ export class AggregationPass {
         this.query = query;
         this.#snapshot = snapshot;
         this.#axis = [...query.rows, ...query.columns].map(f => new ItemSpace(boundIn(bindings, f.field), f.hiddenItems));
+        // A field's hidden Item paths, by the levels of its axis they read (ADR-0641).
+        this.#paths = [...query.rows.map((f, level) => [f, 0, level] as const), ...query.columns.map((f, level) => [f, query.rows.length, query.rows.length + level] as const)]
+            .filter(([f]) => f.hiddenPaths !== undefined && f.hiddenPaths.length > 0)
+            .map(([f, first, last]) => ({ first, last, ids: new Set((f.hiddenPaths ?? []).map(path => path.map(key => keyIdOf(fromPublicKey(key))).join('\u0000'))) })); // oxlint-disable-line ex-grid/no-stand-in-default -- filtered above to the fields that hide paths
         this.#filters = query.filters.filter(f => f.hiddenItems.length > 0).map(f => new ItemSpace(boundIn(bindings, f.field), f.hiddenItems));
         this.#values = query.values.map(v => new ValueAccumulator(boundIn(bindings, v.field), partBits(v.parts), levels));
         this.#leaves = new LeafIndex(this.#axis.length, levels ? Number.POSITIVE_INFINITY : query.maxLeaves);
@@ -853,6 +858,17 @@ export class AggregationPass {
             const mapped = new Int32Array(n);
             filter.map(at, mapped);
             exclude(filter, mapped, excluded);
+        }
+        for (const { first, last, ids } of this.#paths) {
+            for (let i = 0; i < n; i++) {
+                if (excluded[i] === 1) continue;
+                let id = '';
+                for (let level = first; level <= last; level++) {
+                    if (level > first) id += '\u0000';
+                    id += keyIdOf(this.axis(level).keyOf(elementAt(elementAt(items, level), i)));
+                }
+                if (ids.has(id)) excluded[i] = 1;
+            }
         }
         const leaves = new Int32Array(n);
         const { refused } = this.#leaves.assign(items, excluded, leaves, bounded);

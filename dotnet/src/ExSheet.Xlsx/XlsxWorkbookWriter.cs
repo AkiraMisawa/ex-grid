@@ -220,7 +220,9 @@ public static class XlsxWorkbookWriter
         {
             foreach (var (sheet, plan, recorded, spills) in sheets)
             {
-                await WriteSheetAsync(writer.AddSheet(sheet.Name, plan.Columns), sheet, snapshot, plan, recorded, spills, ColumnsOf, pacer).ConfigureAwait(false);
+                var added = writer.AddSheet(sheet.Name, plan.Columns);
+                if (sheet.Document.IsProtected) added.Protect();
+                await WriteSheetAsync(added, sheet, snapshot, plan, recorded, spills, ColumnsOf, pacer).ConfigureAwait(false);
                 pacer.Sheet++;
             }
             foreach (var table in tables)
@@ -365,7 +367,7 @@ public static class XlsxWorkbookWriter
     {
         var cells = new Dictionary<CellAddress, (Entry? Entry, FormatParts Own)>(sheet.Document.Cells.Count);
         foreach (var cell in sheet.Document.Cells)
-            cells[cell.Address] = (cell.Entry, new FormatParts(cell.NumberFormat, cell.Alignment, cell.Font, cell.Fill, cell.Borders));
+            cells[cell.Address] = (cell.Entry, new FormatParts(cell.NumberFormat, cell.Alignment, cell.Font, cell.Fill, cell.Borders, cell.Locked));
         foreach (var at in sheet.SpilledFrom.Keys) cells.TryAdd(at, (null, default));
         var ordered = new List<(CellAddress, Entry?, FormatParts)>(cells.Count);
         foreach (var (at, (entry, own)) in cells.OrderBy(c => c.Key)) ordered.Add((at, entry, own));

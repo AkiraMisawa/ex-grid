@@ -264,6 +264,88 @@ await sheet.DoAsync("Totals", SheetEdit.MoveSheet(0));</code></pre>
         </ul>
     </DocsSection>
 
+    <DocsSection Title="Protecting a Sheet">
+        <p>
+            An application that hands its user a Sheet usually means only some of it to be typed into: the
+            quantities of a claim, not its Formulas. ExSheet says so as Excel does, in two halves.
+            <b>Every cell is Locked</b> in its Cell Format unless a format says otherwise, which by itself does
+            nothing. <b>Protecting the Sheet</b> turns it on: from then on a Locked cell takes no change, and the
+            Sheet's formats, column widths, rows and columns take none either. Both halves are document data: the
+            Sheet Document records them, and <a href="exsheet/xlsx">an <code>.xlsx</code> file</a> carries them both
+            ways.
+        </p>
+        <ul>
+            <li>
+                <b>You unlock the inputs and protect the Sheet.</b> <code>new CellFormatChange &#123; Locked = false &#125;</code>
+                over the cells the user fills in (<code>&#123; locked: false &#125;</code> in TypeScript), then
+                <code>workbook.Protect(sheet)</code> on the engine before the document is opened, or
+                <code>ProtectSheetAsync()</code> and <code>UnprotectSheetAsync()</code> on the component
+                (<code>protectSheet()</code> and <code>unprotectSheet()</code> on a React ref). With several Sheets the
+                call names its Sheet. Locked is not painted, in Excel or here, so give the inputs a Fill if they
+                should stand out.
+            </li>
+            <li>
+                <b>A write that covers a Locked cell is refused whole.</b> Typing, a paste, a fill, Delete, a Replace:
+                if its target covers even one Locked cell, nothing is written and the Sheet's notice names the first
+                such cell, "Nothing was changed: D7 is locked, and Sheet1 is protected." It is judged by the cells it
+                covers, not by what it would change, so the same Selection always gets the same answer. The Cell
+                Editor does not open on a Locked cell at all, and the notice says why at the first key, as Excel's
+                alert does.
+            </li>
+            <li>
+                <b>Formats and structure are refused too.</b> On a Protected Sheet Format Cells does not open, the
+                Sheet Toolbar and the formatting keys change nothing, a column header offers no grip, and rows and
+                columns are not inserted or deleted. An entry still takes the Number Format it is typed in
+                (<code>10%</code> is a percentage), but it does not widen its column: a number that no longer fits
+                shows <code>####</code>. A paste into unlocked cells brings its formats, all but Locked, which each
+                cell keeps.
+            </li>
+            <li>
+                <b>What is not refused:</b> selecting, copying and finding; recalculation, a spill and a Linked
+                Table's data; and renaming, moving, copying and deleting the Sheet, which in Excel belong to Protect
+                Workbook, a separate switch ExSheet does not have.
+            </li>
+            <li>
+                <b>Your code is judged as the user is.</b> A <code>DoAsync</code> that writes into a Locked cell of a
+                Protected Sheet throws the same refusal, with the cell in <code>SheetRefusal.Cell</code>. Take the
+                protection off, write, and put it back, as a macro does in Excel.
+            </li>
+            <li>
+                <b>Switching protection is not undone.</b> It is no step on the undo stack, and the stack is emptied
+                when it happens: a step taken before could otherwise write into a cell that is Locked now.
+            </li>
+            <li>
+                <b>There is no password, and the user is offered the switch only if you say so.</b> Microsoft says of
+                Excel's that it is not a security feature. Here the document is your application's, so what keeps a
+                user from unprotecting a Sheet is that you do not offer it. <code>AllowSheetProtection="true"</code>
+                (<code>allowSheetProtection</code>) adds Protect Sheet and Unprotect Sheet to a tab's menu, where
+                Excel has them; it is off by default. Either way a Protected Sheet's tab carries a lock mark, and a
+                screen reader hears "Sheet1, protected".
+            </li>
+            <li>
+                <b>Format Cells has a Protection tab</b> with one checkbox, Locked, mixed where the Selection's cells
+                differ. Use it on a Sheet that is not protected to choose the inputs by hand.
+            </li>
+        </ul>
+        <DocsExample Builtin="typeof(ProtectedSheet)" Mud="typeof(ProtectedSheetMud)" CodeOpen="true"
+                     Files="@(["Examples/Sheet/Expenses.cs"])">
+            The claim, handed over protected: the quantities and unit costs, filled yellow, are the only unlocked
+            cells. Type over a quantity and the amounts follow. Select the Total and type, or press
+            <kbd>Delete</kbd> over <code>A1:D7</code>: nothing changes and the notice under the grid names the first
+            Locked cell. Press <kbd>Ctrl</kbd> + <kbd>B</kbd> or <kbd>Ctrl</kbd> + <kbd>1</kbd>: the notice says the
+            Sheet is protected. "Write 0 into D7 from code" is refused in the same words. Right-click the tab, which
+            carries the lock mark, and choose Unprotect Sheet (this Example allows it): the mark goes, every cell
+            edits, and <kbd>Ctrl</kbd> + <kbd>1</kbd> opens Format Cells, whose Protection tab shows Locked for the
+            cell selected. Protect Sheet in the same menu, or the button, puts it back.
+        </DocsExample>
+        <p>
+            Not in this version: Excel's list of allowances (letting users format cells or insert rows on a protected
+            sheet), ranges users may edit, hidden Formulas, Protect Workbook, and <kbd>Tab</kbd> stepping over Locked
+            cells. A file that carries a password, allowances or such ranges opens protected, under the rules above,
+            and its Open Report says what was not carried.
+        </p>
+    </DocsSection>
+
     <DocsSection Title="Find and Replace">
         <p>
             <kbd>Ctrl</kbd> + <kbd>F</kbd> on a Sheet opens its find panel, and <kbd>Ctrl</kbd> + <kbd>H</kbd> opens it with

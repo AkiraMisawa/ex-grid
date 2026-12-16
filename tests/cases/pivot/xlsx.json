@@ -1,0 +1,583 @@
+{
+  "about": "A Pivot Report written to .xlsx as the cells it shows (ADR-0640): the report filters, the header's tiers, each row's labels as text and its values as numbers, the frozen header rows and label columns, the number formats carried and not carried, and the refusals. A case names its data and its layout as a report case does, and is answered by the report's counts, the Value Fields whose format was not carried, and the styles, the shared strings and the sheet of the file, or by how the write was refused. The answers are ExPivot.Xlsx's.",
+  "kind": "pivotXlsx",
+  "data": "sales",
+  "locale": "en-US",
+  "words": "english",
+  "cases": [
+    {
+      "name": "ADR-0640 §4: the Compact form is one label column, its children indented, group and total rows bold, values numbers in their format",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region"
+          },
+          {
+            "field": "Product"
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum",
+            "numberFormat": "N2"
+          }
+        ]
+      },
+      "expect": {
+        "rowCount": 11,
+        "columnCount": 2,
+        "notCarried": [],
+        "parts": [
+          [
+            "xl/worksheets/sheet1.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView tabSelected=\"1\" workbookViewId=\"0\"><pane xSplit=\"1\" ySplit=\"1\" topLeftCell=\"B2\" activePane=\"bottomRight\" state=\"frozen\" /><selection pane=\"bottomRight\" /></sheetView></sheetViews><sheetFormatPr defaultRowHeight=\"15\" /><cols><col min=\"1\" max=\"1\" width=\"13\" customWidth=\"1\" bestFit=\"1\" /><col min=\"2\" max=\"2\" width=\"15\" customWidth=\"1\" bestFit=\"1\" /></cols><sheetData><row r=\"1\"><c r=\"A1\" s=\"1\" t=\"s\"><v>0</v></c><c r=\"B1\" s=\"1\" t=\"s\"><v>1</v></c></row><row r=\"2\"><c r=\"A2\" s=\"1\" t=\"s\"><v>2</v></c><c r=\"B2\" s=\"2\"><v>180</v></c></row><row r=\"3\"><c r=\"A3\" s=\"3\" t=\"s\"><v>3</v></c><c r=\"B3\" s=\"4\"><v>130</v></c></row><row r=\"4\"><c r=\"A4\" s=\"3\" t=\"s\"><v>4</v></c><c r=\"B4\" s=\"4\"><v>50</v></c></row><row r=\"5\"><c r=\"A5\" s=\"1\" t=\"s\"><v>5</v></c><c r=\"B5\" s=\"2\"><v>10</v></c></row><row r=\"6\"><c r=\"A6\" s=\"3\" t=\"s\"><v>4</v></c><c r=\"B6\" s=\"4\"><v>10</v></c></row><row r=\"7\"><c r=\"A7\" s=\"1\" t=\"s\"><v>6</v></c><c r=\"B7\" s=\"2\"><v>90</v></c></row><row r=\"8\"><c r=\"A8\" s=\"3\" t=\"s\"><v>3</v></c><c r=\"B8\" s=\"4\"><v>70</v></c></row><row r=\"9\"><c r=\"A9\" s=\"3\" t=\"s\"><v>7</v></c><c r=\"B9\" s=\"4\"><v>20</v></c></row><row r=\"10\"><c r=\"A10\" s=\"1\" t=\"s\"><v>8</v></c><c r=\"B10\" s=\"2\"><v>5</v></c></row><row r=\"11\"><c r=\"A11\" s=\"3\" t=\"s\"><v>7</v></c><c r=\"B11\" s=\"4\"><v>5</v></c></row><row r=\"12\"><c r=\"A12\" s=\"1\" t=\"s\"><v>9</v></c><c r=\"B12\" s=\"2\"><v>285</v></c></row></sheetData></worksheet>"
+          ],
+          [
+            "xl/sharedStrings.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><sst count=\"13\" uniqueCount=\"10\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><si><t>Row Labels</t></si><si><t>Sum of Amount</t></si><si><t>East</t></si><si><t>Apples</t></si><si><t>Pears</t></si><si><t>North</t></si><si><t>West</t></si><si><t>Plums</t></si><si><t>(blank)</t></si><si><t>Grand Total</t></si></sst>"
+          ],
+          [
+            "xl/styles.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><numFmts count=\"1\"><numFmt numFmtId=\"164\" formatCode=\"#,##0.00\" /></numFmts><fonts count=\"2\"><font><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font><font><b /><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font></fonts><fills count=\"2\"><fill><patternFill patternType=\"none\" /></fill><fill><patternFill patternType=\"gray125\" /></fill></fills><borders count=\"1\"><border><left /><right /><top /><bottom /><diagonal /></border></borders><cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" /></cellStyleXfs><cellXfs count=\"5\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" /><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" /><xf numFmtId=\"164\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" /><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyAlignment=\"1\"><alignment horizontal=\"left\" indent=\"1\" /></xf><xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" /></cellXfs><cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\" /></cellStyles></styleSheet>"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "ADR-0640 §4: report filters come first, each saying (All), its one Item or (Multiple Items), and column fields make header tiers above Σ Values",
+      "layout": {
+        "filters": [
+          {
+            "field": "Region",
+            "hiddenItems": [
+              {
+                "kind": "text",
+                "value": "West"
+              },
+              {
+                "kind": "text",
+                "value": "North"
+              },
+              {
+                "kind": "blank"
+              }
+            ]
+          },
+          {
+            "field": "Date"
+          },
+          {
+            "field": "Product",
+            "hiddenItems": [
+              {
+                "kind": "text",
+                "value": "Plums"
+              }
+            ]
+          }
+        ],
+        "rows": [
+          {
+            "field": "Quantity"
+          }
+        ],
+        "columns": [
+          {
+            "field": "Online"
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum",
+            "numberFormat": "#,##0.00"
+          },
+          {
+            "field": "Quantity",
+            "aggregation": "average",
+            "caption": "Avg qty",
+            "numberFormat": "0.0 \"units\""
+          }
+        ]
+      },
+      "expect": {
+        "rowCount": 4,
+        "columnCount": 7,
+        "notCarried": [],
+        "parts": [
+          [
+            "xl/worksheets/sheet1.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView tabSelected=\"1\" workbookViewId=\"0\"><pane xSplit=\"1\" ySplit=\"6\" topLeftCell=\"B7\" activePane=\"bottomRight\" state=\"frozen\" /><selection pane=\"bottomRight\" /></sheetView></sheetViews><sheetFormatPr defaultRowHeight=\"15\" /><cols><col min=\"1\" max=\"1\" width=\"13\" customWidth=\"1\" bestFit=\"1\" /><col min=\"2\" max=\"2\" width=\"18\" customWidth=\"1\" bestFit=\"1\" /><col min=\"3\" max=\"3\" width=\"11\" customWidth=\"1\" bestFit=\"1\" /><col min=\"4\" max=\"4\" width=\"15\" customWidth=\"1\" bestFit=\"1\" /><col min=\"5\" max=\"5\" width=\"12\" customWidth=\"1\" bestFit=\"1\" /><col min=\"6\" max=\"6\" width=\"15\" customWidth=\"1\" bestFit=\"1\" /><col min=\"7\" max=\"7\" width=\"12\" customWidth=\"1\" bestFit=\"1\" /></cols><sheetData><row r=\"1\"><c r=\"A1\" t=\"s\"><v>0</v></c><c r=\"B1\" t=\"s\"><v>1</v></c></row><row r=\"2\"><c r=\"A2\" t=\"s\"><v>2</v></c><c r=\"B2\" t=\"s\"><v>3</v></c></row><row r=\"3\"><c r=\"A3\" t=\"s\"><v>4</v></c><c r=\"B3\" t=\"s\"><v>5</v></c></row><row r=\"5\"><c r=\"B5\" s=\"1\" t=\"s\"><v>6</v></c><c r=\"D5\" s=\"1\" t=\"s\"><v>7</v></c><c r=\"F5\" s=\"1\" t=\"s\"><v>8</v></c></row><row r=\"6\"><c r=\"A6\" s=\"1\" t=\"s\"><v>9</v></c><c r=\"B6\" s=\"1\" t=\"s\"><v>10</v></c><c r=\"C6\" s=\"1\" t=\"s\"><v>11</v></c><c r=\"D6\" s=\"1\" t=\"s\"><v>10</v></c><c r=\"E6\" s=\"1\" t=\"s\"><v>11</v></c><c r=\"F6\" s=\"1\" t=\"s\"><v>10</v></c><c r=\"G6\" s=\"1\" t=\"s\"><v>11</v></c></row><row r=\"7\"><c r=\"A7\" t=\"s\"><v>12</v></c><c r=\"D7\" s=\"2\"><v>30</v></c><c r=\"E7\" s=\"3\"><v>3</v></c><c r=\"F7\" s=\"2\"><v>30</v></c><c r=\"G7\" s=\"3\"><v>3</v></c></row><row r=\"8\"><c r=\"A8\" t=\"s\"><v>13</v></c><c r=\"B8\" s=\"2\"><v>50</v></c><c r=\"C8\" s=\"3\"><v>5</v></c><c r=\"F8\" s=\"2\"><v>50</v></c><c r=\"G8\" s=\"3\"><v>5</v></c></row><row r=\"9\"><c r=\"A9\" t=\"s\"><v>14</v></c><c r=\"D9\" s=\"2\"><v>100</v></c><c r=\"E9\" s=\"3\"><v>10</v></c><c r=\"F9\" s=\"2\"><v>100</v></c><c r=\"G9\" s=\"3\"><v>10</v></c></row><row r=\"10\"><c r=\"A10\" s=\"1\" t=\"s\"><v>8</v></c><c r=\"B10\" s=\"4\"><v>50</v></c><c r=\"C10\" s=\"5\"><v>5</v></c><c r=\"D10\" s=\"4\"><v>130</v></c><c r=\"E10\" s=\"5\"><v>6.5</v></c><c r=\"F10\" s=\"4\"><v>180</v></c><c r=\"G10\" s=\"5\"><v>6</v></c></row></sheetData></worksheet>"
+          ],
+          [
+            "xl/sharedStrings.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><sst count=\"20\" uniqueCount=\"15\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><si><t>Region</t></si><si><t>East</t></si><si><t>Date</t></si><si><t>(All)</t></si><si><t>Product</t></si><si><t>(Multiple Items)</t></si><si><t>FALSE</t></si><si><t>TRUE</t></si><si><t>Grand Total</t></si><si><t>Row Labels</t></si><si><t>Sum of Amount</t></si><si><t>Avg qty</t></si><si><t>3</t></si><si><t>5</t></si><si><t>10</t></si></sst>"
+          ],
+          [
+            "xl/styles.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><numFmts count=\"2\"><numFmt numFmtId=\"164\" formatCode=\"#,##0.00\" /><numFmt numFmtId=\"165\" formatCode=\"0.0&quot; units&quot;\" /></numFmts><fonts count=\"2\"><font><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font><font><b /><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font></fonts><fills count=\"2\"><fill><patternFill patternType=\"none\" /></fill><fill><patternFill patternType=\"gray125\" /></fill></fills><borders count=\"1\"><border><left /><right /><top /><bottom /><diagonal /></border></borders><cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" /></cellStyleXfs><cellXfs count=\"6\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" /><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" /><xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" /><xf numFmtId=\"165\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" /><xf numFmtId=\"164\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" /><xf numFmtId=\"165\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" /></cellXfs><cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\" /></cellStyles></styleSheet>"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "ADR-0640 §4: the Tabular form has a label column a row field, and a collapsed Item stays collapsed",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "collapsed": true
+          },
+          {
+            "field": "Online"
+          },
+          {
+            "field": "Product"
+          }
+        ],
+        "values": [
+          {
+            "field": "Quantity",
+            "aggregation": "sum"
+          }
+        ],
+        "form": "tabular"
+      },
+      "expect": {
+        "rowCount": 5,
+        "columnCount": 4,
+        "notCarried": [],
+        "parts": [
+          [
+            "xl/worksheets/sheet1.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView tabSelected=\"1\" workbookViewId=\"0\"><pane xSplit=\"3\" ySplit=\"1\" topLeftCell=\"D2\" activePane=\"bottomRight\" state=\"frozen\" /><selection pane=\"bottomRight\" /></sheetView></sheetViews><sheetFormatPr defaultRowHeight=\"15\" /><cols><col min=\"1\" max=\"1\" width=\"13\" customWidth=\"1\" bestFit=\"1\" /><col min=\"2\" max=\"2\" width=\"8\" customWidth=\"1\" bestFit=\"1\" /><col min=\"3\" max=\"3\" width=\"9\" customWidth=\"1\" bestFit=\"1\" /><col min=\"4\" max=\"4\" width=\"17\" customWidth=\"1\" bestFit=\"1\" /></cols><sheetData><row r=\"1\"><c r=\"A1\" s=\"1\" t=\"s\"><v>0</v></c><c r=\"B1\" s=\"1\" t=\"s\"><v>1</v></c><c r=\"C1\" s=\"1\" t=\"s\"><v>2</v></c><c r=\"D1\" s=\"1\" t=\"s\"><v>3</v></c></row><row r=\"2\"><c r=\"A2\" s=\"1\" t=\"s\"><v>4</v></c><c r=\"D2\" s=\"1\"><v>18</v></c></row><row r=\"3\"><c r=\"A3\" s=\"1\" t=\"s\"><v>5</v></c><c r=\"D3\" s=\"1\"><v>1</v></c></row><row r=\"4\"><c r=\"A4\" s=\"1\" t=\"s\"><v>6</v></c><c r=\"D4\" s=\"1\"><v>9</v></c></row><row r=\"5\"><c r=\"A5\" s=\"1\" t=\"s\"><v>7</v></c><c r=\"D5\" s=\"1\"><v>1</v></c></row><row r=\"6\"><c r=\"A6\" s=\"1\" t=\"s\"><v>8</v></c><c r=\"D6\" s=\"1\"><v>29</v></c></row></sheetData></worksheet>"
+          ],
+          [
+            "xl/sharedStrings.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><sst count=\"9\" uniqueCount=\"9\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><si><t>Region</t></si><si><t>Online</t></si><si><t>Product</t></si><si><t>Sum of Quantity</t></si><si><t>East</t></si><si><t>North</t></si><si><t>West</t></si><si><t>(blank)</t></si><si><t>Grand Total</t></si></sst>"
+          ],
+          [
+            "xl/styles.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><fonts count=\"2\"><font><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font><font><b /><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font></fonts><fills count=\"2\"><fill><patternFill patternType=\"none\" /></fill><fill><patternFill patternType=\"gray125\" /></fill></fills><borders count=\"1\"><border><left /><right /><top /><bottom /><diagonal /></border></borders><cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" /></cellStyleXfs><cellXfs count=\"2\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" /><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" /></cellXfs><cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\" /></cellStyles></styleSheet>"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "ADR-0640 §4: the Outline form, with a column field and no Value Field's format",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region"
+          },
+          {
+            "field": "Product"
+          }
+        ],
+        "columns": [
+          {
+            "field": "Online"
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ],
+        "form": "outline"
+      },
+      "expect": {
+        "rowCount": 11,
+        "columnCount": 5,
+        "notCarried": [],
+        "parts": [
+          [
+            "xl/worksheets/sheet1.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView tabSelected=\"1\" workbookViewId=\"0\"><pane xSplit=\"2\" ySplit=\"1\" topLeftCell=\"C2\" activePane=\"bottomRight\" state=\"frozen\" /><selection pane=\"bottomRight\" /></sheetView></sheetViews><sheetFormatPr defaultRowHeight=\"15\" /><cols><col min=\"1\" max=\"1\" width=\"13\" customWidth=\"1\" bestFit=\"1\" /><col min=\"2\" max=\"2\" width=\"9\" customWidth=\"1\" bestFit=\"1\" /><col min=\"3\" max=\"3\" width=\"7\" customWidth=\"1\" bestFit=\"1\" /><col min=\"4\" max=\"4\" width=\"6\" customWidth=\"1\" bestFit=\"1\" /><col min=\"5\" max=\"5\" width=\"13\" customWidth=\"1\" bestFit=\"1\" /></cols><sheetData><row r=\"1\"><c r=\"A1\" s=\"1\" t=\"s\"><v>0</v></c><c r=\"B1\" s=\"1\" t=\"s\"><v>1</v></c><c r=\"C1\" s=\"1\" t=\"s\"><v>2</v></c><c r=\"D1\" s=\"1\" t=\"s\"><v>3</v></c><c r=\"E1\" s=\"1\" t=\"s\"><v>4</v></c></row><row r=\"2\"><c r=\"A2\" s=\"1\" t=\"s\"><v>5</v></c><c r=\"C2\" s=\"1\"><v>50</v></c><c r=\"D2\" s=\"1\"><v>130</v></c><c r=\"E2\" s=\"1\"><v>180</v></c></row><row r=\"3\"><c r=\"B3\" t=\"s\"><v>6</v></c><c r=\"D3\"><v>130</v></c><c r=\"E3\"><v>130</v></c></row><row r=\"4\"><c r=\"B4\" t=\"s\"><v>7</v></c><c r=\"C4\"><v>50</v></c><c r=\"E4\"><v>50</v></c></row><row r=\"5\"><c r=\"A5\" s=\"1\" t=\"s\"><v>8</v></c><c r=\"C5\" s=\"1\"><v>10</v></c><c r=\"E5\" s=\"1\"><v>10</v></c></row><row r=\"6\"><c r=\"B6\" t=\"s\"><v>7</v></c><c r=\"C6\"><v>10</v></c><c r=\"E6\"><v>10</v></c></row><row r=\"7\"><c r=\"A7\" s=\"1\" t=\"s\"><v>9</v></c><c r=\"C7\" s=\"1\"><v>70</v></c><c r=\"D7\" s=\"1\"><v>20</v></c><c r=\"E7\" s=\"1\"><v>90</v></c></row><row r=\"8\"><c r=\"B8\" t=\"s\"><v>6</v></c><c r=\"C8\"><v>70</v></c><c r=\"E8\"><v>70</v></c></row><row r=\"9\"><c r=\"B9\" t=\"s\"><v>10</v></c><c r=\"D9\"><v>20</v></c><c r=\"E9\"><v>20</v></c></row><row r=\"10\"><c r=\"A10\" s=\"1\" t=\"s\"><v>11</v></c><c r=\"D10\" s=\"1\"><v>5</v></c><c r=\"E10\" s=\"1\"><v>5</v></c></row><row r=\"11\"><c r=\"B11\" t=\"s\"><v>10</v></c><c r=\"D11\"><v>5</v></c><c r=\"E11\"><v>5</v></c></row><row r=\"12\"><c r=\"A12\" s=\"1\" t=\"s\"><v>4</v></c><c r=\"C12\" s=\"1\"><v>130</v></c><c r=\"D12\" s=\"1\"><v>155</v></c><c r=\"E12\" s=\"1\"><v>285</v></c></row></sheetData></worksheet>"
+          ],
+          [
+            "xl/sharedStrings.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><sst count=\"16\" uniqueCount=\"12\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><si><t>Region</t></si><si><t>Product</t></si><si><t>FALSE</t></si><si><t>TRUE</t></si><si><t>Grand Total</t></si><si><t>East</t></si><si><t>Apples</t></si><si><t>Pears</t></si><si><t>North</t></si><si><t>West</t></si><si><t>Plums</t></si><si><t>(blank)</t></si></sst>"
+          ],
+          [
+            "xl/styles.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><fonts count=\"2\"><font><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font><font><b /><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font></fonts><fills count=\"2\"><fill><patternFill patternType=\"none\" /></fill><fill><patternFill patternType=\"gray125\" /></fill></fills><borders count=\"1\"><border><left /><right /><top /><bottom /><diagonal /></border></borders><cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" /></cellStyleXfs><cellXfs count=\"2\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" /><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" /></cellXfs><cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\" /></cellStyles></styleSheet>"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "ADR-0640 §5: a Show Values As with no format is a percentage of two decimals, and a format Excel has no code for is listed and written in General",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region"
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum",
+            "caption": "Share",
+            "showValuesAs": "percentOfGrandTotal"
+          },
+          {
+            "field": "Amount",
+            "aggregation": "sum",
+            "caption": "Share, one decimal",
+            "showValuesAs": "percentOfColumnTotal",
+            "numberFormat": "0.0%"
+          },
+          {
+            "field": "Amount",
+            "aggregation": "average",
+            "caption": "Mean",
+            "numberFormat": "G5"
+          },
+          {
+            "field": "Amount",
+            "aggregation": "sum",
+            "caption": "Money",
+            "numberFormat": "C"
+          },
+          {
+            "field": "Quantity",
+            "aggregation": "max",
+            "caption": "Per mille",
+            "numberFormat": "0.0‰"
+          }
+        ]
+      },
+      "expect": {
+        "rowCount": 5,
+        "columnCount": 6,
+        "notCarried": [
+          {
+            "valueField": 2,
+            "caption": "Mean",
+            "format": "G5"
+          },
+          {
+            "valueField": 4,
+            "caption": "Per mille",
+            "format": "0.0‰"
+          }
+        ],
+        "parts": [
+          [
+            "xl/worksheets/sheet1.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView tabSelected=\"1\" workbookViewId=\"0\"><pane xSplit=\"1\" ySplit=\"1\" topLeftCell=\"B2\" activePane=\"bottomRight\" state=\"frozen\" /><selection pane=\"bottomRight\" /></sheetView></sheetViews><sheetFormatPr defaultRowHeight=\"15\" /><cols><col min=\"1\" max=\"1\" width=\"13\" customWidth=\"1\" bestFit=\"1\" /><col min=\"2\" max=\"2\" width=\"9\" customWidth=\"1\" bestFit=\"1\" /><col min=\"3\" max=\"3\" width=\"20\" customWidth=\"1\" bestFit=\"1\" /><col min=\"4\" max=\"4\" width=\"13\" customWidth=\"1\" bestFit=\"1\" /><col min=\"5\" max=\"5\" width=\"9\" customWidth=\"1\" bestFit=\"1\" /><col min=\"6\" max=\"6\" width=\"13\" customWidth=\"1\" bestFit=\"1\" /></cols><sheetData><row r=\"1\"><c r=\"A1\" s=\"1\" t=\"s\"><v>0</v></c><c r=\"B1\" s=\"1\" t=\"s\"><v>1</v></c><c r=\"C1\" s=\"1\" t=\"s\"><v>2</v></c><c r=\"D1\" s=\"1\" t=\"s\"><v>3</v></c><c r=\"E1\" s=\"1\" t=\"s\"><v>4</v></c><c r=\"F1\" s=\"1\" t=\"s\"><v>5</v></c></row><row r=\"2\"><c r=\"A2\" t=\"s\"><v>6</v></c><c r=\"B2\" s=\"2\"><v>0.631578947368421</v></c><c r=\"C2\" s=\"3\"><v>0.631578947368421</v></c><c r=\"D2\"><v>60</v></c><c r=\"E2\" s=\"4\"><v>180</v></c><c r=\"F2\"><v>10</v></c></row><row r=\"3\"><c r=\"A3\" t=\"s\"><v>7</v></c><c r=\"B3\" s=\"2\"><v>0.03508771929824561</v></c><c r=\"C3\" s=\"3\"><v>0.03508771929824561</v></c><c r=\"D3\"><v>10</v></c><c r=\"E3\" s=\"4\"><v>10</v></c><c r=\"F3\"><v>1</v></c></row><row r=\"4\"><c r=\"A4\" t=\"s\"><v>8</v></c><c r=\"B4\" s=\"2\"><v>0.3157894736842105</v></c><c r=\"C4\" s=\"3\"><v>0.3157894736842105</v></c><c r=\"D4\"><v>45</v></c><c r=\"E4\" s=\"4\"><v>90</v></c><c r=\"F4\"><v>7</v></c></row><row r=\"5\"><c r=\"A5\" t=\"s\"><v>9</v></c><c r=\"B5\" s=\"2\"><v>0.017543859649122806</v></c><c r=\"C5\" s=\"3\"><v>0.017543859649122806</v></c><c r=\"D5\"><v>5</v></c><c r=\"E5\" s=\"4\"><v>5</v></c><c r=\"F5\"><v>1</v></c></row><row r=\"6\"><c r=\"A6\" s=\"1\" t=\"s\"><v>10</v></c><c r=\"B6\" s=\"5\"><v>1</v></c><c r=\"C6\" s=\"6\"><v>1</v></c><c r=\"D6\" s=\"1\"><v>40.714285714285714285714285714</v></c><c r=\"E6\" s=\"7\"><v>285</v></c><c r=\"F6\" s=\"1\"><v>10</v></c></row></sheetData></worksheet>"
+          ],
+          [
+            "xl/sharedStrings.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><sst count=\"11\" uniqueCount=\"11\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><si><t>Row Labels</t></si><si><t>Share</t></si><si><t>Share, one decimal</t></si><si><t>Mean</t></si><si><t>Money</t></si><si><t>Per mille</t></si><si><t>East</t></si><si><t>North</t></si><si><t>West</t></si><si><t>(blank)</t></si><si><t>Grand Total</t></si></sst>"
+          ],
+          [
+            "xl/styles.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><numFmts count=\"3\"><numFmt numFmtId=\"164\" formatCode=\"0.00%\" /><numFmt numFmtId=\"165\" formatCode=\"0.0%\" /><numFmt numFmtId=\"166\" formatCode=\"&quot;$&quot;#,##0.00\" /></numFmts><fonts count=\"2\"><font><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font><font><b /><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font></fonts><fills count=\"2\"><fill><patternFill patternType=\"none\" /></fill><fill><patternFill patternType=\"gray125\" /></fill></fills><borders count=\"1\"><border><left /><right /><top /><bottom /><diagonal /></border></borders><cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" /></cellStyleXfs><cellXfs count=\"8\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" /><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" /><xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" /><xf numFmtId=\"165\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" /><xf numFmtId=\"166\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" /><xf numFmtId=\"164\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" /><xf numFmtId=\"165\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" /><xf numFmtId=\"166\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" /></cellXfs><cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\" /></cellStyles></styleSheet>"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "ADR-0640 §4: an Error Value is written as the error, a double as the shortest text that reads back, and a blank cell is not written",
+      "data": "values",
+      "records": [
+        [
+          "a",
+          0.1
+        ],
+        [
+          "a",
+          0.2
+        ],
+        [
+          "b",
+          1e21
+        ],
+        [
+          "c",
+          "x"
+        ],
+        [
+          "d",
+          -0.000001234
+        ]
+      ],
+      "layout": {
+        "rows": [
+          {
+            "field": "Group"
+          }
+        ],
+        "values": [
+          {
+            "field": "Value",
+            "aggregation": "sum"
+          },
+          {
+            "field": "Value",
+            "aggregation": "stdDev",
+            "numberFormat": "0.000"
+          },
+          {
+            "field": "Value",
+            "aggregation": "max"
+          }
+        ]
+      },
+      "expect": {
+        "rowCount": 5,
+        "columnCount": 4,
+        "notCarried": [],
+        "parts": [
+          [
+            "xl/worksheets/sheet1.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView tabSelected=\"1\" workbookViewId=\"0\"><pane xSplit=\"1\" ySplit=\"1\" topLeftCell=\"B2\" activePane=\"bottomRight\" state=\"frozen\" /><selection pane=\"bottomRight\" /></sheetView></sheetViews><sheetFormatPr defaultRowHeight=\"15\" /><cols><col min=\"1\" max=\"1\" width=\"13\" customWidth=\"1\" bestFit=\"1\" /><col min=\"2\" max=\"2\" width=\"14\" customWidth=\"1\" bestFit=\"1\" /><col min=\"3\" max=\"3\" width=\"27\" customWidth=\"1\" bestFit=\"1\" /><col min=\"4\" max=\"4\" width=\"14\" customWidth=\"1\" bestFit=\"1\" /></cols><sheetData><row r=\"1\"><c r=\"A1\" s=\"1\" t=\"s\"><v>0</v></c><c r=\"B1\" s=\"1\" t=\"s\"><v>1</v></c><c r=\"C1\" s=\"1\" t=\"s\"><v>2</v></c><c r=\"D1\" s=\"1\" t=\"s\"><v>3</v></c></row><row r=\"2\"><c r=\"A2\" t=\"s\"><v>4</v></c><c r=\"B2\"><v>0.30000000000000004</v></c><c r=\"C2\" s=\"2\"><v>0.07071067811865475</v></c><c r=\"D2\"><v>0.2</v></c></row><row r=\"3\"><c r=\"A3\" t=\"s\"><v>5</v></c><c r=\"B3\"><v>1E+21</v></c><c r=\"C3\" s=\"2\" t=\"e\"><v>#DIV/0!</v></c><c r=\"D3\"><v>1E+21</v></c></row><row r=\"4\"><c r=\"A4\" t=\"s\"><v>6</v></c><c r=\"B4\"><v>0</v></c><c r=\"C4\" s=\"2\" t=\"e\"><v>#DIV/0!</v></c><c r=\"D4\"><v>0</v></c></row><row r=\"5\"><c r=\"A5\" t=\"s\"><v>7</v></c><c r=\"B5\"><v>-1.234E-06</v></c><c r=\"C5\" s=\"2\" t=\"e\"><v>#DIV/0!</v></c><c r=\"D5\"><v>-1.234E-06</v></c></row><row r=\"6\"><c r=\"A6\" s=\"1\" t=\"s\"><v>8</v></c><c r=\"B6\" s=\"1\"><v>1E+21</v></c><c r=\"C6\" s=\"3\"><v>5E+20</v></c><c r=\"D6\" s=\"1\"><v>1E+21</v></c></row></sheetData></worksheet>"
+          ],
+          [
+            "xl/sharedStrings.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><sst count=\"9\" uniqueCount=\"9\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><si><t>Row Labels</t></si><si><t>Sum of Value</t></si><si><t>StdDev of Value</t></si><si><t>Max of Value</t></si><si><t>a</t></si><si><t>b</t></si><si><t>c</t></si><si><t>d</t></si><si><t>Grand Total</t></si></sst>"
+          ],
+          [
+            "xl/styles.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><numFmts count=\"1\"><numFmt numFmtId=\"164\" formatCode=\"0.000\" /></numFmts><fonts count=\"2\"><font><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font><font><b /><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font></fonts><fills count=\"2\"><fill><patternFill patternType=\"none\" /></fill><fill><patternFill patternType=\"gray125\" /></fill></fills><borders count=\"1\"><border><left /><right /><top /><bottom /><diagonal /></border></borders><cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" /></cellStyleXfs><cellXfs count=\"4\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" /><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" /><xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" /><xf numFmtId=\"164\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" /></cellXfs><cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\" /></cellStyles></styleSheet>"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "ADR-0640 §4: the words and the labels are the report's own, and a wide character counts two in a column's width",
+      "locale": "ja-JP",
+      "words": "japanese",
+      "records": [
+        [
+          "東京本店",
+          "りんご",
+          {
+            "date": "2026-01-10"
+          },
+          {
+            "decimal": "1200"
+          },
+          {
+            "integer": "3"
+          },
+          true
+        ],
+        [
+          "大阪",
+          "みかん",
+          {
+            "date": "2026-01-11"
+          },
+          {
+            "decimal": "-350.50"
+          },
+          {
+            "integer": "1"
+          },
+          false
+        ],
+        [
+          "\uD842\uDFB7野家",
+          "りんご",
+          {
+            "date": "2026-01-12"
+          },
+          {
+            "decimal": "80"
+          },
+          {
+            "integer": "2"
+          },
+          true
+        ],
+        [
+          "ｶﾀｶﾅ",
+          "もも",
+          {
+            "date": "2026-01-13"
+          },
+          {
+            "decimal": "5"
+          },
+          {
+            "integer": "1"
+          },
+          true
+        ]
+      ],
+      "layout": {
+        "filters": [
+          {
+            "field": "Product",
+            "hiddenItems": [
+              {
+                "kind": "text",
+                "value": "もも"
+              }
+            ]
+          }
+        ],
+        "rows": [
+          {
+            "field": "Region"
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum",
+            "caption": "金額",
+            "numberFormat": "C0"
+          }
+        ]
+      },
+      "expect": {
+        "rowCount": 4,
+        "columnCount": 2,
+        "notCarried": [],
+        "parts": [
+          [
+            "xl/worksheets/sheet1.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView tabSelected=\"1\" workbookViewId=\"0\"><pane xSplit=\"1\" ySplit=\"3\" topLeftCell=\"B4\" activePane=\"bottomRight\" state=\"frozen\" /><selection pane=\"bottomRight\" /></sheetView></sheetViews><sheetFormatPr defaultRowHeight=\"15\" /><cols><col min=\"1\" max=\"1\" width=\"10\" customWidth=\"1\" bestFit=\"1\" /><col min=\"2\" max=\"2\" width=\"18\" customWidth=\"1\" bestFit=\"1\" /></cols><sheetData><row r=\"1\"><c r=\"A1\" t=\"s\"><v>0</v></c><c r=\"B1\" t=\"s\"><v>1</v></c></row><row r=\"3\"><c r=\"A3\" s=\"1\" t=\"s\"><v>2</v></c><c r=\"B3\" s=\"1\" t=\"s\"><v>3</v></c></row><row r=\"4\"><c r=\"A4\" t=\"s\"><v>4</v></c><c r=\"B4\" s=\"2\"><v>-350.5</v></c></row><row r=\"5\"><c r=\"A5\" t=\"s\"><v>5</v></c><c r=\"B5\" s=\"2\"><v>1200</v></c></row><row r=\"6\"><c r=\"A6\" t=\"s\"><v>6</v></c><c r=\"B6\" s=\"2\"><v>80</v></c></row><row r=\"7\"><c r=\"A7\" s=\"1\" t=\"s\"><v>7</v></c><c r=\"B7\" s=\"3\"><v>929.5</v></c></row></sheetData></worksheet>"
+          ],
+          [
+            "xl/sharedStrings.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><sst count=\"8\" uniqueCount=\"8\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><si><t>Product</t></si><si><t>(複数のアイテム)</t></si><si><t>行ラベル</t></si><si><t>金額</t></si><si><t>大阪</t></si><si><t>東京本店</t></si><si><t>\uD842\uDFB7野家</t></si><si><t>総計</t></si></sst>"
+          ],
+          [
+            "xl/styles.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><numFmts count=\"1\"><numFmt numFmtId=\"164\" formatCode=\"&quot;￥&quot;#,##0\" /></numFmts><fonts count=\"2\"><font><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font><font><b /><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font></fonts><fills count=\"2\"><fill><patternFill patternType=\"none\" /></fill><fill><patternFill patternType=\"gray125\" /></fill></fills><borders count=\"1\"><border><left /><right /><top /><bottom /><diagonal /></border></borders><cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" /></cellStyleXfs><cellXfs count=\"4\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" /><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" /><xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" /><xf numFmtId=\"164\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" /></cellXfs><cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\" /></cellStyles></styleSheet>"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "ADR-0640 §4: a layout with no row field is its values in one row, and nothing is frozen but the header",
+      "layout": {
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          },
+          {
+            "field": "Quantity",
+            "aggregation": "count"
+          }
+        ]
+      },
+      "expect": {
+        "rowCount": 1,
+        "columnCount": 2,
+        "notCarried": [],
+        "parts": [
+          [
+            "xl/worksheets/sheet1.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView tabSelected=\"1\" workbookViewId=\"0\"><pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\" /><selection pane=\"bottomLeft\" /></sheetView></sheetViews><sheetFormatPr defaultRowHeight=\"15\" /><cols><col min=\"1\" max=\"1\" width=\"15\" customWidth=\"1\" bestFit=\"1\" /><col min=\"2\" max=\"2\" width=\"19\" customWidth=\"1\" bestFit=\"1\" /></cols><sheetData><row r=\"1\"><c r=\"A1\" s=\"1\" t=\"s\"><v>0</v></c><c r=\"B1\" s=\"1\" t=\"s\"><v>1</v></c></row><row r=\"2\"><c r=\"A2\" s=\"1\"><v>285</v></c><c r=\"B2\" s=\"1\"><v>7</v></c></row></sheetData></worksheet>"
+          ],
+          [
+            "xl/sharedStrings.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><sst count=\"2\" uniqueCount=\"2\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><si><t>Sum of Amount</t></si><si><t>Count of Quantity</t></si></sst>"
+          ],
+          [
+            "xl/styles.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><fonts count=\"2\"><font><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font><font><b /><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font></fonts><fills count=\"2\"><fill><patternFill patternType=\"none\" /></fill><fill><patternFill patternType=\"gray125\" /></fill></fills><borders count=\"1\"><border><left /><right /><top /><bottom /><diagonal /></border></borders><cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" /></cellStyleXfs><cellXfs count=\"2\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" /><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" /></cellXfs><cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\" /></cellStyles></styleSheet>"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "ADR-0640 §4: an empty layout is an empty sheet",
+      "layout": {},
+      "expect": {
+        "rowCount": 0,
+        "columnCount": 0,
+        "notCarried": [],
+        "parts": [
+          [
+            "xl/worksheets/sheet1.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView tabSelected=\"1\" workbookViewId=\"0\"><pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\" /><selection pane=\"bottomLeft\" /></sheetView></sheetViews><sheetFormatPr defaultRowHeight=\"15\" /><sheetData /></worksheet>"
+          ],
+          [
+            "xl/styles.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><fonts count=\"2\"><font><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font><font><b /><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font></fonts><fills count=\"2\"><fill><patternFill patternType=\"none\" /></fill><fill><patternFill patternType=\"gray125\" /></fill></fills><borders count=\"1\"><border><left /><right /><top /><bottom /><diagonal /></border></borders><cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" /></cellStyleXfs><cellXfs count=\"2\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" /><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" /></cellXfs><cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\" /></cellStyles></styleSheet>"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "ADR-0640 §4: the sheet takes the name it is given",
+      "sheetName": "Sales by region",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region"
+          }
+        ]
+      },
+      "expect": {
+        "rowCount": 4,
+        "columnCount": 1,
+        "notCarried": [],
+        "parts": [
+          [
+            "xl/worksheets/sheet1.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView tabSelected=\"1\" workbookViewId=\"0\"><pane xSplit=\"1\" ySplit=\"1\" topLeftCell=\"B2\" activePane=\"bottomRight\" state=\"frozen\" /><selection pane=\"bottomRight\" /></sheetView></sheetViews><sheetFormatPr defaultRowHeight=\"15\" /><cols><col min=\"1\" max=\"1\" width=\"12\" customWidth=\"1\" bestFit=\"1\" /></cols><sheetData><row r=\"1\"><c r=\"A1\" s=\"1\" t=\"s\"><v>0</v></c></row><row r=\"2\"><c r=\"A2\" t=\"s\"><v>1</v></c></row><row r=\"3\"><c r=\"A3\" t=\"s\"><v>2</v></c></row><row r=\"4\"><c r=\"A4\" t=\"s\"><v>3</v></c></row><row r=\"5\"><c r=\"A5\" t=\"s\"><v>4</v></c></row></sheetData></worksheet>"
+          ],
+          [
+            "xl/sharedStrings.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><sst count=\"5\" uniqueCount=\"5\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><si><t>Row Labels</t></si><si><t>East</t></si><si><t>North</t></si><si><t>West</t></si><si><t>(blank)</t></si></sst>"
+          ],
+          [
+            "xl/styles.xml",
+            "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?><styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><fonts count=\"2\"><font><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font><font><b /><sz val=\"11\" /><color theme=\"1\" /><name val=\"Calibri\" /></font></fonts><fills count=\"2\"><fill><patternFill patternType=\"none\" /></fill><fill><patternFill patternType=\"gray125\" /></fill></fills><borders count=\"1\"><border><left /><right /><top /><bottom /><diagonal /></border></borders><cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" /></cellStyleXfs><cellXfs count=\"2\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" /><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" /></cellXfs><cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\" /></cellStyles></styleSheet>"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "ADR-0640 §6: a sheet name Excel would not take is refused by the file layer, and nothing is written",
+      "sheetName": "Sales/Region",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region"
+          }
+        ]
+      },
+      "expect": {
+        "refusal": "argument",
+        "saying": "A sheet's name holds none of [ ] : * ? / \\; 'Sales/Region' does."
+      }
+    },
+    {
+      "name": "ADR-0640 §6: a report the source refuses is refused with the source's own words",
+      "maxLeaves": 2,
+      "layout": {
+        "rows": [
+          {
+            "field": "Region"
+          },
+          {
+            "field": "Product"
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "refused": "source",
+        "saying": "This layout needs more than 2 cells.",
+        "source": "sourceRefused"
+      }
+    }
+  ]
+}

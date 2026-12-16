@@ -77,7 +77,11 @@ public enum NotCarriedKind
     /// <summary>Pictures, charts, shapes and controls drawn over the Sheet.</summary>
     PicturesAndCharts,
 
-    /// <summary>The Sheet's protection.</summary>
+    /// <summary>
+    /// What of the Sheet's protection ExSheet's has no place for (ADR-0650); the protection itself and Locked are carried.
+    /// <see cref="NotCarried.Detail"/> says which: <c>password</c>, <c>allowances</c> (settings other than Excel's defaults) or
+    /// <c>ranges</c> (ranges users may edit).
+    /// </summary>
     Protection,
 
     /// <summary>Print settings beyond Excel's defaults: margins, a page set-up of its own, headers and footers with text, page breaks, printed gridlines or headings, a fit to pages, a print area or print titles.</summary>
@@ -142,6 +146,9 @@ public enum NotCarriedKind
 
     /// <summary>A default column width of the Sheet's own: its columns without a width of their own open at the default width.</summary>
     DefaultColumnWidth,
+
+    /// <summary>Formulas hidden while the Sheet is protected: the cells open showing them (ADR-0650).</summary>
+    HiddenFormulas,
 }
 
 /// <summary>One thing the file held that was not carried (ADR-0330 §4).</summary>

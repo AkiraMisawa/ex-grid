@@ -75,6 +75,8 @@ export interface SheetTabsPaint {
     readonly heightPx: number;
     readonly listName: string;
     readonly addName: string;
+    /** A Protected Sheet's tab's accessible name, from the Sheet's name (ADR-0650 section 9). */
+    readonly protectedName: (name: string) => string;
     /** A Chrome's face for each tab, or none for the built-in one, the name (ADR-0390). */
     readonly tabFace: SheetTabSlot | undefined;
     /** A Chrome's face for the + button, or none for the built-in one. */
@@ -165,7 +167,11 @@ export class SheetTabs {
         const tabs = paint.sheets.map(sheet => {
             const tab = this.#tabOf(sheet);
             const selected = sheet === paint.shown;
-            this.#drawTabFace(tab, paint.tabFace, sheet.name, selected);
+            // A Protected Sheet's tab carries the lock mark, drawn by the stylesheet on the tab the Sheet keeps and
+            // not on its face, so every Chrome shows it, and its name says so (ADR-0650 section 9).
+            if (sheet.isProtected) setAttr(tab, 'data-ex-protected', 'true');
+            else tab.removeAttribute('data-ex-protected');
+            this.#drawTabFace(tab, paint.tabFace, sheet.name, selected, sheet.isProtected ? paint.protectedName(sheet.name) : undefined);
             const renaming = this.#renaming?.sheet === sheet ? this.#renaming.element : undefined;
             // The tab keeps its place in the Tab order while its name is edited, as the field's frame.
             for (const element of renaming === undefined ? [tab] : [tab, renaming]) {
@@ -351,15 +357,17 @@ export class SheetTabs {
     }
 
     // A tab's face: the Chrome's, mounted again on the same slot when what it shows changes, or the name.
-    #drawTabFace(tab: HTMLButtonElement, mount: SheetTabSlot | undefined, name: string, selected: boolean): void {
+    // `protectedName` is the tab's accessible name where its Sheet is protected.
+    #drawTabFace(tab: HTMLButtonElement, mount: SheetTabSlot | undefined, name: string, selected: boolean, protectedName: string | undefined): void {
         if (mount === undefined) {
             this.#takeFace(tab);
-            tab.removeAttribute('aria-label');
+            if (protectedName === undefined) tab.removeAttribute('aria-label');
+            else setAttr(tab, 'aria-label', protectedName);
             if (tab.textContent !== name) tab.textContent = name;
             return;
         }
         // The face is the Chrome's; the tab's name for a screen reader stays the Sheet's, whatever the face shows.
-        setAttr(tab, 'aria-label', name);
+        setAttr(tab, 'aria-label', protectedName ?? name);
         const shown = JSON.stringify([name, selected]);
         this.#drawFace(tab, mount, shown, slot => mount(slot, Object.freeze({ name, selected })), 'sheetTab');
     }

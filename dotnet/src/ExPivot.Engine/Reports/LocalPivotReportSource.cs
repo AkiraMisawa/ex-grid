@@ -221,7 +221,11 @@ public sealed class LocalPivotReportSource : PivotReportSource
                     report.ValueColumns.Select((column, index) => new PivotDisplayColumn(column.Name, column.Header,
                         column.Role, column.ValueField, report.ColumnPath(index).Select(p => new PivotFieldItem(p.Field, p.Item)).ToArray())).ToArray(),
                     report.HeaderSpans, report.HeaderTierCount, report.ValueCaptions)
-                { LabelWidths = widths, ChangeMarks = marks };
+                {
+                    LabelWidths = widths,
+                    ChangeMarks = marks,
+                    FilteredItems = PivotValueFilters.JudgedHiding(request.Layout, report.Layout),
+                };
                 var next = new HeldReport(metadata, report, _source, fields);
                 last = next;
                 lock (_published)
@@ -301,7 +305,9 @@ public sealed class LocalPivotReportSource : PivotReportSource
     {
         if (request.MarkChanges || request.Baseline is not { } baseline || _computation?.HeldCube is not { } held
             || Held(baseline) is not { } shown || ReferenceEquals(shown.Report.Cube, held) || !ReferenceEquals(shown.Source, _source)
-            || PivotReportJson.Write(shown.Metadata.Settings.OrderKeyPolicies) != policies)
+            || PivotReportJson.Write(shown.Metadata.Settings.OrderKeyPolicies) != policies
+            // A Label or Value Filter is judged by the computation, against the data it answers from (ADR-0641).
+            || PivotValueFilters.Filtered(request.Layout).Length > 0)
             return null;
         var cube = shown.Report.Cube;
         return cube.Holds(request.Layout) && cube.Query.MaxLeaves == request.MaxLeaves ? cube : null;

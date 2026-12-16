@@ -50,12 +50,12 @@ export function labelIds(): readonly string[] {
 /** The options .NET sets as they are, with no function or object of the browser's in them. */
 type PassedOption =
     | 'showFormulaBar' | 'pinnedColumnCount' | 'showRowHeadings' | 'showColumnHeadings' | 'showSheetTabs' | 'showToolbar'
-    | 'showSelectionSummary' | 'summaryFigures' | 'allowCopyWithHeaders' | 'rowHeight' | 'viewportWidth' | 'viewportHeight'
+    | 'showSelectionSummary' | 'summaryFigures' | 'allowCopyWithHeaders' | 'allowSheetProtection' | 'rowHeight' | 'viewportWidth' | 'viewportHeight'
     | 'today' | 'timeZone' | 'sheetSize' | 'ariaLabel';
 
 const passedOptions: readonly PassedOption[] = Object.freeze([
     'showFormulaBar', 'pinnedColumnCount', 'showRowHeadings', 'showColumnHeadings', 'showSheetTabs', 'showToolbar',
-    'showSelectionSummary', 'summaryFigures', 'allowCopyWithHeaders', 'rowHeight', 'viewportWidth', 'viewportHeight',
+    'showSelectionSummary', 'summaryFigures', 'allowCopyWithHeaders', 'allowSheetProtection', 'rowHeight', 'viewportWidth', 'viewportHeight',
     'today', 'timeZone', 'sheetSize', 'ariaLabel',
 ]);
 
@@ -72,6 +72,8 @@ export interface WireOptions {
     readonly showSelectionSummary?: boolean;
     readonly summaryFigures?: readonly SummaryFigure[];
     readonly allowCopyWithHeaders?: boolean;
+    /** Whether a Sheet Tab's menu offers the user Protect Sheet and Unprotect Sheet (ADR-0650 section 8). */
+    readonly allowSheetProtection?: boolean;
     /** The Sheet's accessible name, where the Consumer set one (ADR-0620). */
     readonly ariaLabel?: string;
     readonly rowHeight?: number;
@@ -195,6 +197,8 @@ export interface WireLinkedTable {
 export interface WireRefusal {
     readonly reason: SheetRefusal['reason'];
     readonly message: string;
+    /** The Locked cell a Protected Sheet refused the write for, as an address (ADR-0650); null for any other refusal. */
+    readonly cell: string | null;
 }
 
 /** The documents of the Workbook as it stands: always the Workbook's, and the one Sheet's while it holds one. */
@@ -221,6 +225,8 @@ export interface BlazorSheet {
     undo(): Crossing<WireAnswer>;
     redo(): Crossing<WireAnswer>;
     openFormatCells(): Crossing<WireAnswer>;
+    /** Protects (`on`) or unprotects the Sheet named, or with none named while the Workbook holds one (ADR-0650). */
+    protect(sheet: string | null, on: boolean): Crossing<WireAnswer>;
     /** Does an edit .NET's `SheetWire` wrote, on the Sheet named, or with none named while the Workbook holds one. */
     do(sheet: string | null, edit: string): Crossing<WireAnswer<null>>;
     /** Sets a change .NET's `SheetWire` wrote on the Selection as the grid holds it; false when nothing is selected. */
@@ -426,6 +432,10 @@ export function attach(root: HTMLElement, bridge: DotNetHandle, json: string): B
         undo: () => answer(answered(() => made.undo())),
         redo: () => answer(answered(() => made.redo())),
         openFormatCells: () => answer(answered(() => made.openFormatCells())),
+        protect: (sheet: string | null, on: boolean) => answer(answered(() => {
+            const named = sheet === null ? undefined : sheet;
+            return on ? made.protectSheet(named) : made.unprotectSheet(named);
+        })),
         do: (sheet: string | null, edit: string) => answer(answered(() => {
             const read = readSheetEdit(edit);
             if (sheet === null) made.do(read);
@@ -581,7 +591,7 @@ function wireThrown(error: unknown): { readonly refused: WireRefusal } | { reado
 }
 
 function wireRefusal(refusal: SheetRefusal): WireRefusal {
-    return { reason: refusal.reason, message: refusal.message };
+    return { reason: refusal.reason, message: refusal.message, cell: refusal.cell === undefined ? null : refusal.cell.toString() };
 }
 
 // The one Sheet's document while the Workbook holds one, as the Razor component raises it: a Sheet Document records

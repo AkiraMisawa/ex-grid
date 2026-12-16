@@ -54,8 +54,17 @@ public class PivotReportCaseTests
         {
             data = PivotCases.Data(document, entry);
             layout = PivotCases.Layout(PivotCases.Must(entry, "layout"));
-            cube = PivotEngine.Aggregate(data.Records, data.Fields, entry["cubeOf"] is { } cubeOf ? PivotCases.Layout(cubeOf) : layout);
-            report = PivotEngine.Report(cube, layout, options);
+            if (entry["cubeOf"] is null && layout.Rows.Concat(layout.Columns).Concat(layout.Filters).Any(p => p.LabelFilter is not null || p.ValueFilter is not null))
+            {
+                // A Label or Value Filter is judged as the report is computed (ADR-0641): the cube is the effective layout's.
+                report = PivotEngine.Compute(data.Records, data.Fields, layout, options);
+                cube = report.Cube;
+            }
+            else
+            {
+                cube = PivotEngine.Aggregate(data.Records, data.Fields, entry["cubeOf"] is { } cubeOf ? PivotCases.Layout(cubeOf) : layout);
+                report = PivotEngine.Report(cube, layout, options);
+            }
         }
         catch (Exception thrown) when (thrown is ArgumentException or InvalidOperationException or FormatException or NotSupportedException
             or ExGrid.Data.SnapshotException)

@@ -44,6 +44,21 @@ public sealed class PivotSourceFeatures
     /// (<see cref="PivotAnswer.IsLevels"/>, ADR-0370 section 3). ExPivot does not ask with levels yet: the
     /// report made from Level Aggregates comes with the TypeScript engine.</param>
     public PivotSourceFeatures(IEnumerable<PivotAggregation> aggregations, bool canRefresh, bool countsItems, bool answersLevels)
+        : this(aggregations, canRefresh, countsItems, answersLevels, excludesPaths: false)
+    {
+    }
+
+    /// <summary>Declares a source's features, and whether it leaves out the Item paths a question
+    /// names (ADR-0641).</summary>
+    /// <param name="aggregations">The Aggregations it answers.</param>
+    /// <param name="canRefresh">Whether it can be refreshed.</param>
+    /// <param name="countsItems">Whether it answers each field's count of Items.</param>
+    /// <param name="answersLevels">Whether it answers Level Aggregates.</param>
+    /// <param name="excludesPaths">Whether it leaves out the records of the Item paths a question
+    /// carries (<see cref="PivotQueryField.HiddenPaths"/>), as a Value Filter on a field that is not
+    /// the outermost of its axis asks. A question that carries them is refused by a source that
+    /// does not.</param>
+    public PivotSourceFeatures(IEnumerable<PivotAggregation> aggregations, bool canRefresh, bool countsItems, bool answersLevels, bool excludesPaths)
     {
         ArgumentNullException.ThrowIfNull(aggregations);
         _offered = [];
@@ -57,11 +72,12 @@ public sealed class PivotSourceFeatures
         CanRefresh = canRefresh;
         CountsItems = countsItems;
         AnswersLevels = answersLevels;
+        ExcludesPaths = excludesPaths;
     }
 
-    /// <summary>Every Aggregation, and no Refresh — the bundled source's features: it is refreshed
-    /// by handing ExPivot a new source (ADR-0066).</summary>
-    public static PivotSourceFeatures All { get; } = new(Enum.GetValues<PivotAggregation>());
+    /// <summary>Every Aggregation, Item paths left out, and no Refresh — the bundled source's
+    /// features: it is refreshed by handing ExPivot a new source (ADR-0066).</summary>
+    public static PivotSourceFeatures All { get; } = new(Enum.GetValues<PivotAggregation>(), false, false, false, excludesPaths: true);
 
     /// <summary>The Aggregations the source answers, in the enum's order.</summary>
     public IReadOnlyList<PivotAggregation> Aggregations { get; }
@@ -74,6 +90,9 @@ public sealed class PivotSourceFeatures
 
     /// <summary>Whether the source answers Level Aggregates (ADR-0370 section 3).</summary>
     public bool AnswersLevels { get; }
+
+    /// <summary>Whether the source leaves out the Item paths a question carries (ADR-0641).</summary>
+    public bool ExcludesPaths { get; }
 
     /// <summary>Whether the source answers <paramref name="aggregation"/>.</summary>
     public bool Offers(PivotAggregation aggregation) => _offered.Contains(aggregation);
@@ -114,6 +133,11 @@ public enum PivotSourceRefusalKind
     /// <summary>The question is asked under a Source Version the source can no longer answer
     /// under: the data has changed, and the records would not add up to the report.</summary>
     SourceVersionNotHeld,
+
+    /// <summary>The question carries Item paths to leave out, which the source cannot
+    /// (<see cref="PivotSourceFeatures.ExcludesPaths"/>, ADR-0641).
+    /// <see cref="PivotSourceRefusal.Field"/> names the field whose Value Filter needs them.</summary>
+    PathsNotExcluded,
 }
 
 /// <summary>
@@ -159,6 +183,15 @@ public sealed record PivotSourceRefusal(PivotSourceRefusalKind Kind, string Mess
     public static PivotSourceRefusal AggregationNotOffered(string field, IReadOnlyList<PivotAggregation> aggregations)
         => new(PivotSourceRefusalKind.AggregationNotOffered,
             $"The source does not offer {string.Join(" or ", aggregations)}, which the question asks of '{field}'.")
+        {
+            Field = field,
+        };
+
+    /// <summary>The refusal of a question carrying Item paths to leave out, which the source
+    /// cannot (ADR-0641).</summary>
+    public static PivotSourceRefusal PathsNotExcluded(string field)
+        => new(PivotSourceRefusalKind.PathsNotExcluded,
+            $"The source cannot leave Item paths out, which the Value Filter of '{field}' needs; filter the outermost field of the axis, or use a source that can.")
         {
             Field = field,
         };

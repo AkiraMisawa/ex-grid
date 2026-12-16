@@ -28,6 +28,30 @@ export type PivotShowValuesAs = 'noCalculation' | 'percentOfGrandTotal' | 'perce
 export const pivotShowValuesAsList: readonly PivotShowValuesAs[] = Object.freeze(
     ['noCalculation', 'percentOfGrandTotal', 'percentOfColumnTotal', 'percentOfRowTotal']);
 
+/** How a Label Filter compares an Item's label with its operand: Excel's fourteen (ADR-0641). */
+export type PivotLabelComparison = 'equals' | 'doesNotEqual' | 'beginsWith' | 'doesNotBeginWith' | 'endsWith' | 'doesNotEndWith'
+    | 'contains' | 'doesNotContain' | 'greaterThan' | 'greaterThanOrEqual' | 'lessThan' | 'lessThanOrEqual' | 'between' | 'notBetween';
+
+/** Every Label Filter comparison, in the C# engine's order: what Label Filters… offers. */
+export const pivotLabelComparisons: readonly PivotLabelComparison[] = Object.freeze(['equals', 'doesNotEqual', 'beginsWith',
+    'doesNotBeginWith', 'endsWith', 'doesNotEndWith', 'contains', 'doesNotContain', 'greaterThan', 'greaterThanOrEqual', 'lessThan',
+    'lessThanOrEqual', 'between', 'notBetween']);
+
+/** How a Value Filter compares a Value Field's figure at an Item with its operands, or which end Top 10 keeps:
+ * Excel's eight comparisons and its Top 10's top and bottom (ADR-0641). */
+export type PivotValueComparison = 'equals' | 'doesNotEqual' | 'greaterThan' | 'greaterThanOrEqual' | 'lessThan' | 'lessThanOrEqual'
+    | 'between' | 'notBetween' | 'top' | 'bottom';
+
+/** Every Value Filter comparison, in the C# engine's order: what Value Filters… offers, Top 10's two last. */
+export const pivotValueComparisons: readonly PivotValueComparison[] = Object.freeze(['equals', 'doesNotEqual', 'greaterThan',
+    'greaterThanOrEqual', 'lessThan', 'lessThanOrEqual', 'between', 'notBetween', 'top', 'bottom']);
+
+/** What Top 10's count counts: Items, a percentage of the total, or a sum to reach (ADR-0641). */
+export type PivotTopBasis = 'items' | 'percent' | 'sum';
+
+/** Every Top 10 basis, in the C# engine's order. */
+export const pivotTopBases: readonly PivotTopBasis[] = Object.freeze(['items', 'percent', 'sum']);
+
 /** How a report sets out its row labels: Excel's "Report Layout" (ADR-0060). */
 export type PivotReportForm = 'compact' | 'outline' | 'tabular';
 

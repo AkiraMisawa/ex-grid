@@ -253,6 +253,11 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
     /// <summary>Hears an open edit discarded, with the reason (ADR-0011, ADR-0035).</summary>
     [Parameter] public EventCallback<EditDiscardReason> OnEditDiscarded { get; set; }
 
+    /// <summary>Hears that an edit was asked for and not opened because the cell's row answered no: a key, typed text
+    /// or a double click on a cell whose column is Editable and asks the row (ADR-0650 section 7, ADR-0520). The grid
+    /// opens nothing and says nothing; a Consumer that shows no reason for such a cell says it here.</summary>
+    [Parameter] public EventCallback<CellPosition> OnEditNotOpened { get; set; }
+
     /// <summary>Hears a double click on a cell that does not edit.</summary>
     [Parameter] public EventCallback<CellPosition> OnCellDoubleClick { get; set; }
 
@@ -1384,6 +1389,7 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
         yield return ("headerGroupToggled", OnHeaderGroupToggled.HasDelegate);
         yield return ("editingChanged", OnEditingChanged.HasDelegate);
         yield return ("editDiscarded", OnEditDiscarded.HasDelegate);
+        yield return ("editNotOpened", OnEditNotOpened.HasDelegate);
         yield return ("cellDoubleClick", OnCellDoubleClick.HasDelegate);
         yield return ("leave", OnLeave.HasDelegate);
         yield return ("parentWithoutHeight", ViewportHeight is { IsStretch: true });
@@ -2406,6 +2412,11 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
             {
                 var reason = ScriptJson.Member<EditDiscardReason>(payload);
                 return () => OnEditDiscarded.InvokeAsync(reason);
+            }
+            case "editNotOpened":
+            {
+                var cell = ScriptJson.Cell(payload);
+                return () => OnEditNotOpened.InvokeAsync(cell);
             }
             case "cellDoubleClick":
             {

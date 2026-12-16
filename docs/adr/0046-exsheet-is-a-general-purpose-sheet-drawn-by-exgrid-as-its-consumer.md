@@ -147,7 +147,7 @@ rather than two ExSheets sharing one. The section is kept as it was written.)*
   | Hiding rows and columns | | ✓ | Selection and copy across hidden cells need rules of their own |
   | Sort (rewriting cells) and AutoFilter (hiding rows) | | ✓ | ExSheet's own commands, above |
   | Find and replace | | ✓ | |
-  | Protecting cells | | ✓ | `Editable` is per column ([ADR-0035](./0035-paste-and-fill-respect-the-editable-declaration.md)); per cell is a core change |
+  | Protecting cells | ✓ | | built since [ADR-0650](./0650-a-sheet-is-protected-as-excels-is-cells-are-locked-and-a-protected-sheet-refuses-what-would-change-them.md) (2026-12-15): cells are Locked and a Sheet is protected, as in Excel, without a password. *(Before: Later, because `Editable` was per column; ADR-0520 made it ask the row.)* |
   | Several Sheets (a workbook) | | ✓ | above |
   | Reading and writing `.xlsx` | | ✓ | a separate package (ADR-0048) |
   | Spilled arrays (Excel 365's dynamic arrays) | ✓ | | in the first version since [ADR-0125](./0125-a-formula-whose-result-is-an-array-spills-as-excel-365s-does.md) (2026-10-03) |

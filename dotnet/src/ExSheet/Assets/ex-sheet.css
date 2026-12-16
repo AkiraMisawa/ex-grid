@@ -143,6 +143,8 @@
 .ex-sheet .ex-range-tint { background: var(--ex-selection-fill, rgba(0, 0, 0, 0.22)); }
 @media (forced-colors: active) {
     .ex-sheet .ex-focus::after, .ex-sheet .ex-range-single::after { box-shadow: none; }
+    /* The lock mark is a mask over a background, which forced colours would take away (ADR-0582). */
+    .ex-sheet-tab[data-ex-protected]::before { forced-color-adjust: none; background-color: ButtonText; }
     /* No wash is painted under forced colors (ADR-0206): the core paints no tint, and nothing here
        blends the system colours the browser forces, the bands' outlines among them. */
     .ex-sheet .ex-selection > .ex-focus-row,
@@ -285,6 +287,12 @@
     color: GrayText;
 }
 .ex-format-cells-refusal { color: var(--ex-state-error-color, #b3261e); }
+/* What the Protection tab's Locked does, said under it (ADR-0650 section 9). */
+.ex-format-cells-hint {
+    margin: 6px 0 0 1.6em;
+    font-size: 0.85em;
+    max-width: 32em;
+}
 .ex-format-cells-types {
     max-height: 10em;
     overflow-y: auto;
@@ -413,6 +421,19 @@
 .ex-sheet-tab:focus-visible {
     outline: 2px solid var(--ex-focus-color, Highlight);
     outline-offset: -2px;
+}
+/* A Protected Sheet's tab carries a lock mark before its name (ADR-0650 section 9): on the tab the Sheet
+   keeps, so every Chrome's face shows it. Painted as a mask in the tab's own colour; a Consumer's icon
+   replaces it through --ex-sheet-tab-lock-icon. */
+.ex-sheet-tab[data-ex-protected]::before {
+    content: "";
+    flex: none;
+    width: 0.85em;
+    height: 0.85em;
+    margin-inline-end: 4px;
+    background: currentColor;
+    -webkit-mask: var(--ex-sheet-tab-lock-icon, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v5.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.5 0h4V5a2 2 0 0 0-4 0z'/%3E%3C/svg%3E")) center / contain no-repeat;
+    mask: var(--ex-sheet-tab-lock-icon, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v5.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.5 0h4V5a2 2 0 0 0-4 0z'/%3E%3C/svg%3E")) center / contain no-repeat;
 }
 /* While a tab is dragged, the tab under the pointer shows where it lands, the end of the area past the
    last: drawn by :hover, so the pointer's moves cost no round trip and read no layout (ADR-0021). */

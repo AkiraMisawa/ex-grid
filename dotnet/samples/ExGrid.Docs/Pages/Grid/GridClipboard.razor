@@ -179,8 +179,9 @@
             (<code>RefusalLabelIds.RowPlaceholder</code>), the refusing row's number. Under
             ExGrid.MudBlazor the Chrome's <code>Label</code> answers the same ids (MudBlazor has no localised text
             for these), and a Chrome of your own answers them through <code>IGridChrome.Words</code>. A copy past
-            the cap points at export, never at a smaller selection, for the reason above: if your page has no
-            export, replace those words with what it does offer.
+            the cap points at export, never at a smaller selection, for the reason above:
+            <a href="exgrid/export">Export to CSV and Excel</a> shows one a page can offer, and if your page has
+            none, replace those words with what it does offer.
         </p>
         <p>
             <code>OnRefused</code> still receives the reason, whatever was said, and binding it silences nothing. If you also show a refusal on the page, put it in an element that is

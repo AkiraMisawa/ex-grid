@@ -62,7 +62,8 @@ internal sealed class StyleTable
             _ => null,
         };
         index = cellFormats.Count;
-        cellFormats.Add(new XlsxCellFormat(numberFormat, font, fill, border, alignment));
+        // A Locked cell writes no protection, as Excel's own default format writes none; one that is not writes it (ADR-0650).
+        cellFormats.Add(new XlsxCellFormat(numberFormat, font, fill, border, alignment) { Protection = format.Locked ? null : new XlsxProtection(Locked: false) });
         formats[format] = index;
         return index;
     }

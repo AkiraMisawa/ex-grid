@@ -191,9 +191,13 @@ internal static class StylesWriter
             w.WriteAttributeString("applyFill", "1");
         if (format.BorderId != 0)
             w.WriteAttributeString("applyBorder", "1");
+        // Attributes before children: both are said before the alignment is written.
+        if (format.Alignment is not null)
+            w.WriteAttributeString("applyAlignment", "1");
+        if (format.Protection is not null)
+            w.WriteAttributeString("applyProtection", "1");
         if (format.Alignment is { } a)
         {
-            w.WriteAttributeString("applyAlignment", "1");
             w.WriteStartElement("alignment");
             if (a.Horizontal != XlsxHorizontalAlignment.General)
                 w.WriteAttributeString("horizontal", StylesReader.HorizontalNames[(int)a.Horizontal]);
@@ -207,6 +211,15 @@ internal static class StylesWriter
                 w.WriteAttributeString("indent", Text(a.Indent));
             if (a.ShrinkToFit)
                 w.WriteAttributeString("shrinkToFit", "1");
+            w.WriteEndElement();
+        }
+        if (format.Protection is { } p)
+        {
+            w.WriteStartElement("protection");
+            if (!p.Locked)
+                w.WriteAttributeString("locked", "0");
+            if (p.Hidden)
+                w.WriteAttributeString("hidden", "1");
             w.WriteEndElement();
         }
         w.WriteEndElement();

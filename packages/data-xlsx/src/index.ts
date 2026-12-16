@@ -11,13 +11,13 @@ export { columnName, formatCell, maxColumns, maxRows, parseCell, type XlsxPlaceO
 export {
     elementMaxChildren, elementMaxDepth, elementMaxText, isValidTableName, referenceOf, tableReference,
     type XlsxCell, type XlsxCellInput, type XlsxCellType, type XlsxColumn, type XlsxColumnInput, type XlsxDefinedName, type XlsxElement,
-    type XlsxFormula, type XlsxFormulaInput, type XlsxFormulaKind, type XlsxRow, type XlsxSheetInfo, type XlsxSheetKind,
+    type XlsxFormula, type XlsxFormulaInput, type XlsxFormulaKind, type XlsxFrozenPanes, type XlsxRow, type XlsxSheetInfo, type XlsxSheetKind,
     type XlsxSheetVisibility, type XlsxTable,
 } from './model';
 export {
     automaticColor, defaultAlignment, defaultStyles, firstCustomNumberFormat, gray125Fill, indexedColor, noBorder, noBorderEdge, noFill,
     rgbColor, solidFill, themeColor,
-    type XlsxAlignment, type XlsxBorder, type XlsxBorderEdge, type XlsxBorderStyle, type XlsxCellFormat, type XlsxColor, type XlsxColorKind,
+    type XlsxAlignment, type XlsxProtection, type XlsxBorder, type XlsxBorderEdge, type XlsxBorderStyle, type XlsxCellFormat, type XlsxColor, type XlsxColorKind,
     type XlsxFill, type XlsxFont, type XlsxHorizontalAlignment, type XlsxStyles, type XlsxUnderline, type XlsxVerticalAlignment,
 } from './styles';
 export { applyTint, defaultIndexedColors, XlsxTheme } from './theme';

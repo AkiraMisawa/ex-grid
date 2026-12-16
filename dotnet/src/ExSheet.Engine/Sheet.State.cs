@@ -12,9 +12,10 @@ internal readonly record struct CellState(
     HorizontalAlignment? Alignment,
     CellFont? Font,
     CellFill? Fill,
-    CellBorders? Borders)
+    CellBorders? Borders,
+    bool? Locked)
 {
-    public static CellState Blank { get; } = new(null, null, null, null, null, null, null);
+    public static CellState Blank { get; } = new(null, null, null, null, null, null, null, null);
 
     /// <summary>The same cell as recorded: Entry and Cell Format, the Value left out.</summary>
     public CellState Recorded => this with { Value = null };
@@ -27,7 +28,10 @@ internal readonly record struct CellState(
         Alignment ?? HorizontalAlignment.General,
         Font ?? CellFont.Default,
         Fill ?? CellFill.None,
-        Borders ?? CellBorders.None);
+        Borders ?? CellBorders.None)
+    {
+        Locked = Locked ?? true,
+    };
 }
 
 public sealed partial class Sheet
@@ -37,7 +41,7 @@ public sealed partial class Sheet
 
     private CellState StateOf(CellAddress address) => _cells.TryGetValue(address, out var c) ? State(c) : CellState.Blank;
 
-    private static CellState State(Cell c) => new(c.Entry, c.Value, c.NumberFormat, c.Alignment, c.Font, c.Fill, c.Borders);
+    private static CellState State(Cell c) => new(c.Entry, c.Value, c.NumberFormat, c.Alignment, c.Font, c.Fill, c.Borders, c.Locked);
 
     /// <summary>
     /// The cell as a copy or a fill carries it: its Entry, and every part of the Cell Format it
@@ -56,16 +60,20 @@ public sealed partial class Sheet
             Font = shown.Font,
             Fill = shown.Fill,
             Borders = shown.Borders,
+            Locked = shown.Locked,
         };
     }
 
     /// <summary>
     /// States about to be written whole, each part of each cell's Cell Format kept only where it
     /// differs from what its row or column gives it, so a pasted cell records nothing it would take
-    /// anyway.
+    /// anyway. On a Protected Sheet each keeps the Locked its cell records: a paste or a fill carries
+    /// every other part of a Cell Format there, and never closes the cell it lands on (ADR-0650).
     /// </summary>
     internal List<(CellAddress Address, CellState State)> Settle(IEnumerable<(CellAddress Address, CellState State)> states) =>
-        [.. states.Select(p => (p.Address, Settled(p.State, Inherited(p.Address))))];
+        [.. states.Select(p => (p.Address, Settled(
+            IsProtected ? p.State with { Locked = _cells.TryGetValue(p.Address, out var held) ? held.Locked : null } : p.State,
+            Inherited(p.Address))))];
 
     private static CellState Settled(CellState state, CellFormat inherited) => state with
     {
@@ -74,6 +82,7 @@ public sealed partial class Sheet
         Font = state.Font is { } font && font == inherited.Font ? null : state.Font,
         Fill = state.Fill is { } fill && fill == inherited.Fill ? null : state.Fill,
         Borders = state.Borders is { } borders && borders == inherited.Borders ? null : state.Borders,
+        Locked = state.Locked is { } locked && locked == inherited.Locked ? null : state.Locked,
     };
 
     /// <summary>The Cell Format every held cell shows, keyed by address.</summary>

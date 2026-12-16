@@ -6,6 +6,7 @@
 import type { CellAlign, CellAppearance, CellTextMeasure, ColumnType, GridColumn } from '@ex-grid/core';
 import { CellAddress, Sheet, type CellRange } from '@ex-grid/sheet-engine';
 import { charactersIn, type FormulaUnreadableWords, type SheetCellText, type SheetRow } from './sheet-row';
+import { elementAt } from './must';
 
 /** The narrowest a drag makes a column, as the grid's own default is, unless the Sheet's is narrower. */
 const defaultMinWidthPx = 40;
@@ -76,6 +77,8 @@ export class SheetColumns {
     readonly #byIndex = new Map<number, GridColumn<SheetRow>>();
     #columns: readonly GridColumn<SheetRow>[] = [];
     #sheet: Sheet | undefined;
+    // Whether the Sheet read last was protected then: its columns that hold a Locked cell ask the row (ADR-0650).
+    #protected = false;
 
     /** @param metrics The Cell Metrics the grid paints with: its density's, or a Wrapper's widths at it (ADR-0030). */
     constructor(metrics: CellTextMeasure, unreadable: FormulaUnreadableWords) {
@@ -96,16 +99,20 @@ export class SheetColumns {
     read(sheet: Sheet, changed?: readonly number[]): boolean {
         // `A` to `XFD`, or as many as the Sheet Size holds (ADR-0460).
         const count = sheet.workbook.size.columns;
-        if (sheet !== this.#sheet || changed === undefined || this.#columns.length !== count) {
+        // A Protected Sheet's formats do not change (ADR-0650 section 4), so which columns ask is read when the Sheet
+        // or its protection is, and holds until then.
+        if (sheet !== this.#sheet || changed === undefined || this.#columns.length !== count || sheet.isProtected !== this.#protected) {
             this.#sheet = sheet;
-            this.#columns = Array.from({ length: count }, (_, index) => this.#column(index, this.#widthPx(sheet, index)));
+            this.#protected = sheet.isProtected;
+            const unlocked = sheet.isProtected ? sheet.unlockedColumns() : undefined;
+            this.#columns = Array.from({ length: count }, (_, index) => this.#column(index, this.#widthPx(sheet, index), unlocked?.has(index) === false));
             return true;
         }
         const columns = [...this.#columns];
         let moved = false;
         for (const index of changed) {
             if (index >= count) continue;
-            const column = this.#column(index, this.#widthPx(sheet, index));
+            const column = this.#column(index, this.#widthPx(sheet, index), typeof elementAt(columns, index).editable === 'function');
             if (column !== columns[index]) {
                 columns[index] = column;
                 moved = true;
@@ -158,9 +165,12 @@ export class SheetColumns {
         return recorded === undefined ? this.#defaultWidthPx : pxOf(recorded.width, this.#metrics);
     }
 
-    #column(index: number, widthPx: number): GridColumn<SheetRow> {
+    // `asks`: the column holds a Locked cell of a Protected Sheet, so its Editable asks the row for its cell
+    // (ADR-0650 section 6, ADR-0520). Every other column is Editable outright, and a write down it asks no rows.
+    #column(index: number, widthPx: number, asks: boolean): GridColumn<SheetRow> {
         const kept = this.#byIndex.get(index);
-        if (kept?.width !== undefined && typeof kept.width === 'object' && 'px' in kept.width && kept.width.px === widthPx) return kept;
+        if (kept?.width !== undefined && typeof kept.width === 'object' && 'px' in kept.width && kept.width.px === widthPx
+            && (typeof kept.editable === 'function') === asks) return kept;
         const name = CellAddress.columnName(index);
         const unreadable = this.#unreadable;
         const column: GridColumn<SheetRow> = Object.freeze({
@@ -168,7 +178,7 @@ export class SheetColumns {
             header: name,
             type: 'text',
             queryable: false,
-            editable: true,
+            editable: asks ? (row: SheetRow): boolean => !row.sheet.getLocked(new CellAddress(row.index, index)) : true,
             headerAlign: 'center',
             width: Object.freeze({ px: widthPx, minPx: Math.min(defaultMinWidthPx, widthPx) }),
             value: (row: SheetRow): SheetCellText | undefined => row.at(index),

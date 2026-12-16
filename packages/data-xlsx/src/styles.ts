@@ -110,6 +110,14 @@ export interface XlsxAlignment {
     readonly shrinkToFit: boolean;
 }
 
+/** A cell format's protection (`<protection>`), which takes effect only on a protected sheet. */
+export interface XlsxProtection {
+    /** Whether the cell is locked; a format that writes no protection is locked. */
+    readonly locked: boolean;
+    /** Whether the cell's Formula is hidden on a protected sheet. */
+    readonly hidden: boolean;
+}
+
 /** A cell format (`<xf>` of `cellXfs`): what a cell's style index points at. */
 export interface XlsxCellFormat {
     /** The Number Format's id: a built-in one below 164, or one of the styles' own. */
@@ -122,6 +130,8 @@ export interface XlsxCellFormat {
     readonly borderId: number;
     /** The alignment, or null when the format writes none. */
     readonly alignment: XlsxAlignment | null;
+    /** The protection, or null when the format writes none: locked, and not hidden. */
+    readonly protection: XlsxProtection | null;
 }
 
 /**
@@ -217,7 +227,7 @@ export const defaultStyles: XlsxStyles = Object.freeze({
     } satisfies XlsxFont)]),
     fills: Object.freeze([noFill, gray125Fill]),
     borders: Object.freeze([noBorder]),
-    cellFormats: Object.freeze([Object.freeze({ numberFormatId: 0, fontId: 0, fillId: 0, borderId: 0, alignment: null } satisfies XlsxCellFormat)]),
+    cellFormats: Object.freeze([Object.freeze({ numberFormatId: 0, fontId: 0, fillId: 0, borderId: 0, alignment: null, protection: null } satisfies XlsxCellFormat)]),
     indexedColors: null,
 });
 

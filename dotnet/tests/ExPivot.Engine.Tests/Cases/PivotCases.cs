@@ -296,7 +296,11 @@ internal static class PivotCases
     public static PivotLayout Layout(JsonNode written)
     {
         var json = written.DeepClone().AsObject();
-        json.Insert(0, "version", PivotLayoutJson.Version);
+        // A layout with a Label or Value Filter is written as version 2 (ADR-0641), as the engine writes it.
+        var text = written.ToJsonString();
+        json.Insert(0, "version", text.Contains("\"labelFilter\"", StringComparison.Ordinal) || text.Contains("\"valueFilter\"", StringComparison.Ordinal)
+            ? PivotLayoutJson.NewestVersion
+            : PivotLayoutJson.Version);
         return PivotLayoutJson.Read(json.ToJsonString());
     }
 

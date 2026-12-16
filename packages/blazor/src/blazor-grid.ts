@@ -26,7 +26,7 @@ import { WriteGate } from './write-gate';
  * handler can behave otherwise than one without (a grid without `onEdit` edits nothing). */
 export type HeardKind =
     | 'selectionChanged' | 'edit' | 'paste' | 'fill' | 'clear' | 'undo' | 'redo' | 'refused' | 'columnWidthChanged' | 'columnOrderChanged'
-    | 'columnHidden' | 'pinnedCountChanged' | 'headerGroupToggled' | 'editingChanged' | 'editDiscarded' | 'cellDoubleClick' | 'leave' | 'overwriteNotice'
+    | 'columnHidden' | 'pinnedCountChanged' | 'headerGroupToggled' | 'editingChanged' | 'editDiscarded' | 'editNotOpened' | 'cellDoubleClick' | 'leave' | 'overwriteNotice'
     | 'action' | 'nameBoxEntered' | 'referenceKeyColoursChanged' | 'declaredKey' | 'selectionSummaryChanged' | 'summaryFiguresChanged'
     | 'replace' | 'mark' | 'parentWithoutHeight' | 'fontProblem';
 
@@ -703,7 +703,7 @@ export function parsed<T>(json: string): T {
 
 type Handlers = Required<Pick<GridOptions<BlazorRow>,
     | 'onSelectionChanged' | 'onEdit' | 'onPaste' | 'onFill' | 'onClear' | 'onUndo' | 'onRedo' | 'onRefused' | 'onColumnWidthChanged' | 'onColumnOrderChanged'
-    | 'onColumnHidden' | 'onPinnedCountChanged' | 'onHeaderGroupToggled' | 'onEditingChanged' | 'onEditDiscarded' | 'onCellDoubleClick' | 'onLeave'
+    | 'onColumnHidden' | 'onPinnedCountChanged' | 'onHeaderGroupToggled' | 'onEditingChanged' | 'onEditDiscarded' | 'onEditNotOpened' | 'onCellDoubleClick' | 'onLeave'
     | 'onOverwriteNotice' | 'onAction' | 'onNameBoxEntered' | 'onReferenceKeyColoursChanged' | 'onParentWithoutHeight' | 'onFontProblem'>>;
 
 type Asking = <T>(signal: AbortSignal, ask: (number: number) => Promise<T>) => Promise<T>;
@@ -787,6 +787,7 @@ function handlers(dotnet: DotNetHandle, numbers: InputNumbers, write: Write, ask
         onHeaderGroupToggled: toggle => { send('headerGroupToggled', toggle); },
         onEditingChanged: open => { send('editingChanged', open); },
         onEditDiscarded: reason => { send('editDiscarded', reason); },
+        onEditNotOpened: cell => { send('editNotOpened', cell); },
         onCellDoubleClick: cell => { send('cellDoubleClick', cell); },
         onLeave: () => { send('leave', null); },
         onParentWithoutHeight: () => { send('parentWithoutHeight', null); },
@@ -1095,6 +1096,7 @@ function gridOptions(
         ...(hears.has('headerGroupToggled') ? { onHeaderGroupToggled: heard.onHeaderGroupToggled } : {}),
         ...(hears.has('editingChanged') ? { onEditingChanged: heard.onEditingChanged } : {}),
         ...(hears.has('editDiscarded') ? { onEditDiscarded: heard.onEditDiscarded } : {}),
+        ...(hears.has('editNotOpened') ? { onEditNotOpened: heard.onEditNotOpened } : {}),
         ...(hears.has('cellDoubleClick') ? { onCellDoubleClick: heard.onCellDoubleClick } : {}),
         ...(hears.has('leave') ? { onLeave: heard.onLeave } : {}),
         ...(hears.has('parentWithoutHeight') ? { onParentWithoutHeight: heard.onParentWithoutHeight } : {}),

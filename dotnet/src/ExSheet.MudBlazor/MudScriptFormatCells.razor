@@ -41,6 +41,7 @@
                 "alignment" => AlignmentTab,
                 "font" => FontTab,
                 "border" => BorderTab,
+                "protection" => ProtectionTab,
                 "fill" => Palette(View.Fill),
                 _ => throw new InvalidOperationException($"Format Cells has no tab '{tab.Value}' (ADR-0071)."),
             })
@@ -188,6 +189,16 @@
             </div>
         </div>
         @Palette(font.Palette)
+    };
+
+    // ---- Protection (ADR-0650 section 9) ----
+
+    private RenderFragment ProtectionTab => __builder =>
+    {
+        <div class="mud-ex-sheet-format-cells-options">
+            @Checkbox("locked", View.Labels.Locked)
+            <MudText Typo="Typo.caption">@View.Labels.LockedHint</MudText>
+        </div>
     };
 
     // ---- Border ----

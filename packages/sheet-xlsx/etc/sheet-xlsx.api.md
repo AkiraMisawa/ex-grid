@@ -57,7 +57,8 @@ export type NotCarriedKind =
 | 'hyperlinks'
 /** Pictures, charts, shapes and controls drawn over the Sheet. */
 | 'picturesAndCharts'
-/** The Sheet's protection. */
+/** What of the Sheet's protection ExSheet's has no place for (ADR-0650); the protection itself and Locked are carried.
+* `detail` says which: `password`, `allowances` (settings other than Excel's defaults) or `ranges` (ranges users may edit). */
 | 'protection'
 /** Print settings beyond Excel's defaults: margins, a page set-up of its own, headers and footers with text, page breaks,
 * printed gridlines or headings, a fit to pages, a print area or print titles. */
@@ -102,7 +103,9 @@ export type NotCarriedKind =
 /** Diagonal borders: the cells keep their four sides. */
 | 'diagonalBorders'
 /** A default column width of the Sheet's own: its columns without a width of their own open at the default width. */
-| 'defaultColumnWidth';
+| 'defaultColumnWidth'
+/** Formulas hidden while the Sheet is protected: the cells open showing them (ADR-0650). */
+| 'hiddenFormulas';
 
 // @public
 export class OpenReport {

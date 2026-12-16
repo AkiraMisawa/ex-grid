@@ -373,7 +373,8 @@
 .ex-pivot-choice { display: flex; align-items: center; gap: 6px; }
 .ex-pivot-item-list { display: flex; flex-direction: column; max-height: 220px; overflow: auto; }
 .ex-pivot-item { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-.ex-pivot-note, .ex-pivot-sample { color: var(--ex-pivot-muted-color, GrayText); font-size: 0.9em; }
+.ex-pivot-note, .ex-pivot-sample, .ex-pivot-label-filter-hints { color: var(--ex-pivot-muted-color, GrayText); font-size: 0.9em; }
+.ex-pivot-label-filter-operands { display: flex; flex-direction: column; gap: 4px; }
 .ex-pivot-refusal { color: var(--ex-pivot-refusal-color, CanvasText); font-weight: 600; }
 .ex-pivot-panel-actions { display: flex; justify-content: flex-end; gap: 6px; }
 .ex-pivot-ok, .ex-pivot-cancel { font: inherit; padding: 2px 12px; }
