@@ -54,7 +54,7 @@ export async function xlsx<Row>(sheetName: string, rows: readonly Row[], columns
         numberFormats: new Map(formats.map((format, at) => [firstCustomNumberFormat + at, format])),
         cellFormats: [
             ...defaultStyles.cellFormats,
-            ...formats.map((_, at) => ({ numberFormatId: firstCustomNumberFormat + at, fontId: 0, fillId: 0, borderId: 0, alignment: null })),
+            ...formats.map((_, at) => ({ numberFormatId: firstCustomNumberFormat + at, fontId: 0, fillId: 0, borderId: 0, alignment: null, protection: null })),
         ],
     };
     const styleOf = (column: GridColumn<Row>): number => {

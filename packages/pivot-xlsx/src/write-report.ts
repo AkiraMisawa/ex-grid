@@ -89,7 +89,7 @@ class StylePlan {
         if (index === undefined) {
             index = this.#formats.length;
             this.#formats.push(Object.freeze({
-                numberFormatId, fontId: bold ? 1 : 0, fillId: 0, borderId: 0,
+                numberFormatId, fontId: bold ? 1 : 0, fillId: 0, borderId: 0, protection: null,
                 alignment: indent > 0 ? Object.freeze({ ...defaultAlignment, horizontal: 'left', indent }) : null,
             }));
             this.#byKey.set(key, index);

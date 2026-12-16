@@ -14,6 +14,11 @@
            demand (main@<commit>, lab/<name>@<commit>), or nothing for a local build;
          - DocsPublishedOn: the UTC day the release pushed the version to nuget.org (ADR-0190). -->
     <DocsVersion Condition=" '$(DocsVersion)' == '' ">dev</DocsVersion>
+    <!-- The generator's strings (every Example's highlighted source, the API documentation, the decision
+         records) passed the 16 MB a .NET assembly's string heap holds when the first train (ADR-0690) put
+         seven pull requests' Examples together: CS8103. Roslyn's data section keeps string literals out of
+         that heap, in a section of their own. -->
+    <Features>$(Features);experimental-data-section-string-literals</Features>
   </PropertyGroup>
 
   <PropertyGroup>

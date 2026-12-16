@@ -58,6 +58,10 @@ CI once, and merged with a merge commit.
   pushing to that pull request's branch: a push there would start its CI again and make its head one the
   train does not carry. Who resolves it reads both pull requests; a conflict that is a decision (two ADRs
   taking one number, two changes to one rule) is put to the user, as "Working in parallel" says.
+- **A conflict git does not see is fixed in a commit of the train's own**, after the merges and named in
+  its description: a type one pull request widened and another builds, two pull requests' Examples that
+  together pass a limit neither reaches alone. The first train met both (#644's cell-format protection
+  missing from #643's and #642's cell formats; the Docs Site past the string heap's 16 MB, CS8103).
 - **The train's CI is every job, not the required check alone.** It is merged when every job of its run is
   green or skipped by its own condition. A red train is never merged: the pull request that made it red is
   found, the train is rebuilt without it, and that pull request goes back to its thread.
