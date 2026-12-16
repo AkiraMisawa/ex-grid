@@ -99,6 +99,7 @@ public static class DocsNav
             new("Sorting, filtering and find", "exgrid/sorting-filtering"),
             new("Editing", "exgrid/editing"),
             new("Clipboard", "exgrid/clipboard"),
+            new("Export", "exgrid/export"),
             new("Data sources", "exgrid/data"),
             new("Appearance", "exgrid/appearance"),
         ]),
