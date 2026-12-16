@@ -47,6 +47,10 @@ public enum PivotScriptSlots
 
     /// <summary>Label Filters…, through <see cref="IPivotChrome.LabelFilter(PivotLabelFilterView)"/> (ADR-0641).</summary>
     LabelFilter = 1024,
+
+    /// <summary>Value Filters… and Top 10…, through <see cref="IPivotChrome.ValueFilter(PivotValueFilterView)"/>
+    /// (ADR-0641).</summary>
+    ValueFilter = 2048,
 }
 
 /// <summary>
@@ -326,6 +330,58 @@ public sealed record PivotLabelFilterView(
     string And,
     IReadOnlyList<string> Hints,
     string FrameLabel,
+    string OkLabel,
+    string CancelLabel);
+
+/// <summary>
+/// Value Filters… or Top 10… when the Script Core draws the pivot (ADR-0641, ADR-0410): the draft as data, drawn again
+/// at each change. The Razor draws native selects marked <see cref="PivotScriptSlotAttributes.Choice"/>
+/// <c>value-field</c>, <c>comparison</c> and, for Top 10, <c>basis</c>, their options' values the indexes in
+/// <see cref="Values"/>, <see cref="Comparisons"/> and <see cref="Bases"/>; the operand's text field marked
+/// <see cref="PivotScriptSlotAttributes.Text"/> <c>operand</c>, and, while <see cref="Between"/>, <see cref="And"/> and the
+/// second operand's marked <c>operand2</c>; the refusal; and OK and Cancel, marked
+/// <see cref="PivotScriptSlotAttributes.Press"/>. Value Filters…' first control, marked
+/// <see cref="PivotScriptSlotAttributes.First"/>, is the Value Field; Top 10…' is the comparison.
+/// </summary>
+/// <param name="Title">The panel's title: <c>Value Filter (Region)</c> or <c>Top 10 Filter (Region)</c>.</param>
+/// <param name="Top">Whether it is Top 10…: Show [Top] [10] [Items] by [Value Field].</param>
+/// <param name="Show">The words the panel's line begins with.</param>
+/// <param name="Values">The Value Fields, each by its caption, in the layout's order.</param>
+/// <param name="Value">The draft's Value Field, by its index in <paramref name="Values"/>.</param>
+/// <param name="Comparisons">The comparisons there are, each by its words: eight, or Top 10's Top and Bottom.</param>
+/// <param name="Comparison">The draft's comparison, by its index in <paramref name="Comparisons"/>.</param>
+/// <param name="Operand">The operand its field opens with; the script writes the draft's after.</param>
+/// <param name="Operand2">The second operand its field opens with; the script writes the draft's after.</param>
+/// <param name="Between">Whether the comparison takes a second operand.</param>
+/// <param name="And">The word between the two operands.</param>
+/// <param name="Bases">What Top 10's operand counts, each by its words; empty for Value Filters….</param>
+/// <param name="Basis">The draft's basis, by its index in <paramref name="Bases"/>.</param>
+/// <param name="By">The word before Top 10's Value Field.</param>
+/// <param name="Refusal">Why OK last refused, in words, or <see langword="null"/>.</param>
+/// <param name="FrameLabel">The panel's name: <c>Value Filters…</c> or <c>Top 10…</c>.</param>
+/// <param name="ValueFieldLabel">The Value Field's choice's name.</param>
+/// <param name="BasisLabel">The basis' choice's name.</param>
+/// <param name="OkLabel">OK's words.</param>
+/// <param name="CancelLabel">Cancel's words.</param>
+public sealed record PivotValueFilterView(
+    string Title,
+    bool Top,
+    string Show,
+    IReadOnlyList<string> Values,
+    int Value,
+    IReadOnlyList<string> Comparisons,
+    int Comparison,
+    string Operand,
+    string Operand2,
+    bool Between,
+    string And,
+    IReadOnlyList<string> Bases,
+    int Basis,
+    string By,
+    string? Refusal,
+    string FrameLabel,
+    string ValueFieldLabel,
+    string BasisLabel,
     string OkLabel,
     string CancelLabel);
 

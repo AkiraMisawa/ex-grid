@@ -8,7 +8,7 @@ import { drawnVersionAttribute, gridRazorSlotKinds, isGridRazorSlotName, RazorSl
 import type { GridChrome, GridHandle } from '@ex-grid/core';
 import type {
     PivotChoice, PivotChrome, PivotFieldSettingsSlotContext, PivotFieldSettingsView, PivotItemFilterSlotContext, PivotItemFilterView, PivotLabelFilterSlotContext,
-    PivotLabelFilterView, PivotMenuSlotContext,
+    PivotLabelFilterView, PivotMenuSlotContext, PivotValueFilterSlotContext, PivotValueFilterView,
     PivotMenuView, PivotPanelSlotContext, PivotPartRef, PivotReportFiltersSlotContext, PivotReportFiltersView, PivotStaleReportSlotContext,
     PivotStaleReportView, PivotToolbarSlotContext, PivotToolbarView, PivotValueFieldSettingsSlotContext, PivotValueFieldSettingsView,
     PivotDetailsDialogSlotContext, PivotDetailsDialogView, PivotDetailsTabsSlotContext, PivotDetailsTabsView, PivotFieldListEntryView,
@@ -29,12 +29,12 @@ export const pivotSlotAttributes = Object.freeze({
     control: 'data-ex-pivot-control',
     /** On an element the pivot places a popup's frame in: its name, handed in through the context's `anchor`. */
     anchor: 'data-ex-pivot-anchor',
-    /** On a panel's text field, or an element holding it: `search`, `caption`, `number-format`, `value` or `value2`, read
-     * as it is typed. */
+    /** On a panel's text field, or an element holding it: `search`, `caption`, `number-format`, `value`, `value2`,
+     * `operand` or `operand2`, read as it is typed. */
     text: 'data-ex-pivot-text',
     /** On a panel's choice, or an element holding it: `subtotals` on each radio button, which names its value with
-     * `value`, and `sort`, `aggregation`, `show-values-as` and `comparison` on a native select whose options' values are
-     * the view's. */
+     * `value`, and `sort`, `aggregation`, `show-values-as`, `comparison`, `value-field` and `basis` on a native select
+     * whose options' values are the view's. */
     choice: 'data-ex-pivot-choice',
     /** Beside `choice` on a radio button, or an element holding it: the value it chooses (`automatic`, `none`). */
     value: 'data-ex-pivot-value',
@@ -61,7 +61,7 @@ export const pivotSlotAttributes = Object.freeze({
 });
 
 /** The pivot's slots a Razor Chrome fills, as the pivot names them. */
-export type PivotRazorSlotName = 'menu' | 'toolbar' | 'staleReport' | 'reportFilters' | 'fieldSettings' | 'valueFieldSettings' | 'labelFilter' | 'itemFilter'
+export type PivotRazorSlotName = 'menu' | 'toolbar' | 'staleReport' | 'reportFilters' | 'fieldSettings' | 'valueFieldSettings' | 'labelFilter' | 'valueFilter' | 'itemFilter'
     | 'fieldList' | 'detailsTabs' | 'detailsDialog';
 
 /** A menu's kind: its commands as data, each control taking its command's role and running the command drawn under its
@@ -238,6 +238,44 @@ const labelFilterKind: RazorSlotKind<PivotLabelFilterSlotContext, PivotLabelFilt
     }),
 };
 
+/** Value Filters…' and Top 10…' kind (ADR-0641): the draft as data; the Value Field, the comparison and Top 10's basis
+ * chosen and the operands typed in the browser. */
+const valueFilterKind: RazorSlotKind<PivotValueFilterSlotContext, PivotValueFilterView, PanelOpens> = {
+    takesKeyboard: true,
+    data: (panel, before) => {
+        const view = panel.view();
+        const opens = before ?? { operand: view.operand, operand2: view.operand2 };
+        return {
+            json: JSON.stringify({
+                title: view.title, top: view.top, show: view.show, values: view.values, value: view.value, comparisons: view.comparisons,
+                comparison: view.comparison, operand: opens['operand'], operand2: opens['operand2'], between: view.between, and: view.and,
+                bases: view.bases, basis: view.basis, by: view.by, refusal: view.refusal === undefined ? null : view.refusal,
+                words: wordsOf(panel, {
+                    label: view.top ? 'top-10' : 'value-filters', valueField: 'value-filter-field', basisLabel: 'top-10-basis', ok: 'ok', cancel: 'cancel',
+                }),
+            }),
+            drawn: view,
+            memo: opens,
+        };
+    },
+    subscribe: (panel, again) => panel.subscribe(again),
+    wire: (contents, panel, answered, drawn, later) => wirePanel(contents, panel, answered, later, {
+        text: (name, value) => {
+            if (name === 'operand') panel.setOperand(value);
+            else if (name === 'operand2') panel.setOperand2(value);
+            else throw new RangeError(`Value Filters… has no text field '${name}'.`);
+        },
+        choice: (name, value) => {
+            const view = drawn();
+            if (name === 'value-field') panel.setValue(indexOf(value, view.values.length, 'Value Field'));
+            else if (name === 'comparison') panel.setComparison(indexOf(value, view.comparisons.length, 'comparison'));
+            else if (name === 'basis') panel.setBasis(indexOf(value, view.bases.length, 'basis'));
+            else throw new RangeError(`Value Filters… has no choice '${name}'.`);
+        },
+        texts: () => ({ operand: panel.view().operand, operand2: panel.view().operand2 }),
+    }),
+};
+
 /** Filter…' kind: the Items as data, the search typed and each Item ticked in the browser, against the Items the
  * contents were drawn with. */
 const itemFilterKind: RazorSlotKind<PivotItemFilterSlotContext, PivotItemFilterView, PanelOpens> = {
@@ -357,7 +395,7 @@ const detailsDialogKind: RazorSlotKind<PivotDetailsDialogSlotContext, PivotDetai
 // Every pivot slot a Razor Chrome fills has its kind: a name added to PivotRazorSlotName without one does not compile.
 const pivotKindsByName = {
     menu: menuKind, toolbar: toolbarKind, staleReport: staleReportKind, reportFilters: reportFiltersKind,
-    fieldSettings: fieldSettingsKind, valueFieldSettings: valueFieldSettingsKind, labelFilter: labelFilterKind, itemFilter: itemFilterKind, fieldList: fieldListKind,
+    fieldSettings: fieldSettingsKind, valueFieldSettings: valueFieldSettingsKind, labelFilter: labelFilterKind, valueFilter: valueFilterKind, itemFilter: itemFilterKind, fieldList: fieldListKind,
     detailsTabs: detailsTabsKind, detailsDialog: detailsDialogKind,
 } satisfies Record<PivotRazorSlotName, HostedSlotKind>;
 

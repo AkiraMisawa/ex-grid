@@ -48,7 +48,7 @@ public sealed class MudPivotChrome : IPivotChrome
     /// <see cref="MudGridChrome"/>'s.</summary>
     public PivotScriptSlots ScriptSlots => PivotScriptSlots.Menu | PivotScriptSlots.Toolbar | PivotScriptSlots.StaleReport
         | PivotScriptSlots.ReportFilters | PivotScriptSlots.ItemFilter | PivotScriptSlots.FieldSettings | PivotScriptSlots.ValueFieldSettings
-        | PivotScriptSlots.LabelFilter | PivotScriptSlots.FieldList | PivotScriptSlots.DetailsTabs | PivotScriptSlots.DetailsDialog;
+        | PivotScriptSlots.LabelFilter | PivotScriptSlots.ValueFilter | PivotScriptSlots.FieldList | PivotScriptSlots.DetailsTabs | PivotScriptSlots.DetailsDialog;
 
     /// <summary>A menu when the Script Core draws the pivot (ADR-0410): <c>MudButton</c> items, each marked
     /// for the script that wires them.</summary>
@@ -83,6 +83,11 @@ public sealed class MudPivotChrome : IPivotChrome
     /// outline and MudBlazor's text fields, marked for the script that hands each change to the pivot in the
     /// browser.</summary>
     public RenderFragment? LabelFilter(PivotLabelFilterView view) => ScriptView<MudPivotScriptLabelFilter, PivotLabelFilterView>(view, chrome: false);
+
+    /// <summary>Value Filters… and Top 10… when the Script Core draws the pivot (ADR-0641, ADR-0410): native selects in
+    /// MudBlazor's outline and MudBlazor's text fields, marked for the script that hands each change to the pivot in the
+    /// browser.</summary>
+    public RenderFragment? ValueFilter(PivotValueFilterView view) => ScriptView<MudPivotScriptValueFilter, PivotValueFilterView>(view, chrome: false);
 
     /// <summary>The PivotTable Fields pane when the Script Core draws the pivot (ADR-0410): MudBlazor's search,
     /// checkboxes and entry buttons, marked for the script that hands each tick, press and drag to the pivot in the

@@ -3,11 +3,11 @@
 // taken against the layout the menu was drawn from, as a gesture in the Field List does (spine rule 6), and where
 // the entry it was opened on stands in that layout, which the keyboard goes back to.
 //
-// Filter…, Label Filters…, Field Settings… and Value Field Settings… open a panel in the menu's place; Clear Filter takes
-// a row or column field's Hidden Items or Label Filter away (ADR-0641).
+// Filter…, Label Filters…, Value Filters…, Top 10…, Field Settings… and Value Field Settings… open a panel in the menu's
+// place; Clear Filter takes a row or column field's Hidden Items, Label Filter or Value Filter away (ADR-0641).
 
 import {
-    isValuesPseudoField, moveEntry, placementOf, placementsIn, removeEntry, setFieldCollapsed, setHiddenItems, setLabelFilter, setSort, valuesPseudoField, type PivotArea,
+    isValuesPseudoField, moveEntry, placementOf, placementsIn, removeEntry, setFieldCollapsed, setHiddenItems, setLabelFilter, setSort, setValueFilter, valuesPseudoField, type PivotArea,
     type PivotEntry, type PivotField, type PivotLayout,
 } from '@ex-grid/pivot-engine';
 import { fieldOf, type FieldListEdit } from './field-list';
@@ -32,7 +32,7 @@ export interface EntryMenuEdit extends FieldListEdit {
 }
 
 /** A panel a field's menu opens. */
-export type EntryPanel = 'filter-items' | 'label-filters' | 'field-settings' | 'value-field-settings';
+export type EntryPanel = 'filter-items' | 'label-filters' | 'value-filters' | 'top-10' | 'field-settings' | 'value-field-settings';
 
 /** One command of a field's menu: what it is, and the change it makes when pressed, or the panel it opens. */
 export interface EntryMenuCommand extends Omit<PivotMenuCommand, 'invoke'> {
@@ -59,8 +59,8 @@ export function entryMenuCommands(model: EntryMenuModel, entry: PivotEntry): rea
     const add = (id: string, enabled: boolean, edit: () => EntryMenuEdit): void => {
         commands.push(Object.freeze({ id, label: words.word(id), enabled, does: Object.freeze({ edit }) }));
     };
-    const opens = (panel: EntryPanel): void => {
-        commands.push(Object.freeze({ id: panel, label: words.word(panel), enabled: true, does: Object.freeze({ panel }) }));
+    const opens = (panel: EntryPanel, enabled: boolean): void => {
+        commands.push(Object.freeze({ id: panel, label: words.word(panel), enabled, does: Object.freeze({ panel }) }));
     };
     const edit = (next: PivotLayout, at: PivotEntry | undefined, moved?: { readonly field: string; readonly area: PivotArea }): EntryMenuEdit =>
         ({ layout: next, against: layout, moved, entry: at });
@@ -98,27 +98,32 @@ export function entryMenuCommands(model: EntryMenuModel, entry: PivotEntry): rea
         const next = removeEntry(layout, entry);
         return edit(next, entryOfField(next, name, entry));
     });
-    if (entry.area === 'values') opens('value-field-settings');
-    if (entry.area === 'filters') opens('filter-items');
+    if (entry.area === 'values') opens('value-field-settings', true);
+    if (entry.area === 'filters') opens('filter-items', true);
     if (entry.area !== 'rows' && entry.area !== 'columns') return Object.freeze(commands);
 
     const placement = elementAt(placementsIn(layout, entry.area), entry.index);
     const bySort = (direction: 'ascending' | 'descending'): boolean => placement.sort.direction === direction && placement.sort.byValue === undefined;
     add('sort-ascending', !bySort('ascending'), () => edit(setSort(layout, name, { direction: 'ascending' }), entry));
     add('sort-descending', !bySort('descending'), () => edit(setSort(layout, name, { direction: 'descending' }), entry));
-    // Excel's order under a row field's dropdown: Clear Filter, Label Filters, then the Items (ADR-0641).
-    const filtered = placement.hiddenItems.length > 0 || placement.labelFilter !== undefined;
+    // Excel's order under a row field's dropdown: Clear Filter, Label Filters, Value Filters (Top 10 among them), then the
+    // Items (ADR-0641). A field carries one filter at most, so Clear Filter takes whichever it carries.
+    const filtered = placement.hiddenItems.length > 0 || placement.labelFilter !== undefined || placement.valueFilter !== undefined;
     add('clear-filter', filtered, () => {
-        const cleared = placement.labelFilter === undefined ? setHiddenItems(layout, name, [], []) : { layout: setLabelFilter(layout, name, undefined) };
-        return edit(cleared.layout, entry);
+        if (placement.labelFilter !== undefined) return edit(setLabelFilter(layout, name, undefined), entry);
+        if (placement.valueFilter !== undefined) return edit(setValueFilter(layout, name, undefined), entry);
+        return edit(setHiddenItems(layout, name, [], []).layout, entry);
     });
-    opens('label-filters');
-    opens('filter-items');
+    opens('label-filters', true);
+    // A Value Filter reads a Value Field: with none in the layout there is nothing to compare.
+    opens('value-filters', layout.values.length > 0);
+    opens('top-10', layout.values.length > 0);
+    opens('filter-items', true);
     // The innermost field has nothing under its Items to collapse (ADR-0060).
     const outer = entry.index < count - 1;
     const toggled = placement.toggledItems.length > 0;
     add('expand-field', outer && (placement.collapsed || toggled), () => edit(setFieldCollapsed(layout, name, false), entry));
     add('collapse-field', outer && (!placement.collapsed || toggled), () => edit(setFieldCollapsed(layout, name, true), entry));
-    opens('field-settings');
+    opens('field-settings', true);
     return Object.freeze(commands);
 }

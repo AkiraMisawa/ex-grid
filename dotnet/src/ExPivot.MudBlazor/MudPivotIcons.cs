@@ -29,6 +29,8 @@ internal static class MudPivotIcons
             PivotCommandIds.FilterItems => Icons.Material.Filled.FilterAlt,
             PivotCommandIds.LabelFilters => Icons.Material.Filled.Label,
             PivotCommandIds.ClearFilter => Icons.Material.Filled.FilterAltOff,
+            PivotCommandIds.ValueFilters => Icons.Material.Filled.Rule,
+            PivotCommandIds.Top10 => Icons.Material.Filled.Leaderboard,
             PivotCommandIds.ExpandField or PivotCommandIds.Expand => Icons.Material.Filled.UnfoldMore,
             PivotCommandIds.CollapseField or PivotCommandIds.Collapse => Icons.Material.Filled.UnfoldLess,
             PivotCommandIds.ShowDetails => Icons.Material.Filled.ManageSearch,

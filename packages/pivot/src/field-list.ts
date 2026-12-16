@@ -17,9 +17,9 @@ import { element } from './dom';
 import { defined, elementAt } from './must';
 import type { PivotScreenWords } from './words';
 
-/** Whether a placed field shows the filter mark: it hides Items, unticked or by a Label Filter (ADR-0641). */
+/** Whether a placed field shows the filter mark: it hides Items, unticked or by a Label or Value Filter (ADR-0641). */
 export function isFilteredPlacement(placement: PivotFieldPlacement): boolean {
-    return placement.hiddenItems.length > 0 || placement.labelFilter !== undefined;
+    return placement.hiddenItems.length > 0 || placement.labelFilter !== undefined || placement.valueFilter !== undefined;
 }
 
 /** The Areas in the order Excel's pane lays them out, two by two. */

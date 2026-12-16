@@ -55,7 +55,13 @@ public static class PivotCommandIds
     /// <summary>Open Label Filters… (ADR-0641).</summary>
     public const string LabelFilters = "label-filters";
 
-    /// <summary>Take the field's Hidden Items or Label Filter away (ADR-0641).</summary>
+    /// <summary>Open Value Filters… (ADR-0641).</summary>
+    public const string ValueFilters = "value-filters";
+
+    /// <summary>Open Top 10… (ADR-0641).</summary>
+    public const string Top10 = "top-10";
+
+    /// <summary>Take the field's Hidden Items, Label Filter or Value Filter away (ADR-0641).</summary>
     public const string ClearFilter = "clear-filter";
 
     /// <summary>Expand every Item of the field.</summary>

@@ -41,7 +41,7 @@ import { PivotMenuFrame, SlottedMenuFrame, type PivotMenu, type PivotMenuCommand
 import { clearStyle, element, writeStyle } from './dom';
 import { stylesheetName, stylesheetStamp } from './shipped-stylesheet';
 import { defined, elementAt, unreachable } from './must';
-import { fieldSettingsPanel, labelFilterPanel, valueFieldSettingsPanel, type PivotPanel } from './panels';
+import { fieldSettingsPanel, labelFilterPanel, valueFieldSettingsPanel, valueFilterPanel, type PivotPanel } from './panels';
 import { checkedName, PartElements, swap, type PartRefs } from './parts';
 import { cellItems, ReportColumns, reportMatch, reportRowKind, reportRows, ReportToggles, type PivotCellItems } from './report-grid';
 import type { ReportFindGivenUp } from './report-find';
@@ -2163,6 +2163,18 @@ export class PivotView {
                     caption: this.#entryCaption(entry, captions),
                     words,
                 }, handlers, this.#chrome?.labelFilter);
+                break;
+            case 'value-filters':
+            case 'top-10':
+                popup = valueFilterPanel(document, {
+                    layout: against,
+                    placement: elementAt(placementsIn(against, entry.area), entry.index),
+                    caption: this.#entryCaption(entry, captions),
+                    valueCaptions: captions,
+                    locale: this.#locale,
+                    words,
+                    top: panel === 'top-10',
+                }, handlers, this.#chrome?.valueFilter);
                 break;
             case 'field-settings':
                 popup = fieldSettingsPanel(document, {

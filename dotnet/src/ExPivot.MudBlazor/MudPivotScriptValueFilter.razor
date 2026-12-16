@@ -1,0 +1,71 @@
+@* Written in each component, not in an _Imports.razor, whose class Razor makes public (ADR-0201).
+   This project's root namespace is ExPivot.MudBlazor, where a bare "MudBlazor" resolves to this
+   namespace and MudBlazor's Color and Typo vanish: every product using is written with global::. *@
+@using Microsoft.AspNetCore.Components
+@using global::ExPivot.Chrome
+@using global::MudBlazor
+@* Not the contract (ADR-0201): MudPivotChrome draws this part, and no Consumer places it. It is
+   public only because Razor makes every component public, is hidden from a Consumer's editor, and
+   may change in any version. *@
+@attribute [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+@* Value Filters… and Top 10… when the Script Core draws the pivot (ADR-0641, ADR-0410), in the order Excel's dialogs set
+   their controls: Value Filters… reads "Show items for which [Value Field] [comparison] [operand] (and [operand])",
+   Top 10… "Show [Top] [10] [Items] by [Value Field]". Each choice is a native select in MudBlazor's outline and each
+   operand a MudTextField, marked for the adapter's script, which hands the change to the pivot in the browser. The text
+   fields open with the texts the script sends as the panel is mounted and are never written by a render after, which
+   arrives a round trip behind the typing (SRV-7). *@
+<div class="@($"mud-ex-pivot-panel mud-ex-pivot-value-filter{(View.Top ? " mud-ex-pivot-top-10" : "")}")">
+    <MudText Typo="Typo.subtitle2" Class="mud-ex-pivot-panel-title">@View.Title</MudText>
+    <MudText Typo="Typo.body2" Class="mud-ex-pivot-value-filter-show">@View.Show</MudText>
+    @if (View.Top)
+    {
+        @Select(View.Show, "comparison", "mud-ex-pivot-comparison", View.Comparisons, View.Comparison, first: true)
+        @Operand(View.Operand, "operand", "mud-ex-pivot-operand")
+        @Select(View.BasisLabel, "basis", "mud-ex-pivot-basis", View.Bases, View.Basis, first: false)
+        <MudText Typo="Typo.body2" Class="mud-ex-pivot-label-and">@View.By</MudText>
+        @Select(View.ValueFieldLabel, "value-field", "mud-ex-pivot-value-field", View.Values, View.Value, first: false)
+    }
+    else
+    {
+        @Select(View.ValueFieldLabel, "value-field", "mud-ex-pivot-value-field", View.Values, View.Value, first: true)
+        @Select(View.Show, "comparison", "mud-ex-pivot-comparison", View.Comparisons, View.Comparison, first: false)
+        @Operand(View.Operand, "operand", "mud-ex-pivot-operand")
+        @if (View.Between)
+        {
+            <MudText Typo="Typo.body2" Class="mud-ex-pivot-label-and">@View.And</MudText>
+            @Operand(View.Operand2, "operand2", "mud-ex-pivot-operand2")
+        }
+    }
+    @if (View.Refusal is { } refusal)
+    {
+        <MudText Typo="Typo.body2" Color="Color.Error" Class="mud-ex-pivot-refusal" role="alert">@refusal</MudText>
+    }
+    <MudPivotScriptActions Ok="@View.OkLabel" Cancel="@View.CancelLabel" CanApply="true" />
+</div>
+
+@code {
+    /// <summary>Value Filters…' or Top 10…' view, as the Script Core hands it (ADR-0641, ADR-0410).</summary>
+    [Parameter, EditorRequired] public PivotValueFilterView View { get; set; } = default!;
+
+    // A choice as a native select in MudBlazor's outline, its options' values the indexes of its words.
+    private static RenderFragment Select(string label, string choice, string @class, IReadOnlyList<string> labels, int chosen, bool first) => __builder =>
+    {
+        var marked = first
+            ? PivotSlotMarkup.Marked(PivotScriptSlotAttributes.Choice, choice, PivotScriptSlotAttributes.First, "")
+            : PivotSlotMarkup.Marked(PivotScriptSlotAttributes.Choice, choice);
+        <label class="mud-ex-pivot-native">
+            <select class="@($"mud-ex-pivot-native-select {@class}")" aria-label="@label" @attributes="@marked">
+                @for (var i = 0; i < labels.Count; i++)
+                {
+                    <option value="@i" selected="@(chosen == i)">@labels[i]</option>
+                }
+            </select>
+        </label>
+    };
+
+    private RenderFragment Operand(string text, string name, string @class) => __builder =>
+    {
+        <MudTextField T="string" Value="text" Variant="Variant.Outlined" Margin="Margin.Dense" Class="@@class"
+                      UserAttributes="@PivotSlotMarkup.Marked(PivotScriptSlotAttributes.Text, name).With("aria-label", View.Show).With("inputmode", "decimal")" />
+    };
+}
