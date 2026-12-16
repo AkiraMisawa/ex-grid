@@ -135,4 +135,23 @@ cell.
     unticking Items clears its Label Filter. Moving the field to Filters drops the filter. A filter
     that leaves no Item is not refused: the report is empty and the filter still shows as set.
 
+## Added by ADR-0641 (value filters and Top 10)
+
+33. **A Value Filter judges an Item by its total across the other axis**, in the Value Field it names,
+    and an inner field's Items under each parent apart: Top 2 of an inner field keeps two Items under
+    every parent. The report's figures and totals then leave out the failing Items' records.
+34. **Its eight comparisons** (equals, does not equal, greater than, greater than or equal to, less
+    than, less than or equal to, between, not between) compare the figure by value; `between`
+    includes both operands, in either order.
+35. **Top 10 keeps ties**: the Items that share the last place kept are kept too, so Top 2 over
+    figures 9, 7, 7 keeps three Items. Bottom orders from the smallest.
+36. **Top 10 by percent and by sum** keep Items from the top (or bottom) until their figures reach the
+    amount, the Item that reaches it included: a percentage of the total of the Items under the same
+    parent, or the sum given. An amount the first Item already reaches keeps that Item alone.
+37. **An Item whose figure is not a number** (an error, or a Value Field that shows none there)
+    passes no comparison and is never kept by Top 10.
+38. **One filter a field, again**: a Value Filter replaces a Label Filter or unticked Items and the
+    reverse; a field moved to Filters drops it; removing the Value Field it reads removes it, and
+    removing an earlier Value Field moves it with the one it reads.
+
 ## Comments
