@@ -3,6 +3,7 @@ dotnet add package ExSheet --prerelease             # the sheet; ExSheet.Engine 
 dotnet add package ExPivot --prerelease             # the pivot table; ExPivot.Engine alone aggregates
 dotnet add package ExGrid.Data.Arrow --prerelease   # a Snapshot as Apache Arrow
 dotnet add package ExSheet.Xlsx --prerelease        # ExSheet opens and saves .xlsx
+dotnet add package ExPivot.Xlsx --prerelease        # a pivot report written to .xlsx
 
 # In a MudBlazor application, each product's Wrapper as well
 dotnet add package ExGrid.MudBlazor --prerelease

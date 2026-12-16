@@ -20,13 +20,15 @@ public partial class XlsxCaseTests
     /// <summary>Takes one step of a write case; true when the step completed the workbook.</summary>
     internal static async Task<bool> Step(XlsxWriter writer, JsonObject step)
     {
-        var (verb, argument) = step.Single(p => p.Key is not ("columns" or "visibility" or "protected"));
+        var (verb, argument) = step.Single(p => p.Key is not ("columns" or "visibility" or "protected" or "frozen"));
         switch (verb)
         {
             case "addSheet":
                 var columns = step["columns"]?.AsArray().Select(c => ColumnInput(c!.AsObject())).ToList();
                 var visibility = step["visibility"] is { } v ? Enum.Parse<XlsxSheetVisibility>((string)v!, ignoreCase: true) : XlsxSheetVisibility.Visible;
-                LastSheet.AddOrUpdate(writer, writer.AddSheet(Text(argument!), columns, visibility));
+                LastSheet.AddOrUpdate(writer, step["frozen"] is JsonArray frozen
+                    ? writer.AddSheet(Text(argument!), new XlsxFrozenPanes((int)frozen[0]!, (int)frozen[1]!), columns, visibility)
+                    : writer.AddSheet(Text(argument!), columns, visibility));
                 if ((bool?)step["protected"] == true)
                     Last(writer).Protect();
                 return false;

@@ -1,0 +1,63 @@
+@using ExPivot.Components
+@using ExPivot.Engine
+@using ExPivot.MudBlazor
+@using ExPivot.Xlsx
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3" Wrap="Wrap.Wrap">
+    <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="WriteAsync">Write this report to .xlsx</MudButton>
+    @if (_file is not null)
+    {
+        <MudLink Href="@_file" download="sales.xlsx" Typo="Typo.body2">Download sales.xlsx</MudLink>
+    }
+    <MudText Typo="Typo.body2">@_said</MudText>
+</MudStack>
+
+<MudExGridPaper Class="docs-stretch-paper" Elevation="0" Outlined="true">
+    <ExPivot Source="_source" @bind-Layout="_layout" Chrome="MudPivotChrome.Default" ViewportHeight="360" />
+</MudExGridPaper>
+
+@code {
+    private const string Xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+    // The longest address Chromium takes, which a data: link is.
+    private const int MaxLink = 2 * 1024 * 1024;
+
+    private readonly PivotSource _source = PivotSource.From(Sales.Sample(), Sales.Fields);
+
+    // Bound, so the layout written is the one on screen, with every change the user made to it.
+    private PivotLayout _layout = new()
+    {
+        Filters = [new PivotFieldPlacement("Channel")],
+        Rows = [new PivotFieldPlacement("Region"), new PivotFieldPlacement("Country")],
+        Columns = [new PivotFieldPlacement("Year")],
+        Values = [new PivotValueField("Revenue", PivotAggregation.Sum) { NumberFormat = "#,##0" }],
+    };
+
+    private string _said = "";
+    private string? _file;
+
+    // The report is asked of a report source over the same Pivot Source, whole and as it stands now, and written as
+    // the cells it shows. A browser application hands the bytes to a link; a server would write them to a response.
+    private async Task WriteAsync()
+    {
+        await using var reports = PivotReportSource.From(_source);
+        using var file = new MemoryStream();
+        try
+        {
+            var written = await PivotReportXlsxWriter.WriteAsync(reports, _layout, file, new PivotXlsxOptions { SheetName = "Sales" });
+            var link = $"data:{Xlsx};base64,{Convert.ToBase64String(file.ToArray())}";
+            // The link carries the file in its address, which Chromium caps at 2 MB: said, not cut short.
+            _file = link.Length <= MaxLink ? link : null;
+            _said = $"Wrote {written.RowCount:N0} rows and {written.ColumnCount:N0} columns, {file.Length:N0} bytes."
+                + (_file is null ? " Too many for this page's download link, which carries the file in its address." : "")
+                // A number format Excel has no code for is said, and its cells are numbers in General.
+                + string.Concat(written.NotCarried.Select(field => $" The format '{field.Format}' of {field.Caption} was not carried."));
+        }
+        catch (PivotXlsxException refused)
+        {
+            // Nothing was written: the source refused, the report does not fit a worksheet, or a label does not fit a cell.
+            _file = null;
+            _said = refused.Message;
+        }
+    }
+}

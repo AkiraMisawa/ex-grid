@@ -168,6 +168,17 @@ export type XlsxSheetVisibility =
     /** Hidden, and not listed in Excel's Unhide. */
     | 'veryHidden';
 
+/**
+ * The rows and columns a sheet's view freezes (`<pane state="frozen">`): the first `rows` rows stay at the top and the
+ * first `columns` columns at the left while the rest scrolls. One of them is at least 1.
+ */
+export interface XlsxFrozenPanes {
+    /** The rows frozen at the top, from the first: 0 for none. */
+    readonly rows: number;
+    /** The columns frozen at the left, from the first: 0 for none. */
+    readonly columns: number;
+}
+
 /** What kind of sheet a workbook lists. */
 export type XlsxSheetKind =
     /** A worksheet of cells. */

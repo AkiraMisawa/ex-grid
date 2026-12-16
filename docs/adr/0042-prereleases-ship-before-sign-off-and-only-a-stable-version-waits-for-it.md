@@ -223,7 +223,7 @@ What this section said before is quoted beside each change.
 
 ### The family ships together *(added 2026-10-03)*
 
-A tag publishes sixteen packages, all at its one version *(ten until 2026-10-19, when ExChart's three
+A tag publishes seventeen packages, all at its one version *(sixteen until 2026-12-16, when ExPivot.Xlsx joined the train: the note of that date below; ten until 2026-10-19, when ExChart's three
 joined the train: ADR-0283; thirteen until 2026-10-21, when ExBoard joined it: ADR-0340; fourteen until
 2026-10-24, when ExSheet.Xlsx and ExGrid.Data.Xlsx joined it: the note of that date below)*:
 
@@ -232,7 +232,7 @@ joined the train: ADR-0283; thirteen until 2026-10-21, when ExBoard joined it: A
 | ExGrid | `ExGrid`, `ExGrid.MudBlazor` |
 | ExSheet | `ExSheet.Engine`, `ExSheet`, `ExSheet.MudBlazor`, `ExSheet.Xlsx` |
 | The Snapshot | `ExGrid.Data`, `ExGrid.Data.Arrow`, `ExGrid.Data.Xlsx` |
-| ExPivot | `ExPivot.Engine`, `ExPivot`, `ExPivot.MudBlazor` |
+| ExPivot | `ExPivot.Engine`, `ExPivot`, `ExPivot.MudBlazor`, `ExPivot.Xlsx` |
 | ExChart | `ExChart.Engine`, `ExChart`, `ExChart.MudBlazor` |
 | ExBoard | `ExBoard` |
 
@@ -365,6 +365,11 @@ and no Wrapper, making fourteen packages.)*
 of their own that the release did not publish. Each references exactly the family packages it was built
 with — the file layer `ExGrid.Data`, ExSheet's mapping the file layer and `ExSheet.Engine` — and neither
 references a component.)*
+
+*(2026-12-16: `ExPivot.Xlsx`
+([ADR-0640](./0640-a-pivot-report-is-written-to-xlsx-as-the-cells-it-shows.md)) joins the train with the version that
+first carries it, making seventeen packages, and `@ex-grid/pivot-xlsx` joins npm's as a member of `packages/`. It
+references exactly the file layer and `ExPivot.Engine` it was built with, and no component.)*
 
 *(2026-11-02, [ADR-0370](./0370-the-whole-family-moves-to-typescript-and-blazor-only-adapts-it.md) section 5's
 note of that date: npm joins the train.)* A `v*` tag publishes, beside the sixteen NuGet packages and at the same

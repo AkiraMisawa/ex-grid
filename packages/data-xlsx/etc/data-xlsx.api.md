@@ -302,6 +302,12 @@ export type XlsxFormulaKind =
 | 'dataTable';
 
 // @public
+export interface XlsxFrozenPanes {
+    readonly columns: number;
+    readonly rows: number;
+}
+
+// @public
 export type XlsxHorizontalAlignment = 'general' | 'left' | 'center' | 'right' | 'fill' | 'justify' | 'centerContinuous' | 'distributed';
 
 // @public
@@ -510,7 +516,7 @@ export interface XlsxWriteOptions {
 // @public
 export interface XlsxWriter {
     abandon(): Promise<void>;
-    addSheet(name: string, columns?: readonly XlsxColumnInput[], visibility?: XlsxSheetVisibility): XlsxSheetWriter;
+    addSheet(name: string, columns?: readonly XlsxColumnInput[], visibility?: XlsxSheetVisibility, frozen?: XlsxFrozenPanes): XlsxSheetWriter;
     complete(): Promise<Blob>;
 }
 
