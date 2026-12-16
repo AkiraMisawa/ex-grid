@@ -40,7 +40,13 @@
     <Content Remove="wwwroot/ex-pivot.min.js;wwwroot/ex-pivot.min.js.map" />
   </ItemGroup>
 
-  <Target Name="BuildScriptCore" DependsOnTargets="ResolveProjectReferences"
+  <!-- Once per project, never once per target framework, as ExGrid's is (see ExGrid.csproj): after this inner build's
+       references, which build ExGrid's Shared Script, it asks the project without its TargetFramework for the module. -->
+  <Target Name="BuildScriptCore" DependsOnTargets="ResolveProjectReferences">
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="BundleScriptCore" RemoveProperties="TargetFramework;RuntimeIdentifier" />
+  </Target>
+
+  <Target Name="BundleScriptCore"
           Inputs="@(ScriptCoreSource)" Outputs="$(ScriptCoreModule);$(ScriptCoreConstants)">
     <Exec Command="node ../../tools/scripts/build-blazor.mjs --name ex-pivot --namespace ExPivot.Components --out &quot;$(MSBuildThisFileDirectory)wwwroot&quot; --stamp &quot;$(MSBuildThisFileDirectory)$(BaseIntermediateOutputPath)ScriptCore/ex-pivot.stamp.json&quot; --cs &quot;$(ScriptCoreConstants)&quot;"
           WorkingDirectory="$(ScriptCoreWorkspace)packages/pivot-blazor" />
