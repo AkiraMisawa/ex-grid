@@ -1976,6 +1976,74 @@
           "records": [[{"decimal": "1"}, "Apples", {"decimal": "10"}], [{"decimal": "3"}, "Apricots", {"decimal": "5"}]]
         }
       ]
+    },
+    {
+      "name": "ADR-0641: a Value Filter below the outermost field is judged against the data the report is computed from: a change that moves the ranking moves what it hides, and the records behind a group leave out the paths it hid",
+      "data": "live",
+      "rows": [
+        [1, "A", "b1", {"decimal": "10"}, 0.5, true],
+        [2, "A", "b2", {"decimal": "20"}, 0.5, true],
+        [3, "B", "b3", {"decimal": "5"}, 0.5, false],
+        [4, "B", "b4", {"decimal": "7"}, 0.5, false]
+      ],
+      "asks": [
+        {
+          "window": [0, 10],
+          "layout": {
+            "rows": [
+              {"field": "Desk"},
+              {
+                "field": "Book",
+                "valueFilter": {"value": 0, "comparison": "top", "operand": 1, "basis": "items"}
+              }
+            ],
+            "values": [{"field": "Amount", "aggregation": "sum", "numberFormat": "0"}]
+          }
+        },
+        {"details": {"version": "v1", "row": 0, "column": 0}},
+        {"apply": {"added": [[5, "A", "b1", {"decimal": "15"}, 0.5, true]]}},
+        {"window": [0, 10]},
+        {"details": {"version": "v2", "row": 0, "column": 0}}
+      ],
+      "expect": [
+        {
+          "version": "v1",
+          "sourceVersion": "s1",
+          "rowSequence": "r1",
+          "rowCount": 5,
+          "headers": ["Row Labels", "Sum of Amount"],
+          "lines": ["g [-]A || 20", "i   b2 || 20", "g [-]B || 7", "i   b4 || 7", "t Grand Total || 27"],
+          "changeMarks": []
+        },
+        {
+          "sourceVersion": "s1",
+          "start": 0,
+          "total": 1,
+          "fields": ["Id", "Desk", "Book", "Amount", "Risk", "Live"],
+          "records": [[{"decimal": "2"}, "A", "b2", {"decimal": "20"}, 0.5, true]]
+        },
+        {"applied": "s2"},
+        {
+          "version": "v2",
+          "sourceVersion": "s2",
+          "rowSequence": "r2",
+          "rowCount": 5,
+          "headers": ["Row Labels", "Sum of Amount"],
+          "lines": ["g [-]A || 25", "i   b1 || 25", "g [-]B || 7", "i   b4 || 7", "t Grand Total || 32"],
+          "changeMarks": ["v2"],
+          "changed": [["v2"], ["v2"], [null], [null], ["v2"]]
+        },
+        {
+          "sourceVersion": "s2",
+          "start": 0,
+          "total": 2,
+          "fields": ["Id", "Desk", "Book", "Amount", "Risk", "Live"],
+          "records": [
+            [{"decimal": "1"}, "A", "b1", {"decimal": "10"}, 0.5, true],
+            [{"decimal": "5"}, "A", "b1", {"decimal": "15"}, 0.5, true]
+          ]
+        }
+      ]
     }
   ]
 }

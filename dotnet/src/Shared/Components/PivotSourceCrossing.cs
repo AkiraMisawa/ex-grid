@@ -31,6 +31,7 @@ internal static class PivotSourceCrossing
         json.WriteBoolean("canRefresh", features.CanRefresh);
         json.WriteBoolean("countsItems", features.CountsItems);
         json.WriteBoolean("answersLevels", features.AnswersLevels);
+        json.WriteBoolean("excludesPaths", features.ExcludesPaths);
     }
 
     /// <summary>The answer of <paramref name="source"/> to a question of the browser's, of the kind

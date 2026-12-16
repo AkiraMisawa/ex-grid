@@ -68,6 +68,7 @@ const wire: WireSource = {
     canRefresh: true,
     countsItems: false,
     answersLevels: false,
+    excludesPaths: true,
 };
 
 /** A promise the test settles: `open` lets go what awaits it. */
@@ -87,7 +88,7 @@ describe('a C# Pivot Source seen from the browser (ADR-0370 sections 1 and 3)', 
             ['Region', 'text', undefined, ['West']],
             ['Amount', 'number', '#,##0.00', []],
         ]);
-        expect(source.features).toEqual(new PivotSourceFeatures(wire.aggregations, true, false, false));
+        expect(source.features).toEqual(new PivotSourceFeatures(wire.aggregations, true, false, false, true));
     });
 
     it('asks .NET each question as PivotJson, under its generation, and answers with what .NET answered', async () => {
