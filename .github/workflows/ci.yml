@@ -950,7 +950,9 @@ jobs:
   browser-repeat:
     name: Changed specs, three times, against ${{ matrix.hosting }} on ${{ matrix.project }} (Linux, headed)
     needs: hosts
-    if: github.event_name == 'pull_request'
+    # Not on a train (ADR-0690): each pull request it carries had its changed specs repeated on its own
+    # head before it was taken, and repeating them all again together is hours of runners for nothing new.
+    if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'claude/train-')
     runs-on: ubuntu-24.04
     # Three times over is three full runs of each file, on one runner: a pull request that changes
     # a third of the suite takes about two hours.

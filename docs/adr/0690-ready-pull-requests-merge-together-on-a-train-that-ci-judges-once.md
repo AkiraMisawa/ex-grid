@@ -1,0 +1,85 @@
+# Ready pull requests merge together, on a train that CI judges once
+
+*Asked for by the user on 2026-12-16, in the project chat: merging many pull requests, stacked ones too, took
+"a ridiculous time", one CI wait after another ("PRをたくさん立てるとマージするまでアホみたいに時間かかるのおどうにかならんかな。スタックさせてたとしても毎回待たなきゃいけないの？"). GitHub's merge queue was proposed and approved, and the existing open
+pull requests were to go in through it. The merge queue turned out not to be available to this repository
+(Context); the train is what replaces it, put to the user on a card in the thread that wrote this ADR.
+Status: **decided** once the pull request that adds it merges.*
+
+## Context
+
+- **A pull request's CI takes about thirty minutes**, and more when several run at once: each run is about
+  thirty jobs, layer 3 sharded across runners (ADR-0041), and runs started together wait for each other's
+  runners. On 2026-12-15 and 16 the runs of the pull requests that went in took 30 to 39 minutes each.
+- **Each pull request was merged on its own.** A thread watched its own CI, merged with `gh api -X PUT
+  …/pulls/<n>/merge` (a squash), and the next thread then took the new `main` into its branch, because
+  "CI runs a pull request only while it merges cleanly with its base" (AGENTS.md) and the shared files —
+  `docs/agents/numbering.md`, `PublicAPI.Unshipped.txt`, the Docs Site's navigation — conflict often. Each
+  such push started its CI again. Five pull requests ready together took five waits in a row, and a
+  stack of squash-merged pull requests made every one above the merged one take `main` again.
+- **The rule on `main` does not ask a branch to be up to date** (the ruleset's
+  `strict_required_status_checks_policy` is false), and it requires one check, the React host's layer-3
+  verdict. The waits come from the conflicts and from the practice, not from the ruleset.
+- **GitHub's merge queue is offered only to repositories an organization owns** ("Merge queues are
+  available in any public repository owned by an organization, or in private repositories owned by
+  organizations using GitHub Enterprise Cloud", GitHub's documentation, read 2026-12-16). This repository
+  is owned by the user's own account, so its rulesets do not offer the rule.
+
+## Options
+
+1. **Move the repository to an organization and use the merge queue.** The queue is GitHub's, and takes
+   any pull request at any time. But the move changes the repository's owner, and with it the Docs Site's
+   address on GitHub Pages (which does not redirect), nuget.org's and npm's Trusted Publishing (each names
+   the owner), and the access every session's GitHub connection was granted. Not ruled out; not taken
+   here, because it is a change of its own with its own risks, and the train needs none of it.
+2. **Auto-merge on each pull request.** Saves a thread's watching, not the waits: each pull request is
+   still judged alone, and a conflict still starts its CI again.
+3. **A train (chosen).** What the merge queue does, done by a script and one pull request.
+
+## Decision
+
+### 1. Pull requests that are ready go in together, on a train
+
+A **train** is a branch named `claude/train-<something>`, started at `main`, onto which
+`tools/scripts/train.sh` merges each ready pull request in the order given, each with a merge commit of its
+own titled as its squash would have been: `<title> (#<number>)`. The train's own pull request is judged by
+CI once, and merged with a merge commit.
+
+- **Ready** is: open, not a draft, its base `main` or a pull request earlier in the same train, and CI green
+  on its head as it stands. The script refuses anything else before it merges anything. A train carries
+  only heads that CI judged alone, so the repeats of changed specs, which ran on each head, are not run
+  again on the train (`browser-repeat` skips a `claude/train-` branch).
+- **A conflict is resolved in the train**, in the merge commit of the pull request that conflicts, never by
+  pushing to that pull request's branch: a push there would start its CI again and make its head one the
+  train does not carry. Who resolves it reads both pull requests; a conflict that is a decision (two ADRs
+  taking one number, two changes to one rule) is put to the user, as "Working in parallel" says.
+- **The train's CI is every job, not the required check alone.** It is merged when every job of its run is
+  green or skipped by its own condition. A red train is never merged: the pull request that made it red is
+  found, the train is rebuilt without it, and that pull request goes back to its thread.
+- **It is merged with a merge commit** (`merge_method=merge`), never squashed: each pull request's head is
+  then in `main`, and GitHub marks each one merged. `git log --first-parent main` reads one merge per pull
+  request, titled as its squash was; the branches' own commits are kept behind them.
+- **A stack goes in at once.** A pull request based on another's branch is taken after it in the same
+  train, and the train's merge of its head brings both. Nothing above a merged pull request has to take
+  `main` again.
+
+### 2. What does not change
+
+- **A release cut, a tag and a freeze.** The pull request that cuts a version is merged alone, as before,
+  so the commit the sign-off names is the cut's own; no train is merged while a freeze holds `main`
+  (from the cut's merge until its tag). `release.yml` and `tag.yml` (ADR-0670) run on tags and are not
+  touched.
+- **A single pull request** that is ready alone may still be merged alone, squashed, as before. The train is
+  for two or more.
+- **Each pull request's own CI**, on every push, is unchanged: a thread still makes its pull request green
+  before it is ready.
+
+## Consequences
+
+- Five pull requests ready together take one CI wait, plus the time to resolve their conflicts once, in
+  place of five waits in a row and a push to each.
+- `main`'s history gains merge commits beside the squashes. The first-parent history keeps one commit per
+  pull request with its number.
+- The script and its rules are this repository's to keep, where the merge queue would have been GitHub's.
+  If the repository moves to an organization (option 1), the merge queue replaces the train, and this ADR
+  is rewritten to say so.
