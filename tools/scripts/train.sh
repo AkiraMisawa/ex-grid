@@ -6,7 +6,9 @@
 # The branch starts at origin/main, and each pull request, in the order given, is merged into it with a
 # merge commit of its own, titled as its squash would be: "<title> (#<number>)". A pull request is taken
 # only if it is open, not a draft, and CI passed on its head as it stands: a train carries what each pull
-# request was judged on, never a head nobody ran. A stacked pull request is taken once the one beneath it is
+# request was judged on, never a head nobody ran. A head whose run is red for a cause that is not its own
+# (an upload that timed out, a job its diff cannot reach) is taken only when EXGRID_TRAIN_RED_NOT_ITS_OWN names
+# its number, and the train's description then names the failing job and why. A stacked pull request is taken once the one beneath it is
 # earlier in the same train, or already in main.
 #
 # The script pushes nothing and opens nothing: it stops at a conflict, which is resolved and committed in
@@ -57,8 +59,11 @@ for number in "$@"; do
     --jq '[.workflow_runs[] | select(.name == "CI" and .event == "pull_request")] | sort_by(.created_at) | last | "\(.status) \(.conclusion) \(.html_url)"')
   case "${run}" in
     "completed success "*) ;;
-    "") echo "#${number}: CI never ran on its head ${head:0:8}" >&2; exit 1 ;;
-    *) echo "#${number}: CI on its head ${head:0:8} is not green: ${run}" >&2; exit 1 ;;
+    *) if [[ " ${EXGRID_TRAIN_RED_NOT_ITS_OWN:-} " == *" ${number} "* ]]; then
+        echo "#${number}: CI on its head ${head:0:8} is not green (${run:-never ran}), for a cause named not its own; the train's run judges it" >&2
+      else
+        echo "#${number}: CI on its head ${head:0:8} is not green: ${run:-it never ran}" >&2; exit 1
+      fi ;;
   esac
   heads[${number}]=${head}
   titles[${number}]=${title}

@@ -48,7 +48,12 @@ CI once, and merged with a merge commit.
 - **Ready** is: open, not a draft, its base `main` or a pull request earlier in the same train, and CI green
   on its head as it stands. The script refuses anything else before it merges anything. A train carries
   only heads that CI judged alone, so the repeats of changed specs, which ran on each head, are not run
-  again on the train (`browser-repeat` skips a `claude/train-` branch).
+  again on the train (`browser-repeat` skips a `claude/train-` branch). A head whose run is red for a cause
+  that is not its own (an artifact upload that timed out with every test passed, a job its diff cannot
+  reach) rides only when the train is told so by number (`EXGRID_TRAIN_RED_NOT_ITS_OWN`) and its
+  description names the failing job and the cause; the train's own run, every job of it, then judges that
+  head. A test that fails on one run and passes on another is still a defect, recorded as ADR-0451 says,
+  not waved through by riding a train.
 - **A conflict is resolved in the train**, in the merge commit of the pull request that conflicts, never by
   pushing to that pull request's branch: a push there would start its CI again and make its head one the
   train does not carry. Who resolves it reads both pull requests; a conflict that is a decision (two ADRs
