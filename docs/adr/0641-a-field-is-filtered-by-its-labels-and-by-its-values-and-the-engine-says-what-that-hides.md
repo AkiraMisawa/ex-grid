@@ -91,6 +91,12 @@ a Consumer's own that read "contains" or a tie its own way would be quietly wron
   refused against it by name. It is never answered without the filter.
 - Both languages' engines do this (`packages/pivot-engine`, `dotnet/src/ExPivot.Engine`), held by shared
   cases; the Record source, Fetch and the demo's SQL source each learn `hiddenPaths`.
+  *(Built 2026-12-16. The outermost field of an axis needs no path: its failing Items are its Hidden
+  Items, which every source already takes, so only a Value Filter on an inner field reaches a source as
+  `hiddenPaths`, and only that is refused, naming the field, by a source whose features do not say
+  `excludesPaths`. The Record and Snapshot sources say it, in both languages, and the Blazor crossing
+  carries it; a fetching source says what its Consumer's features say. The demo's SQL source was left
+  without it, so it refuses an inner field's Value Filter, which the refusal path then shows.)*
 
 What this costs, said plainly: a Value Filter is two round trips to a remote source, and a Label Filter
 on a field of very many Items sends a long list of hidden keys. A bound on that list, and the refusal
@@ -122,4 +128,5 @@ Items.
 - A layout can now make a report whose Items change with the data without the layout changing; the
   Report Version already moves with the Source Version, so nothing new is needed for that.
 - A Consumer's own Pivot Source built before this ADR answers every layout it answered, and refuses a
-  Value Filter until it learns `hiddenPaths`.
+  Value Filter on an inner field until it learns `hiddenPaths` (a Value Filter on an outermost field
+  reaches it as Hidden Items).
