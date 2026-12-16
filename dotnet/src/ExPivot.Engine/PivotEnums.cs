@@ -133,6 +133,54 @@ public enum PivotLabelComparison
     NotBetween,
 }
 
+/// <summary>How a Value Filter compares a Value Field's figure at an Item with its operands, or
+/// which end Top 10 keeps (ADR-0641).</summary>
+public enum PivotValueComparison
+{
+    /// <summary>The figure is the operand.</summary>
+    Equals = 0,
+
+    /// <summary>The figure is not the operand.</summary>
+    DoesNotEqual,
+
+    /// <summary>The figure is greater than the operand.</summary>
+    GreaterThan,
+
+    /// <summary>The figure is greater than or equal to the operand.</summary>
+    GreaterThanOrEqual,
+
+    /// <summary>The figure is less than the operand.</summary>
+    LessThan,
+
+    /// <summary>The figure is less than or equal to the operand.</summary>
+    LessThanOrEqual,
+
+    /// <summary>The figure lies from one operand to the other, both included.</summary>
+    Between,
+
+    /// <summary>The figure lies outside the two operands.</summary>
+    NotBetween,
+
+    /// <summary>Top 10: the Items with the largest figures.</summary>
+    Top,
+
+    /// <summary>Top 10: the Items with the smallest figures.</summary>
+    Bottom,
+}
+
+/// <summary>What Top 10's operand counts (ADR-0641).</summary>
+public enum PivotTopBasis
+{
+    /// <summary>A number of Items.</summary>
+    Items = 0,
+
+    /// <summary>Items until their figures reach a percentage of the field's total under the parent.</summary>
+    Percent,
+
+    /// <summary>Items until their figures reach a sum.</summary>
+    Sum,
+}
+
 /// <summary>How a Value Field's values are shown, after aggregation (ADR-0060). The first
 /// version holds the three percentages of a total.</summary>
 public enum PivotShowValuesAs

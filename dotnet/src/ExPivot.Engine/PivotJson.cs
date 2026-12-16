@@ -175,6 +175,14 @@ public static class PivotJson
             WritePath(json, "rowItems", query.RowItems);
             WritePath(json, "columnItems", query.ColumnItems);
             WriteFields(json, "hiddenItems", query.HiddenItems);
+            // Written only when a Value Filter hides paths (ADR-0641), so that a question without is as before.
+            if (query.HiddenPaths.Count > 0)
+            {
+                json.WriteStartArray("hiddenPaths");
+                foreach (var path in query.HiddenPaths)
+                    WritePath(json, null, path);
+                json.WriteEndArray();
+            }
             json.WriteNumber("start", query.Start);
             json.WriteNumber("count", query.Count);
         });
@@ -336,6 +344,13 @@ public static class PivotJson
             json.WriteString("field", field.Field);
             if (field.HiddenItems.Count > 0)
                 WriteKeys(json, "hiddenItems", field.HiddenItems);
+            if (field.HiddenPaths.Count > 0)
+            {
+                json.WriteStartArray("hiddenPaths");
+                foreach (var path in field.HiddenPaths)
+                    WriteKeys(json, null, path);
+                json.WriteEndArray();
+            }
             json.WriteEndObject();
         }
         json.WriteEndArray();
@@ -365,9 +380,13 @@ public static class PivotJson
         json.WriteEndArray();
     }
 
-    private static void WritePath(Utf8JsonWriter json, string name, IReadOnlyList<PivotFieldItem> path)
+    // A path as a member named `name`, or as an entry of an array when `name` is null.
+    private static void WritePath(Utf8JsonWriter json, string? name, IReadOnlyList<PivotFieldItem> path)
     {
-        json.WriteStartArray(name);
+        if (name is null)
+            json.WriteStartArray();
+        else
+            json.WriteStartArray(name);
         foreach (var step in path)
         {
             json.WriteStartObject();
@@ -379,9 +398,13 @@ public static class PivotJson
         json.WriteEndArray();
     }
 
-    private static void WriteKeys(Utf8JsonWriter json, string name, IReadOnlyList<PivotItemKey> keys)
+    // Keys as a member named `name`, or as an entry of an array when `name` is null.
+    private static void WriteKeys(Utf8JsonWriter json, string? name, IReadOnlyList<PivotItemKey> keys)
     {
-        json.WriteStartArray(name);
+        if (name is null)
+            json.WriteStartArray();
+        else
+            json.WriteStartArray(name);
         foreach (var key in keys)
             WriteKey(json, key);
         json.WriteEndArray();
@@ -656,7 +679,12 @@ public static class PivotJson
         ReadPath(root, "columnItems"),
         ReadFields(root, "hiddenItems"),
         Int(root, "start"),
-        Int(root, "count")));
+        Int(root, "count"))
+    {
+        HiddenPaths = Array(root, "hiddenPaths").Select(path => path.ValueKind == JsonValueKind.Array
+            ? (IReadOnlyList<PivotFieldItem>)path.EnumerateArray().Select(ReadStep).ToArray()
+            : throw new FormatException("A hidden path is an array of steps, the outermost first.")).ToArray(),
+    });
 
     /// <summary>A page of the records behind a cell read back from
     /// <see cref="Write(PivotDetailPage)"/>'s JSON, each value read by its field's declared type.
@@ -825,12 +853,20 @@ public static class PivotJson
             : throw new FormatException($"'{name}' is true or false.");
 
     private static PivotQueryField[] ReadFields(JsonElement element, string name)
-        => Objects(element, name).Select(field => new PivotQueryField(String(field, "field"), ReadKeys(field, "hiddenItems"))).ToArray();
+        => Objects(element, name).Select(field => new PivotQueryField(String(field, "field"), ReadKeys(field, "hiddenItems"),
+            Array(field, "hiddenPaths").Select(path => path.ValueKind == JsonValueKind.Array
+                ? (IReadOnlyList<PivotItemKey>)path.EnumerateArray().Select(ReadKey).ToArray()
+                : throw new FormatException("A hidden path is an array of Items, the outermost first.")).ToArray())).ToArray();
 
     private static PivotFieldItem[] ReadPath(JsonElement element, string name)
-        => Objects(element, name).Select(step => new PivotFieldItem(
-            String(step, "field"),
-            step.TryGetProperty("item", out var item) ? ReadKey(item) : throw new FormatException("A step of a cell's path names its 'item'."))).ToArray();
+        => Objects(element, name).Select(ReadStep).ToArray();
+
+    private static PivotFieldItem ReadStep(JsonElement step)
+        => step.ValueKind != JsonValueKind.Object
+            ? throw new FormatException("A step of a cell's path is an object.")
+            : new PivotFieldItem(
+                String(step, "field"),
+                step.TryGetProperty("item", out var item) ? ReadKey(item) : throw new FormatException("A step of a cell's path names its 'item'."));
 
     private static PivotItemKey[] ReadKeys(JsonElement element, string name) => Array(element, name).Select(ReadKey).ToArray();
 
@@ -1195,6 +1231,7 @@ public static class PivotJson
         PivotSourceRefusalKind.UnknownField => "unknownField",
         PivotSourceRefusalKind.AggregationNotOffered => "aggregationNotOffered",
         PivotSourceRefusalKind.SourceVersionNotHeld => "sourceVersionNotHeld",
+        PivotSourceRefusalKind.PathsNotExcluded => "pathsNotExcluded",
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown PivotSourceRefusalKind."),
     };
 
@@ -1204,6 +1241,7 @@ public static class PivotJson
         "unknownField" => PivotSourceRefusalKind.UnknownField,
         "aggregationNotOffered" => PivotSourceRefusalKind.AggregationNotOffered,
         "sourceVersionNotHeld" => PivotSourceRefusalKind.SourceVersionNotHeld,
+        "pathsNotExcluded" => PivotSourceRefusalKind.PathsNotExcluded,
         _ => throw PivotLayoutJson.Unknown("refusal kind", text),
     };
 }

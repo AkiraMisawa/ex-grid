@@ -23,6 +23,9 @@ internal sealed class AggregationPass
     private readonly PivotQuery _query;
     private readonly ItemSpace[] _axis;
     private readonly ItemSpace[] _filters;
+    // A field's hidden Item paths, by the levels of its axis they read (ADR-0641).
+    private readonly (int First, int Last, HashSet<ItemKey[]> Paths)[] _paths;
+    private readonly ItemKey[][] _pathBuffers;
     private readonly LeafIndex _leaves;
     private readonly ValueAccumulator[] _values;
     private readonly int[][] _items;
@@ -81,6 +84,11 @@ internal sealed class AggregationPass
         _rowsRead = rowsRead;
         _axis = [.. query.Rows.Concat(query.Columns).Select(f => new ItemSpace(bindings[f.Field], snapshot, f.HiddenItems))];
         _filters = [.. query.Filters.Where(f => f.HiddenItems.Count > 0).Select(f => new ItemSpace(bindings[f.Field], snapshot, f.HiddenItems))];
+        _paths = [.. query.Rows.Select((f, level) => (f, First: 0, Last: level))
+            .Concat(query.Columns.Select((f, level) => (f, First: query.Rows.Count, Last: query.Rows.Count + level)))
+            .Where(each => each.f.HiddenPaths.Count > 0)
+            .Select(each => (each.First, each.Last, ItemPaths.Of(each.f.HiddenPaths)))];
+        _pathBuffers = [.. _paths.Select(each => new ItemKey[each.Last - each.First + 1])];
         _values = [.. query.Values.Select(v => new ValueAccumulator(bindings[v.Field], v.Parts, 16, absolutes: levels))];
         _items = new int[_axis.Length][];
         for (var level = 0; level < _items.Length; level++)
@@ -410,6 +418,20 @@ internal sealed class AggregationPass
             var items = _filterItems.AsSpan(0, n);
             filter.Map(slice, at, items, removed);
             Exclude(filter.Hidden, items, excluded);
+        }
+        for (var p = 0; p < _paths.Length; p++)
+        {
+            var (first, last, paths) = _paths[p];
+            var path = _pathBuffers[p];
+            for (var i = 0; i < n; i++)
+            {
+                if (excluded[i] == 1)
+                    continue;
+                for (var level = first; level <= last; level++)
+                    path[level - first] = _axis[level].KeyOf(_items[level][i]);
+                if (paths.Contains(path))
+                    excluded[i] = 1;
+            }
         }
         return _leaves.Assign(_items, excluded, leaves, out refused);
     }

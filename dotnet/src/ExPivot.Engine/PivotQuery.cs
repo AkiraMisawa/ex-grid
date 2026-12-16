@@ -45,6 +45,10 @@ public sealed class PivotQuery : IEquatable<PivotQuery>
             if (!placed.Add(field.Field))
                 throw new ArgumentException($"The question places '{field.Field}' twice among Filters, Rows and Columns; a field stands in one of them at most (ADR-0061).");
         }
+        if (Filters.Any(filter => filter.HiddenPaths.Count > 0))
+            throw new ArgumentException("A field in Filters has no axis, and hides no Item path (ADR-0641).", nameof(filters));
+        CheckPaths(Rows, "row");
+        CheckPaths(Columns, "column");
         var asked = new HashSet<string>(StringComparer.Ordinal);
         foreach (var value in Values)
         {
@@ -219,12 +223,31 @@ public sealed class PivotQuery : IEquatable<PivotQuery>
             + $"Values [{string.Join(", ", Values)}] MaxLeaves {MaxLeaves}"
             + (Levels is null ? "" : $" Levels {Levels}");
 
-    // Asked as it stands, a Label Filter would be answered unfiltered: the engine judges it first (ADR-0641).
+    // Each path a field hides names one Item of each field of its axis down to it (ADR-0641).
+    private static void CheckPaths(IReadOnlyList<PivotQueryField> axis, string name)
+    {
+        for (var level = 0; level < axis.Count; level++)
+        {
+            foreach (var path in axis[level].HiddenPaths)
+            {
+                if (path.Count != level + 1)
+                {
+                    throw new ArgumentException($"A hidden path of '{axis[level].Field}' names {path.Count} Items, and the field is {name} field {level + 1} from the outermost; "
+                        + "a path names one Item of each field down to it (ADR-0641).");
+                }
+            }
+        }
+    }
+
+    // Asked as it stands, a Label or Value Filter would be answered unfiltered: the engine judges it first (ADR-0641).
     private static PivotQueryField[] Placements(IReadOnlyList<PivotFieldPlacement> placements)
-        => placements.Select(p => p.LabelFilter is null
-            ? new PivotQueryField(p.Field, p.HiddenItems)
-            : throw new ArgumentException($"'{p.Field}' carries a Label Filter, which a question cannot say; the engine judges its Items first, and asks "
-                + "with those that fail hidden (ADR-0641).")).ToArray();
+        => placements.Select(p => p.LabelFilter is not null
+            ? throw new ArgumentException($"'{p.Field}' carries a Label Filter, which a question cannot say; the engine judges its Items first, and asks "
+                + "with those that fail hidden (ADR-0641).")
+            : p.ValueFilter is not null
+            ? throw new ArgumentException($"'{p.Field}' carries a Value Filter, which a question cannot say; the engine judges its Items first, and asks "
+                + "with those that fail hidden (ADR-0641).")
+            : new PivotQueryField(p.Field, p.HiddenItems, p.HiddenPaths)).ToArray();
 
     /// <summary>The report filter fields that hide Items — the only ones a question carries.</summary>
     internal static PivotFieldPlacement[] Hiding(IReadOnlyList<PivotFieldPlacement> filters)
@@ -254,10 +277,30 @@ public sealed class PivotQueryField : IEquatable<PivotQueryField>
     /// <param name="field">The Pivot Field's name.</param>
     /// <param name="hiddenItems">Its Hidden Items; none when left out.</param>
     public PivotQueryField(string field, IReadOnlyList<PivotItemKey>? hiddenItems = null)
+        : this(field, hiddenItems, [])
+    {
+    }
+
+    /// <summary>Carries one placed field with the Item paths it hides (ADR-0641).</summary>
+    /// <param name="field">The Pivot Field's name.</param>
+    /// <param name="hiddenItems">Its Hidden Items; none when null.</param>
+    /// <param name="hiddenPaths">The Item paths whose records are left out, each the Items of the
+    /// field's axis from the outermost down to this field's; a path given twice is kept once.</param>
+    public PivotQueryField(string field, IReadOnlyList<PivotItemKey>? hiddenItems, IReadOnlyList<IReadOnlyList<PivotItemKey>> hiddenPaths)
     {
         ArgumentException.ThrowIfNullOrEmpty(field);
+        ArgumentNullException.ThrowIfNull(hiddenPaths);
         Field = field;
         HiddenItems = PivotQuery.Copy(hiddenItems, nameof(hiddenItems));
+        var seen = new HashSet<IReadOnlyList<PivotItemKey>>(PathComparer.Instance);
+        var kept = new List<IReadOnlyList<PivotItemKey>>();
+        foreach (var path in hiddenPaths)
+        {
+            var copy = PivotQuery.Copy(path ?? throw new ArgumentException("A hidden path is null.", nameof(hiddenPaths)), nameof(hiddenPaths));
+            if (seen.Add(copy))
+                kept.Add(copy);
+        }
+        HiddenPaths = kept.ToArray();
     }
 
     /// <summary>The Pivot Field's name.</summary>
@@ -266,9 +309,20 @@ public sealed class PivotQueryField : IEquatable<PivotQueryField>
     /// <summary>The Items whose records are left out of the answer, totals included.</summary>
     public IReadOnlyList<PivotItemKey> HiddenItems { get; }
 
+    /// <summary>
+    /// The Item paths whose records are left out (ADR-0641): each the Items of this field's axis
+    /// from the outermost down to this field's, so <c>[Europe, Spain]</c> for Country under Region
+    /// leaves out Spain's records in Europe and no other. Empty for none, and on a field in
+    /// Filters, which has no axis. What a Value Filter on a field that is not the outermost of its
+    /// axis hides; a source that cannot leave paths out says so
+    /// (<see cref="PivotSourceFeatures.ExcludesPaths"/>), and a question carrying them is not asked
+    /// of it.
+    /// </summary>
+    public IReadOnlyList<IReadOnlyList<PivotItemKey>> HiddenPaths { get; }
+
     /// <inheritdoc />
     public bool Equals(PivotQueryField? other)
-        => other is not null && Field == other.Field && SameKeys(HiddenItems, other.HiddenItems);
+        => other is not null && Field == other.Field && SameKeys(HiddenItems, other.HiddenItems) && SamePaths(HiddenPaths, other.HiddenPaths);
 
     /// <inheritdoc />
     public override bool Equals(object? obj) => Equals(obj as PivotQueryField);
@@ -278,12 +332,36 @@ public sealed class PivotQueryField : IEquatable<PivotQueryField>
 
     /// <summary><c>Region</c>, or <c>Region (hides Text:West)</c>.</summary>
     public override string ToString()
-        => HiddenItems.Count == 0 ? Field : $"{Field} (hides {string.Join(", ", HiddenItems)})";
+        => (HiddenItems.Count == 0 ? Field : $"{Field} (hides {string.Join(", ", HiddenItems)})")
+            + (HiddenPaths.Count == 0 ? "" : $" (hides paths {string.Join(", ", HiddenPaths.Select(path => string.Join(" > ", path)))})");
 
     internal static bool SameKeys(IReadOnlyList<PivotItemKey> one, IReadOnlyList<PivotItemKey> other)
         => ReferenceEquals(one, other)
             || (one.Count == 0 && other.Count == 0)
             || one.ToHashSet().SetEquals(other);
+
+    /// <summary>Whether two lists of Item paths hide the same paths, in any order.</summary>
+    internal static bool SamePaths(IReadOnlyList<IReadOnlyList<PivotItemKey>> one, IReadOnlyList<IReadOnlyList<PivotItemKey>> other)
+        => ReferenceEquals(one, other)
+            || (one.Count == 0 && other.Count == 0)
+            || one.ToHashSet(PathComparer.Instance).SetEquals(other);
+}
+
+/// <summary>Item paths compared Item by Item.</summary>
+internal sealed class PathComparer : IEqualityComparer<IReadOnlyList<PivotItemKey>>
+{
+    public static PathComparer Instance { get; } = new();
+
+    public bool Equals(IReadOnlyList<PivotItemKey>? x, IReadOnlyList<PivotItemKey>? y)
+        => ReferenceEquals(x, y) || (x is not null && y is not null && x.SequenceEqual(y));
+
+    public int GetHashCode(IReadOnlyList<PivotItemKey> path)
+    {
+        var hash = new HashCode();
+        foreach (var key in path)
+            hash.Add(key);
+        return hash.ToHashCode();
+    }
 }
 
 /// <summary>
@@ -702,8 +780,39 @@ public sealed class PivotDetailsQuery : IEquatable<PivotDetailsQuery>
         {
             if (!hiding.Add(field.Field))
                 throw new ArgumentException($"The question gives the Hidden Items of '{field.Field}' twice.");
+            if (field.HiddenPaths.Count > 0)
+                throw new ArgumentException($"A question for records gives the paths it hides in 'hiddenPaths', not with '{field.Field}'.");
         }
     }
+
+    /// <summary>The Item paths the report's Value Filters hide below the outermost field of an axis
+    /// (ADR-0641), each its fields' Items from the outermost down: a record carrying every Item of
+    /// one is left out. Empty for none.</summary>
+    public IReadOnlyList<IReadOnlyList<PivotFieldItem>> HiddenPaths
+    {
+        get => _hiddenPaths;
+        init
+        {
+            ArgumentNullException.ThrowIfNull(value, nameof(HiddenPaths));
+            var paths = new IReadOnlyList<PivotFieldItem>[value.Count];
+            for (var i = 0; i < paths.Length; i++)
+            {
+                var path = PivotQuery.Copy(value[i] ?? throw new ArgumentException("A hidden path is null.", nameof(HiddenPaths)), nameof(HiddenPaths));
+                if (path.Length == 0)
+                    throw new ArgumentException("A hidden path names at least one Item.", nameof(HiddenPaths));
+                var fields = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var step in path)
+                {
+                    if (!fields.Add(step.Field))
+                        throw new ArgumentException($"A hidden path names '{step.Field}' twice.", nameof(HiddenPaths));
+                }
+                paths[i] = path;
+            }
+            _hiddenPaths = paths;
+        }
+    }
+
+    private readonly IReadOnlyList<IReadOnlyList<PivotFieldItem>> _hiddenPaths = [];
 
     /// <summary>The Source Version the records are asked under.</summary>
     public string SourceVersion { get; }
@@ -730,7 +839,9 @@ public sealed class PivotDetailsQuery : IEquatable<PivotDetailsQuery>
                 || (SourceVersion == other.SourceVersion && Start == other.Start && Count == other.Count
                     && RowItems.SequenceEqual(other.RowItems)
                     && ColumnItems.SequenceEqual(other.ColumnItems)
-                    && HiddenItems.SequenceEqual(other.HiddenItems)));
+                    && HiddenItems.SequenceEqual(other.HiddenItems)
+                    && HiddenPaths.Count == other.HiddenPaths.Count
+                    && HiddenPaths.Zip(other.HiddenPaths).All(pair => pair.First.SequenceEqual(pair.Second))));
 
     /// <inheritdoc />
     public override bool Equals(object? obj) => Equals(obj as PivotDetailsQuery);

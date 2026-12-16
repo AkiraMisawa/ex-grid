@@ -25,10 +25,12 @@ public static class PivotEngine
     {
         ArgumentNullException.ThrowIfNull(layout);
         var filtered = PivotEffectiveLayout.Filtered(layout);
-        if (filtered.Length == 0)
+        if (filtered.Length == 0 && !PivotValueFilters.Any(layout))
             return Report(Aggregate(records, fields, layout), layout, options);
-        // A layout with Label Filters is computed as its effective layout (ADR-0641): the Items that
-        // fail each filter, judged over all the records under the report's culture, are its Hidden Items.
+        // A layout with Label or Value Filters is computed as its effective layout (ADR-0641): the
+        // Items that fail each Label Filter, judged over all the records under the report's culture,
+        // are its Hidden Items; then each Value Filter, outermost first, from a cube of its own over
+        // what the filters before it left.
         var meta = FieldMeta.Of(fields);
         Validate(layout, meta);
         var source = new RecordPivotSource<TRecord>(records, fields, PivotSlicing.Default);
@@ -37,6 +39,11 @@ public static class PivotEngine
             p => (IReadOnlyList<PivotItemKey>)PivotEffectiveLayout.Failing(p, source.AllItems(p.Field).Select(key => key.ToPublic()), meta[p.Field], resolved),
             StringComparer.Ordinal);
         var effective = PivotEffectiveLayout.Of(layout, hidden);
+        foreach (var step in PivotValueFilters.Steps(effective))
+        {
+            var question = PivotValueFilters.Question(effective, step, PivotQuery.DefaultMaxLeaves);
+            effective = PivotValueFilters.WithJudged(effective, step, PivotValueFilters.Failing(effective, step, Aggregate(records, fields, question.Layout)));
+        }
         return Report(Aggregate(records, fields, effective), effective, options);
     }
 
@@ -275,6 +282,15 @@ public static class PivotEngine
                         throw new InvalidOperationException($"'{placement.Field}' stands in Filters with a Label Filter; only a row or column field carries one (ADR-0641).");
                     if (placement.HiddenItems.Count > 0)
                         throw new InvalidOperationException($"'{placement.Field}' carries Hidden Items and a Label Filter; a field carries one filter at a time (ADR-0641).");
+                }
+                if (placement.ValueFilter is { } valueFilter)
+                {
+                    if (area == PivotArea.Filters)
+                        throw new InvalidOperationException($"'{placement.Field}' stands in Filters with a Value Filter; only a row or column field carries one (ADR-0641).");
+                    if (placement.HiddenItems.Count > 0 || placement.LabelFilter is not null)
+                        throw new InvalidOperationException($"'{placement.Field}' carries a Value Filter and another filter; a field carries one filter at a time (ADR-0641).");
+                    if (valueFilter.Value >= layout.Values.Count)
+                        throw new InvalidOperationException($"'{placement.Field}' is filtered by Value Field {valueFilter.Value}, and the layout has {layout.Values.Count} (ADR-0641).");
                 }
             }
         }

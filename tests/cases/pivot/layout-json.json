@@ -177,6 +177,45 @@
         "refusal": "version",
         "saying": "A Pivot Layout of version 3 cannot be read; this reader reads versions 1 and 2."
       }
+    },
+    {
+      "name": "ADR-0641: a layout with a Value Filter is written as version 2 and read back as the same layout",
+      "read": "{\"version\":2,\"rows\":[{\"field\":\"Region\",\"valueFilter\":{\"value\":1,\"comparison\":\"top\",\"operand\":10,\"basis\":\"percent\"}}],\"columns\":[{\"field\":\"Product\",\"valueFilter\":{\"value\":0,\"comparison\":\"between\",\"operand\":2.5,\"operand2\":-1.5}}],\"values\":[{\"field\":\"Amount\"},{\"field\":\"Quantity\"}]}",
+      "expect": "{\"version\":2,\"form\":\"compact\",\"valuesAxis\":\"columns\",\"subtotalsAtTop\":true,\"grandTotalRow\":true,\"grandTotalColumn\":true,\"repeatItemLabels\":false,\"filters\":[],\"rows\":[{\"field\":\"Region\",\"valueFilter\":{\"value\":1,\"comparison\":\"top\",\"operand\":10,\"basis\":\"percent\"}}],\"columns\":[{\"field\":\"Product\",\"valueFilter\":{\"value\":0,\"comparison\":\"between\",\"operand\":2.5,\"operand2\":-1.5}}],\"values\":[{\"field\":\"Amount\",\"aggregation\":\"sum\"},{\"field\":\"Quantity\",\"aggregation\":\"sum\"}]}"
+    },
+    {
+      "name": "ADR-0641: version 1 has no Value Filter, so a document that says one is refused",
+      "read": "{\"version\":1,\"rows\":[{\"field\":\"Region\",\"valueFilter\":{\"value\":0,\"comparison\":\"greaterThan\",\"operand\":5}}]}",
+      "expect": {"refusal": "format", "saying": "A Pivot Layout of version 1 has no 'valueFilter'."}
+    },
+    {
+      "name": "ADR-0641: a Value Filter beside Hidden Items or a Label Filter is refused",
+      "read": "{\"version\":2,\"rows\":[{\"field\":\"Region\",\"labelFilter\":{\"comparison\":\"equals\",\"value\":\"a\"},\"valueFilter\":{\"value\":0,\"comparison\":\"greaterThan\",\"operand\":5}}]}",
+      "expect": {
+        "refusal": "format",
+        "saying": "A field with a 'valueFilter' has no 'hiddenItems' and no 'labelFilter'."
+      }
+    },
+    {
+      "name": "ADR-0641: Top 10 by items keeps a whole number of Items",
+      "read": "{\"version\":2,\"rows\":[{\"field\":\"Region\",\"valueFilter\":{\"value\":0,\"comparison\":\"top\",\"operand\":2.5,\"basis\":\"items\"}}]}",
+      "expect": {
+        "refusal": "format",
+        "saying": "A 'valueFilter' that cannot be: Top 10 keeps a whole number of Items from 1, not 2.5."
+      }
+    },
+    {
+      "name": "ADR-0641: a comparison other than Top 10 counts nothing",
+      "read": "{\"version\":2,\"rows\":[{\"field\":\"Region\",\"valueFilter\":{\"value\":0,\"comparison\":\"equals\",\"operand\":1,\"basis\":\"sum\"}}]}",
+      "expect": {
+        "refusal": "format",
+        "saying": "A 'valueFilter' that cannot be: A Value Filter that is equals counts nothing."
+      }
+    },
+    {
+      "name": "ADR-0641: a basis this reader does not know is refused by name",
+      "read": "{\"version\":2,\"rows\":[{\"field\":\"Region\",\"valueFilter\":{\"value\":0,\"comparison\":\"top\",\"operand\":1,\"basis\":\"often\"}}]}",
+      "expect": {"refusal": "format", "saying": "'often' is not a Top 10 basis this reader knows."}
     }
   ]
 }

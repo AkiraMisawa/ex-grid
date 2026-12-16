@@ -344,14 +344,14 @@ export function refusalOf(thrown: unknown): JsonObject {
     return { refusal, saying: thrown.message };
 }
 
-/** The effective layout the engine computes a layout with Label Filters as (ADR-0641), or `undefined` where the
- * engine refuses the layout: a case of a refusal, which its own runner reads. */
 /** Whether a row or column field of the layout carries a Label or Value Filter, which the engine judges before it
  * asks (ADR-0641). */
 export function isFiltered(layout: PivotLayout): boolean {
     return [...layout.rows, ...layout.columns].some(p => p.labelFilter !== undefined || p.valueFilter !== undefined);
 }
 
+/** The effective layout the engine computes a layout with Label or Value Filters as (ADR-0641), or `undefined` where
+ * the engine refuses the layout: a case of a refusal, which its own runner reads. */
 export function judgedLayout(layout: PivotLayout, data: DataSet, options: PivotOptions): PivotLayout | undefined {
     try {
         return computePivot(data.records, data.fields, layout, options).layout;

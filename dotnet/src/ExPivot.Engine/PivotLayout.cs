@@ -49,6 +49,65 @@ public sealed record PivotLabelFilter
 }
 
 /// <summary>
+/// A Value Filter (ADR-0641): the Items of a row or column field whose figure for a Value Field, at
+/// the Item's total across the other axis, fails the comparison, or falls outside Top 10's count,
+/// are hidden; under each parent apart.
+/// </summary>
+public sealed record PivotValueFilter
+{
+    /// <summary>A filter of the Value Field at <paramref name="value"/> in
+    /// <see cref="PivotLayout.Values"/> by <paramref name="comparison"/> with
+    /// <paramref name="operand"/>; with <paramref name="operand2"/> for
+    /// <see cref="PivotValueComparison.Between"/> and <see cref="PivotValueComparison.NotBetween"/>,
+    /// and <paramref name="basis"/> for <see cref="PivotValueComparison.Top"/> and
+    /// <see cref="PivotValueComparison.Bottom"/>, which alone have one.</summary>
+    public PivotValueFilter(int value, PivotValueComparison comparison, double operand, double? operand2 = null, PivotTopBasis? basis = null)
+    {
+        var name = PivotLayoutJson.Name(comparison);
+        if (value < 0)
+            throw new ArgumentOutOfRangeException(nameof(value), value, $"A Value Filter names a Value Field by its place from 0, not {value}.");
+        if (!double.IsFinite(operand))
+            throw new ArgumentException($"A Value Filter's operand is a finite number, not {operand}.", nameof(operand));
+        var two = comparison is PivotValueComparison.Between or PivotValueComparison.NotBetween;
+        var top = comparison is PivotValueComparison.Top or PivotValueComparison.Bottom;
+        if (two && (operand2 is not { } second || !double.IsFinite(second)))
+            throw new ArgumentException($"A Value Filter that is {name} has two finite operands.", nameof(operand2));
+        if (!two && operand2 is not null)
+            throw new ArgumentException($"A Value Filter that is {name} has one operand.", nameof(operand2));
+        if (top != basis.HasValue)
+            throw new ArgumentException(top ? "A Top 10 filter says what it counts: items, percent or sum." : $"A Value Filter that is {name} counts nothing.", nameof(basis));
+        if (basis is { } counted && !Enum.IsDefined(counted))
+            throw new ArgumentOutOfRangeException(nameof(basis), counted, "Unknown Top 10 basis.");
+        if (basis == PivotTopBasis.Items && (operand < 1 || operand != Math.Floor(operand) || operand > 9007199254740991))
+            throw new ArgumentOutOfRangeException(nameof(operand), operand, $"Top 10 keeps a whole number of Items from 1, not {PivotLayoutJson.NumberText(operand)}.");
+        if (basis == PivotTopBasis.Percent && (operand <= 0 || operand > 100))
+            throw new ArgumentOutOfRangeException(nameof(operand), operand, $"Top 10 keeps a percentage above 0 and at most 100, not {PivotLayoutJson.NumberText(operand)}.");
+        if (basis == PivotTopBasis.Sum && operand <= 0)
+            throw new ArgumentOutOfRangeException(nameof(operand), operand, $"Top 10 keeps Items up to a sum above 0, not {PivotLayoutJson.NumberText(operand)}.");
+        Value = value;
+        Comparison = comparison;
+        Operand = operand;
+        Operand2 = operand2;
+        Basis = basis;
+    }
+
+    /// <summary>The Value Field read, by its index in <see cref="PivotLayout.Values"/>.</summary>
+    public int Value { get; }
+
+    /// <summary>The comparison, or Top 10's end.</summary>
+    public PivotValueComparison Comparison { get; }
+
+    /// <summary>The operand; the lower bound of a between; Top 10's count, percentage or sum.</summary>
+    public double Operand { get; }
+
+    /// <summary>The upper bound of a between; null for every other comparison.</summary>
+    public double? Operand2 { get; }
+
+    /// <summary>What Top 10's operand counts; null for every other comparison.</summary>
+    public PivotTopBasis? Basis { get; }
+}
+
+/// <summary>
 /// A Pivot Field standing in Filters, Rows or Columns, with its settings (ADR-0060/0061): its
 /// Item order, its Hidden Items, whether it has subtotals, and which Items are collapsed. The
 /// settings travel with the field when it moves between those Areas.
@@ -104,6 +163,15 @@ public sealed record PivotFieldPlacement
     /// <see cref="HiddenItems"/>, never both, and a field in Filters carries none: a layout that says
     /// otherwise is refused when it is computed (ADR-0641).</summary>
     public PivotLabelFilter? LabelFilter { get; init; }
+
+    /// <summary>The field's Value Filter, or null for none; as a <see cref="LabelFilter"/>, the one
+    /// filter the field carries (ADR-0641).</summary>
+    public PivotValueFilter? ValueFilter { get; init; }
+
+    /// <summary>The Item paths the engine judged this field's Value Filter to hide, each the Items
+    /// of its axis from the outermost down to this field's (ADR-0641): set only on the effective
+    /// layout the engine asks with, never on a layout a Consumer holds, and never written.</summary>
+    internal IReadOnlyList<IReadOnlyList<PivotItemKey>> HiddenPaths { get; init; } = [];
 
     /// <summary>Whether the Item <paramref name="item"/> is collapsed.</summary>
     public bool IsCollapsed(PivotItemKey item) => Collapsed != ToggledItems.Contains(item);

@@ -30,10 +30,6 @@ internal static class PivotEffectiveLayout
         }).ToArray();
     }
 
-    /// <summary>The layout with its Label Filters taken off and nothing hidden in their place.</summary>
-    public static PivotLayout Unfiltered(PivotLayout layout)
-        => Of(layout, Filtered(layout).ToDictionary(placement => placement.Field, _ => (IReadOnlyList<PivotItemKey>)[], StringComparer.Ordinal));
-
     /// <summary>The layout with each Label Filter replaced by the Hidden Items
     /// <paramref name="hidden"/> gives its field; a layout with no Label Filter is itself. A filtered
     /// field <paramref name="hidden"/> does not name is refused: it would be shown unfiltered.</summary>

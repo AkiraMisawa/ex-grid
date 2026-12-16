@@ -224,12 +224,7 @@ public sealed class LocalPivotReportSource : PivotReportSource
                 {
                     LabelWidths = widths,
                     ChangeMarks = marks,
-                    FilteredItems = PivotEffectiveLayout.Filtered(request.Layout).Select(filtered =>
-                    {
-                        var judged = report.Layout.PlacementOf(filtered.Field)
-                            ?? throw new InvalidOperationException($"Internal: the report was laid out without '{filtered.Field}'.");
-                        return new PivotQueryField(filtered.Field, report.Layout.PlacementsIn(judged.Area)[judged.Index].HiddenItems);
-                    }).ToArray(),
+                    FilteredItems = PivotValueFilters.JudgedHiding(request.Layout, report.Layout),
                 };
                 var next = new HeldReport(metadata, report, _source, fields);
                 last = next;
@@ -311,8 +306,8 @@ public sealed class LocalPivotReportSource : PivotReportSource
         if (request.MarkChanges || request.Baseline is not { } baseline || _computation?.HeldCube is not { } held
             || Held(baseline) is not { } shown || ReferenceEquals(shown.Report.Cube, held) || !ReferenceEquals(shown.Source, _source)
             || PivotReportJson.Write(shown.Metadata.Settings.OrderKeyPolicies) != policies
-            // A Label Filter is judged by the computation, against the data it answers from (ADR-0641).
-            || PivotEffectiveLayout.Filtered(request.Layout).Length > 0)
+            // A Label or Value Filter is judged by the computation, against the data it answers from (ADR-0641).
+            || PivotValueFilters.Filtered(request.Layout).Length > 0)
             return null;
         var cube = shown.Report.Cube;
         return cube.Holds(request.Layout) && cube.Query.MaxLeaves == request.MaxLeaves ? cube : null;

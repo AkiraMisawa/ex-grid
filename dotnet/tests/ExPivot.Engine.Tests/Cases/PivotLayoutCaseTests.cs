@@ -122,6 +122,14 @@ public class PivotLayoutCaseTests
                 : null;
             return (PivotLayoutEdits.SetLabelFilter(layout, (string)labelled!, filter), null);
         }
+        if (step["setValueFilter"] is { } valued)
+        {
+            // The filter as a layout's JSON writes one, or null to clear it (ADR-0641).
+            var filter = step["filter"] is { } written
+                ? PivotCases.Layout(new JsonObject { ["rows"] = new JsonArray(new JsonObject { ["field"] = "f", ["valueFilter"] = written.DeepClone() }) }).Rows[0].ValueFilter
+                : null;
+            return (PivotLayoutEdits.SetValueFilter(layout, (string)valued!, filter), null);
+        }
         if (step["setSort"] is { } sort)
         {
             var sorted = PivotCases.Layout(new JsonObject { ["rows"] = new JsonArray(new JsonObject { ["field"] = "f", ["sort"] = PivotCases.Must(step, "sort").DeepClone() }) });

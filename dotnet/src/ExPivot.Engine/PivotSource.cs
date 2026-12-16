@@ -250,6 +250,8 @@ public abstract class PivotSource
             if (!Knows(field.Field))
                 return PivotSourceRefusal.UnknownField(field.Field);
         }
+        if (!Features.ExcludesPaths && query.Placed.FirstOrDefault(field => field.HiddenPaths.Count > 0) is { } pathed)
+            return PivotSourceRefusal.PathsNotExcluded(pathed.Field);
         foreach (var value in query.Values)
         {
             if (!Knows(value.Field))
@@ -272,7 +274,8 @@ public abstract class PivotSource
     {
         foreach (var field in query.RowItems.Select(i => i.Field)
                      .Concat(query.ColumnItems.Select(i => i.Field))
-                     .Concat(query.HiddenItems.Select(h => h.Field)))
+                     .Concat(query.HiddenItems.Select(h => h.Field))
+                     .Concat(query.HiddenPaths.SelectMany(path => path.Select(step => step.Field))))
         {
             if (!Knows(field))
                 return PivotSourceRefusal.UnknownField(field);
