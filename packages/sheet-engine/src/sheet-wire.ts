@@ -20,7 +20,7 @@ type JsonObject = JsonElement & { kind: 'object' };
 
 const alignments: readonly HorizontalAlignment[] = ['general', 'left', 'center', 'right'];
 const directions: readonly FillDirection[] = ['down', 'right', 'up', 'left'];
-const changeParts = new Set(['numberFormat', 'alignment', 'fontColour', 'bold', 'italic', 'underline', 'strikethrough', 'fill', 'borders']);
+const changeParts = new Set(['numberFormat', 'alignment', 'fontColour', 'bold', 'italic', 'underline', 'strikethrough', 'fill', 'borders', 'locked']);
 const edges = new Set(['top', 'bottom', 'left', 'right', 'insideHorizontal', 'insideVertical']);
 
 /**
@@ -50,7 +50,7 @@ export function writeLinkedRows(rows: Iterable<readonly (Value | undefined)[]>):
     return JSON.stringify([...rows].map(row => row.map(value => value === undefined ? null : rowValueJson(value))));
 }
 
-/** A Cell Format as JSON: its Number Format's code, its alignment, its whole Font, its Fill and its four Borders. */
+/** A Cell Format as JSON: its Number Format's code, its alignment, its whole Font, its Fill, its four Borders and whether it is Locked. */
 export function writeCellFormat(format: CellFormat): string {
     return JSON.stringify({
         numberFormat: format.numberFormat.code,
@@ -58,6 +58,7 @@ export function writeCellFormat(format: CellFormat): string {
         font: fontJson(format.font),
         fill: fillText(format.fill),
         borders: bordersJson(format.borders),
+        locked: format.locked,
     });
 }
 
@@ -162,6 +163,8 @@ function editOf(element: JsonElement): SheetEdit {
             const entries = optional(args, 'entries');
             return SheetEdit.pasteFields(typedOf(member(args, 'typed')), entries === undefined ? undefined : entriesOf(entries));
         }
+        case 'clear':
+            return SheetEdit.clear(items(argument, 'clear').map(rangeOf));
         case 'enterInto': {
             const args = object(argument, name);
             return SheetEdit.enterInto(items(member(args, 'targets'), 'targets').map(rangeOf), addressOf(member(args, 'at')), text(member(args, 'typed'), 'typed'));
@@ -211,6 +214,7 @@ function changeOf(element: JsonElement): CellFormatChange {
         strikethrough: emphasis('strikethrough'),
         fill: fill === undefined ? undefined : fillOf(fill),
         borders: borders === undefined ? undefined : borderChangeOf(borders),
+        locked: emphasis('locked'),
     });
 }
 
@@ -252,7 +256,7 @@ function blockOf(element: JsonElement): SheetBlock {
 function stateOf(element: JsonElement): CellState {
     const cell = object(element, 'a cell of a block');
     for (const [key] of cell.properties) {
-        if (!['entry', 'numberFormat', 'alignment', 'font', 'fill', 'borders'].includes(key)) throw new FormatError(`'${key}' is no part of a copied cell.`);
+        if (!['entry', 'numberFormat', 'alignment', 'font', 'fill', 'borders', 'locked'].includes(key)) throw new FormatError(`'${key}' is no part of a copied cell.`);
     }
     const entry = optional(cell, 'entry');
     const numberFormat = optional(cell, 'numberFormat');
@@ -260,6 +264,7 @@ function stateOf(element: JsonElement): CellState {
     const font = optional(cell, 'font');
     const fill = optional(cell, 'fill');
     const borders = optional(cell, 'borders');
+    const locked = optional(cell, 'locked');
     return new CellState(
         entry === undefined ? undefined : entryOf(entry),
         undefined,
@@ -267,7 +272,8 @@ function stateOf(element: JsonElement): CellState {
         alignment === undefined ? undefined : oneOf(alignments, text(alignment, 'alignment'), 'an alignment'),
         font === undefined ? undefined : fontOf(font),
         fill === undefined ? undefined : fillOf(fill),
-        borders === undefined ? undefined : bordersOf(borders));
+        borders === undefined ? undefined : bordersOf(borders),
+        locked === undefined ? undefined : flag(locked, 'locked'));
 }
 
 function fontOf(element: JsonElement): CellFont {

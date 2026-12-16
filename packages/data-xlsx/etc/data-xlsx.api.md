@@ -146,6 +146,7 @@ export interface XlsxCellFormat {
     readonly fillId: number;
     readonly fontId: number;
     readonly numberFormatId: number;
+    readonly protection: XlsxProtection | null;
 }
 
 // @public
@@ -326,6 +327,12 @@ export interface XlsxProgress {
 }
 
 // @public
+export interface XlsxProtection {
+    readonly hidden: boolean;
+    readonly locked: boolean;
+}
+
+// @public
 export interface XlsxReader {
     readonly activeSheet: number;
     readonly cellsRead: number;
@@ -437,6 +444,7 @@ export interface XlsxSheetWriter {
     addTable(table: XlsxTable): void;
     flush(): Promise<void>;
     readonly name: string;
+    protect(): void;
     write(cell: XlsxCellInput): void;
     writeAll(cells: Iterable<XlsxCellInput>): Promise<void>;
     writeRow(row: XlsxRow): void;

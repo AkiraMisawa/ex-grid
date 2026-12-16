@@ -1,0 +1,54 @@
+@using ExSheet.Components
+@using ExSheet.Engine
+@using ExSheet.MudBlazor
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
+    <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="Switch">@(_document.IsProtected ? "Unprotect from code" : "Protect from code")</MudButton>
+    <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="ClearTotal">Write 0 into D7 from code</MudButton>
+    <MudText Typo="Typo.body2">@(_document.IsProtected ? "Sheet1 is protected." : "Sheet1 is not protected.") @_said</MudText>
+</MudStack>
+
+@* AllowSheetProtection puts Protect Sheet and Unprotect Sheet in the tab's menu. It is off unless you set it. *@
+<MudExGridPaper Class="docs-stretch-paper" Elevation="0" Outlined="true">
+    <ExSheet @ref="_sheet" Document="_document" DocumentChanged="Changed" AllowSheetProtection="true" Chrome="MudSheetChrome.Default"
+             ViewportHeight="460" ViewportWidth="ViewportSize.Stretch" />
+</MudExGridPaper>
+
+@code {
+    private ExSheet? _sheet;
+
+    // The claim, protected: only the quantities and the unit costs, B2:C6, are unlocked.
+    private SheetDocument _document = Expenses.Protected();
+    private string _said = "";
+
+    // The document is heard on every change, a switch of protection included: from the menu, or from your code.
+    private void Changed(SheetDocument document)
+    {
+        if (document.IsProtected != _document.IsProtected) _said = "";
+        _document = document;
+    }
+
+    // Your code switches protection whatever the user is offered. It is not a step: the undo stack is emptied.
+    private Task Switch() => Run(async sheet =>
+    {
+        if (_document.IsProtected) await sheet.UnprotectSheetAsync();
+        else await sheet.ProtectSheetAsync();
+    });
+
+    // The engine judges your code's writes as it judges the user's: D7 is Locked, so this is refused while the Sheet
+    // is protected, and the refusal names the cell.
+    private Task ClearTotal() => Run(sheet => sheet.DoAsync(SheetEdit.Enter(CellAddress.Parse("D7"), "0")));
+
+    private async Task Run(Func<ExSheet, Task> command)
+    {
+        try
+        {
+            await command(_sheet!);
+            _said = "";
+        }
+        catch (SheetRefusedException refused)
+        {
+            _said = refused.Message;
+        }
+    }
+}

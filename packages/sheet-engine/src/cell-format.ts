@@ -264,8 +264,8 @@ export interface RangeEdgeLines {
 }
 
 /**
- * A cell's Cell Format as it shows (CONTEXT.md; ADR-0047, ADR-0071): each part from the level that records it, cell
- * over row over column, and the part's default where no level does.
+ * A cell's Cell Format as it shows (CONTEXT.md; ADR-0047, ADR-0071, ADR-0650): each part from the level that records
+ * it, cell over row over column, and the part's default where no level does.
  */
 export class CellFormat {
     /** The Number Format. */
@@ -278,6 +278,11 @@ export class CellFormat {
     readonly fill: CellFill;
     /** The Borders. */
     readonly borders: CellBorders;
+    /**
+     * Whether the cell is Locked (CONTEXT.md; ADR-0650): a Protected Sheet refuses a write that covers it. `true`
+     * where no level records it, as in Excel. It changes nothing while the Sheet is not protected.
+     */
+    readonly locked: boolean;
 
     constructor(
         numberFormat: NumberFormat,
@@ -285,23 +290,25 @@ export class CellFormat {
         font: CellFont,
         fill: CellFill,
         borders: CellBorders,
+        locked = true,
     ) {
         this.numberFormat = numberFormat;
         this.alignment = alignment;
         this.font = font;
         this.fill = fill;
         this.borders = borders;
+        this.locked = locked;
     }
 
     /** A value equal ones share, to key a map by. @internal */
     get key(): string {
-        return `${this.numberFormat.code}\u0000${this.alignment}\u0000${this.font.key}\u0000${String(this.fill.key)}\u0000${this.borders.key}`;
+        return `${this.numberFormat.code}\u0000${this.alignment}\u0000${this.font.key}\u0000${String(this.fill.key)}\u0000${this.borders.key}\u0000${this.locked ? 'l' : 'u'}`;
     }
 
     /** Whether `other` is the same Cell Format. */
     equals(other: CellFormat): boolean {
         return this.numberFormat.equals(other.numberFormat) && this.alignment === other.alignment && this.font.equals(other.font)
-            && this.fill.equals(other.fill) && this.borders.equals(other.borders);
+            && this.fill.equals(other.fill) && this.borders.equals(other.borders) && this.locked === other.locked;
     }
 }
 

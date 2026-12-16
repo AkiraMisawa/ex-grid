@@ -34,7 +34,7 @@ export const formatCellsAttributes = Object.freeze({
 /** What a control marked {@link formatCellsAttributes.set} sets, and how it is read. */
 const formatCellsSets = [
     'category', 'places', 'separator', 'negative', 'code', 'type', 'alignment', 'fontStyle', 'underline', 'strikethrough', 'normalFont',
-    'lineStyle', 'preset', 'edge', 'colour', 'colourText',
+    'lineStyle', 'preset', 'edge', 'colour', 'colourText', 'locked',
 ] as const;
 type FormatCellsSet = typeof formatCellsSets[number];
 
@@ -42,7 +42,7 @@ type FormatCellsSet = typeof formatCellsSets[number];
 const formatCellsLabels: readonly FormatCellsLabel[] = [
     'tabs', 'category', 'generalHint', 'textHint', 'decimalPlaces', 'thousandsSeparator', 'negativeNumbers', 'type', 'codes', 'horizontal',
     'fontStyle', 'underline', 'underlineNone', 'underlineSingle', 'strikethrough', 'normalFont', 'colour', 'lineStyle', 'presets', 'border',
-    'preview', 'backgroundColour', 'automatic', 'noColour', 'moreColours', 'ok', 'cancel',
+    'preview', 'backgroundColour', 'automatic', 'noColour', 'moreColours', 'locked', 'lockedHint', 'ok', 'cancel',
 ];
 
 /** Every swatch of the palette, as its index in the view numbers it: the theme's rows, then the standard colours. */
@@ -175,6 +175,8 @@ function viewOf(context: SheetFormatCellsSlotContext, opening: Opening): object 
             palette: paletteOf(draft, words, 'border'),
         },
         fill: paletteOf(draft, words, 'fill'),
+        // The Protection tab (ADR-0650 section 9).
+        locked: draft.locked ?? null, // oxlint-disable-line ex-grid/no-stand-in-default -- null is the wire's word for Locked that differs across the Selection (ADR-0650 section 9), which .NET reads as bool?
     };
 }
 
@@ -249,6 +251,7 @@ function isChosen(draft: FormatCellsDraft, control: Control): boolean {
         case 'separator': return draft.thousandsSeparator;
         case 'strikethrough': return draft.strikethrough;
         case 'normalFont': return draft.isNormalFont;
+        case 'locked': return draft.locked === true;
         case 'colour': {
             const { target, colour } = colourOf(control);
             const has = draft.colourOf(target);
@@ -268,7 +271,7 @@ function fieldText(draft: FormatCellsDraft, control: Control): string {
         case 'code': return draft.typeCode;
         case 'colourText': return draft.colourText(colourOf(control).target);
         case 'category': case 'separator': case 'negative': case 'type': case 'alignment': case 'fontStyle': case 'underline': case 'strikethrough':
-        case 'normalFont': case 'lineStyle': case 'preset': case 'edge': case 'colour':
+        case 'normalFont': case 'lineStyle': case 'preset': case 'edge': case 'colour': case 'locked':
             throw new Error(`Format Cells' control marked ${formatCellsAttributes.set}="${control.set}" is drawn as a text field, which that choice is not.`);
         default: throw new Error(`Internal: '${String(control.set satisfies never)}' is no field of Format Cells.`);
     }
@@ -292,7 +295,11 @@ function syncControls(contents: HTMLElement, draft: FormatCellsDraft, controls: 
         if (element instanceof HTMLSelectElement) element.value = control.set === 'alignment' ? draft.alignment : draft.underline ? 'single' : 'none';
         else if (isField(element)) {
             if (element !== active && !kept.has(element)) element.value = fieldText(draft, control);
-        } else if (element instanceof HTMLInputElement) element.checked = isChosen(draft, control);
+        } else if (element instanceof HTMLInputElement) {
+            element.checked = isChosen(draft, control);
+            // Locked that differs across the Selection is a mixed box, as Excel's is (ADR-0650 section 9).
+            if (control.set === 'locked') element.indeterminate = draft.locked === undefined;
+        }
         else if (control.set === 'edge') {
             const line = draft.edgeLine(oneOf(formatCellsOffer.edges, valueOf(control), 'edge'));
             element.setAttribute('aria-pressed', line === undefined ? 'mixed' : String(!line.isNone));
@@ -322,6 +329,7 @@ function makeChoice(draft: FormatCellsDraft, control: Control): boolean {
         case 'fontStyle': draft.setFontStyle(oneOf<FontStyle>(formatCellsOffer.fontStyles, valueOf(control), 'font style')); return true;
         case 'underline': draft.setUnderline(oneOf(['none', 'single'], text, 'underline') === 'single'); return true;
         case 'strikethrough': draft.setStrikethrough(checked); return true;
+        case 'locked': draft.setLocked(checked); return true;
         // Excel's Normal font (ADR-0071, 2026-10-02): checking it sets every part of the Font to its default; it shows
         // checked while they are, so unchecking it changes nothing.
         case 'normalFont':

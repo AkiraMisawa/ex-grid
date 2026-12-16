@@ -12,6 +12,23 @@ import { trimWhiteSpace } from './text-casing';
 /** Excel's default margins, in inches: left, right, top, bottom, header, footer. */
 const defaultMargins: readonly (readonly [string, number])[] = [['left', 0.7], ['right', 0.7], ['top', 0.75], ['bottom', 0.75], ['header', 0.3], ['footer', 0.3]];
 
+/** What says a sheet's protection has a password: the legacy 16-bit hash, or the salted one of newer files. */
+const passwordAttributes = ['password', 'algorithmName', 'hashValue', 'saltValue', 'spinCount'];
+
+/** What a protected sheet refuses unless its `sheetProtection` writes the attribute as false (ECMA-376 Part 1, §18.3.1.85). */
+const lockedByDefault = [
+    'formatCells', 'formatColumns', 'formatRows', 'insertColumns', 'insertRows', 'insertHyperlinks', 'deleteColumns', 'deleteRows',
+    'sort', 'autoFilter', 'pivotTables',
+];
+
+/** What a protected sheet allows unless its `sheetProtection` writes the attribute as true: selecting its cells. */
+const allowedByDefault = ['selectLockedCells', 'selectUnlockedCells'];
+
+/** Whether the worksheet's elements say the sheet is protected (`<sheetProtection sheet="1">`; ADR-0650). */
+export function protectsSheet(elements: readonly XlsxElement[]): boolean {
+    return elements.some(e => e.name === 'sheetProtection' && isTrue(e.attributes.get('sheet')));
+}
+
 /** One kind of thing not carried, with what names it more closely, where something does. */
 export interface ElementNotCarried {
     readonly kind: NotCarriedKind;
@@ -88,7 +105,13 @@ export function elementNotCarried(element: XlsxElement): ElementNotCarried[] {
         case 'legacyDrawingHF':
         case 'sparklineGroups': add('picturesAndCharts'); break;
         case 'sheetProtection':
-        case 'protectedRanges': add('protection'); break;
+            // The protection itself is carried (ADR-0650): the Sheet opens protected. What ExSheet's protection has no place
+            // for is said. An element that does not protect the sheet (`sheet` left out, or false) holds nothing.
+            if (!isTrue(attribute('sheet'))) break;
+            if (passwordAttributes.some(a => attribute(a) !== undefined)) add('protection', 'password');
+            if (lockedByDefault.some(a => isFalse(attribute(a))) || allowedByDefault.some(a => isTrue(attribute(a)))) add('protection', 'allowances');
+            break;
+        case 'protectedRanges': add('protection', 'ranges'); break;
         case 'autoFilter':
         case 'sortState': add('autoFilter'); break;
         case 'tableParts': add('excelTable'); break;

@@ -195,6 +195,7 @@ public static class SheetWire
             WriteEdge(json, "insideVertical", borders.InsideVertical);
             json.WriteEndObject();
         }
+        if (change.Locked is { } locked) json.WriteBoolean("locked", locked);
         json.WriteEndObject();
     }
 
@@ -238,6 +239,7 @@ public static class SheetWire
                     WriteEdge(json, "right", borders.Right);
                     json.WriteEndObject();
                 }
+                if (state.Locked is { } locked) json.WriteBoolean("locked", locked);
                 json.WriteEndObject();
             }
             json.WriteEndArray();
@@ -356,7 +358,10 @@ public static class SheetWire
                 LineOf(Member(borders, "top")),
                 LineOf(Member(borders, "bottom")),
                 LineOf(Member(borders, "left")),
-                LineOf(Member(borders, "right"))));
+                LineOf(Member(borders, "right"))))
+        {
+            Locked = Bool(Member(format, "locked")),
+        };
     }
 
     private static BorderLine LineOf(JsonElement element)

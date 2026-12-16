@@ -1,1 +1,3 @@
 #nullable enable
+ExGrid.Components.ExGrid<TRow>.OnEditNotOpened.get -> Microsoft.AspNetCore.Components.EventCallback<ExGrid.Selection.CellPosition>
+ExGrid.Components.ExGrid<TRow>.OnEditNotOpened.set -> void

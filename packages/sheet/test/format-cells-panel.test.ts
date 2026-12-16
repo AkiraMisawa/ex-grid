@@ -123,7 +123,10 @@ describe('Format Cells (ADR-0071)', () => {
         let panel = panelOf(element);
         const tabs = panel.querySelectorAll<HTMLButtonElement>('[role="tab"]');
         tabs[0]?.focus();
+        // End reaches the last tab, Protection (ADR-0650 section 9); Fill is the one before it.
         key('End');
+        expect(document.activeElement?.textContent).toBe('Protection');
+        key('ArrowLeft');
         expect(document.activeElement?.textContent).toBe('Fill');
         expect(tabs[4]?.getAttribute('aria-selected')).toBe('true');
         choose(labelled(panel, 'No Colour'));

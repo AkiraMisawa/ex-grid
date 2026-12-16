@@ -230,9 +230,17 @@ public sealed record XlsxAlignment(XlsxHorizontalAlignment Horizontal = XlsxHori
 /// <param name="Alignment">The alignment.</param>
 public sealed record XlsxCellFormat(int NumberFormatId = 0, int FontId = 0, int FillId = 0, int BorderId = 0, XlsxAlignment? Alignment = null)
 {
+    /// <summary>The protection, or <see langword="null"/> when the format writes none: locked, and not hidden.</summary>
+    public XlsxProtection? Protection { get; init; }
+
     /// <summary>The alignment, the default one when the format writes none.</summary>
     public XlsxAlignment EffectiveAlignment => Alignment ?? XlsxAlignment.Default;
 }
+
+/// <summary>A cell format's protection (<c>&lt;protection&gt;</c>), which takes effect only on a protected sheet.</summary>
+/// <param name="Locked">Whether the cell is locked; a format that writes no protection is locked.</param>
+/// <param name="Hidden">Whether the cell's Formula is hidden on a protected sheet.</param>
+public sealed record XlsxProtection(bool Locked = true, bool Hidden = false);
 
 /// <summary>
 /// The styles part as far as ADR-0330 §4 carries it: the custom Number Formats, the fonts, fills and borders, and the cell

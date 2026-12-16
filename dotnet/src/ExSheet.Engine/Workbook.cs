@@ -288,6 +288,22 @@ public sealed partial class Workbook
                 .SelectMany(e => e.Edit.Ranges).SelectMany(r => new[] { r.First, r.Last })));
     }
 
+    /// <summary>
+    /// Protects the Sheet named <paramref name="sheet"/> (<c>CONTEXT.md</c>; ADR-0650): from then on it
+    /// refuses a write that covers a Locked cell, and every change to a Cell Format, a column's width and
+    /// its rows and columns. Whether that changed anything: <see langword="false"/> for a Sheet protected
+    /// already. No Value changes, and nothing is recalculated.
+    /// <para>It is not an operation a user undoes, and returns no step. A step made before it may put back
+    /// what the Sheet now refuses, so whoever keeps steps drops them here, as ExSheet empties its undo
+    /// stack.</para>
+    /// </summary>
+    /// <exception cref="ArgumentException">No Sheet of the Workbook is named <paramref name="sheet"/>.</exception>
+    public bool Protect(string sheet) => Named(sheet).SetProtected(true);
+
+    /// <summary>Takes the protection off the Sheet named <paramref name="sheet"/>, as <see cref="Protect"/> puts it on (ADR-0650).</summary>
+    /// <exception cref="ArgumentException">No Sheet of the Workbook is named <paramref name="sheet"/>.</exception>
+    public bool Unprotect(string sheet) => Named(sheet).SetProtected(false);
+
     /// <summary>Whether <see cref="Do(string, SheetEdit)"/> would refuse <paramref name="edit"/> on the Sheet named <paramref name="sheet"/> as it stands, and why; <see langword="null"/> when it would not.</summary>
     /// <exception cref="ArgumentException">No Sheet of the Workbook is named <paramref name="sheet"/>.</exception>
     public SheetRefusal? Check(string sheet, SheetEdit edit) => Named(sheet).Check(edit);

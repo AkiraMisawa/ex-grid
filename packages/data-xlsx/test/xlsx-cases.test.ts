@@ -89,7 +89,7 @@ async function writeAnswer(entry: JsonObject): Promise<Json> {
 
 /** Takes one step of a write case: the workbook when the step completed it. */
 async function take(writer: XlsxWriter, sheets: XlsxSheetWriter[], step: JsonObject): Promise<Blob | undefined> {
-    const verbs = Object.keys(step).filter(name => name !== 'columns' && name !== 'visibility');
+    const verbs = Object.keys(step).filter(name => name !== 'columns' && name !== 'visibility' && name !== 'protected');
     const [verb] = verbs;
     if (verb === undefined || verbs.length !== 1) throw new Error(`${JSON.stringify(step)} is not one step.`);
     const argument = key(step, verb);
@@ -102,6 +102,7 @@ async function take(writer: XlsxWriter, sheets: XlsxSheetWriter[], step: JsonObj
         case 'addSheet':
             sheets.push(writer.addSheet(text(argument), optional<readonly XlsxColumnInput[] | undefined>(step, 'columns', value => list(value).map(columnInput), undefined),
                 optional<XlsxSheetVisibility>(step, 'visibility', value => string(value) as XlsxSheetVisibility, 'visible')));
+            if (optional(step, 'protected', flag, false)) last().protect();
             return undefined;
         case 'write':
             last().write(cellInput(argument));

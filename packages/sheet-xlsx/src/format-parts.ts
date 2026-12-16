@@ -7,13 +7,15 @@ import { CellBorders, CellFill, CellFont, CellFormat, NumberFormat, type Horizon
 export const defaultFormat = new CellFormat(NumberFormat.general, 'general', CellFont.default, CellFill.none, CellBorders.none);
 
 export class FormatParts {
-    static readonly empty = new FormatParts(undefined, undefined, undefined, undefined, undefined);
+    static readonly empty = new FormatParts(undefined, undefined, undefined, undefined, undefined, undefined);
 
     readonly numberFormat: NumberFormat | undefined;
     readonly alignment: HorizontalAlignment | undefined;
     readonly font: CellFont | undefined;
     readonly fill: CellFill | undefined;
     readonly borders: CellBorders | undefined;
+    /** Locked (ADR-0650). */
+    readonly locked: boolean | undefined;
 
     constructor(
         numberFormat: NumberFormat | undefined,
@@ -21,16 +23,19 @@ export class FormatParts {
         font: CellFont | undefined,
         fill: CellFill | undefined,
         borders: CellBorders | undefined,
+        locked: boolean | undefined,
     ) {
         this.numberFormat = numberFormat;
         this.alignment = alignment;
         this.font = font;
         this.fill = fill;
         this.borders = borders;
+        this.locked = locked;
     }
 
     get isEmpty(): boolean {
-        return this.numberFormat === undefined && this.alignment === undefined && this.font === undefined && this.fill === undefined && this.borders === undefined;
+        return this.numberFormat === undefined && this.alignment === undefined && this.font === undefined && this.fill === undefined && this.borders === undefined
+            && this.locked === undefined;
     }
 
     /** This level over `under`, part by part. */
@@ -40,7 +45,8 @@ export class FormatParts {
             this.alignment === undefined ? under.alignment : this.alignment,
             this.font === undefined ? under.font : this.font,
             this.fill === undefined ? under.fill : this.fill,
-            this.borders === undefined ? under.borders : this.borders);
+            this.borders === undefined ? under.borders : this.borders,
+            this.locked === undefined ? under.locked : this.locked);
     }
 
     /** The parts of `format` that differ from `under`: what a level records so that it shows `format` over it. */
@@ -50,7 +56,8 @@ export class FormatParts {
             format.alignment === under.alignment ? undefined : format.alignment,
             format.font.equals(under.font) ? undefined : format.font,
             format.fill.equals(under.fill) ? undefined : format.fill,
-            format.borders.equals(under.borders) ? undefined : format.borders);
+            format.borders.equals(under.borders) ? undefined : format.borders,
+            format.locked === under.locked ? undefined : format.locked);
     }
 
     /** Whether the two levels record the same parts alike, as the C# record compares. */
@@ -59,14 +66,15 @@ export class FormatParts {
             && this.alignment === other.alignment
             && same(this.font, other.font, (a, b) => a.equals(b))
             && same(this.fill, other.fill, (a, b) => a.equals(b))
-            && same(this.borders, other.borders, (a, b) => a.equals(b));
+            && same(this.borders, other.borders, (a, b) => a.equals(b))
+            && this.locked === other.locked;
     }
 
 
-    /** The parts a level records, as a mask: Number Format, alignment, Font, Fill, borders. */
+    /** The parts a level records, as a mask: Number Format, alignment, Font, Fill, borders, Locked. */
     get mask(): number {
         return (this.numberFormat === undefined ? 0 : 1) | (this.alignment === undefined ? 0 : 2) | (this.font === undefined ? 0 : 4)
-            | (this.fill === undefined ? 0 : 8) | (this.borders === undefined ? 0 : 16);
+            | (this.fill === undefined ? 0 : 8) | (this.borders === undefined ? 0 : 16) | (this.locked === undefined ? 0 : 32);
     }
 }
 

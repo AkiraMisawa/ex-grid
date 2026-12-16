@@ -1,1 +1,18 @@
 #nullable enable
+ExGrid.Data.Xlsx.XlsxCellFormat.Protection.get -> ExGrid.Data.Xlsx.XlsxProtection?
+ExGrid.Data.Xlsx.XlsxCellFormat.Protection.init -> void
+ExGrid.Data.Xlsx.XlsxProtection
+ExGrid.Data.Xlsx.XlsxProtection.<Clone>$() -> ExGrid.Data.Xlsx.XlsxProtection!
+ExGrid.Data.Xlsx.XlsxProtection.Deconstruct(out bool Locked, out bool Hidden) -> void
+ExGrid.Data.Xlsx.XlsxProtection.Equals(ExGrid.Data.Xlsx.XlsxProtection? other) -> bool
+ExGrid.Data.Xlsx.XlsxProtection.Hidden.get -> bool
+ExGrid.Data.Xlsx.XlsxProtection.Hidden.init -> void
+ExGrid.Data.Xlsx.XlsxProtection.Locked.get -> bool
+ExGrid.Data.Xlsx.XlsxProtection.Locked.init -> void
+ExGrid.Data.Xlsx.XlsxProtection.XlsxProtection(bool Locked = true, bool Hidden = false) -> void
+ExGrid.Data.Xlsx.XlsxSheetWriter.Protect() -> void
+override ExGrid.Data.Xlsx.XlsxProtection.Equals(object? obj) -> bool
+override ExGrid.Data.Xlsx.XlsxProtection.GetHashCode() -> int
+override ExGrid.Data.Xlsx.XlsxProtection.ToString() -> string!
+static ExGrid.Data.Xlsx.XlsxProtection.operator !=(ExGrid.Data.Xlsx.XlsxProtection? left, ExGrid.Data.Xlsx.XlsxProtection? right) -> bool
+static ExGrid.Data.Xlsx.XlsxProtection.operator ==(ExGrid.Data.Xlsx.XlsxProtection? left, ExGrid.Data.Xlsx.XlsxProtection? right) -> bool

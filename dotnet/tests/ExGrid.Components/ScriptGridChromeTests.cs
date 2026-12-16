@@ -303,6 +303,23 @@ public class ScriptGridChromeTests : BunitContext
         Assert.Equal(["B7"], typed);
     }
 
+    [Fact] // ADR-0650 section 7, ED-43: an edit asked for where the row answers no is heard only where handled, and hands the Consumer the cell
+    public async Task ADR0650_an_edit_not_opened_reaches_OnEditNotOpened()
+    {
+        var told = new List<global::ExGrid.Selection.CellPosition>();
+        var cut = Render<global::ExGrid.Components.ExGrid<TestRow>>(ps => ps
+            .Add(g => g.Rows, TestRows.Window())
+            .Add(g => g.Columns, Columns)
+            .Add(g => g.OnEditNotOpened, (global::ExGrid.Selection.CellPosition cell) => told.Add(cell)));
+        using (var document = JsonDocument.Parse(Assert.IsType<string>(Assert.Single(_module.Invocations["attach"]).Arguments[2])))
+            Assert.Contains("editNotOpened", document.RootElement.GetProperty("options").GetProperty("hears").EnumerateArray().Select(kind => kind.GetString()));
+
+        using var payload = JsonDocument.Parse("""{"row":2,"column":1}""");
+        await cut.InvokeAsync(() => Bridge().Heard("editNotOpened", payload.RootElement));
+
+        Assert.Equal([new global::ExGrid.Selection.CellPosition(2, 1)], told);
+    }
+
     private static GridColumn<TestRow>[] Templated(string mark) =>
     [
         GridColumn<TestRow>.TemplateColumn("Book", ColumnType.Text, r => r.Book,

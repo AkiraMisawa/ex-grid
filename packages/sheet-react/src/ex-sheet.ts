@@ -129,6 +129,8 @@ export function ExSheet(props: ExSheetProps): ReactElement {
             if (typeof sheetOrEdit === 'string') handle.do(sheetOrEdit, defined(edit));
             else handle.do(sheetOrEdit);
         },
+        protectSheet: (named?: string) => mounted(sheet.current).protectSheet(named),
+        unprotectSheet: (named?: string) => mounted(sheet.current).unprotectSheet(named),
         setCellFormat: change => mounted(sheet.current).setCellFormat(change),
         setCellFormatFromFocus: changeOf => mounted(sheet.current).setCellFormatFromFocus(changeOf),
         readFocusFormat: () => mounted(sheet.current).readFocusFormat(),

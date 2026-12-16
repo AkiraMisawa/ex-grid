@@ -287,17 +287,23 @@ internal static class StylesReader
         var fill = Id("fillId");
         var border = Id("borderId");
         XlsxAlignment? alignment = null;
+        XlsxProtection? protection = null;
         if (!xml.IsEmptyElement)
         {
             using var sub = xml.ReadSubtree();
             sub.Read();
             while (sub.Read())
             {
-                if (sub.NodeType == XmlNodeType.Element && sub.Depth == 1 && sub.LocalName == "alignment")
+                if (sub.NodeType != XmlNodeType.Element || sub.Depth != 1)
+                    continue;
+                if (sub.LocalName == "alignment")
                     alignment = ReadAlignment(sub, part);
+                // locked is true and hidden false where the element leaves them out (ECMA-376 Part 1, §18.8.33).
+                else if (sub.LocalName == "protection")
+                    protection = new XlsxProtection(sub.GetAttribute("locked") is not { } locked || XlsxReader.Bool(locked), XlsxReader.Bool(sub.GetAttribute("hidden")));
             }
         }
-        return new XlsxCellFormat(numFmt, font, fill, border, alignment);
+        return new XlsxCellFormat(numFmt, font, fill, border, alignment) { Protection = protection };
     }
 
     internal static readonly string[] HorizontalNames = ["general", "left", "center", "right", "fill", "justify", "centerContinuous", "distributed"];

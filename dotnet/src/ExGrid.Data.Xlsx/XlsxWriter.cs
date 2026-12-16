@@ -595,6 +595,7 @@ public sealed class XlsxSheetWriter
     private readonly XmlWriter xml;
     private readonly int index;
     private readonly List<(XlsxTable Table, string RelationshipId, int[] Header)> tables = [];
+    private bool isProtected;
     private bool rowOpen;
     private bool ended;
     private int row = -1;
@@ -648,6 +649,19 @@ public sealed class XlsxSheetWriter
 
     /// <summary>The sheet's name.</summary>
     public string Name { get; }
+
+    /// <summary>
+    /// Protects the sheet, at any time before it ends: it is written with
+    /// <c>&lt;sheetProtection sheet="1" objects="1" scenarios="1"/&gt;</c>, as Excel writes a sheet protected with its defaults
+    /// and no password. A cell is then locked unless its cell format's protection says otherwise.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The sheet is ended.</exception>
+    public void Protect()
+    {
+        if (ended)
+            throw new InvalidOperationException($"The sheet '{Name}' is ended: another sheet was begun, or the workbook completed.");
+        isProtected = true;
+    }
 
     /// <summary>
     /// Adds an Excel Table over cells of this sheet (<c>tableParts</c>, and a table part of its own), before the first cell of
@@ -893,6 +907,15 @@ public sealed class XlsxSheetWriter
         if (rowOpen)
             xml.WriteEndElement();
         xml.WriteEndElement();
+        if (isProtected)
+        {
+            // After the cells and before everything else that follows them (CT_Worksheet's sequence), with Excel's defaults.
+            xml.WriteStartElement("sheetProtection");
+            xml.WriteAttributeString("sheet", "1");
+            xml.WriteAttributeString("objects", "1");
+            xml.WriteAttributeString("scenarios", "1");
+            xml.WriteEndElement();
+        }
         if (tables.Count > 0)
         {
             xml.WriteStartElement("tableParts");

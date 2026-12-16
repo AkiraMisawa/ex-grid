@@ -1,4 +1,4 @@
-import { CellAddress, CellFormatChange, CellRange, Culture, NumberFormat, SheetEdit, Workbook, type WorkbookDocument } from '@ex-grid/sheet-engine';
+import { CellAddress, CellColour, CellFill, CellFormatChange, CellRange, Culture, NumberFormat, SheetEdit, Workbook, type WorkbookDocument } from '@ex-grid/sheet-engine';
 
 /** A quarter's travel and expenses claim: what the Examples open on. Entries only: the Values are computed when the
  * Sheet opens. */
@@ -23,6 +23,20 @@ export function expenses(): WorkbookDocument {
     workbook.do(sheet, SheetEdit.setColumnWidth(CellRange.parse('A:A'), 18));
     workbook.do(sheet, SheetEdit.setNumberFormat(CellRange.parse('C2:D7'), NumberFormat.parse('#,##0.00')));
     workbook.do(sheet, SheetEdit.setCellFormat([CellRange.parse('A1:D1'), CellRange.parse('A7:D7')], new CellFormatChange({ bold: true })));
+    return workbook.toDocument();
+}
+
+/** The claim as an application hands it over: the quantities and unit costs are the inputs, unlocked and given a Fill
+ * so that they show, and the Sheet is protected. */
+export function protectedExpenses(): WorkbookDocument {
+    const workbook = Workbook.open(expenses());
+    const sheet = 'Sheet1';
+    // Every cell is Locked until a format says otherwise, as in Excel. Locked is not painted: the Fill is what tells
+    // the user where to type.
+    workbook.do(sheet, SheetEdit.setCellFormat([CellRange.parse('B2:C6')],
+        new CellFormatChange({ locked: false, fill: CellFill.solid(CellColour.fromRgb(0xFFF2CC)) })));
+    // Protection is the Sheet's state, recorded in its document. It is no step on the undo stack.
+    workbook.protect(sheet);
     return workbook.toDocument();
 }
 

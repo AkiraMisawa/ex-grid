@@ -32,6 +32,21 @@ public static class Expenses
         return workbook.ToDocument(sheet.Name);
     }
 
+    /// <summary>The claim as an application hands it over: the quantities and unit costs are the inputs, unlocked and
+    /// given a Fill so that they show, and the Sheet is protected.</summary>
+    public static SheetDocument Protected()
+    {
+        var workbook = global::ExSheet.Engine.Workbook.Open(Document());
+        var sheet = workbook.Sheets[0].Name;
+        // Every cell is Locked until a format says otherwise, as in Excel. Locked is not painted: the Fill is what
+        // tells the user where to type.
+        workbook.Do(sheet, SheetEdit.SetCellFormat([CellRange.Parse("B2:C6")],
+            new CellFormatChange { Locked = false, Fill = CellFill.Solid(CellColour.FromRgb(0xFFF2CC)) }));
+        // Protection is the Sheet's state, recorded in its document. It is no step on the undo stack.
+        workbook.Protect(sheet);
+        return workbook.ToDocument(sheet);
+    }
+
     /// <summary>The claim and a summary that reads it, as a Workbook Document of two Sheets.</summary>
     public static WorkbookDocument Workbook()
     {

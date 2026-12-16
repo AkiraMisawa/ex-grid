@@ -12,9 +12,9 @@ cell from its **Entry**:
   recalculation; a circular reference is `#CIRC!` in every cell of the cycle and every cell that
   depends on it
 
-The **Sheet Document** is the Sheet's serialisable form (version 9, which also reads versions 1
-to 8), with the Cell Formats recorded on its columns, rows and cells — Number Format, Alignment,
-Font, Fill and Borders — and the widths recorded on its columns. It holds Entries and never Values, so
+The **Sheet Document** is the Sheet's serialisable form (version 10, which also reads versions 1
+to 9), with the Cell Formats recorded on its columns, rows and cells — Number Format, Alignment,
+Font, Fill, Borders and Locked — the widths recorded on its columns, and whether the Sheet is protected. It holds Entries and never Values, so
 anyone who wants a saved Sheet's numbers runs this engine — on a server as in the browser, with
 the same result.
 

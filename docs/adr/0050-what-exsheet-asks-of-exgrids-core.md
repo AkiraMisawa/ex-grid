@@ -706,3 +706,12 @@ The readings of 2026-10-12 asked the rest (`verification/2026-10-12-windows-read
   two million records: `Check` 2,472 ms, `Do` 14,058 ms, 931 MB on the heap and a Sheet Document of
   79.6 million characters, Debug build on Linux; on the columns, 37 ms, 17 ms, 1 MB and 424
   characters.
+
+## The core tells its Consumer that an edit was asked for where the row answers no *(2026-12-15)*
+
+**15. `onEditNotOpened(cell)`** (`OnEditNotOpened` on Blazor's ExGrid). Where a column's Editable asks the
+row (ADR-0520) and the row answers no, a key, typed text or a double click that would have opened the Cell
+Editor opens nothing, and the core now tells its Consumer which cell, at its place in the Input Order.
+The grid itself still paints and says nothing. ExSheet asks for it so that a Locked cell of a Protected
+Sheet can say why it did not open ([ADR-0650](./0650-a-sheet-is-protected-as-excels-is-cells-are-locked-and-a-protected-sheet-refuses-what-would-change-them.md) sections 6 and 7); a
+Consumer that does not listen sees no change.

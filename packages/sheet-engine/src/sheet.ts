@@ -144,6 +144,8 @@ export class Cell {
     font: CellFont | undefined;
     fill: CellFill | undefined;
     borders: CellBorders | undefined;
+    /** The cell's own record of Locked; `undefined` when it takes its row's or column's (ADR-0650). */
+    locked: boolean | undefined;
     /** For an Anchor, the array its Formula computed (ADR-0125); `undefined` for a result of one Value. */
     array: ValueArray | undefined;
     /** For an Anchor: whether the last layout found its Spill Range in the way, so that it shows `#SPILL!`. */
@@ -159,7 +161,8 @@ export class Cell {
 
     /** Whether the cell records any part of a Cell Format of its own. */
     get isFormatted(): boolean {
-        return this.numberFormat !== undefined || this.alignment !== undefined || this.font !== undefined || this.fill !== undefined || this.borders !== undefined;
+        return this.numberFormat !== undefined || this.alignment !== undefined || this.font !== undefined || this.fill !== undefined || this.borders !== undefined
+            || this.locked !== undefined;
     }
 
     get isEmpty(): boolean {
@@ -169,7 +172,7 @@ export class Cell {
     /** What the cell shows over `inherited`: each part its own, else the level's. */
     over(inherited: CellFormat): CellFormat {
         return new CellFormat(this.numberFormat ?? inherited.numberFormat, this.alignment ?? inherited.alignment, this.font ?? inherited.font,
-            this.fill ?? inherited.fill, this.borders ?? inherited.borders);
+            this.fill ?? inherited.fill, this.borders ?? inherited.borders, this.locked ?? inherited.locked);
     }
 
     /** Records the Cell Format `other` records of its own, and nothing else of it. */
@@ -179,16 +182,18 @@ export class Cell {
         this.font = other.font;
         this.fill = other.fill;
         this.borders = other.borders;
+        this.locked = other.locked;
     }
 
     /** Records each part `change` sets as `shown` has it, and nothing where `inherited` gives the same; whether anything changed. */
     take(change: CellFormatChange, shown: CellFormat, inherited: CellFormat): boolean {
-        const was = new CellState(undefined, undefined, this.numberFormat, this.alignment, this.font, this.fill, this.borders);
+        const was = new CellState(undefined, undefined, this.numberFormat, this.alignment, this.font, this.fill, this.borders, this.locked);
         if (change.numberFormat !== undefined) this.numberFormat = own(shown.numberFormat, inherited.numberFormat);
         if (change.alignment !== undefined) this.alignment = own(shown.alignment, inherited.alignment);
         if (change.setsFont) this.font = own(shown.font, inherited.font);
         if (change.fill !== undefined) this.fill = own(shown.fill, inherited.fill);
         if (change.setsBorders) this.borders = own(shown.borders, inherited.borders);
+        if (change.locked !== undefined) this.locked = own(shown.locked, inherited.locked);
         return !was.sameFormat(this);
     }
 }
@@ -563,6 +568,9 @@ export class Sheet {
 
     #cultureListNames: Set<string> | undefined;
 
+    /** Whether the Sheet is protected (ADR-0650). */
+    #protected = false;
+
     /** How many passes the last recalculation made (ADR-0124). Layer 1 reads it. @internal */
     recalculationPasses = 0;
 
@@ -577,6 +585,7 @@ export class Sheet {
 
     /** Records what a document records on this Sheet's columns, rows and cells besides Entries. @internal */
     openFormats(document: SheetDocument): void {
+        this.#protected = document.isProtected;
         for (const run of document.columns) {
             for (let column = run.first; column <= run.last; column++) this.#columnFormats.set(column, this.#opened(run.level));
         }
@@ -587,13 +596,15 @@ export class Sheet {
             for (let row = run.first; row <= run.last; row++) this.#rowFormats.set(row, this.#opened(run.level));
         }
         for (const cell of document.cells) {
-            if (cell.numberFormat === undefined && cell.alignment === undefined && cell.font === undefined && cell.fill === undefined && cell.borders === undefined) continue;
+            if (cell.numberFormat === undefined && cell.alignment === undefined && cell.font === undefined && cell.fill === undefined && cell.borders === undefined
+                && cell.locked === undefined) continue;
             const held = new Cell(cell.address);
             held.numberFormat = cell.numberFormat?.openedIn(this.culture);
             held.alignment = cell.alignment;
             held.font = cell.font;
             held.fill = cell.fill;
             held.borders = cell.borders;
+            held.locked = cell.locked;
             this.#cells.set(cell.address.key, held);
         }
     }
@@ -615,7 +626,7 @@ export class Sheet {
         const cells = [...this.#cells.values()]
             .filter(c => c.entry !== undefined || c.isFormatted)
             .toSorted((a, b) => a.address.compareTo(b.address))
-            .map(c => new SheetDocumentCell(c.address, c.entry, c.numberFormat, c.alignment, c.font, c.fill, c.borders));
+            .map(c => new SheetDocumentCell(c.address, c.entry, c.numberFormat, c.alignment, c.font, c.fill, c.borders, c.locked));
         return { cells, columns: runs(this.#columnFormats), rows: runs(this.#rowFormats), columnWidths: this.#widthRuns() };
     }
 
@@ -972,9 +983,16 @@ export class Sheet {
         return this.#stateAt(address).recorded.withFormat(shown);
     }
 
-    /** States about to be written whole, each part kept only where it differs from what its row or column gives it. @internal */
+    /**
+     * States about to be written whole, each part kept only where it differs from what its row or column gives it. On
+     * a Protected Sheet each keeps the Locked its cell records: a paste or a fill carries every other part of a Cell
+     * Format there, and never closes the cell it lands on (ADR-0650). @internal
+     */
     settle(states: Iterable<AddressedState>): AddressedState[] {
-        return [...states].map(p => ({ address: p.address, state: settled(p.state, this.#inherited(p.address)) }));
+        return [...states].map(p => {
+            const state = this.#protected ? p.state.withLocked(this.#cells.get(p.address.key)?.locked) : p.state;
+            return { address: p.address, state: settled(state, this.#inherited(p.address)) };
+        });
     }
 
     /** The Cell Format every held cell shows, keyed by address. */
@@ -1026,7 +1044,7 @@ export class Sheet {
     /** The cell's Cell Format as it shows: each part the cell's own, else its row's, else its column's, else the part's default (ADR-0047, ADR-0071, SH-38). */
     getCellFormat(address: CellAddress): CellFormat {
         const recorded = this.#ownFormat(address);
-        return new CellFormat(recorded.numberFormat, recorded.alignment, recorded.font, recorded.fill, this.getBorders(address));
+        return new CellFormat(recorded.numberFormat, recorded.alignment, recorded.font, recorded.fill, this.getBorders(address), recorded.locked);
     }
 
     /** The cell's Cell Format as it records it, cell over row over column, its Borders its own four sides. */
@@ -1056,6 +1074,170 @@ export class Sheet {
     /** The cell's Fill, as it takes effect: cell over row over column (ADR-0071, SH-38). */
     getFill(address: CellAddress): CellFill {
         return this.#cells.get(address.key)?.fill ?? this.#rowFormats.get(address.row)?.fill ?? this.#columnFormats.get(address.column)?.fill ?? CellFill.none;
+    }
+
+    /**
+     * Whether the cell is Locked, as it takes effect: cell over row over column, and Locked where no level records it,
+     * as in Excel (ADR-0650). It changes nothing while the Sheet is not protected.
+     */
+    getLocked(address: CellAddress): boolean {
+        // oxlint-disable-next-line ex-grid/no-stand-in-default -- no level recording it is Locked, Excel's default (ADR-0650)
+        return this.#cells.get(address.key)?.locked ?? this.#rowFormats.get(address.row)?.locked ?? this.#columnFormats.get(address.column)?.locked ?? true;
+    }
+
+    /** Locked as the whole row records it, or `undefined` when it records none (ADR-0650). */
+    getRowLocked(row: number): boolean | undefined {
+        return this.#rowFormats.get(checkRow(row))?.locked;
+    }
+
+    /** Locked as the whole column records it, or `undefined` when it records none (ADR-0650). */
+    getColumnLocked(column: number): boolean | undefined {
+        return this.#columnFormats.get(checkColumn(column))?.locked;
+    }
+
+    // ---- Protection (Sheet.Protection.cs; ADR-0650) ----
+
+    /**
+     * Whether the Sheet is protected (CONTEXT.md; ADR-0650): a Protected Sheet refuses a write that covers a Locked
+     * cell, and every change to a Cell Format, a column's width and its rows and columns. `Workbook.protect` and
+     * `Workbook.unprotect` switch it, and the Sheet Document records it.
+     */
+    get isProtected(): boolean {
+        return this.#protected;
+    }
+
+    /** Switches protection; whether that changed anything. The Workbook reports it. @internal */
+    setProtected(on: boolean): boolean {
+        if (this.#protected === on) return false;
+        this.#protected = on;
+        return true;
+    }
+
+    /**
+     * The columns that hold no Locked cell (ADR-0650 section 6): those unlocked at their own level, across which no
+     * row and no cell records Locked. Read from the levels, never cell by cell. Empty where a row records Locked,
+     * since such a row crosses every column. @internal
+     */
+    unlockedColumns(): ReadonlySet<number> {
+        const unlocked = new Set<number>();
+        for (const level of this.#rowFormats.values()) if (level.locked === true) return unlocked;
+        for (const [column, level] of this.#columnFormats) if (level.locked === false) unlocked.add(column);
+        if (unlocked.size === 0) return unlocked;
+        for (const { address, locked } of this.#cells.values()) if (locked === true) unlocked.delete(address.column);
+        return unlocked;
+    }
+
+    /**
+     * The first Locked cell `range` covers, in reading order, or `undefined` where it covers none (ADR-0650): what a
+     * Protected Sheet refuses a write for. The answer is the same whether or not the Sheet is protected. Whole
+     * columns and whole rows are read as far as the Workbook's size reaches (ADR-0460), from the levels and never
+     * cell by cell: every row that records nothing of its own, and holds no cell that does, is Locked where its
+     * columns are.
+     */
+    firstLockedIn(range: CellRange): CellAddress | undefined {
+        const { first } = range;
+        const size = this.workbook.size;
+        // What lies past the size holds nothing and takes nothing (ADR-0460).
+        const last = new CellAddress(Math.min(range.last.row, size.rows - 1), Math.min(range.last.column, size.columns - 1));
+        if (first.row > last.row || first.column > last.column) return undefined;
+        if ((last.row - first.row + 1) * (last.column - first.column + 1) <= directlyAskedCells) {
+            for (let row = first.row; row <= last.row; row++) {
+                for (let column = first.column; column <= last.column; column++) {
+                    const address = new CellAddress(row, column);
+                    if (this.getLocked(address)) return address;
+                }
+            }
+            return undefined;
+        }
+        // The columns Locked at their own level, or by no level: where a row that records nothing is Locked.
+        const lockedColumns: number[] = [];
+        for (let column = first.column; column <= last.column; column++) {
+            if (this.#columnFormats.get(column)?.locked !== false) lockedColumns.push(column);
+        }
+        // The rows that may differ from that: one recording Locked at its level, or holding a cell that records it.
+        const cellsByRow = new Map<number, Map<number, boolean>>();
+        for (const cell of this.#cells.values()) {
+            const { address, locked } = cell;
+            if (locked === undefined || address.row < first.row || address.row > last.row || address.column < first.column || address.column > last.column) continue;
+            let held = cellsByRow.get(address.row);
+            if (held === undefined) cellsByRow.set(address.row, held = new Map<number, boolean>());
+            held.set(address.column, locked);
+        }
+        const ownRows = new Set(cellsByRow.keys());
+        for (const [row, level] of this.#rowFormats) {
+            if (level.locked !== undefined && row >= first.row && row <= last.row) ownRows.add(row);
+        }
+        const rows = [...ownRows].toSorted((a, b) => a - b);
+        // The first row that records nothing of its own: Locked in the first Locked column, if there is one.
+        let plain: number | undefined;
+        if (lockedColumns.length > 0) {
+            let row = first.row;
+            for (const recorded of rows) {
+                if (recorded !== row) break;
+                row++;
+            }
+            if (row <= last.row) plain = row;
+        }
+        for (const row of rows) {
+            if (plain !== undefined && row > plain) break;
+            const column = this.#firstLockedColumn(row, first.column, last.column, lockedColumns, cellsByRow.get(row));
+            if (column !== undefined) return new CellAddress(row, column);
+        }
+        return plain === undefined ? undefined : new CellAddress(plain, defined(lockedColumns[0], 'a Locked column'));
+    }
+
+    /** The first Locked column of a row that records Locked itself, or holds cells that do (`cells`, by column). */
+    #firstLockedColumn(row: number, firstColumn: number, lastColumn: number, lockedColumns: readonly number[], cells: ReadonlyMap<number, boolean> | undefined): number | undefined {
+        const level = this.#rowFormats.get(row)?.locked;
+        if (level === true) {
+            // Every cell of the row, but one that records itself unlocked: at most one step per such cell.
+            for (let column = firstColumn; column <= lastColumn; column++) if (cells?.get(column) !== false) return column;
+            return undefined;
+        }
+        let found: number | undefined;
+        if (level === undefined) {
+            // The row takes its columns': the first Locked column no cell of the row unlocks.
+            found = lockedColumns.find(column => cells?.get(column) !== false);
+        }
+        if (cells !== undefined) {
+            for (const [column, locked] of cells) if (locked && (found === undefined || column < found)) found = column;
+        }
+        return found;
+    }
+
+    /** The refusal of a write that covers a Locked cell of this Protected Sheet, range by range, or `undefined` where it covers none (ADR-0650). @internal */
+    lockedRefusal(ranges: Iterable<CellRange>): SheetRefusal | undefined {
+        for (const range of ranges) {
+            const cell = this.firstLockedIn(range);
+            if (cell !== undefined) return this.lockedCellRefusal(cell);
+        }
+        return undefined;
+    }
+
+    /** The refusal of a write that names Locked cells of this Protected Sheet, for the first of them as given. @internal */
+    lockedRefusalOf(cells: Iterable<CellAddress>): SheetRefusal | undefined {
+        for (const cell of cells) if (this.getLocked(cell)) return this.lockedCellRefusal(cell);
+        return undefined;
+    }
+
+    /** The refusal that names one Locked cell of this Protected Sheet (ADR-0650). @internal */
+    lockedCellRefusal(cell: CellAddress): SheetRefusal {
+        return new SheetRefusal('cellLocked', `Nothing was changed: ${cell.toString()} is locked, and ${this.#name} is protected.`, cell);
+    }
+
+    /** The refusal of a change to a format, a width, or the rows and columns of this Protected Sheet (ADR-0650). @internal */
+    protectedRefusal(): SheetRefusal {
+        return new SheetRefusal('sheetProtected', `Nothing was changed: ${this.#name} is protected, so its formats, its column widths and its rows and columns stay as they are.`);
+    }
+
+    /** Clears every Entry inside `ranges`, formats left as they are, as Excel's Delete leaves them (ADR-0054, ADR-0650). @internal */
+    clearEntries(ranges: readonly CellRange[]): SheetChange {
+        return this.setEntries(this.entriesIn(ranges).map(address => [address, undefined] as const));
+    }
+
+    /** The cells inside `ranges` that hold an Entry, each once, in address order. @internal */
+    entriesIn(ranges: readonly CellRange[]): CellAddress[] {
+        return this.entryAddresses.filter(address => ranges.some(range => range.contains(address)));
     }
 
     /**
@@ -1199,6 +1381,7 @@ export class Sheet {
             const formatted = change.numberFormat !== undefined && columnLevels.some(f => f.numberFormat !== undefined);
             const aligned = change.alignment !== undefined && columnLevels.some(f => f.alignment !== undefined);
             const filled = change.fill !== undefined && columnLevels.some(f => f.fill !== undefined);
+            const locks = change.locked !== undefined && columnLevels.some(f => f.locked !== undefined);
             for (let row = range.first.row; row <= range.last.row; row++) {
                 const level = this.#rowFormats.get(row) ?? AxisFormat.empty;
                 const next = change.applyTo(level.over(defaultCellFormat), new PlaceInRange(row === range.first.row, row === range.last.row, false, false));
@@ -1208,7 +1391,8 @@ export class Sheet {
                     aligned ? next.alignment : recorded.alignment,
                     recorded.font,
                     filled ? next.fill : recorded.fill,
-                    recorded.borders));
+                    recorded.borders,
+                    locks ? next.locked : recorded.locked));
             }
         }
         return this.#formatCells(touched, change, range, shownBefore, { rows: rowsBefore, columns: columnsBefore });
@@ -2487,8 +2671,9 @@ export class Sheet {
 
     /** Whether `do` would refuse `edit` as the Sheet stands, and why. @internal */
     check(edit: SheetEdit): SheetRefusal | undefined {
-        // What the edit changes lies inside the Workbook's size, whatever it is (ADR-0460).
-        return edit.check(this) ?? this.pastSize(edit.ranges);
+        // What the edit changes lies inside the Workbook's size, whatever it is (ADR-0460). Protection is judged last:
+        // only an edit that could be done says which cells it covers (ADR-0650).
+        return edit.check(this) ?? this.pastSize(edit.ranges) ?? (this.#protected ? edit.checkProtected(this) : undefined);
     }
 
     /** What each of `addresses` records: Entry and Cell Format, never a Value. @internal */
@@ -2514,6 +2699,7 @@ export class Sheet {
             cell.font = state.font;
             cell.fill = state.fill;
             cell.borders = state.borders;
+            cell.locked = state.locked;
             rows.add(address.row);
             if (!existing) this.#cells.set(address.key, cell);
             else if (cell.isEmpty && cell.value === undefined) this.#cells.delete(address.key);
@@ -2633,13 +2819,7 @@ export class Sheet {
         const vertical = direction === 'down' || direction === 'up';
         const forward = direction === 'down' || direction === 'right';
         const states: AddressedState[] = [];
-        let fillTarget = target;
-        // The target may be given as the extension alone, or as the whole extended range.
-        if (fillTarget.contains(source.first) && fillTarget.contains(source.last) && !fillTarget.equals(source)) {
-            fillTarget = forward
-                ? new CellRange(vertical ? new CellAddress(source.last.row + 1, fillTarget.first.column) : new CellAddress(fillTarget.first.row, source.last.column + 1), fillTarget.last)
-                : new CellRange(fillTarget.first, vertical ? new CellAddress(source.first.row - 1, fillTarget.last.column) : new CellAddress(fillTarget.last.row, source.first.column - 1));
-        }
+        const fillTarget = Sheet.fillTargetOf(source, target, direction);
         // A fill dragged as far as the edge stops there; one asked past it is refused, never cut (ADR-0460).
         const pastEdge = this.pastSize([fillTarget]);
         if (pastEdge !== undefined) return { refusal: pastEdge, states, levels: undefined };
@@ -2696,6 +2876,15 @@ export class Sheet {
         return { refusal: undefined, states, levels: wholeAxis ? this.#levelsOf(source, vertical, forward, length, count) : undefined };
     }
 
+    /** The cells a fill writes: `target` may be given as the extension alone, or as the whole extended range. @internal */
+    static fillTargetOf(source: CellRange, target: CellRange, direction: FillDirection): CellRange {
+        if (!target.contains(source.first) || !target.contains(source.last) || target.equals(source)) return target;
+        const vertical = direction === 'down' || direction === 'up';
+        return direction === 'down' || direction === 'right'
+            ? new CellRange(vertical ? new CellAddress(source.last.row + 1, target.first.column) : new CellAddress(target.first.row, source.last.column + 1), target.last)
+            : new CellRange(target.first, vertical ? new CellAddress(source.first.row - 1, target.last.column) : new CellAddress(target.last.row, source.first.column - 1));
+    }
+
     /** The level each column (row) of a fill from whole columns (whole rows) takes: the one recorded on the source column (row) it repeats. */
     #levelsOf(source: CellRange, vertical: boolean, forward: boolean, length: number, count: number): FillLevels {
         const along = vertical ? this.#rowFormats : this.#columnFormats;
@@ -2718,7 +2907,11 @@ export class Sheet {
         const columnsBefore = new Map(this.#columnFormats);
         const rowsAfter = new Map(this.#rowFormats);
         const columnsAfter = new Map(this.#columnFormats);
-        for (const { index, level } of levels.levels) setAxis(levels.columns ? columnsAfter : rowsAfter, index, level);
+        for (const { index, level } of levels.levels) {
+            const along = levels.columns ? columnsAfter : rowsAfter;
+            // On a Protected Sheet the target keeps the Locked its own level records, as its cells keep theirs (ADR-0650).
+            setAxis(along, index, this.#protected ? level.replacing({ locked: along.get(index)?.locked }) : level);
+        }
         const change = this.#putLevelsAndCells(rowsAfter, columnsAfter, plan.states, true);
         const after = this.record(addresses);
         return new SheetStep(this, change,
@@ -2847,8 +3040,11 @@ export class Sheet {
 
 // ---- Helpers ----
 
+/** How many cells a range may hold and still be asked one by one whether each is Locked; a larger one is read from the levels (ADR-0650). */
+const directlyAskedCells = 4096;
+
 function stateOf(c: Cell): CellState {
-    return new CellState(c.entry, c.value, c.numberFormat, c.alignment, c.font, c.fill, c.borders);
+    return new CellState(c.entry, c.value, c.numberFormat, c.alignment, c.font, c.fill, c.borders, c.locked);
 }
 
 function settled(state: CellState, inherited: CellFormat): CellState {
@@ -2858,6 +3054,7 @@ function settled(state: CellState, inherited: CellFormat): CellState {
         font: state.font !== undefined && state.font.equals(inherited.font) ? undefined : state.font,
         fill: state.fill !== undefined && state.fill.equals(inherited.fill) ? undefined : state.fill,
         borders: state.borders !== undefined && state.borders.equals(inherited.borders) ? undefined : state.borders,
+        locked: state.locked !== undefined && state.locked === inherited.locked ? undefined : state.locked,
     });
 }
 
@@ -2925,7 +3122,8 @@ function underWholeSheet(level: AxisFormat, change: CellFormatChange): AxisForma
         change.alignment === undefined ? level.alignment : undefined,
         change.setsFont && level.font !== undefined ? change.applyToFont(level.font) : level.font,
         change.fill === undefined ? level.fill : undefined,
-        change.setsBorders && level.borders !== undefined ? defined(change.borders, 'the Borders set').applyTo(level.borders, PlaceInRange.inside) : level.borders);
+        change.setsBorders && level.borders !== undefined ? defined(change.borders, 'the Borders set').applyTo(level.borders, PlaceInRange.inside) : level.borders,
+        change.locked === undefined ? level.locked : undefined);
 }
 
 function setAxis(levels: Map<number, AxisFormat>, index: number, level: AxisFormat): void {
@@ -2963,7 +3161,7 @@ function runs(levels: ReadonlyMap<number, AxisFormat>): SheetDocumentAxisFormat[
         if (last !== undefined && last.last === index - 1 && last.level.equals(level)) last.last = index;
         else list.push({ first: index, last: index, level });
     }
-    return list.map(r => new SheetDocumentAxisFormat(r.first, r.last, r.level.numberFormat, r.level.alignment, r.level.font, r.level.fill, r.level.borders));
+    return list.map(r => new SheetDocumentAxisFormat(r.first, r.last, r.level.numberFormat, r.level.alignment, r.level.font, r.level.fill, r.level.borders, r.level.locked));
 }
 
 /** The levels recorded on the rows or columns `first` to `last`, each with how many of them record it; those recording nothing are counted under the empty level. */

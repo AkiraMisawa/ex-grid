@@ -9,13 +9,13 @@ namespace ExSheet.Engine;
 /// name (ADR-0046), the Linked Tables declared on it — each one's name, column names and key, never
 /// its rows (ADR-0049) — its Entries — constants already parsed, Formulas in invariant syntax — the
 /// Cell Formats recorded on its columns, rows and cells (ADR-0047, ADR-0071) and the widths set on
-/// its columns (ADR-0046), and never a Value: opening one
+/// its columns (ADR-0046) and whether it is protected (ADR-0650), and never a Value: opening one
 /// computes every Value again. The Consumer persists it; ExSheet never does.
 /// </summary>
 /// <remarks>
 /// The document is a format with a version. A reader meeting a version it does not know refuses
 /// the document rather than guess at it (ADR-0048); so does a reader meeting anything it does not
-/// understand. This engine writes version 9 and reads versions 1 to 9: version 1 recorded no
+/// understand. This engine writes version 10 and reads versions 1 to 10: version 1 recorded no
 /// name and no Linked Table, and a Sheet opened from one is named <see cref="Sheet.DefaultName"/>
 /// and declares none; versions 1 and 2 recorded formats on cells only, where General meant the
 /// cell set nothing; versions 1 to 3 recorded no column width, and every column of a Sheet
@@ -26,12 +26,14 @@ namespace ExSheet.Engine;
 /// no Linked Table's key, and every table of a Sheet opened from one is declared without one
 /// (ADR-0049, 2026-09-30); versions 1 to 7 recorded no Font, Fill or Borders, and a Sheet opened
 /// from one has none (ADR-0071, ADR-0048); versions 7 and 8 recorded a key of one column only, which
-/// version 9 still writes as a name, and a key of several as a list (ADR-0058, amended 2026-10-03).
+/// version 9 still writes as a name, and a key of several as a list (ADR-0058, amended 2026-10-03);
+/// versions 1 to 9 recorded no protection and no Locked, and a Sheet opened from one is not protected,
+/// with every cell Locked as nothing records otherwise (ADR-0650).
 /// </remarks>
 public sealed class SheetDocument
 {
     /// <summary>The version this engine writes.</summary>
-    public const int CurrentVersion = 9;
+    public const int CurrentVersion = 10;
 
     /// <summary>The oldest version this engine reads.</summary>
     public const int OldestReadableVersion = 1;
@@ -134,10 +136,13 @@ public sealed class SheetDocument
     /// </summary>
     public IReadOnlyList<SheetDocumentColumnWidth> ColumnWidths { get; init; } = [];
 
+    /// <summary>Whether the Sheet is protected (ADR-0650): <see langword="false"/> for a document read from versions 1 to 9.</summary>
+    public bool IsProtected { get; init; }
+
     /// <summary>The document declaring <paramref name="linkedTables"/> and holding <paramref name="cells"/>, in
     /// row-major order, in place of its own, and recording everything else it records.</summary>
     internal SheetDocument With(IReadOnlyList<SheetDocumentTable> linkedTables, IReadOnlyList<SheetDocumentCell> cells) =>
-        new(Culture, Name, linkedTables, cells) { Columns = Columns, Rows = Rows, ColumnWidths = ColumnWidths };
+        new(Culture, Name, linkedTables, cells) { Columns = Columns, Rows = Rows, ColumnWidths = ColumnWidths, IsProtected = IsProtected };
 
     /// <summary>Writes the document as JSON.</summary>
     public string ToJson()
@@ -189,6 +194,8 @@ public sealed class SheetDocument
     /// <summary>What a Sheet records of its own: the formats on its columns and rows, its column widths and its cells.</summary>
     internal void WriteBody(Utf8JsonWriter json)
     {
+        // Written only for a Protected Sheet (version 10; ADR-0650).
+        if (IsProtected) json.WriteBoolean("protected", true);
         WriteAxis(json, "columns", Columns, run => CellAddress.ColumnName(run.First) + ":" + CellAddress.ColumnName(run.Last));
         WriteAxis(json, "rows", Rows, run => (run.First + 1).ToString(CultureInfo.InvariantCulture) + ":" + (run.Last + 1).ToString(CultureInfo.InvariantCulture));
         if (ColumnWidths.Count > 0)
@@ -227,7 +234,7 @@ public sealed class SheetDocument
                     }
                 }
             }
-            WriteCellFormat(json, cell.NumberFormat, cell.Alignment, cell.Font, cell.Fill, cell.Borders);
+            WriteCellFormat(json, cell.NumberFormat, cell.Alignment, cell.Font, cell.Fill, cell.Borders, cell.Locked);
             json.WriteEndObject();
         }
         json.WriteEndArray();
@@ -241,7 +248,7 @@ public sealed class SheetDocument
         {
             json.WriteStartObject();
             json.WriteString("at", at(run));
-            WriteCellFormat(json, run.NumberFormat, run.Alignment, run.Font, run.Fill, run.Borders);
+            WriteCellFormat(json, run.NumberFormat, run.Alignment, run.Font, run.Fill, run.Borders, run.Locked);
             json.WriteEndObject();
         }
         json.WriteEndArray();
@@ -251,11 +258,12 @@ public sealed class SheetDocument
     /// The parts of a Cell Format a cell, row or column records, each only where it records one:
     /// <c>"format"</c>, <c>"align"</c>, <c>"font"</c> (an object holding only what differs from the
     /// default Font: <c>"color"</c>, <c>"bold"</c>, <c>"italic"</c>, <c>"underline"</c>,
-    /// <c>"strikethrough"</c>), <c>"fill"</c> (<c>"none"</c> or <c>"#RRGGBB"</c>) and
+    /// <c>"strikethrough"</c>), <c>"fill"</c> (<c>"none"</c> or <c>"#RRGGBB"</c>),
     /// <c>"borders"</c> (an object holding each side that has a line, as <c>"style"</c> in
-    /// Excel's file's name for it and <c>"color"</c>). An Automatic colour is not written.
+    /// Excel's file's name for it and <c>"color"</c>) and <c>"locked"</c> (<c>true</c> or
+    /// <c>false</c>, version 10; ADR-0650). An Automatic colour is not written.
     /// </summary>
-    private static void WriteCellFormat(Utf8JsonWriter json, NumberFormat? format, HorizontalAlignment? alignment, CellFont? font, CellFill? fill, CellBorders? borders)
+    private static void WriteCellFormat(Utf8JsonWriter json, NumberFormat? format, HorizontalAlignment? alignment, CellFont? font, CellFill? fill, CellBorders? borders, bool? locked)
     {
         if (format is not null) json.WriteString("format", format.Code);
         if (alignment is { } a) json.WriteString("align", AlignmentName(a));
@@ -279,7 +287,16 @@ public sealed class SheetDocument
             WriteSide(json, "right", b.Right);
             json.WriteEndObject();
         }
+        if (locked is { } l) json.WriteBoolean("locked", l);
     }
+
+    /// <summary>Locked as version 10 records it: <c>true</c> or <c>false</c> (ADR-0650).</summary>
+    private static bool ReadLocked(JsonElement value) => value.ValueKind switch
+    {
+        JsonValueKind.True => true,
+        JsonValueKind.False => false,
+        _ => throw new SheetDocumentException($"'{value}' does not say whether a cell is locked."),
+    };
 
     private static void WriteSide(Utf8JsonWriter json, string side, BorderLine line)
     {
@@ -352,6 +369,7 @@ public sealed class SheetDocument
         var columns = new List<SheetDocumentAxisFormat>();
         var rows = new List<SheetDocumentAxisFormat>();
         var widths = new List<SheetDocumentColumnWidth>();
+        var isProtected = false;
         foreach (var property in root.EnumerateObject())
         {
             switch (property.Name)
@@ -367,6 +385,14 @@ public sealed class SheetDocument
                     break;
                 case "linkedTables" when number >= 2 && workbookCulture is null:
                     tables = ReadTables(property.Value, number);
+                    break;
+                case "protected" when number >= 10:
+                    isProtected = property.Value.ValueKind switch
+                    {
+                        JsonValueKind.True => true,
+                        JsonValueKind.False => false,
+                        _ => throw new SheetDocumentException($"'{property.Value}' does not say whether the Sheet is protected."),
+                    };
                     break;
                 case "columns" when number >= 3:
                     // The whole Sheet is recorded as whole columns (A:XFD), so a column run may span every row and every column.
@@ -397,7 +423,7 @@ public sealed class SheetDocument
         if (number >= 2 && name is null) throw new SheetDocumentException(workbookCulture is null ? "The Sheet Document records no name." : "A Sheet of the Workbook Document records no name.");
         ResolveCulture(culture);
         cells.Sort((a, b) => a.Address.CompareTo(b.Address));
-        return new SheetDocument(culture, name ?? Sheet.DefaultName, tables, cells) { Columns = columns, Rows = rows, ColumnWidths = widths };
+        return new SheetDocument(culture, name ?? Sheet.DefaultName, tables, cells) { Columns = columns, Rows = rows, ColumnWidths = widths, IsProtected = isProtected };
     }
 
     /// <summary>The Linked Tables' declarations, as a Sheet Document and a Workbook Document both read them; none declared twice.</summary>
@@ -442,6 +468,7 @@ public sealed class SheetDocument
             CellFont? font = null;
             CellFill? fill = null;
             CellBorders? borders = null;
+            bool? locked = null;
             foreach (var property in element.EnumerateObject())
             {
                 switch (property.Name)
@@ -465,14 +492,17 @@ public sealed class SheetDocument
                     case "borders" when version >= 8:
                         borders = ReadBorders(property.Value);
                         break;
+                    case "locked" when version >= 10:
+                        locked = ReadLocked(property.Value);
+                        break;
                     default:
                         throw new SheetDocumentException($"'{property.Name}' is not part of a version {version} {what} format.");
                 }
             }
             if (at is not { } span) throw new SheetDocumentException($"A {what} format says no {what}.");
-            if (format is null && alignment is null && font is null && fill is null && borders is null) throw new SheetDocumentException($"The {what} format at {span.First} sets nothing.");
+            if (format is null && alignment is null && font is null && fill is null && borders is null && locked is null) throw new SheetDocumentException($"The {what} format at {span.First} sets nothing.");
             if (runs.Any(r => r.First <= span.Last && span.First <= r.Last)) throw new SheetDocumentException($"A {what} is formatted twice.");
-            runs.Add(new SheetDocumentAxisFormat(span.First, span.Last, format, alignment, font, fill, borders));
+            runs.Add(new SheetDocumentAxisFormat(span.First, span.Last, format, alignment, font, fill, borders) { Locked = locked });
         }
         runs.Sort((a, b) => a.First.CompareTo(b.First));
         return runs;
@@ -721,6 +751,7 @@ public sealed class SheetDocument
         CellFont? font = null;
         CellFill? fill = null;
         CellBorders? borders = null;
+        bool? locked = null;
         foreach (var property in element.EnumerateObject())
         {
             var value = property.Value;
@@ -781,13 +812,16 @@ public sealed class SheetDocument
                 case "borders" when version >= 8:
                     borders = ReadBorders(value);
                     break;
+                case "locked" when version >= 10:
+                    locked = ReadLocked(value);
+                    break;
                 default:
                     throw new SheetDocumentException($"'{property.Name}' is not part of a version {version} cell.");
             }
         }
         if (address is null) throw new SheetDocumentException("A cell has no address.");
-        if (entry is null && format is null && alignment is null && font is null && fill is null && borders is null) throw new SheetDocumentException($"The cell {address} holds nothing.");
-        return new SheetDocumentCell(address.Value, entry, format, alignment, font, fill, borders);
+        if (entry is null && format is null && alignment is null && font is null && fill is null && borders is null && locked is null) throw new SheetDocumentException($"The cell {address} holds nothing.");
+        return new SheetDocumentCell(address.Value, entry, format, alignment, font, fill, borders) { Locked = locked };
     }
 
     private static string AlignmentName(HorizontalAlignment alignment) => alignment switch
@@ -810,7 +844,11 @@ public sealed class SheetDocument
 /// <param name="Font">The Font the cell records itself; <see langword="null"/> when it takes its row's or column's (ADR-0071).</param>
 /// <param name="Fill">The Fill the cell records itself; <see langword="null"/> when it takes its row's or column's (ADR-0071).</param>
 /// <param name="Borders">The four sides the cell records itself; <see langword="null"/> when it takes its row's or column's (ADR-0071).</param>
-public sealed record SheetDocumentCell(CellAddress Address, Entry? Entry, NumberFormat? NumberFormat, HorizontalAlignment? Alignment, CellFont? Font, CellFill? Fill, CellBorders? Borders);
+public sealed record SheetDocumentCell(CellAddress Address, Entry? Entry, NumberFormat? NumberFormat, HorizontalAlignment? Alignment, CellFont? Font, CellFill? Fill, CellBorders? Borders)
+{
+    /// <summary>Locked as the cell records it itself; <see langword="null"/> when it takes its row's or column's (ADR-0650).</summary>
+    public bool? Locked { get; init; }
+}
 
 /// <summary>
 /// A Cell Format recorded on whole columns or whole rows, as a Sheet Document records it: one
@@ -826,8 +864,11 @@ public sealed record SheetDocumentCell(CellAddress Address, Entry? Entry, Number
 /// <param name="Borders">The four sides recorded on them, or <see langword="null"/>.</param>
 public sealed record SheetDocumentAxisFormat(int First, int Last, NumberFormat? NumberFormat, HorizontalAlignment? Alignment, CellFont? Font, CellFill? Fill, CellBorders? Borders)
 {
+    /// <summary>Locked as recorded on them, or <see langword="null"/> (ADR-0650).</summary>
+    public bool? Locked { get; init; }
+
     /// <summary>The level each row (column) of the run records.</summary>
-    internal AxisFormat Level => new(NumberFormat, Alignment, Font, Fill, Borders);
+    internal AxisFormat Level => new(NumberFormat, Alignment, Font, Fill, Borders, Locked);
 }
 
 /// <summary>

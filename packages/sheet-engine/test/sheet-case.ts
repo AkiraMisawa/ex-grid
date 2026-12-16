@@ -205,7 +205,7 @@ function entryJson(entry: Entry | undefined): Json {
     return entry.formula === undefined ? { constant: encode(entry.constant) } : { formula: entry.formula };
 }
 
-const changeParts = new Set(['numberFormat', 'alignment', 'fontColour', 'bold', 'italic', 'underline', 'strikethrough', 'fill', 'borders']);
+const changeParts = new Set(['numberFormat', 'alignment', 'fontColour', 'bold', 'italic', 'underline', 'strikethrough', 'fill', 'borders', 'locked']);
 const edges = new Set(['top', 'bottom', 'left', 'right', 'insideHorizontal', 'insideVertical']);
 
 function flag(node: Json | undefined, what: string): boolean | undefined {
@@ -233,6 +233,7 @@ function changeOf(node: Json | undefined): CellFormatChange {
         strikethrough: flag(parts['strikethrough'], 'strikethrough'),
         fill: parts['fill'] === undefined ? undefined : fillOf(parts['fill']),
         borders: parts['borders'] === undefined ? undefined : borderChangeOf(parts['borders']),
+        locked: flag(parts['locked'], 'locked'),
     });
 }
 
@@ -347,7 +348,7 @@ export function cultureOf(name: string): Culture {
 const verbs = new Set([
     'enter', 'enterAll', 'enterRun', 'do', 'doWire', 'check', 'undo', 'redo', 'reopen', 'remember', 'read', 'copy',
     'setNumberFormat', 'setAlignment', 'declareTable', 'pushTable', 'setToday', 'setSeed', 'setClock', 'recalculateVolatile', 'getDisplay', 'setCellFormat', 'show',
-    'doAll', 'readTable', 'setColumnWidth', 'setAutomaticColumnWidth', 'rename', 'retype',
+    'doAll', 'readTable', 'setColumnWidth', 'setAutomaticColumnWidth', 'rename', 'retype', 'protect',
 ]);
 const modifiers = new Set(['on', 'expect', 'note']);
 
@@ -371,6 +372,8 @@ interface Outcome {
     workbookChange: WorkbookChange | undefined;
     /** A Linked Table's columns as `readTable` read them (`undefined` while it waits), or `false` when no table was read. */
     tableColumns: Columns | undefined | false;
+    /** Whether `protect` changed the Sheet's protection, or `undefined` when the step was another. */
+    switched?: boolean;
 }
 
 function padded(n: number, width: number): string {
@@ -404,7 +407,7 @@ export class CaseError extends Error {}
 export function thrown(e: unknown): JsonObject {
     if (e instanceof CaseError) throw e;
     if (e instanceof FormulaSyntaxError) return { refusal: 'formulaSyntax', reason: e.reason, beyondLimit: e.isBeyondLimit, saying: e.message };
-    if (e instanceof SheetRefusedError) return { refusal: 'refused', reason: e.refusal.reason, saying: e.refusal.message };
+    if (e instanceof SheetRefusedError) return { refusal: 'refused', reason: e.refusal.reason, saying: e.refusal.message, cell: orNull(e.refusal.cell?.toString()) };
     if (e instanceof RepeatedKeyError) {
         // Read as Blazor's adapter hands it to .NET (ADR-0370 section 1), so every case holds that writer to what it says.
         const handed = object(JSON.parse(writeRepeatedKey(e)) as Json, 'a refused snapshot');
@@ -595,6 +598,11 @@ export class Run {
             case 'setAutomaticColumnWidth':
                 outcome.change = sheet.setAutomaticColumnWidth(CellRange.parse(text(object(argument, 'setAutomaticColumnWidth')['columns'], 'columns')),
                     caseNumber(object(argument, 'setAutomaticColumnWidth')['width'], 'width'));
+                break;
+            case 'protect':
+                // The Workbook's switch (ADR-0650): true protects the Sheet, false unprotects it; whether it changed anything is read as "switched".
+                if (typeof argument !== 'boolean') throw new CaseError("'protect' takes true or false.");
+                outcome.switched = argument ? this.workbook.protect(sheet.name) : this.workbook.unprotect(sheet.name);
                 break;
             case 'rename':
                 // The Sheet's own rename, outside any step.
@@ -871,7 +879,25 @@ export class Run {
             }
             case 'refusal':
                 if (!outcome.checked) throw new CaseError(`${where}: only a check reads a refusal.`);
-                actual = outcome.refusal === undefined ? null : { reason: outcome.refusal.reason, saying: outcome.refusal.message };
+                actual = outcome.refusal === undefined ? null : { reason: outcome.refusal.reason, saying: outcome.refusal.message, cell: orNull(outcome.refusal.cell?.toString()) };
+                break;
+            case 'refusalCell':
+                // The first Locked cell a refusal names (ADR-0650), or null.
+                if (!outcome.checked) throw new CaseError(`${where}: only a check reads a refusal.`);
+                actual = orNull(outcome.refusal?.cell?.toString());
+                break;
+            case 'locked':
+                actual = perCell(a => sheet.getLocked(a));
+                break;
+            case 'firstLocked':
+                actual = perRange(r => orNull(sheet.firstLockedIn(r)?.toString()));
+                break;
+            case 'protected':
+                actual = sheet.isProtected;
+                break;
+            case 'switched':
+                if (outcome.switched === undefined) throw new CaseError(`${where}: only 'protect' reads whether it switched.`);
+                actual = outcome.switched;
                 break;
             case 'clockReads':
                 actual = this.#clockReads - outcome.clockReadsBefore;

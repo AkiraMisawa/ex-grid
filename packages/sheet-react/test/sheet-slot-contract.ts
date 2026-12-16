@@ -163,7 +163,7 @@ export function formatCellsSlotContract(name: string, chrome: ExSheetChrome, hos
             const frame = element.querySelector<HTMLElement>('.ex-popover-consumer');
             if (frame === null) throw new Error('Ctrl+1 opened no Format Cells.');
             const tabs = within(frame).getAllByRole('tab');
-            expect(tabs.map(tab => tab.textContent.trim())).toEqual(['Number', 'Alignment', 'Font', 'Border', 'Fill']);
+            expect(tabs.map(tab => tab.textContent.trim())).toEqual(['Number', 'Alignment', 'Font', 'Border', 'Fill', 'Protection']);
             expect([active(), active().getAttribute('aria-selected')]).toEqual([tabs[0], 'true']);
         });
 
