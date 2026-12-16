@@ -121,7 +121,7 @@ your environment alone.
 | [`tests/`](tests/) | What judges both platforms: the shared cases (`cases/`), layer 3 in real browsers (`browser/`), and the glyph width records |
 | [`starters/create/`](starters/create/) | The Starter for React, `@ex-grid/create`: what `npm create @ex-grid` runs, and the applications it writes. A workspace member outside `packages/` ([ADR-0550](docs/adr/0550-a-starter-writes-a-first-application-and-ships-on-the-train.md)) |
 | [`samples/`](samples/) | The React DemoHost and the Docs Site's React Examples |
-| [`.github/workflows/`](.github/workflows/) | CI (`ci.yml`), the prerelease publish (`release.yml`) and the Docs Site's publish (`docs.yml`) |
+| [`.github/workflows/`](.github/workflows/) | CI (`ci.yml`), the publish of a tagged version (`release.yml`), the form that tags one (`tag.yml`, [ADR-0670](docs/adr/0670-a-version-is-tagged-from-a-form-that-checks-it-first-and-starts-its-release.md)) and the Docs Site's publish (`docs.yml`) |
 | [`dotnet/samples/ExGrid.DemoPages/`](dotnet/samples/ExGrid.DemoPages/) | The demo pages both hosts serve, and the browser layer's fixture. Not shipped |
 | [`dotnet/samples/ExGrid.DemoHost/`](dotnet/samples/ExGrid.DemoHost/) | The standalone WebAssembly host for those pages — the default. Not shipped |
 | [`dotnet/samples/ExGrid.DemoHost.Server/`](dotnet/samples/ExGrid.DemoHost.Server/) | The Blazor Server host for the same pages (`InteractiveServer`, prerendered). Not shipped |

@@ -85,7 +85,12 @@ What this section said before is quoted beside each change.
 
 - **A tag is the only place a version is written.** `v0.1.0-beta.1` names `0.1.0-beta.1`. The
   projects carry `0.0.0-dev`, so a package packed by hand says plainly that it is not one.
-- **Pushing the tag runs `.github/workflows/release.yml`.** What the version is decides what its release
+- **Pushing the tag runs `.github/workflows/release.yml`.** *(2026-12-15,
+  [ADR-0670](./0670-a-version-is-tagged-from-a-form-that-checks-it-first-and-starts-its-release.md): or
+  `tag.yml`, "Tag a version", run from GitHub's form, a phone's included, which checks the commit as step 1
+  does, makes the tag, and starts `release.yml` on it by `workflow_dispatch`, since a tag a workflow's own
+  token makes starts no run by its push. That run reads the tag as a push's does, and `release.yml` refuses
+  a dispatch that is not on a `v*` tag.)* What the version is decides what its release
   must carry. The checks are `tools/release/ExGrid.Release`; their tests, `tests/ExGrid.Release.Tests`,
   are part of layer 1. They run before CI's twenty minutes, and every refusal is said, not only the
   first.

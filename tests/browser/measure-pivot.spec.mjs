@@ -52,7 +52,7 @@ const LOAD_WATCHES = {
 };
 
 // The answer to a gesture that changes the report's rows: the grid's row count moves.
-const ROW_COUNT = { kind: 'attribute-changes', selector: REPORT, name: 'aria-rowcount' };
+const ROW_COUNT = { kind: 'attribute-changes', selector: `${REPORT} > .ex-scroller > .ex-spacer > .ex-table`, name: 'aria-rowcount' };
 
 /**
  * The probe, an init script: what the page is asked to time, in its own clock. A watch is a

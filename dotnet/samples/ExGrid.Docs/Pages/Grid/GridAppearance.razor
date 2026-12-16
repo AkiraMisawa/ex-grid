@@ -53,6 +53,12 @@
             refused where it is written. Explicit <code>CellMetrics</code> win over a font and nothing is measured. In
             React, a Wrapper's <code>font</code> takes either its own font with recorded widths or the grid's.
         </p>
+        <p>
+            A Sheet and a pivot do not take a font yet: ExSheet and ExPivot paint at their Density's size. Nor do the
+            helpers <code>@@ex-grid/core</code> gives for sizing columns outside the grid, <code>metricsAt</code> and
+            <code>cellTextMeasure</code>: they keep the Density's widths, so a width sized with them is not the one a
+            grid given a font charges.
+        </p>
         <DocsExample Title="A grid at any size and family" Builtin="typeof(SizedFontGrid)" Mud="typeof(SizedFontGridMud)"
                      Files="@(["Examples/Grid/Position.cs"])" />
     </DocsSection>
