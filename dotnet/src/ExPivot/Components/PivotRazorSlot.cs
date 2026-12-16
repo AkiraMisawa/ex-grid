@@ -25,6 +25,8 @@ internal static class PivotRazorSlot
         (PivotScriptSlots.ItemFilter, "itemFilter"),
         (PivotScriptSlots.FieldSettings, "fieldSettings"),
         (PivotScriptSlots.ValueFieldSettings, "valueFieldSettings"),
+        (PivotScriptSlots.LabelFilter, "labelFilter"),
+        (PivotScriptSlots.ValueFilter, "valueFilter"),
         (PivotScriptSlots.FieldList, "fieldList"),
         (PivotScriptSlots.DetailsTabs, "detailsTabs"),
         (PivotScriptSlots.DetailsDialog, "detailsDialog"),
@@ -87,6 +89,8 @@ internal static class PivotRazorSlot
             PivotScriptSlots.ItemFilter => ItemFilterViewOf(json),
             PivotScriptSlots.FieldSettings => FieldSettingsViewOf(json),
             PivotScriptSlots.ValueFieldSettings => ValueFieldSettingsViewOf(json),
+            PivotScriptSlots.LabelFilter => LabelFilterViewOf(json),
+            PivotScriptSlots.ValueFilter => ValueFilterViewOf(json),
             PivotScriptSlots.FieldList => FieldListViewOf(json),
             PivotScriptSlots.DetailsTabs => new PivotDetailsTabsView(
                 ScriptJson.Text(json, "name"),
@@ -180,6 +184,52 @@ internal static class PivotRazorSlot
             ScriptJson.Text(words, "cancel"));
     }
 
+    private static PivotValueFilterView ValueFilterViewOf(JsonElement json)
+    {
+        var words = json.GetProperty("words");
+        IReadOnlyList<string> Texts(string name) =>
+            [.. json.GetProperty(name).EnumerateArray().Select(each => each.GetString() ?? throw new InvalidOperationException($"Internal: one of {name} crossed with no words."))];
+        return new PivotValueFilterView(
+            ScriptJson.Text(json, "title"),
+            json.GetProperty("top").GetBoolean(),
+            ScriptJson.Text(json, "show"),
+            Texts("values"),
+            json.GetProperty("value").GetInt32(),
+            Texts("comparisons"),
+            json.GetProperty("comparison").GetInt32(),
+            ScriptJson.Text(json, "operand"),
+            ScriptJson.Text(json, "operand2"),
+            json.GetProperty("between").GetBoolean(),
+            ScriptJson.Text(json, "and"),
+            Texts("bases"),
+            json.GetProperty("basis").GetInt32(),
+            ScriptJson.Text(json, "by"),
+            TextOrNull(json, "refusal"),
+            ScriptJson.Text(words, "label"),
+            ScriptJson.Text(words, "valueField"),
+            ScriptJson.Text(words, "basisLabel"),
+            ScriptJson.Text(words, "ok"),
+            ScriptJson.Text(words, "cancel"));
+    }
+
+    private static PivotLabelFilterView LabelFilterViewOf(JsonElement json)
+    {
+        var words = json.GetProperty("words");
+        return new PivotLabelFilterView(
+            ScriptJson.Text(json, "title"),
+            ScriptJson.Text(json, "show"),
+            [.. json.GetProperty("comparisons").EnumerateArray().Select(each => each.GetString() ?? throw new InvalidOperationException("Internal: a comparison crossed with no words."))],
+            json.GetProperty("comparison").GetInt32(),
+            ScriptJson.Text(json, "value"),
+            ScriptJson.Text(json, "value2"),
+            json.GetProperty("between").GetBoolean(),
+            ScriptJson.Text(json, "and"),
+            [.. json.GetProperty("hints").EnumerateArray().Select(each => each.GetString() ?? throw new InvalidOperationException("Internal: a hint crossed with no words."))],
+            ScriptJson.Text(words, "label"),
+            ScriptJson.Text(words, "ok"),
+            ScriptJson.Text(words, "cancel"));
+    }
+
     private static PivotValueFieldSettingsView ValueFieldSettingsViewOf(JsonElement json)
     {
         var words = json.GetProperty("words");
@@ -245,6 +295,8 @@ internal static class PivotRazorSlot
             (PivotScriptSlots.ItemFilter, PivotItemFilterView filter) => chrome.ItemFilter(filter),
             (PivotScriptSlots.FieldSettings, PivotFieldSettingsView settings) => chrome.FieldSettings(settings),
             (PivotScriptSlots.ValueFieldSettings, PivotValueFieldSettingsView settings) => chrome.ValueFieldSettings(settings),
+            (PivotScriptSlots.LabelFilter, PivotLabelFilterView filter) => chrome.LabelFilter(filter),
+            (PivotScriptSlots.ValueFilter, PivotValueFilterView filter) => chrome.ValueFilter(filter),
             (PivotScriptSlots.FieldList, PivotFieldListView list) => chrome.FieldList(list),
             (PivotScriptSlots.DetailsTabs, PivotDetailsTabsView tabs) => chrome.DetailsTabs(tabs),
             (PivotScriptSlots.DetailsDialog, PivotDetailsDialogView dialog) => chrome.DetailsDialog(dialog),

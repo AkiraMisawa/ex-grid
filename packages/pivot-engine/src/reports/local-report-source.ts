@@ -14,6 +14,7 @@ import { cubeParts, type PivotCube } from '../cube/cube';
 import { defaultMaxLeaves, levelQueryForLayout, pivotItemsQuery, type PivotDetailsQuery, type PivotItemsQuery, type PivotLevelWindowInput, type PivotWindowStart } from '../cube/query';
 import type { PivotNumber } from '../cube/answer';
 import { checkCubeHolds, itemsOfPage } from '../engine';
+import { filteredPlacements, judgedHiding, withoutJudgedFilters } from '../report/value-filter';
 import { PivotOrderKeyError } from '../errors';
 import type { PivotField, PivotOrderKey } from '../fields/pivot-field';
 import { readPivotLayoutJson, writePivotLayoutJson } from '../layout/layout-json';
@@ -566,7 +567,7 @@ export class LocalPivotReportSource implements PivotReportSource {
         const pendingIn = (report: PivotReport): readonly PendingSpan[] => pendingSpans(report, from, Math.min(report.rows.length, from + request.window.count));
         if (this.#source.features.answersLevels) {
             // The question as a window would carry it, its starts left out: the fields, the collapse and the orders.
-            const question = PivotJson.writeQuery(levelQueryForLayout(request.layout, maxLeaves, { limit: 1 }));
+            const question = PivotJson.writeQuery(levelQueryForLayout(withoutJudgedFilters(request.layout), maxLeaves, { limit: 1 }));
             if (this.#startsQuestion !== question) this.#windowStarts.clear();
             this.#startsQuestion = question;
         }
@@ -643,6 +644,7 @@ export class LocalPivotReportSource implements PivotReportSource {
                 sourceVersion: cube.sourceVersion,
                 rowSequenceVersion: last !== undefined && sameRows ? last.metadata.rowSequenceVersion : newVersion(),
                 layout: request.layout,
+                filteredItems: judgedHiding(request.layout, report.layout),
                 settings: request.settings,
                 rowCount: report.rows.length,
                 labelColumns: report.labelColumns,
@@ -712,6 +714,8 @@ export class LocalPivotReportSource implements PivotReportSource {
     #shown(request: PivotReportRequest, policies: string, maxLeaves: number, markChanges: boolean): PivotCube | undefined {
         const newest = this.#session?.heldCube;
         if (markChanges || request.baseline === undefined || newest === undefined) return undefined;
+        // A Label or Value Filter is judged by the computation, against the data it answers from (ADR-0641).
+        if (filteredPlacements(request.layout).length > 0) return undefined;
         const shown = this.#held(request.baseline);
         if (shown === undefined || shown.report.cube === newest || shown.source !== this.#source || policiesKey(shown.metadata.settings) !== policies) return undefined;
         const cube = shown.report.cube;

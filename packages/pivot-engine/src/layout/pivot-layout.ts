@@ -5,7 +5,9 @@
 // engine's default, so a layout made here and one made in C# from the same choices are the same layout.
 
 import { itemKeysEqual, pivotItemKey, type PivotItemKey } from '../items/item-key';
-import type { PivotAggregation, PivotArea, PivotAxis, PivotReportForm, PivotShowValuesAs, PivotSortDirection } from './pivot-enums';
+import type {
+    PivotAggregation, PivotArea, PivotAxis, PivotLabelComparison, PivotReportForm, PivotShowValuesAs, PivotSortDirection, PivotTopBasis, PivotValueComparison,
+} from './pivot-enums';
 
 /** An Item order: by label, ascending or descending, or by a Value Field's value at each Item's total;
  * `(blank)` is last either way (ADR-0060). */
@@ -14,6 +16,32 @@ export interface PivotSort {
     readonly direction: PivotSortDirection;
     /** The index in the layout's Values of the Value Field to order by; absent to order by label. */
     readonly byValue?: number;
+}
+
+/** A Label Filter (ADR-0641): the Items of a row or column field whose label, as the report shows it,
+ * does not pass the comparison are hidden as Hidden Items are. */
+export interface PivotLabelFilter {
+    /** The comparison. */
+    readonly comparison: PivotLabelComparison;
+    /** The operand; the lower bound of a between. */
+    readonly value: string;
+    /** The upper bound of `between` and `notBetween`, which alone have one. */
+    readonly value2?: string;
+}
+
+/** A Value Filter (ADR-0641): the Items of a row or column field whose figure for a Value Field, at the Item's total
+ * across the other axis, fails the comparison, or falls outside Top 10's count, are hidden; under each parent apart. */
+export interface PivotValueFilter {
+    /** The Value Field read, by its index in the layout's Values. */
+    readonly value: number;
+    /** The comparison, or `top` and `bottom` for Top 10. */
+    readonly comparison: PivotValueComparison;
+    /** The operand; the lower bound of a between; Top 10's count, percentage or sum. */
+    readonly operand: number;
+    /** The upper bound of `between` and `notBetween`, which alone have one. */
+    readonly operand2?: number;
+    /** What Top 10's count counts; `top` and `bottom` alone have one. */
+    readonly basis?: PivotTopBasis;
 }
 
 /** A Pivot Field standing in Filters, Rows or Columns, with its settings, which travel with it when it
@@ -31,6 +59,11 @@ export interface PivotFieldPlacement {
     readonly collapsed: boolean;
     /** The Items whose collapse state is the opposite of `collapsed`. */
     readonly toggledItems: readonly PivotItemKey[];
+    /** The field's Label Filter, or absent for none. A field carries it or Hidden Items, never both, and a
+     * field in Filters carries none: a layout that says otherwise is refused when it is computed (ADR-0641). */
+    readonly labelFilter?: PivotLabelFilter;
+    /** The field's Value Filter, or absent for none; as a Label Filter, the one filter the field carries (ADR-0641). */
+    readonly valueFilter?: PivotValueFilter;
 }
 
 /** A Pivot Field standing in Values (ADR-0060). */
@@ -88,6 +121,10 @@ export interface PivotFieldPlacementInput {
     readonly collapsed?: boolean;
     /** The Items whose collapse state is the opposite of `collapsed`. */
     readonly toggledItems?: readonly PivotItemKey[];
+    /** The field's Label Filter. */
+    readonly labelFilter?: PivotLabelFilter;
+    /** The field's Value Filter. */
+    readonly valueFilter?: PivotValueFilter;
 }
 
 /** A Value Field's settings, each its default when left out: Sum, the default caption, no calculation,
@@ -166,16 +203,64 @@ function keys(list: readonly PivotItemKey[] | undefined): readonly PivotItemKey[
 
 /** A placement of the field, its settings checked and frozen. */
 export function createPivotFieldPlacement(input: string | PivotFieldPlacementInput): PivotFieldPlacement {
-    const { field, sort, hiddenItems, subtotals = true, collapsed = false, toggledItems }: PivotFieldPlacementInput =
+    const { field, sort, hiddenItems, subtotals = true, collapsed = false, toggledItems, labelFilter, valueFilter }: PivotFieldPlacementInput =
         typeof input === 'string' ? { field: input } : input;
-    return Object.freeze({
+    const placement: { -readonly [K in keyof PivotFieldPlacement]: PivotFieldPlacement[K] } = {
         field: fieldName(field),
         sort: sort === undefined ? ascending : pivotSort(sort.direction, sort.byValue),
         hiddenItems: keys(hiddenItems),
         subtotals,
         collapsed,
         toggledItems: keys(toggledItems),
-    });
+    };
+    if (labelFilter !== undefined) placement.labelFilter = pivotLabelFilter(labelFilter.comparison, labelFilter.value, labelFilter.value2);
+    if (valueFilter !== undefined) placement.valueFilter = pivotValueFilter(valueFilter);
+    return Object.freeze(placement);
+}
+
+/** A Label Filter, checked and frozen: `between` and `notBetween` have a second operand and no other
+ * comparison has one. */
+export function pivotLabelFilter(comparison: PivotLabelComparison, value: string, value2?: string): PivotLabelFilter {
+    if (typeof value !== 'string') throw new TypeError("A Label Filter's operand is text.");
+    const two = comparison === 'between' || comparison === 'notBetween';
+    if (two && typeof value2 !== 'string') throw new TypeError(`A Label Filter that is ${comparison} has two operands.`);
+    if (!two && value2 !== undefined) throw new TypeError(`A Label Filter that is ${comparison} has one operand.`);
+    return Object.freeze(value2 === undefined ? { comparison, value } : { comparison, value, value2 });
+}
+
+/** Whether two Label Filters are one; two absent ones are. */
+export function labelFiltersEqual(a: PivotLabelFilter | undefined, b: PivotLabelFilter | undefined): boolean {
+    if (a === undefined || b === undefined) return a === b;
+    return a.comparison === b.comparison && a.value === b.value && a.value2 === b.value2;
+}
+
+/**
+ * A Value Filter, checked and frozen (ADR-0641): the Value Field by a place from 0; finite operands; `between` and
+ * `notBetween` with a second operand; `top` and `bottom` with a basis, a whole count of Items from 1, a percentage
+ * above 0 and at most 100, or a sum above 0; no other comparison with either.
+ */
+export function pivotValueFilter(input: PivotValueFilter): PivotValueFilter {
+    const { value, comparison, operand, operand2, basis } = input;
+    if (!Number.isSafeInteger(value) || value < 0) throw new RangeError(`A Value Filter names a Value Field by its place from 0, not ${value}.`);
+    if (typeof operand !== 'number' || !Number.isFinite(operand)) throw new TypeError(`A Value Filter's operand is a finite number, not ${String(operand)}.`);
+    const two = comparison === 'between' || comparison === 'notBetween';
+    const top = comparison === 'top' || comparison === 'bottom';
+    if (two && (typeof operand2 !== 'number' || !Number.isFinite(operand2))) throw new TypeError(`A Value Filter that is ${comparison} has two finite operands.`);
+    if (!two && operand2 !== undefined) throw new TypeError(`A Value Filter that is ${comparison} has one operand.`);
+    if (top !== (basis !== undefined)) throw new TypeError(top ? `A Top 10 filter says what it counts: items, percent or sum.` : `A Value Filter that is ${comparison} counts nothing.`);
+    if (basis === 'items' && (!Number.isSafeInteger(operand) || operand < 1)) throw new RangeError(`Top 10 keeps a whole number of Items from 1, not ${operand}.`);
+    if (basis === 'percent' && (operand <= 0 || operand > 100)) throw new RangeError(`Top 10 keeps a percentage above 0 and at most 100, not ${operand}.`);
+    if (basis === 'sum' && operand <= 0) throw new RangeError(`Top 10 keeps Items up to a sum above 0, not ${operand}.`);
+    const filter: { -readonly [K in keyof PivotValueFilter]: PivotValueFilter[K] } = { value, comparison, operand };
+    if (operand2 !== undefined) filter.operand2 = operand2;
+    if (basis !== undefined) filter.basis = basis;
+    return Object.freeze(filter);
+}
+
+/** Whether two Value Filters are one; two absent ones are. */
+export function valueFiltersEqual(a: PivotValueFilter | undefined, b: PivotValueFilter | undefined): boolean {
+    if (a === undefined || b === undefined) return a === b;
+    return a.value === b.value && a.comparison === b.comparison && a.operand === b.operand && a.operand2 === b.operand2 && a.basis === b.basis;
 }
 
 /** A Value Field of the field, its settings checked and frozen. */

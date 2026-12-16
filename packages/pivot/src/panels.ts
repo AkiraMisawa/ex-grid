@@ -8,14 +8,16 @@
 // (ADR-0390): swapping the Chrome changes no behaviour.
 
 import {
-    formatPivotNumber, pivotAggregationNameId, pivotAggregations, pivotCaptionId, pivotNumberFormatProblem, pivotShowValuesAsList,
-    pivotShowValuesAsNameId, pivotSort, refusalWord, setSort, setSubtotals, setValueField, sortsEqual, type PivotAggregation, type PivotField,
-    type PivotFieldPlacement, type PivotLayout, type PivotShowValuesAs, type PivotSort, type PivotSourceFeatures, type PivotValueFieldInput,
+    formatPivotNumber, labelFiltersEqual, pivotTopBases, pivotValueComparisons, pivotValueFilter, setValueFilter, valueFiltersEqual, pivotAggregationNameId, pivotLabelComparisons, pivotLabelFilter, pivotAggregations, pivotCaptionId, pivotNumberFormatProblem, pivotShowValuesAsList,
+    pivotShowValuesAsNameId, pivotSort, refusalWord, setLabelFilter, setSort, setSubtotals, setValueField, sortsEqual, type PivotAggregation, type PivotField,
+    type PivotFieldPlacement, type PivotLabelComparison, type PivotLayout, type PivotValueComparison, type PivotValueFilter, type PivotShowValuesAs, type PivotSort, type PivotSourceFeatures, type PivotValueFieldInput,
 } from '@ex-grid/pivot-engine';
 import {
-    SlotMount, ViewListeners, type PivotChoice, type PivotChromeSlot, type PivotFieldSettingsSlotContext, type PivotFieldSettingsView, type PivotPanelSlotContext,
+    SlotMount, ViewListeners, type PivotChoice, type PivotChromeSlot, type PivotFieldSettingsSlotContext, type PivotFieldSettingsView, type PivotLabelFilterSlotContext,
+    type PivotLabelFilterView, type PivotPanelSlotContext, type PivotValueFilterSlotContext, type PivotValueFilterView,
     type PivotValueFieldSettingsSlotContext, type PivotValueFieldSettingsView,
 } from './chrome';
+import { heldCulture } from '@ex-grid/data';
 import { element as made } from './dom';
 import { popupFrame, type PivotMenuPlace } from './menu';
 import { elementAt } from './must';
@@ -255,6 +257,415 @@ export function fieldSettingsPanel(document: Document, model: FieldSettingsModel
     panel.append(title, fieldset, labelled(document, words.word('sort-order'), select), actions(document, words, () => { draft.apply(); }, handlers.cancel).box);
     frame.append(panel);
     return Object.freeze({ element: frame, takeKeyboard: () => { automatic.input.focus(); } });
+}
+
+/** What Label Filters… is opened on. */
+export interface LabelFilterModel {
+    readonly layout: PivotLayout;
+    readonly placement: PivotFieldPlacement;
+    readonly caption: string;
+    readonly words: PivotScreenWords;
+}
+
+// The comparisons that read `?`, `*` and `~` as wildcards (ADR-0641 section 2); the ordering ones read them as they are.
+const wildcardComparisons: ReadonlySet<PivotLabelComparison> = new Set<PivotLabelComparison>(['equals', 'doesNotEqual', 'beginsWith', 'doesNotBeginWith',
+    'endsWith', 'doesNotEndWith', 'contains', 'doesNotContain']);
+
+/** Label Filters…' draft (ADR-0641): the comparison and its operands, until OK. */
+export class LabelFilterDraft implements PanelDraft<PivotLabelFilterView> {
+    readonly listeners = new ViewListeners();
+    readonly #model: LabelFilterModel;
+    readonly #handlers: PanelHandlers;
+    #view: PivotLabelFilterView;
+
+    constructor(model: LabelFilterModel, handlers: PanelHandlers) {
+        this.#model = model;
+        this.#handlers = handlers;
+        const { placement } = model;
+        // A field with no Label Filter opens on equals, with nothing typed, as Excel's Label Filters › Equals… does.
+        const filter = placement.labelFilter;
+        const comparison = filter === undefined ? 0 : pivotLabelComparisons.indexOf(filter.comparison);
+        if (comparison < 0) throw new Error('Internal: the field\'s Label Filter compares as none Label Filters… lists.');
+        if (filter === undefined) this.#view = this.#viewOf(comparison, '', '');
+        // A one-operand comparison carries no second; the panel's second field then opens empty, as Excel's does.
+        else this.#view = this.#viewOf(comparison, filter.value, filter.value2 === undefined ? '' : filter.value2);
+    }
+
+    get view(): PivotLabelFilterView {
+        return this.#view;
+    }
+
+    setComparison(index: number): void {
+        if (!Number.isSafeInteger(index) || index < 0 || index >= pivotLabelComparisons.length) {
+            throw new RangeError(`setComparison is handed the index of one of the panel's ${pivotLabelComparisons.length} comparisons, not ${index}.`);
+        }
+        this.#change(index, this.#view.value, this.#view.value2);
+    }
+
+    setValue(text: string): void {
+        if (typeof text !== 'string') throw new TypeError('setValue is handed the operand as typed.');
+        this.#change(this.#view.comparison, text, this.#view.value2);
+    }
+
+    setValue2(text: string): void {
+        if (typeof text !== 'string') throw new TypeError('setValue2 is handed the second operand as typed.');
+        this.#change(this.#view.comparison, this.#view.value, text);
+    }
+
+    apply(): void {
+        const { layout, placement } = this.#model;
+        const { comparison: index, value, value2, between } = this.#view;
+        const filter = pivotLabelFilter(elementAt(pivotLabelComparisons, index), value, between ? value2 : undefined);
+        if (labelFiltersEqual(placement.labelFilter, filter)) {
+            this.#handlers.cancel();
+            return;
+        }
+        this.#handlers.apply(setLabelFilter(layout, placement.field, filter));
+    }
+
+    #viewOf(index: number, value: string, value2: string): PivotLabelFilterView {
+        const { words, caption } = this.#model;
+        const comparison = elementAt(pivotLabelComparisons, index);
+        return Object.freeze({
+            title: words.fill('label-filter-title', caption),
+            show: words.word('label-filter-show'),
+            comparisons: Object.freeze(pivotLabelComparisons.map(c => words.word(`label-${c}`))),
+            comparison: index,
+            value,
+            value2,
+            between: comparison === 'between' || comparison === 'notBetween',
+            and: words.word('label-filter-and'),
+            hints: Object.freeze(wildcardComparisons.has(comparison) ? [words.word('label-filter-wildcard-one'), words.word('label-filter-wildcard-any')] : []),
+        });
+    }
+
+    #change(index: number, value: string, value2: string): void {
+        const now = this.#view;
+        if (index === now.comparison && value === now.value && value2 === now.value2) return;
+        this.#view = index === now.comparison ? Object.freeze({ ...now, value, value2 }) : this.#viewOf(index, value, value2);
+        this.listeners.tell();
+    }
+}
+
+/** Label Filters… (ADR-0641): a row or column field's comparison on its labels, drawn by `mount` where a Chrome gives
+ * one. */
+export function labelFilterPanel(document: Document, model: LabelFilterModel, handlers: PanelHandlers,
+    mount?: PivotChromeSlot<PivotLabelFilterSlotContext>): PivotPanel {
+    const { words } = model;
+    const draft = new LabelFilterDraft(model, handlers);
+    if (mount !== undefined) {
+        return slottedPanel(document, words.word('label-filters'), 'field-list', 'labelFilter', mount, draft, handlers.cancel, words, input => ({
+            setComparison: input((index: number) => { draft.setComparison(index); }),
+            setValue: input((text: string) => { draft.setValue(text); }),
+            setValue2: input((text: string) => { draft.setValue2(text); }),
+        }));
+    }
+    const frame = popupFrame(document, 'field-list', 'dialog', handlers.cancel);
+    frame.setAttribute('aria-label', words.word('label-filters'));
+    const panel = element(document, 'div', 'ex-pivot-panel ex-pivot-label-filter');
+    const title = element(document, 'div', 'ex-pivot-panel-title');
+    title.textContent = draft.view.title;
+    const show = element(document, 'div', 'ex-pivot-label-filter-show');
+    show.textContent = draft.view.show;
+
+    const select = element(document, 'select', 'ex-pivot-select');
+    select.setAttribute('aria-label', draft.view.show);
+    draft.view.comparisons.forEach((label, i) => {
+        const option = element(document, 'option');
+        option.value = String(i);
+        option.textContent = label;
+        select.append(option);
+    });
+    select.value = String(draft.view.comparison);
+    select.addEventListener('change', () => { draft.setComparison(Number(select.value)); });
+
+    const operand = (text: string, typed: (value: string) => void): HTMLInputElement => {
+        const input = element(document, 'input', 'ex-pivot-text');
+        input.type = 'text';
+        input.value = text;
+        input.setAttribute('aria-label', draft.view.show);
+        input.addEventListener('input', () => { typed(input.value); });
+        return input;
+    };
+    const value = operand(draft.view.value, text => { draft.setValue(text); });
+    const value2 = operand(draft.view.value2, text => { draft.setValue2(text); });
+    const and = element(document, 'span', 'ex-pivot-label-filter-and');
+    and.textContent = draft.view.and;
+    const operands = element(document, 'div', 'ex-pivot-label-filter-operands');
+    const hints = element(document, 'div', 'ex-pivot-label-filter-hints');
+    // The controls are built once; a change of comparison shows or hides the second operand and the hints.
+    const redraw = (): void => {
+        const now = draft.view;
+        if (now.between) operands.replaceChildren(value, and, value2);
+        else operands.replaceChildren(value);
+        hints.replaceChildren(...now.hints.map(line => {
+            const row = element(document, 'div');
+            row.textContent = line;
+            return row;
+        }));
+    };
+    redraw();
+    draft.listeners.subscribe(redraw);
+
+    panel.append(title, show, select, operands, hints, actions(document, words, () => { draft.apply(); }, handlers.cancel).box);
+    frame.append(panel);
+    return Object.freeze({ element: frame, takeKeyboard: () => { select.focus(); }, close: () => { draft.listeners.clear(); } });
+}
+
+/** What Value Filters… or Top 10… is opened on. */
+export interface ValueFilterModel {
+    readonly layout: PivotLayout;
+    readonly placement: PivotFieldPlacement;
+    readonly caption: string;
+    /** The Value Fields' captions, in the layout's order. */
+    readonly valueCaptions: readonly string[];
+    /** The locale an operand is typed and shown in. */
+    readonly locale: string;
+    readonly words: PivotScreenWords;
+    /** Top 10… rather than Value Filters…. */
+    readonly top: boolean;
+}
+
+// Value Filters…' eight comparisons, in Excel's order, and Top 10's two (ADR-0641).
+const valueComparisons: readonly PivotValueComparison[] = pivotValueComparisons.filter(c => c !== 'top' && c !== 'bottom');
+const topComparisons: readonly PivotValueComparison[] = Object.freeze(['top', 'bottom']);
+
+/** An operand as typed, read in `locale`'s conventions: its group separator may stand between digits, its decimal
+ * separator before the fraction; `undefined` where the text is not a finite number. */
+export function operandNumber(text: string, locale: string): number | undefined {
+    const culture = heldCulture(locale);
+    if (culture === undefined) throw new RangeError(`The locale '${locale}' is not one a pivot reads numbers in.`);
+    const { group, decimal, negativeSign, positiveSign } = culture.number;
+    // A group written as a space of some width is typed as any of them.
+    const separators = group.trim() === '' ? [' ', '\u00a0', '\u202f', group] : [group];
+    let plain = text.trim();
+    if (plain.startsWith(negativeSign)) plain = `-${plain.slice(negativeSign.length)}`;
+    else if (plain.startsWith(positiveSign)) plain = plain.slice(positiveSign.length);
+    const [whole = '', ...fractions] = plain.split(decimal);
+    if (fractions.length > 1) return undefined;
+    const ungrouped = separators.reduce((digits, separator) => digits.split(separator).join(''), whole);
+    const read = fractions.length === 0 ? ungrouped : `${ungrouped}.${fractions.join('')}`;
+    if (!/^-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(read)) return undefined;
+    const number = Number(read);
+    return Number.isFinite(number) ? number : undefined;
+}
+
+/** Value Filters…' and Top 10…' draft (ADR-0641): the Value Field, the comparison, its operands and Top 10's basis,
+ * until OK. */
+export class ValueFilterDraft implements PanelDraft<PivotValueFilterView> {
+    readonly listeners = new ViewListeners();
+    readonly #model: ValueFilterModel;
+    readonly #handlers: PanelHandlers;
+    readonly #comparisons: readonly PivotValueComparison[];
+    #view: PivotValueFilterView;
+
+    constructor(model: ValueFilterModel, handlers: PanelHandlers) {
+        if (model.valueCaptions.length === 0) throw new Error('Internal: Value Filters… is opened on a layout with no Value Field to compare.');
+        this.#model = model;
+        this.#handlers = handlers;
+        const { top, words, locale } = model;
+        this.#comparisons = top ? topComparisons : valueComparisons;
+        // The field's own filter, where it is one this panel sets; otherwise Excel's defaults: Value Filters… on equals
+        // with nothing typed, Top 10… on the top 10 Items, both by the first Value Field.
+        const own = model.placement.valueFilter;
+        const filter = own !== undefined && this.#comparisons.includes(own.comparison) ? own : undefined;
+        const shown = (n: number): string => formatPivotNumber(n, 'G15', locale);
+        this.#view = Object.freeze({
+            title: words.fill(top ? 'top-10-title' : 'value-filter-title', model.caption),
+            top,
+            show: words.word(top ? 'top-10-show' : 'value-filter-show'),
+            values: Object.freeze([...model.valueCaptions]),
+            value: filter === undefined ? 0 : filter.value,
+            comparisons: Object.freeze(this.#comparisons.map(c => words.word(top ? `top-10-${c}` : `label-${c}`))),
+            comparison: filter === undefined ? 0 : this.#comparisons.indexOf(filter.comparison),
+            operand: filter === undefined ? (top ? shown(10) : '') : shown(filter.operand),
+            operand2: filter?.operand2 === undefined ? '' : shown(filter.operand2),
+            between: filter !== undefined && (filter.comparison === 'between' || filter.comparison === 'notBetween'),
+            and: words.word('label-filter-and'),
+            bases: Object.freeze(top ? pivotTopBases.map(b => words.word(`top-10-${b}`)) : []),
+            basis: filter?.basis === undefined ? 0 : pivotTopBases.indexOf(filter.basis),
+            by: words.word('top-10-by'),
+        });
+    }
+
+    get view(): PivotValueFilterView {
+        return this.#view;
+    }
+
+    setValue(index: number): void {
+        this.#checkIndex('setValue', 'Value Fields', index, this.#view.values.length);
+        this.#change({ value: index });
+    }
+
+    setComparison(index: number): void {
+        this.#checkIndex('setComparison', 'comparisons', index, this.#comparisons.length);
+        const comparison = elementAt(this.#comparisons, index);
+        this.#change({ comparison: index, between: comparison === 'between' || comparison === 'notBetween' });
+    }
+
+    setOperand(text: string): void {
+        if (typeof text !== 'string') throw new TypeError('setOperand is handed the operand as typed.');
+        this.#change({ operand: text });
+    }
+
+    setOperand2(text: string): void {
+        if (typeof text !== 'string') throw new TypeError('setOperand2 is handed the second operand as typed.');
+        this.#change({ operand2: text });
+    }
+
+    setBasis(index: number): void {
+        if (!this.#view.top) throw new TypeError('setBasis is for Top 10…, whose count counts Items, a percentage or a sum.');
+        this.#checkIndex('setBasis', 'bases', index, pivotTopBases.length);
+        this.#change({ basis: index });
+    }
+
+    apply(): void {
+        const { layout, placement, locale, words } = this.#model;
+        const view = this.#view;
+        const operand = operandNumber(view.operand, locale);
+        const operand2 = view.between ? operandNumber(view.operand2, locale) : undefined;
+        if (operand === undefined || (view.between && operand2 === undefined)) {
+            this.#refuse(words.word('value-filter-not-a-number'));
+            return;
+        }
+        const comparison = elementAt(this.#comparisons, view.comparison);
+        const basis = view.top ? elementAt(pivotTopBases, view.basis) : undefined;
+        // Top 10's count is checked here, so the reason is said in the reader's words rather than thrown.
+        if (basis === 'items' && (!Number.isSafeInteger(operand) || operand < 1)) {
+            this.#refuse(words.word('top-10-refused-items'));
+            return;
+        }
+        if (basis === 'percent' && (operand <= 0 || operand > 100)) {
+            this.#refuse(words.word('top-10-refused-percent'));
+            return;
+        }
+        if (basis === 'sum' && operand <= 0) {
+            this.#refuse(words.word('top-10-refused-sum'));
+            return;
+        }
+        const filter: PivotValueFilter = pivotValueFilter({
+            value: view.value,
+            comparison,
+            operand,
+            ...(operand2 === undefined ? {} : { operand2 }),
+            ...(basis === undefined ? {} : { basis }),
+        });
+        if (valueFiltersEqual(placement.valueFilter, filter)) {
+            this.#handlers.cancel();
+            return;
+        }
+        this.#handlers.apply(setValueFilter(layout, placement.field, filter));
+    }
+
+    #checkIndex(member: string, what: string, index: number, count: number): void {
+        if (!Number.isSafeInteger(index) || index < 0 || index >= count) {
+            throw new RangeError(`${member} is handed the index of one of the panel's ${count} ${what}, not ${index}.`);
+        }
+    }
+
+    #refuse(sentence: string): void {
+        this.#view = Object.freeze({ ...this.#view, refusal: sentence });
+        this.listeners.tell();
+    }
+
+    // Any change of the draft takes back a refusal said for the draft before it.
+    #change(change: Partial<PivotValueFilterView>): void {
+        const { refusal: _said, ...kept } = this.#view;
+        this.#view = Object.freeze({ ...kept, ...change });
+        this.listeners.tell();
+    }
+}
+
+/** Value Filters… or Top 10… (ADR-0641): a row or column field's Items kept by a Value Field's figure at each, drawn by
+ * `mount` where a Chrome gives one. OK is refused, the sentence said in the panel, for an operand that is not a number
+ * and for a count Top 10 cannot keep. */
+export function valueFilterPanel(document: Document, model: ValueFilterModel, handlers: PanelHandlers,
+    mount?: PivotChromeSlot<PivotValueFilterSlotContext>): PivotPanel {
+    const { words, top } = model;
+    const draft = new ValueFilterDraft(model, handlers);
+    const name = top ? 'top-10' : 'value-filters';
+    if (mount !== undefined) {
+        return slottedPanel(document, words.word(name), 'field-list', 'valueFilter', mount, draft, handlers.cancel, words, input => ({
+            setValue: input((index: number) => { draft.setValue(index); }),
+            setComparison: input((index: number) => { draft.setComparison(index); }),
+            setOperand: input((text: string) => { draft.setOperand(text); }),
+            setOperand2: input((text: string) => { draft.setOperand2(text); }),
+            setBasis: input((index: number) => { draft.setBasis(index); }),
+        }));
+    }
+    const frame = popupFrame(document, 'field-list', 'dialog', handlers.cancel);
+    frame.setAttribute('aria-label', words.word(name));
+    const panel = element(document, 'div', `ex-pivot-panel ex-pivot-value-filter${top ? ' ex-pivot-top-10' : ''}`);
+    const title = element(document, 'div', 'ex-pivot-panel-title');
+    title.textContent = draft.view.title;
+    const show = element(document, 'div', 'ex-pivot-label-filter-show');
+    show.textContent = draft.view.show;
+
+    const choice = (labels: readonly string[], chosen: number, label: string, picked: (index: number) => void): HTMLSelectElement => {
+        const select = element(document, 'select', 'ex-pivot-select');
+        select.setAttribute('aria-label', label);
+        labels.forEach((text, i) => {
+            const option = element(document, 'option');
+            option.value = String(i);
+            option.textContent = text;
+            select.append(option);
+        });
+        select.value = String(chosen);
+        select.addEventListener('change', () => { picked(Number(select.value)); });
+        return select;
+    };
+    const operand = (text: string, typed: (value: string) => void): HTMLInputElement => {
+        const input = element(document, 'input', 'ex-pivot-text');
+        input.type = 'text';
+        input.inputMode = 'decimal';
+        input.value = text;
+        input.setAttribute('aria-label', draft.view.show);
+        input.addEventListener('input', () => { typed(input.value); });
+        return input;
+    };
+    const view = draft.view;
+    const values = choice(view.values, view.value, words.word('value-filter-field'), index => { draft.setValue(index); });
+    const comparison = choice(view.comparisons, view.comparison, view.show, index => { draft.setComparison(index); });
+    const first = operand(view.operand, text => { draft.setOperand(text); });
+    const second = operand(view.operand2, text => { draft.setOperand2(text); });
+    const and = element(document, 'span', 'ex-pivot-label-filter-and');
+    and.textContent = view.and;
+    const operands = element(document, 'div', 'ex-pivot-label-filter-operands');
+    const refusal = element(document, 'div', 'ex-pivot-refusal');
+    refusal.setAttribute('role', 'alert');
+    const controls: HTMLElement[] = [];
+    if (top) {
+        const basis = choice(view.bases, view.basis, words.word('top-10-basis'), index => { draft.setBasis(index); });
+        const by = element(document, 'span', 'ex-pivot-label-filter-and');
+        by.textContent = view.by;
+        operands.append(comparison, first, basis);
+        const byLine = element(document, 'div', 'ex-pivot-label-filter-operands');
+        byLine.append(by, values);
+        controls.push(operands, byLine);
+    } else {
+        controls.push(values, comparison, operands);
+    }
+    // The controls are built once; a change of comparison shows or hides the second operand, and a refusal is said
+    // under the operands while it stands.
+    const redraw = (): void => {
+        const now = draft.view;
+        if (!top) {
+            if (now.between) operands.replaceChildren(first, and, second);
+            else operands.replaceChildren(first);
+        }
+        if (now.refusal === undefined) {
+            refusal.remove();
+        } else {
+            refusal.textContent = now.refusal;
+            elementAt(controls, controls.length - 1).after(refusal);
+        }
+    };
+    redraw();
+    draft.listeners.subscribe(redraw);
+
+    panel.append(title, show, ...controls, actions(document, words, () => { draft.apply(); }, handlers.cancel).box);
+    frame.append(panel);
+    return Object.freeze({ element: frame, takeKeyboard: () => { (top ? comparison : values).focus(); }, close: () => { draft.listeners.clear(); } });
 }
 
 /** What Value Field Settings… is opened on. */

@@ -8,7 +8,7 @@ import type {
     CellPosition, CopyPlan, GridCommand, GridFindRequest, GridFindResult, GridHandle, GridOptions, GridSelection, GridSummaryResult, SelectionRange, SummaryFigure,
 } from '@ex-grid/core';
 import {
-    FetchingPivotSource, PivotDetailPage, PivotItemPage, PivotRowKey, PivotSourceFeatures, RecordPivotSource, createPivotLayout, japanesePivotWords, pivotRecordField,
+    FetchingPivotSource, PivotDetailPage, PivotItemPage, PivotRowKey, PivotSourceFeatures, RecordPivotSource, createPivotLayout, japanesePivotWords, pivotRecordField, setLabelFilter, setValueFilter,
     type PivotDetailRecord, type PivotDisplayRow, type PivotLayout, type PivotReportCopyQuery, type PivotReportCopyResult, type PivotReportMetadata, type PivotReportRange, type PivotReportRefusal,
     type PivotReportSource, type PivotSlicing,
     type PivotServerNotice, type PivotSource,
@@ -20,6 +20,7 @@ import type {
     PivotDetailsDialogSlotContext, PivotFieldListSlotContext, PivotMenuSlotContext, PivotReportFiltersSlotContext, PivotStaleReportSlotContext, PivotStaleReportView, PivotToolbarSlotContext, PivotValueFieldSettingsSlotContext,
 } from '../src/chrome';
 import type { PivotShowDetailsEvent } from '../src/details';
+import { operandNumber } from '../src/panels';
 import { PartElements } from '../src/parts';
 import { stylesheetStamp } from '../src/shipped-stylesheet';
 import { PivotView, type PivotFailedEvent, type PivotSelectionChangedEvent, type PivotViewOptions } from '../src/pivot-view';
@@ -1744,6 +1745,194 @@ describe('ExPivot\'s panels (ADR-0061)', () => {
         expect([...panel(root).querySelectorAll('.ex-pivot-not-offered')].map(note => note.textContent)).toContain('The source does not answer Average.');
     });
 });
+
+describe('ExPivot\'s Label Filters… (ADR-0641)', () => {
+    it('ADR-0641: Label Filters… opens on equals, takes the keyboard, and OK filters the field\'s labels', async () => {
+        const { root, view, grid } = mount({ source: local(), layout: createPivotLayout({ rows: ['Desk'], values: ['Amount'] }) });
+        await settled();
+        entryButton(root, 'rows', 0).click();
+        expect(command(root, 'Clear Filter').disabled).toBe(true);
+        command(root, 'Label Filters…').click();
+        const frame = panel(root);
+        expect(frame.getAttribute('aria-label')).toBe('Label Filters…');
+        expect(frame.querySelector('.ex-pivot-panel-title')?.textContent).toBe('Label Filter (Desk)');
+        const comparisons = panelList(root);
+        expect(document.activeElement).toBe(comparisons);
+        expect([...frame.querySelectorAll('.ex-pivot-select option')].map(option => option.textContent)).toEqual([
+            'equals', 'does not equal', 'begins with', 'does not begin with', 'ends with', 'does not end with', 'contains', 'does not contain',
+            'is greater than', 'is greater than or equal to', 'is less than', 'is less than or equal to', 'is between', 'is not between',
+        ]);
+        expect(frame.querySelectorAll('.ex-pivot-label-filter-hints div')).toHaveLength(2);
+        choose(comparisons, '6');
+        typeInto(panelText(root), 'r');
+        press(root, 'ex-pivot-ok');
+        expect(root.querySelector('.ex-pivot-popup')).toBeNull();
+        expect(document.activeElement).toBe(entryButton(root, 'rows', 0));
+        await settled();
+        expect(view.shownLayout.rows[0]?.labelFilter).toEqual({ comparison: 'contains', value: 'r' });
+        expect(await grid.texts()).toEqual([['Credit', '20'], ['Rates', '15'], ['Grand Total', '35']]);
+        expect(field(root, 'Desk').querySelector('.ex-pivot-filtered-mark')).not.toBeNull();
+    });
+
+    it('ADR-0641: between shows a second operand and no wildcard hints, and the panel opens again on the filter it set', async () => {
+        const { root, view, grid } = mount({ source: local(), layout: createPivotLayout({ rows: ['Desk'], values: ['Amount'] }) });
+        await settled();
+        entryButton(root, 'rows', 0).click();
+        command(root, 'Label Filters…').click();
+        choose(panelList(root), '12');
+        expect(panel(root).querySelectorAll('.ex-pivot-label-filter-operands input')).toHaveLength(2);
+        expect(panel(root).querySelectorAll('.ex-pivot-label-filter-hints div')).toHaveLength(0);
+        typeInto(panelText(root, 0), 'D');
+        typeInto(panelText(root, 1), 'r');
+        press(root, 'ex-pivot-ok');
+        await settled();
+        expect(view.shownLayout.rows[0]?.labelFilter).toEqual({ comparison: 'between', value: 'D', value2: 'r' });
+        expect((await grid.texts()).map(row => row[0])).toEqual(['FX', 'Grand Total']);
+        entryButton(root, 'rows', 0).click();
+        command(root, 'Label Filters…').click();
+        expect(panelList(root)?.value).toBe('12');
+        expect(panelText(root, 0)?.value).toBe('D');
+        expect(panelText(root, 1)?.value).toBe('r');
+    });
+
+    it('ADR-0641: Clear Filter takes a Label Filter away, and takes unticked Items away', async () => {
+        const filtered = setLabelFilter(createPivotLayout({ rows: ['Desk'], values: ['Amount'] }), 'Desk', { comparison: 'equals', value: 'FX' });
+        const { root, view, grid } = mount({ source: local(), layout: filtered });
+        await settled();
+        expect((await grid.texts()).map(row => row[0])).toEqual(['FX', 'Grand Total']);
+        entryButton(root, 'rows', 0).click();
+        command(root, 'Clear Filter').click();
+        await settled();
+        expect(view.shownLayout.rows[0]?.labelFilter).toBeUndefined();
+        expect((await grid.texts()).map(row => row[0])).toEqual(['Credit', 'FX', 'Rates', 'Grand Total']);
+        expect(field(root, 'Desk').querySelector('.ex-pivot-filtered-mark')).toBeNull();
+
+        entryButton(root, 'rows', 0).click();
+        command(root, 'Filter…').click();
+        await settled();
+        tickItem(root, 'FX');
+        press(root, 'ex-pivot-ok');
+        await settled();
+        entryButton(root, 'rows', 0).click();
+        expect(command(root, 'Clear Filter').disabled).toBe(false);
+        command(root, 'Clear Filter').click();
+        await settled();
+        expect(view.shownLayout.rows[0]?.hiddenItems).toEqual([]);
+    });
+});
+
+describe('ExPivot\'s Value Filters… and Top 10… (ADR-0641)', () => {
+    it('ADR-0641: Value Filters… opens on the first Value Field, which takes the keyboard, and OK keeps the Items whose figure passes', async () => {
+        const { root, view, grid } = mount({ source: local(), layout: createPivotLayout({ rows: ['Desk'], values: ['Amount'] }) });
+        await settled();
+        entryButton(root, 'rows', 0).click();
+        command(root, 'Value Filters…').click();
+        const frame = panel(root);
+        expect(frame.getAttribute('aria-label')).toBe('Value Filters…');
+        expect(frame.querySelector('.ex-pivot-panel-title')?.textContent).toBe('Value Filter (Desk)');
+        expect(document.activeElement).toBe(panelList(root, 0));
+        expect(optionTexts(panelList(root, 0))).toEqual(['Sum of Amount']);
+        expect(optionTexts(panelList(root, 1))).toEqual([
+            'equals', 'does not equal', 'is greater than', 'is greater than or equal to', 'is less than', 'is less than or equal to', 'is between', 'is not between',
+        ]);
+        choose(panelList(root, 1), '2');
+        typeInto(panelText(root), 'ten');
+        press(root, 'ex-pivot-ok');
+        expect(panel(root).querySelector('.ex-pivot-refusal')?.textContent).toBe('Enter a number.');
+        typeInto(panelText(root), '10');
+        expect(panel(root).querySelector('.ex-pivot-refusal')).toBeNull();
+        press(root, 'ex-pivot-ok');
+        expect(root.querySelector('.ex-pivot-popup')).toBeNull();
+        await settled();
+        expect(view.shownLayout.rows[0]?.valueFilter).toEqual({ value: 0, comparison: 'greaterThan', operand: 10 });
+        expect(await grid.texts()).toEqual([['Credit', '20'], ['Rates', '15'], ['Grand Total', '35']]);
+        expect(field(root, 'Desk').querySelector('.ex-pivot-filtered-mark')).not.toBeNull();
+    });
+
+    it('ADR-0641: between takes a second operand, and Value Filters… opens again on the filter it set', async () => {
+        const { root, view, grid } = mount({ source: local(), layout: createPivotLayout({ rows: ['Desk'], values: ['Amount'] }) });
+        await settled();
+        entryButton(root, 'rows', 0).click();
+        command(root, 'Value Filters…').click();
+        choose(panelList(root, 1), '6');
+        expect(panel(root).querySelectorAll('.ex-pivot-label-filter-operands input')).toHaveLength(2);
+        typeInto(panelText(root, 0), '5');
+        typeInto(panelText(root, 1), '15.5');
+        press(root, 'ex-pivot-ok');
+        await settled();
+        expect(view.shownLayout.rows[0]?.valueFilter).toEqual({ value: 0, comparison: 'between', operand: 5, operand2: 15.5 });
+        expect((await grid.texts()).map(row => row[0])).toEqual(['FX', 'Rates', 'Grand Total']);
+        entryButton(root, 'rows', 0).click();
+        command(root, 'Value Filters…').click();
+        expect(panelList(root, 1)?.value).toBe('6');
+        expect(panelText(root, 0)?.value).toBe('5');
+        expect(panelText(root, 1)?.value).toBe('15.5');
+    });
+
+    it('ADR-0641: Top 10… opens on the top 10 Items, refuses a count it cannot keep, and keeps the top or bottom Items', async () => {
+        const { root, view, grid } = mount({ source: local(), layout: createPivotLayout({ rows: ['Desk'], values: ['Amount'] }) });
+        await settled();
+        entryButton(root, 'rows', 0).click();
+        command(root, 'Top 10…').click();
+        expect(panel(root).querySelector('.ex-pivot-panel-title')?.textContent).toBe('Top 10 Filter (Desk)');
+        // Show [Top] [10] [Items] by [Sum of Amount], as Excel's dialog.
+        const [ends, bases, values] = [panelList(root, 0), panelList(root, 1), panelList(root, 2)];
+        expect(document.activeElement).toBe(ends);
+        expect(optionTexts(ends)).toEqual(['Top', 'Bottom']);
+        expect(optionTexts(bases)).toEqual(['Items', 'Percent', 'Sum']);
+        expect(optionTexts(values)).toEqual(['Sum of Amount']);
+        expect(panelText(root)?.value).toBe('10');
+        typeInto(panelText(root), '1.5');
+        press(root, 'ex-pivot-ok');
+        expect(panel(root).querySelector('.ex-pivot-refusal')?.textContent).toBe('Top 10 keeps a whole number of items, from 1.');
+        choose(bases, '1');
+        typeInto(panelText(root), '101');
+        press(root, 'ex-pivot-ok');
+        expect(panel(root).querySelector('.ex-pivot-refusal')?.textContent).toBe('Top 10 keeps a percentage above 0 and at most 100.');
+        choose(bases, '0');
+        choose(ends, '1');
+        typeInto(panelText(root), '1');
+        press(root, 'ex-pivot-ok');
+        await settled();
+        expect(view.shownLayout.rows[0]?.valueFilter).toEqual({ value: 0, comparison: 'bottom', operand: 1, basis: 'items' });
+        expect(await grid.texts()).toEqual([['FX', '7'], ['Grand Total', '7']]);
+    });
+
+    it('ADR-0641: Clear Filter takes a Value Filter away; with no Value Field, Value Filters… and Top 10… cannot be chosen', async () => {
+        const filtered = setValueFilter(createPivotLayout({ rows: ['Desk'], values: ['Amount'] }), 'Desk', { value: 0, comparison: 'top', operand: 1, basis: 'items' });
+        const { root, view, grid } = mount({ source: local(), layout: filtered });
+        await settled();
+        expect((await grid.texts()).map(row => row[0])).toEqual(['Credit', 'Grand Total']);
+        entryButton(root, 'rows', 0).click();
+        command(root, 'Clear Filter').click();
+        await settled();
+        expect(view.shownLayout.rows[0]?.valueFilter).toBeUndefined();
+        expect((await grid.texts()).map(row => row[0])).toEqual(['Credit', 'FX', 'Rates', 'Grand Total']);
+
+        const bare = mount({ source: local(), layout: createPivotLayout({ rows: ['Desk'] }) });
+        await settled();
+        entryButton(bare.root, 'rows', 0).click();
+        expect(command(bare.root, 'Value Filters…').disabled).toBe(true);
+        expect(command(bare.root, 'Top 10…').disabled).toBe(true);
+    });
+
+    it('ADR-0641: an operand is read in the pivot\'s locale, its group separator allowed and nothing else', () => {
+        expect(operandNumber('1,234.5', 'en-US')).toBe(1234.5);
+        expect(operandNumber('-7', 'en-US')).toBe(-7);
+        expect(operandNumber('1.234,5', 'de-DE')).toBe(1234.5);
+        expect(operandNumber('1,5', 'de-DE')).toBe(1.5);
+        expect(operandNumber('1 234,5', 'fr-FR')).toBe(1234.5);
+        expect(operandNumber('1.2.3', 'en-US')).toBeUndefined();
+        expect(operandNumber('', 'en-US')).toBeUndefined();
+        expect(operandNumber('12abc', 'en-US')).toBeUndefined();
+    });
+});
+
+/** A list's options, by their words. */
+function optionTexts(select: HTMLSelectElement | undefined): readonly (string | null)[] {
+    if (select === undefined) throw new Error('The panel has no such list.');
+    return [...select.options].map(option => option.textContent);
+}
 
 /** The open Filter…'s Items, each with whether it is ticked, (Select All) first when listed. */
 function filterItems(root: HTMLElement): readonly string[] {

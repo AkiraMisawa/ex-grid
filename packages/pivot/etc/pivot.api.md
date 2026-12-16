@@ -55,12 +55,14 @@ export interface PivotChrome {
     readonly fieldSettings?: PivotChromeSlot<PivotFieldSettingsSlotContext>;
     readonly grid?: GridChrome<unknown>;
     readonly itemFilter?: PivotChromeSlot<PivotItemFilterSlotContext>;
+    readonly labelFilter?: PivotChromeSlot<PivotLabelFilterSlotContext>;
     readonly menu?: PivotChromeSlot<PivotMenuSlotContext>;
     readonly reportFilters?: PivotChromeSlot<PivotReportFiltersSlotContext>;
     readonly staleReport?: PivotChromeSlot<PivotStaleReportSlotContext>;
     readonly stylesheets?: readonly PivotChromeStylesheet[];
     readonly toolbar?: PivotChromeSlot<PivotToolbarSlotContext>;
     readonly valueFieldSettings?: PivotChromeSlot<PivotValueFieldSettingsSlotContext>;
+    readonly valueFilter?: PivotChromeSlot<PivotValueFilterSlotContext>;
 }
 
 // @public
@@ -264,6 +266,27 @@ export interface PivotItemFilterView {
 }
 
 // @public
+export interface PivotLabelFilterSlotContext extends PivotPanelSlotContext {
+    readonly setComparison: (index: number) => void;
+    readonly setValue: (text: string) => void;
+    readonly setValue2: (text: string) => void;
+    readonly view: () => PivotLabelFilterView;
+}
+
+// @public
+export interface PivotLabelFilterView {
+    readonly and: string;
+    readonly between: boolean;
+    readonly comparison: number;
+    readonly comparisons: readonly string[];
+    readonly hints: readonly string[];
+    readonly show: string;
+    readonly title: string;
+    readonly value: string;
+    readonly value2: string;
+}
+
+// @public
 export interface PivotLayoutChangedEvent {
     readonly layout: PivotLayout;
 }
@@ -427,6 +450,35 @@ export interface PivotValueFieldSettingsView {
     readonly showValuesAs: PivotShowValuesAs;
     readonly showValuesAsChoices: readonly PivotChoice<PivotShowValuesAs>[];
     readonly sourceCaption: string;
+}
+
+// @public
+export interface PivotValueFilterSlotContext extends PivotPanelSlotContext {
+    readonly setBasis: (index: number) => void;
+    readonly setComparison: (index: number) => void;
+    readonly setOperand: (text: string) => void;
+    readonly setOperand2: (text: string) => void;
+    readonly setValue: (index: number) => void;
+    readonly view: () => PivotValueFilterView;
+}
+
+// @public
+export interface PivotValueFilterView {
+    readonly and: string;
+    readonly bases: readonly string[];
+    readonly basis: number;
+    readonly between: boolean;
+    readonly by: string;
+    readonly comparison: number;
+    readonly comparisons: readonly string[];
+    readonly operand: string;
+    readonly operand2: string;
+    readonly refusal?: string;
+    readonly show: string;
+    readonly title: string;
+    readonly top: boolean;
+    readonly value: number;
+    readonly values: readonly string[];
 }
 
 // @public

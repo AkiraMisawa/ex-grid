@@ -1,0 +1,786 @@
+{
+  "about": "Label Filters (ADR-0641): which Items a comparison on the label shows, judged by the engine before it asks. Expectations are written by the C# engine.",
+  "kind": "pivotReport",
+  "data": "sales",
+  "locale": "en-US",
+  "words": "english",
+  "cases": [
+    {
+      "name": "ADR-0641: a Label Filter that equals a label shows that Item alone, and its totals are its own",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "labelFilter": {
+              "comparison": "equals",
+              "value": "east"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i East || 180",
+          "t Grand Total || 180"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: does not equal shows every other Item, (blank) among them",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "labelFilter": {
+              "comparison": "doesNotEqual",
+              "value": "East"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i North || 10",
+          "i West || 90",
+          "i (blank) || 5",
+          "t Grand Total || 105"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: begins with and ends with read the label as the report shows it, ignoring case",
+      "layout": {
+        "rows": [
+          {
+            "field": "Product",
+            "labelFilter": {
+              "comparison": "beginsWith",
+              "value": "P"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i Pears || 60",
+          "i Plums || 25",
+          "t Grand Total || 85"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: ends with",
+      "layout": {
+        "rows": [
+          {
+            "field": "Product",
+            "labelFilter": {
+              "comparison": "endsWith",
+              "value": "S"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i Apples || 200",
+          "i Pears || 60",
+          "i Plums || 25",
+          "t Grand Total || 285"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: contains, and does not contain",
+      "layout": {
+        "rows": [
+          {
+            "field": "Product",
+            "labelFilter": {
+              "comparison": "contains",
+              "value": "ea"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i Pears || 60",
+          "t Grand Total || 60"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: does not contain",
+      "layout": {
+        "rows": [
+          {
+            "field": "Product",
+            "labelFilter": {
+              "comparison": "doesNotContain",
+              "value": "ea"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i Apples || 200",
+          "i Plums || 25",
+          "t Grand Total || 225"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: does not begin with, and does not end with, pass (blank)",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "labelFilter": {
+              "comparison": "doesNotBeginWith",
+              "value": "e"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i North || 10",
+          "i West || 90",
+          "i (blank) || 5",
+          "t Grand Total || 105"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: does not end with",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "labelFilter": {
+              "comparison": "doesNotEndWith",
+              "value": "t"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i North || 10",
+          "i (blank) || 5",
+          "t Grand Total || 15"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: ? stands for one character and * for any run",
+      "layout": {
+        "rows": [
+          {
+            "field": "Product",
+            "labelFilter": {
+              "comparison": "equals",
+              "value": "p?ars"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i Pears || 60",
+          "t Grand Total || 60"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: * in the middle",
+      "layout": {
+        "rows": [
+          {
+            "field": "Product",
+            "labelFilter": {
+              "comparison": "equals",
+              "value": "P*s"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i Pears || 60",
+          "i Plums || 25",
+          "t Grand Total || 85"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: ~ before a wildcard takes it literally, so nothing here equals a question mark",
+      "layout": {
+        "rows": [
+          {
+            "field": "Product",
+            "labelFilter": {
+              "comparison": "equals",
+              "value": "Pears~?"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "t Grand Total ||"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: greater than orders by the culture's text order, ignoring case",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "labelFilter": {
+              "comparison": "greaterThan",
+              "value": "n"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i North || 10",
+          "i West || 90",
+          "t Grand Total || 100"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: less than or equal",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "labelFilter": {
+              "comparison": "lessThanOrEqual",
+              "value": "North"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i East || 180",
+          "i North || 10",
+          "t Grand Total || 190"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: between takes both bounds in",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "labelFilter": {
+              "comparison": "between",
+              "value": "east",
+              "value2": "north"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i East || 180",
+          "i North || 10",
+          "t Grand Total || 190"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: not between",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "labelFilter": {
+              "comparison": "notBetween",
+              "value": "east",
+              "value2": "north"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i West || 90",
+          "i (blank) || 5",
+          "t Grand Total || 95"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: a number Item is compared with a number by value, not by its text",
+      "layout": {
+        "rows": [
+          {
+            "field": "Quantity",
+            "labelFilter": {
+              "comparison": "greaterThan",
+              "value": "5"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i 7 || 70",
+          "i 10 || 100",
+          "t Grand Total || 170"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: a number Item between two numbers",
+      "layout": {
+        "rows": [
+          {
+            "field": "Quantity",
+            "labelFilter": {
+              "comparison": "between",
+              "value": "2",
+              "value2": "7"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i 2 || 20",
+          "i 3 || 30",
+          "i 5 || 50",
+          "i 7 || 70",
+          "t Grand Total || 170"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: a filter on an inner field hides its Items under every outer Item, and the outer totals lose them",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region"
+          },
+          {
+            "field": "Product",
+            "labelFilter": {
+              "comparison": "equals",
+              "value": "Apples"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "g [-]East || 130",
+          "i   Apples || 130",
+          "g [-]West || 70",
+          "i   Apples || 70",
+          "t Grand Total || 200"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: a filter on a column field hides columns",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region"
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ],
+        "columns": [
+          {
+            "field": "Product",
+            "labelFilter": {
+              "comparison": "doesNotEqual",
+              "value": "Pears"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Apples",
+          "Plums",
+          "Grand Total"
+        ],
+        "lines": [
+          "i East || 130 |  | 130",
+          "i West || 70 | 20 | 90",
+          "i (blank) ||  | 5 | 5",
+          "t Grand Total || 200 | 25 | 225"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: a filter that hides every Item leaves an empty report, and is not refused",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "labelFilter": {
+              "comparison": "equals",
+              "value": "Nowhere"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "t Grand Total ||"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: a date Item is compared by its label",
+      "layout": {
+        "rows": [
+          {
+            "field": "Date",
+            "labelFilter": {
+              "comparison": "beginsWith",
+              "value": "1/1"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "expect": {
+        "headers": [
+          "Row Labels",
+          "Sum of Amount"
+        ],
+        "lines": [
+          "i 1/10/2026 || 100",
+          "i 1/12/2026 || 50",
+          "t Grand Total || 150"
+        ],
+        "spans": []
+      }
+    },
+    {
+      "name": "ADR-0641: a field carries Hidden Items or a Label Filter, not both",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "hiddenItems": [
+              {
+                "kind": "text",
+                "value": "West"
+              }
+            ],
+            "labelFilter": {
+              "comparison": "equals",
+              "value": "East"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "throws": {
+        "refusal": "format",
+        "saying": "A field has 'hiddenItems' or a 'labelFilter', not both."
+      }
+    },
+    {
+      "name": "ADR-0641: a field in Filters carries no Label Filter",
+      "layout": {
+        "filters": [
+          {
+            "field": "Online",
+            "labelFilter": {
+              "comparison": "equals",
+              "value": "TRUE"
+            }
+          }
+        ],
+        "rows": [
+          {
+            "field": "Region"
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "throws": {
+        "refusal": "invalidOperation",
+        "saying": "'Online' stands in Filters with a Label Filter; only a row or column field carries one (ADR-0641)."
+      }
+    },
+    {
+      "name": "ADR-0641: Japanese words do not change what a filter on the data's own labels reads",
+      "layout": {
+        "rows": [
+          {
+            "field": "Region",
+            "labelFilter": {
+              "comparison": "contains",
+              "value": "or"
+            }
+          }
+        ],
+        "values": [
+          {
+            "field": "Amount",
+            "aggregation": "sum"
+          }
+        ]
+      },
+      "words": "japanese",
+      "expect": {
+        "headers": [
+          "行ラベル",
+          "合計 / Amount"
+        ],
+        "lines": [
+          "i North || 10",
+          "t 総計 || 10"
+        ],
+        "spans": []
+      }
+    }
+  ]
+}

@@ -178,10 +178,104 @@
         </ul>
         <p>
             ExPivot never sorts or filters the report grid itself: a header click selects the column, and the
-            grid's column menu is left out. Item order and Hidden Items belong to the layout.
+            grid's column menu is left out. Item order, Hidden Items, Label Filters and Value Filters belong to the layout.
         </p>
         <DocsExample Builtin="typeof(ItemsAndOrder)" Mud="typeof(ItemsAndOrderMud)" Files="@(["Examples/Pivot/Sales.cs"])">
             Regions collapsed except Europe, countries ordered by revenue, and Direct sales hidden.
+        </DocsExample>
+    </DocsSection>
+
+    <DocsSection Title="Label filters">
+        <p>
+            A row or column field also takes a <strong>Label Filter</strong>, Excel's <em>Label Filters</em>: one
+            comparison on the label each Item shows, and the Items that fail it leave the report as unticked Items do,
+            every total included. A placed field's menu offers <em>Label Filters…</em>, a panel with Excel's fourteen
+            comparisons (equals, begins with, contains, is between and their negations, and the four orderings), and
+            <em>Clear Filter</em>, which takes whichever filter the field carries away. A filtered field shows the
+            filter mark in the Field List.
+        </p>
+        <ul>
+            <li>
+                <strong>As Excel reads it.</strong> Case is ignored. In the text comparisons <code>?</code> stands for
+                one character and <code>*</code> for any run, and <code>~</code> before either takes it literally.
+                The orderings compare a number Item with a number by value, and text under the report's locale.
+                <code>(blank)</code> passes only a negation.
+            </li>
+            <li>
+                <strong>One filter a field.</strong> Setting a Label Filter clears the field's unticked Items, and
+                unticking Items clears its Label Filter, as in Excel's default. A field moved to Filters drops it.
+            </li>
+            <li>
+                <strong>The engine judges it, the source only leaves out.</strong> ExPivot asks the Pivot Source for
+                the field's Items first, judges each label itself, and then asks for the report with the failing
+                Items hidden, so a Pivot Source of your own needs nothing new. If the data moves between the two
+                questions, ExPivot judges again rather than show a report filtered on other data (ADR-0641).
+            </li>
+            <li>
+                <strong>Saved layouts.</strong> A layout with a Label Filter is written as layout JSON version 2,
+                which a version of ExPivot from before Label Filters refuses rather than showing the report unfiltered.
+            </li>
+        </ul>
+        <p>
+            In code, a placement carries <code>LabelFilter</code> (<code>labelFilter</code> in TypeScript), and
+            <code>PivotLayoutEdits.SetLabelFilter</code> (<code>setLabelFilter</code>) sets or clears it.
+        </p>
+        <DocsExample Builtin="typeof(LabelFilters)" Mud="typeof(LabelFiltersMud)" Files="@(["Examples/Pivot/Sales.cs"])">
+            Products whose name contains "wireless". Open Product's menu in the Field List and choose
+            <em>Label Filters…</em> to try another comparison, or <em>Clear Filter</em> to show every product.
+        </DocsExample>
+    </DocsSection>
+
+    <DocsSection Title="Value filters and Top 10">
+        <p>
+            A row or column field can instead take a <strong>Value Filter</strong>, Excel's <em>Value Filters</em>:
+            it keeps the Items whose figure in one Value Field passes a comparison, or, as <em>Top 10…</em>, the top
+            or bottom Items. A placed field's menu offers <em>Value Filters…</em>, with Excel's eight comparisons
+            (equals, is greater than, is between and the rest, by the Value Field you choose), and <em>Top 10…</em>,
+            which reads as Excel's dialog: show the top or bottom so many Items, so many percent, or Items up to a
+            sum, by a Value Field. Both are offered only while the layout has a Value Field.
+        </p>
+        <ul>
+            <li>
+                <strong>The figure is the Item's total.</strong> Each Item is judged by its total across the other
+                axis, as Excel judges it, and an inner field's Items are judged under each parent apart: Top 2 of
+                Product under Category keeps two products in every category.
+            </li>
+            <li>
+                <strong>As Excel counts Top 10.</strong> Items tied with the last one kept are kept too. A percentage
+                is of the total of the Items under the same parent, and Items are kept from the top until that much
+                is reached; a sum works the same way with the amount you give. An Item whose figure is not a number,
+                such as an error, fails every comparison.
+            </li>
+            <li>
+                <strong>One filter a field.</strong> A Value Filter, a Label Filter and unticked Items replace one
+                another; a field moved to Filters drops it. When a Value Field is removed, a filter that read it goes
+                with it, and one that read a later Value Field follows it to its new place.
+            </li>
+            <li>
+                <strong>The engine judges it.</strong> ExPivot asks the Pivot Source for the Items' totals, judges
+                them, and asks for the report with the failing Items left out. For the outermost field these are
+                Hidden Items, which every source takes. For an inner field they are Items under a parent, which a
+                Pivot Source takes only when its features say <code>ExcludesPaths</code>
+                (<code>excludesPaths</code>). The sources ExPivot builds over records or a Snapshot do; a server's
+                source of your own says so when it can, and while it does not, a Value Filter on an inner field is
+                refused with a message naming the field, rather than shown unfiltered (ADR-0641).
+            </li>
+            <li>
+                <strong>Saved layouts.</strong> As with a Label Filter, a layout with a Value Filter is layout JSON
+                version 2.
+            </li>
+        </ul>
+        <p>
+            In code, a placement carries <code>ValueFilter</code> (<code>valueFilter</code> in TypeScript): the
+            Value Field by its place in Values, the comparison (<code>Top</code> and <code>Bottom</code> for Top 10),
+            the operand, a second one for the betweens, and Top 10's basis. <code>PivotLayoutEdits.SetValueFilter</code>
+            (<code>setValueFilter</code>) sets or clears it.
+        </p>
+        <DocsExample Builtin="typeof(TopProducts)" Mud="typeof(TopProductsMud)" Files="@(["Examples/Pivot/Sales.cs"])">
+            The two products with the most revenue in each category. Open Product's menu in the Field List and choose
+            <em>Top 10…</em> to keep another count or the bottom ones, <em>Value Filters…</em> to compare revenue
+            with an amount, or <em>Clear Filter</em> to show every product.
         </DocsExample>
     </DocsSection>
 

@@ -13,6 +13,7 @@ import type { PivotDetailsTabsSlotContext } from '@ex-grid/pivot';
 import type { PivotFieldListSlotContext } from '@ex-grid/pivot';
 import type { PivotFieldSettingsSlotContext } from '@ex-grid/pivot';
 import type { PivotItemFilterSlotContext } from '@ex-grid/pivot';
+import type { PivotLabelFilterSlotContext } from '@ex-grid/pivot';
 import type { PivotMenuSlotContext } from '@ex-grid/pivot';
 import type { PivotMenuView } from '@ex-grid/pivot';
 import type { PivotPanelSlotContext } from '@ex-grid/pivot';
@@ -21,6 +22,7 @@ import type { PivotStaleReportSlotContext } from '@ex-grid/pivot';
 import type { PivotStandingSlotContext } from '@ex-grid/pivot';
 import type { PivotToolbarSlotContext } from '@ex-grid/pivot';
 import type { PivotValueFieldSettingsSlotContext } from '@ex-grid/pivot';
+import type { PivotValueFilterSlotContext } from '@ex-grid/pivot';
 import { PivotViewOptions } from '@ex-grid/pivot';
 import { ReactElement } from 'react';
 import { ReactNode } from 'react';
@@ -36,11 +38,13 @@ export interface ExPivotChrome {
     readonly fieldSettings?: (context: PivotFieldSettingsSlotContext) => ReactNode;
     readonly grid?: ExGridChrome<unknown>;
     readonly itemFilter?: (context: PivotItemFilterSlotContext) => ReactNode;
+    readonly labelFilter?: (context: PivotLabelFilterSlotContext) => ReactNode;
     readonly menu?: (context: PivotMenuSlotContext) => ReactNode;
     readonly reportFilters?: (context: PivotReportFiltersSlotContext) => ReactNode;
     readonly staleReport?: (context: PivotStaleReportSlotContext) => ReactNode;
     readonly toolbar?: (context: PivotToolbarSlotContext) => ReactNode;
     readonly valueFieldSettings?: (context: PivotValueFieldSettingsSlotContext) => ReactNode;
+    readonly valueFilter?: (context: PivotValueFilterSlotContext) => ReactNode;
 }
 
 // @public

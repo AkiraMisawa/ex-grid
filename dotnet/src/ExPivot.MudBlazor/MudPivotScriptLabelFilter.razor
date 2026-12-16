@@ -1,0 +1,46 @@
+@* Written in each component, not in an _Imports.razor, whose class Razor makes public (ADR-0201).
+   This project's root namespace is ExPivot.MudBlazor, where a bare "MudBlazor" resolves to this
+   namespace and MudBlazor's Color and Typo vanish: every product using is written with global::. *@
+@using Microsoft.AspNetCore.Components
+@using global::ExPivot.Chrome
+@using global::MudBlazor
+@* Not the contract (ADR-0201): MudPivotChrome draws this part, and no Consumer places it. It is
+   public only because Razor makes every component public, is hidden from a Consumer's editor, and
+   may change in any version. *@
+@attribute [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+@* Label Filters… when the Script Core draws the pivot (ADR-0641, ADR-0410): the comparison as a native select in
+   MudBlazor's outline, which takes the keyboard, then the operand's MudTextField, and while the comparison is a
+   between, the word and the second operand's; each is marked for the adapter's script, which hands the change to the
+   pivot in the browser. The text fields open with the texts the script sends as the panel is mounted and are never
+   written by a render after, which arrives a round trip behind the typing (SRV-7). *@
+<div class="mud-ex-pivot-panel mud-ex-pivot-label-filter">
+    <MudText Typo="Typo.subtitle2" Class="mud-ex-pivot-panel-title">@View.Title</MudText>
+    <label class="mud-ex-pivot-native">
+        <span class="mud-ex-pivot-native-label">@View.Show</span>
+        <select class="mud-ex-pivot-native-select mud-ex-pivot-comparison"
+                @attributes="@PivotSlotMarkup.Marked(PivotScriptSlotAttributes.Choice, "comparison", PivotScriptSlotAttributes.First, "")">
+            @for (var i = 0; i < View.Comparisons.Count; i++)
+            {
+                <option value="@i" selected="@(View.Comparison == i)">@View.Comparisons[i]</option>
+            }
+        </select>
+    </label>
+    <MudTextField T="string" Value="View.Value" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mud-ex-pivot-label-value"
+                  UserAttributes="@PivotSlotMarkup.Marked(PivotScriptSlotAttributes.Text, "value").With("aria-label", View.Show)" />
+    @if (View.Between)
+    {
+        <MudText Typo="Typo.body2" Class="mud-ex-pivot-label-and">@View.And</MudText>
+        <MudTextField T="string" Value="View.Value2" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mud-ex-pivot-label-value2"
+                      UserAttributes="@PivotSlotMarkup.Marked(PivotScriptSlotAttributes.Text, "value2").With("aria-label", View.Show)" />
+    }
+    @foreach (var hint in View.Hints)
+    {
+        <MudText Typo="Typo.caption" Class="mud-ex-pivot-label-hint">@hint</MudText>
+    }
+    <MudPivotScriptActions Ok="@View.OkLabel" Cancel="@View.CancelLabel" CanApply="true" />
+</div>
+
+@code {
+    /// <summary>Label Filters…' view, as the Script Core hands it (ADR-0641, ADR-0410).</summary>
+    [Parameter, EditorRequired] public PivotLabelFilterView View { get; set; } = default!;
+}

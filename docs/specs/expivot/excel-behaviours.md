@@ -119,4 +119,39 @@ cell.
     Item Labels). The choices that would change nothing are greyed out, as in Tabular's Subtotals
     position.
 
+## Added by ADR-0641 (label filters)
+
+29. **A Label Filter's fourteen comparisons** (equals, does not equal, begins with, does not begin with,
+    ends with, does not end with, contains, does not contain, greater than, greater than or equal to,
+    less than, less than or equal to, between, not between) read the label the report shows, ignoring
+    case. `?` is one character and `*` any run in the six text comparisons and their negations; `~`
+    before either, or before `~`, takes it literally. `between` includes both operands, in either order.
+30. **The ordering comparisons** order a number Item against an operand that is a number by value
+    (`9` is less than `10`), and otherwise by the culture's text order ignoring case, as the field's
+    ascending order by label would.
+31. **`(blank)` passes no comparison but a negation**: it is hidden by equals `(blank)` and by begins
+    with `(`, and shown by does not equal `x`.
+32. **A field carries one filter at a time**: setting a Label Filter clears its unticked Items, and
+    unticking Items clears its Label Filter. Moving the field to Filters drops the filter. A filter
+    that leaves no Item is not refused: the report is empty and the filter still shows as set.
+
+## Added by ADR-0641 (value filters and Top 10)
+
+33. **A Value Filter judges an Item by its total across the other axis**, in the Value Field it names,
+    and an inner field's Items under each parent apart: Top 2 of an inner field keeps two Items under
+    every parent. The report's figures and totals then leave out the failing Items' records.
+34. **Its eight comparisons** (equals, does not equal, greater than, greater than or equal to, less
+    than, less than or equal to, between, not between) compare the figure by value; `between`
+    includes both operands, in either order.
+35. **Top 10 keeps ties**: the Items that share the last place kept are kept too, so Top 2 over
+    figures 9, 7, 7 keeps three Items. Bottom orders from the smallest.
+36. **Top 10 by percent and by sum** keep Items from the top (or bottom) until their figures reach the
+    amount, the Item that reaches it included: a percentage of the total of the Items under the same
+    parent, or the sum given. An amount the first Item already reaches keeps that Item alone.
+37. **An Item whose figure is not a number** (an error, or a Value Field that shows none there)
+    passes no comparison and is never kept by Top 10.
+38. **One filter a field, again**: a Value Filter replaces a Label Filter or unticked Items and the
+    reverse; a field moved to Filters drops it; removing the Value Field it reads removes it, and
+    removing an earlier Value Field moves it with the one it reads.
+
 ## Comments

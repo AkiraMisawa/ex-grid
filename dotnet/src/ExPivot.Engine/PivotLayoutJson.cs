@@ -11,8 +11,14 @@ namespace ExPivot.Engine;
 /// </summary>
 public static class PivotLayoutJson
 {
-    /// <summary>The version this writer writes and the only one this reader reads.</summary>
+    /// <summary>The version this writer writes for a layout with no Label or Value Filter, which
+    /// every reader reads.</summary>
     public const int Version = 1;
+
+    /// <summary>The newest version this reader reads, and the one this writer writes for a layout
+    /// with a Label or Value Filter (ADR-0641): a reader of version 1 refuses it, where it would
+    /// otherwise show the report unfiltered.</summary>
+    public const int NewestVersion = 2;
 
     /// <summary>The layout as JSON.</summary>
     public static string Write(PivotLayout layout)
@@ -22,7 +28,7 @@ public static class PivotLayoutJson
         using (var json = new Utf8JsonWriter(buffer))
         {
             json.WriteStartObject();
-            json.WriteNumber("version", Version);
+            json.WriteNumber("version", layout.Filters.Concat(layout.Rows).Concat(layout.Columns).Any(p => p.LabelFilter is not null || p.ValueFilter is not null) ? NewestVersion : Version);
             json.WriteString("form", Name(layout.Form));
             json.WriteString("valuesAxis", layout.ValuesAxis == PivotAxis.Rows ? "rows" : "columns");
             json.WriteBoolean("subtotalsAtTop", layout.SubtotalsAtTop);
@@ -67,8 +73,12 @@ public static class PivotLayoutJson
             throw new FormatException("A Pivot Layout is a JSON object.");
         if (!root.TryGetProperty("version", out var version) || version.ValueKind != JsonValueKind.Number)
             throw new FormatException("A Pivot Layout names its version.");
-        if (!version.TryGetInt32(out var number) || number != Version)
-            throw new NotSupportedException($"A Pivot Layout of version {version.GetRawText()} cannot be read; this reader reads version {Version}.");
+        if (!version.TryGetInt32(out var number) || (number != Version && number != NewestVersion))
+            throw new NotSupportedException($"A Pivot Layout of version {version.GetRawText()} cannot be read; this reader reads versions {Version} and {NewestVersion}.");
+        if (number == Version && new[] { "filters", "rows", "columns" }.Any(area => Array(root, area).Any(p => p.TryGetProperty("labelFilter", out _))))
+            throw new FormatException("A Pivot Layout of version 1 has no 'labelFilter'.");
+        if (number == Version && new[] { "filters", "rows", "columns" }.Any(area => Array(root, area).Any(p => p.TryGetProperty("valueFilter", out _))))
+            throw new FormatException("A Pivot Layout of version 1 has no 'valueFilter'.");
 
         var layout = new PivotLayout
         {
@@ -112,6 +122,27 @@ public static class PivotLayoutJson
                 json.WriteBoolean("collapsed", true);
             WriteKeys(json, "hiddenItems", placement.HiddenItems);
             WriteKeys(json, "toggledItems", placement.ToggledItems);
+            if (placement.LabelFilter is { } label)
+            {
+                json.WriteStartObject("labelFilter");
+                json.WriteString("comparison", Name(label.Comparison));
+                json.WriteString("value", label.Value);
+                if (label.Value2 is not null)
+                    json.WriteString("value2", label.Value2);
+                json.WriteEndObject();
+            }
+            if (placement.ValueFilter is { } filter)
+            {
+                json.WriteStartObject("valueFilter");
+                json.WriteNumber("value", filter.Value);
+                json.WriteString("comparison", Name(filter.Comparison));
+                json.WriteNumber("operand", filter.Operand);
+                if (filter.Operand2 is { } operand2)
+                    json.WriteNumber("operand2", operand2);
+                if (filter.Basis is { } basis)
+                    json.WriteString("basis", Name(basis));
+                json.WriteEndObject();
+            }
             json.WriteEndObject();
         }
         json.WriteEndArray();
@@ -158,8 +189,69 @@ public static class PivotLayoutJson
                     : null;
                 placement = placement with { Sort = new PivotSort(direction, byValue) };
             }
+            if (element.TryGetProperty("labelFilter", out var label))
+            {
+                if (label.ValueKind != JsonValueKind.Object)
+                    throw new FormatException("'labelFilter' is an object.");
+                var comparison = ParseComparison(String(label, "comparison"));
+                var value = String(label, "value");
+                var two = comparison is PivotLabelComparison.Between or PivotLabelComparison.NotBetween;
+                var value2 = OptionalString(label, "value2");
+                if (two != (value2 is not null))
+                    throw new FormatException($"A 'labelFilter' that is {Name(comparison)} has {(two ? "two operands" : "one operand")}.");
+                if (placement.HiddenItems.Count > 0)
+                    throw new FormatException("A field has 'hiddenItems' or a 'labelFilter', not both.");
+                placement = placement with { LabelFilter = new PivotLabelFilter(comparison, value, value2) };
+            }
+            if (ReadValueFilter(element) is { } valueFilter)
+            {
+                if (placement.LabelFilter is not null || placement.HiddenItems.Count > 0)
+                    throw new FormatException("A field with a 'valueFilter' has no 'hiddenItems' and no 'labelFilter'.");
+                placement = placement with { ValueFilter = valueFilter };
+            }
             return placement;
         }).ToArray();
+
+    private static PivotValueFilter? ReadValueFilter(JsonElement element)
+    {
+        if (!element.TryGetProperty("valueFilter", out var json))
+            return null;
+        if (json.ValueKind != JsonValueKind.Object)
+            throw new FormatException("'valueFilter' is an object.");
+        if (!json.TryGetProperty("value", out var index) || index.ValueKind != JsonValueKind.Number || !index.TryGetInt32(out var value))
+            throw new FormatException("A 'valueFilter' names its Value Field by an integer 'value'.");
+        var comparison = System.Array.IndexOf(ValueComparisons, String(json, "comparison")) is >= 0 and var at
+            ? (PivotValueComparison)at
+            : throw Unknown("comparison", String(json, "comparison"));
+        double? Number(string name)
+        {
+            if (!json.TryGetProperty(name, out var given))
+                return null;
+            if (given.ValueKind != JsonValueKind.Number)
+                throw new FormatException($"A 'valueFilter's '{name}' is a number.");
+            return given.GetDouble();
+        }
+        var operand = Number("operand") ?? throw new FormatException("A 'valueFilter' has an 'operand'.");
+        var operand2 = Number("operand2");
+        PivotTopBasis? basis = null;
+        if (json.TryGetProperty("basis", out _))
+        {
+            var named = String(json, "basis");
+            basis = System.Array.IndexOf(TopBases, named) is >= 0 and var b ? (PivotTopBasis)b : throw Unknown("Top 10 basis", named);
+        }
+        try
+        {
+            return new PivotValueFilter(value, comparison, operand, operand2, basis);
+        }
+        catch (ArgumentException error)
+        {
+            throw new FormatException($"A 'valueFilter' that cannot be: {Sentence(error)}", error);
+        }
+    }
+
+    // An ArgumentException's own sentence, without the parameter's name and value .NET appends to it.
+    private static string Sentence(ArgumentException error)
+        => error.Message.IndexOf(" (Parameter '", StringComparison.Ordinal) is >= 0 and var cut ? error.Message[..cut] : error.Message;
 
     private static PivotItemKey[] ReadKeys(JsonElement element, string name)
         => Array(element, name).Select(key =>
@@ -272,6 +364,37 @@ public static class PivotLayoutJson
         "percentOfRowTotal" => PivotShowValuesAs.PercentOfRowTotal,
         _ => throw Unknown("showValuesAs", text),
     };
+
+    private static readonly string[] Comparisons =
+    [
+        "equals", "doesNotEqual", "beginsWith", "doesNotBeginWith", "endsWith", "doesNotEndWith", "contains", "doesNotContain",
+        "greaterThan", "greaterThanOrEqual", "lessThan", "lessThanOrEqual", "between", "notBetween",
+    ];
+
+    private static readonly string[] ValueComparisons =
+    [
+        "equals", "doesNotEqual", "greaterThan", "greaterThanOrEqual", "lessThan", "lessThanOrEqual", "between", "notBetween", "top", "bottom",
+    ];
+
+    private static readonly string[] TopBases = ["items", "percent", "sum"];
+
+    internal static string Name(PivotValueComparison comparison)
+        => Enum.IsDefined(comparison) ? ValueComparisons[(int)comparison]
+            : throw new ArgumentOutOfRangeException(nameof(comparison), comparison, "Unknown Value Filter comparison.");
+
+    internal static string Name(PivotTopBasis basis)
+        => Enum.IsDefined(basis) ? TopBases[(int)basis]
+            : throw new ArgumentOutOfRangeException(nameof(basis), basis, "Unknown Top 10 basis.");
+
+    // A number as a message names it: the shortest text that reads back as it, as a script writes one.
+    internal static string NumberText(double number) => number.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+
+    internal static string Name(PivotLabelComparison comparison)
+        => Enum.IsDefined(comparison) ? Comparisons[(int)comparison]
+            : throw new ArgumentOutOfRangeException(nameof(comparison), comparison, "Unknown Label Filter comparison.");
+
+    internal static PivotLabelComparison ParseComparison(string text)
+        => System.Array.IndexOf(Comparisons, text) is >= 0 and var index ? (PivotLabelComparison)index : throw Unknown("comparison", text);
 
     internal static string Name(PivotItemKind kind) => kind switch
     {

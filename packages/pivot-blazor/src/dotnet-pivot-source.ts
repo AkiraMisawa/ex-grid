@@ -39,6 +39,8 @@ export interface WireSource {
     readonly canRefresh: boolean;
     readonly countsItems: boolean;
     readonly answersLevels: boolean;
+    /** Whether the source leaves out the Item paths a question carries (ADR-0641). */
+    readonly excludesPaths: boolean;
 }
 
 let calls = 0;
@@ -189,7 +191,7 @@ export class DotNetPivotSource extends FetchingPivotSource {
                 signal?.removeEventListener('abort', cancel);
             }
         };
-        const features = new PivotSourceFeatures(wire.aggregations, wire.canRefresh, wire.countsItems, wire.answersLevels);
+        const features = new PivotSourceFeatures(wire.aggregations, wire.canRefresh, wire.countsItems, wire.answersLevels, wire.excludesPaths);
         super(wire.fields.map(field => fieldOf(field, link.keys)), features, {
             // An answer that names Items of a field with an Order Key comes after their keys, kept, under its Source
             // Version, before the engine reads the answer and asks them.

@@ -7,7 +7,7 @@ import type { AggregateValue } from '../aggregates/parts';
 import { divideByZeroValue, doubleValue, numberErrorValue } from '../aggregates/parts';
 import type { PivotCube } from '../cube/cube';
 import { cubeParts, readCell, type AxisNode, type CubeAxis, type CubeWindow, type ItemRef } from '../cube/cube';
-import { everyRecord, pivotDetailsQuery, placedFields, type PivotDetailsQuery, type PivotFieldItem } from '../cube/query';
+import { detailsHidingOf, everyRecord, pivotDetailsQuery, type PivotDetailsQuery, type PivotFieldItem } from '../cube/query';
 import type { FieldMeta } from '../fields/pivot-field';
 import { fromPublicKey, itemKeysEqual, itemKeyText, keyIdOf, publicKeyId, sameItem, type PivotItemKey } from '../items/item-key';
 import type { PivotAggregation, PivotColumnRole, PivotRowRole, PivotShowValuesAs } from '../layout/pivot-enums';
@@ -436,7 +436,7 @@ export class PivotReport {
             sourceVersion: this.cube.sourceVersion,
             rowItems: this.rowPath(row),
             columnItems: valueColumn < 0 ? [] : this.columnPath(valueColumn),
-            hiddenItems: placedFields(this.cube.query).filter(field => field.hiddenItems.length > 0),
+            ...detailsHidingOf(this.cube.query),
             start,
             count,
         });

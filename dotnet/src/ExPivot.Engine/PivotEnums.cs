@@ -86,6 +86,101 @@ public enum PivotAggregation
     Varp,
 }
 
+/// <summary>How a Label Filter compares an Item's label with its operand: Excel's fourteen (ADR-0641).
+/// <c>?</c> stands for one character and <c>*</c> for any run in the first eight.</summary>
+public enum PivotLabelComparison
+{
+    /// <summary>The label is the operand.</summary>
+    Equals = 0,
+
+    /// <summary>The label is not the operand.</summary>
+    DoesNotEqual,
+
+    /// <summary>The label begins with the operand.</summary>
+    BeginsWith,
+
+    /// <summary>The label does not begin with the operand.</summary>
+    DoesNotBeginWith,
+
+    /// <summary>The label ends with the operand.</summary>
+    EndsWith,
+
+    /// <summary>The label does not end with the operand.</summary>
+    DoesNotEndWith,
+
+    /// <summary>The label holds the operand.</summary>
+    Contains,
+
+    /// <summary>The label does not hold the operand.</summary>
+    DoesNotContain,
+
+    /// <summary>The Item stands after the operand.</summary>
+    GreaterThan,
+
+    /// <summary>The Item stands at or after the operand.</summary>
+    GreaterThanOrEqual,
+
+    /// <summary>The Item stands before the operand.</summary>
+    LessThan,
+
+    /// <summary>The Item stands at or before the operand.</summary>
+    LessThanOrEqual,
+
+    /// <summary>The Item stands from the first operand to the second, both included.</summary>
+    Between,
+
+    /// <summary>The Item stands outside the two operands.</summary>
+    NotBetween,
+}
+
+/// <summary>How a Value Filter compares a Value Field's figure at an Item with its operands, or
+/// which end Top 10 keeps (ADR-0641).</summary>
+public enum PivotValueComparison
+{
+    /// <summary>The figure is the operand.</summary>
+    Equals = 0,
+
+    /// <summary>The figure is not the operand.</summary>
+    DoesNotEqual,
+
+    /// <summary>The figure is greater than the operand.</summary>
+    GreaterThan,
+
+    /// <summary>The figure is greater than or equal to the operand.</summary>
+    GreaterThanOrEqual,
+
+    /// <summary>The figure is less than the operand.</summary>
+    LessThan,
+
+    /// <summary>The figure is less than or equal to the operand.</summary>
+    LessThanOrEqual,
+
+    /// <summary>The figure lies from one operand to the other, both included.</summary>
+    Between,
+
+    /// <summary>The figure lies outside the two operands.</summary>
+    NotBetween,
+
+    /// <summary>Top 10: the Items with the largest figures.</summary>
+    Top,
+
+    /// <summary>Top 10: the Items with the smallest figures.</summary>
+    Bottom,
+}
+
+/// <summary>What Top 10's operand counts (ADR-0641).</summary>
+public enum PivotTopBasis
+{
+    /// <summary>A number of Items.</summary>
+    Items = 0,
+
+    /// <summary>Items until their figures reach a percentage of the field's total under the parent.</summary>
+    Percent,
+
+    /// <summary>Items until their figures reach a sum.</summary>
+    Sum,
+}
+
 /// <summary>How a Value Field's values are shown, after aggregation (ADR-0060). The first
 /// version holds the three percentages of a total.</summary>
 public enum PivotShowValuesAs

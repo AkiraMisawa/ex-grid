@@ -7,6 +7,7 @@ import { pivotItemKey, publicKeyId, type PivotItemKey } from '../items/item-key'
 import type { PivotLayout, PivotFieldPlacement } from '../layout/pivot-layout';
 import { pivotAggregations, type PivotAggregation } from '../layout/pivot-enums';
 import { partExtremes, partProduct, partSum, partVariance, partsOf } from '../aggregates/parts';
+import { elementAt } from '../must';
 
 /** A part of a Leaf Aggregate beyond the counts, which always travel (ADR-0066). */
 export type PivotPart = 'sum' | 'extremes' | 'product' | 'variance';
@@ -40,6 +41,25 @@ export interface PivotQueryField {
     readonly field: string;
     /** The Items whose records are left out. */
     readonly hiddenItems: readonly PivotItemKey[];
+    /**
+     * The Item paths whose records are left out (ADR-0641): each the Items of this field's axis from the outermost
+     * down to this field's, so `[Europe, Spain]` for Country under Region leaves out Spain's records in Europe and
+     * no other. Absent for none, and on a field in Filters, which has no axis. What a Value Filter on a field
+     * that is not the outermost of its axis hides; a source that cannot leave paths out says so in its features
+     * (`excludesPaths`), and a question carrying them is not asked of it.
+     */
+    readonly hiddenPaths?: readonly (readonly PivotItemKey[])[];
+}
+
+/** A row or column field's settings in a question: its Hidden Items and Item paths. */
+export interface PivotQueryFieldInput {
+    /** The field's name. */
+    readonly field: string;
+    /** The Items the question leaves out; none when absent. */
+    readonly hiddenItems?: readonly PivotItemKey[];
+    /** The Item paths the question leaves out, each the axis's Items from the outermost down to this field's
+     * (ADR-0641); none when absent. */
+    readonly hiddenPaths?: readonly (readonly PivotItemKey[])[];
 }
 
 /** A field in Values, and the parts its Value Fields' Aggregations read. */
@@ -228,10 +248,10 @@ export interface PivotQuery {
 
 /** A question's settings, each left out taking its default: no field anywhere and the default cap. */
 export interface PivotQueryInput {
-    /** The row fields, by name or with their Hidden Items. */
-    readonly rows?: readonly (string | { readonly field: string; readonly hiddenItems?: readonly PivotItemKey[] })[];
+    /** The row fields, by name or with their Hidden Items and Item paths. */
+    readonly rows?: readonly (string | PivotQueryFieldInput)[];
     /** The column fields. */
-    readonly columns?: readonly (string | { readonly field: string; readonly hiddenItems?: readonly PivotItemKey[] })[];
+    readonly columns?: readonly (string | PivotQueryFieldInput)[];
     /** The Filters that hide something. */
     readonly filters?: readonly (string | { readonly field: string; readonly hiddenItems?: readonly PivotItemKey[] })[];
     /** The fields in Values, by name or with their parts. */
@@ -247,11 +267,33 @@ export interface PivotQueryInput {
     };
 }
 
-function queryField(input: string | { readonly field: string; readonly hiddenItems?: readonly PivotItemKey[] }): PivotQueryField {
-    const given = typeof input === 'string' ? { field: input } : input;
+function queryField(input: string | PivotQueryFieldInput): PivotQueryField {
+    const given: PivotQueryFieldInput = typeof input === 'string' ? { field: input } : input;
     if (typeof given.field !== 'string' || given.field.length === 0) throw new TypeError('A field of a question is named.');
     const hidden = (given.hiddenItems ?? []).map(key => pivotItemKey(key.kind, key.value)); // oxlint-disable-line ex-grid/no-stand-in-default -- a field that hides nothing hides no Item
-    return Object.freeze({ field: given.field, hiddenItems: Object.freeze(hidden) });
+    const paths = given.hiddenPaths;
+    if (paths === undefined || paths.length === 0) return Object.freeze({ field: given.field, hiddenItems: Object.freeze(hidden) });
+    const seen = new Set<string>();
+    const kept: (readonly PivotItemKey[])[] = [];
+    for (const path of paths) {
+        const keys = Object.freeze(path.map(key => pivotItemKey(key.kind, key.value)));
+        const id = keys.map(publicKeyId).join('\u0000');
+        if (seen.has(id)) continue;
+        seen.add(id);
+        kept.push(keys);
+    }
+    return Object.freeze({ field: given.field, hiddenItems: Object.freeze(hidden), hiddenPaths: Object.freeze(kept) });
+}
+
+// Each path a field hides names one Item of each field of its axis down to it (ADR-0641).
+function checkPaths(axis: readonly PivotQueryField[], name: string): void {
+    axis.forEach((field, level) => {
+        for (const path of field.hiddenPaths ?? []) { // oxlint-disable-line ex-grid/no-stand-in-default -- a field that hides no path hides none
+            if (path.length !== level + 1) {
+                throw new TypeError(`A hidden path of '${field.field}' names ${path.length} Items, and the field is ${name} field ${level + 1} from the outermost; a path names one Item of each field down to it (ADR-0641).`);
+            }
+        }
+    });
 }
 
 function queryValue(input: string | { readonly field: string; readonly parts?: readonly PivotPart[] }): PivotQueryValue {
@@ -268,6 +310,9 @@ export function pivotQuery(input: PivotQueryInput = {}): PivotQuery {
     const rows = Object.freeze((input.rows ?? []).map(queryField)); // oxlint-disable-line ex-grid/no-stand-in-default -- no row field
     const columns = Object.freeze((input.columns ?? []).map(queryField)); // oxlint-disable-line ex-grid/no-stand-in-default -- no column field
     const filters = Object.freeze((input.filters ?? []).map(queryField)); // oxlint-disable-line ex-grid/no-stand-in-default -- no filter
+    if (filters.some(filter => filter.hiddenPaths !== undefined)) throw new TypeError('A field in Filters has no axis, and hides no Item path (ADR-0641).');
+    checkPaths(rows, 'row');
+    checkPaths(columns, 'column');
     const values = Object.freeze((input.values ?? []).map(queryValue)); // oxlint-disable-line ex-grid/no-stand-in-default -- nothing in Values
     const maxLeaves = input.maxLeaves ?? defaultMaxLeaves;
     if (!Number.isSafeInteger(maxLeaves) || maxLeaves < 1) throw new RangeError(`A question allows at least one leaf, not ${maxLeaves}.`);
@@ -321,8 +366,60 @@ function checkOrders(levels: PivotLevels, values: readonly PivotQueryValue[]): v
     }
 }
 
-function askedOf(p: PivotFieldPlacement): PivotQueryField {
-    return Object.freeze({ field: p.field, hiddenItems: p.hiddenItems });
+// The Item paths the engine judged a layout's Value Filters to hide, by field (ADR-0641): held beside the effective
+// layout the judging made, never in the layout a Consumer holds, and lost by any layout made from it.
+const judgedPaths = new WeakMap<PivotLayout, ReadonlyMap<string, readonly (readonly PivotItemKey[])[]>>();
+
+/** The layout, as a new object, with the Item paths `paths` names hidden for each field: what a question for it
+ * asks, and what a cube holds it by. Not part of the public surface. */
+export function withHiddenPaths(layout: PivotLayout, paths: ReadonlyMap<string, readonly (readonly PivotItemKey[])[]>): PivotLayout {
+    const copy = Object.freeze({ ...layout });
+    const kept = new Map([...paths].filter(([, list]) => list.length > 0));
+    if (kept.size > 0) judgedPaths.set(copy, kept);
+    return copy;
+}
+
+/** The Item paths a judged layout hides of a field; none for any other. Not part of the public surface. */
+export function hiddenPathsOf(layout: PivotLayout, field: string): readonly (readonly PivotItemKey[])[] {
+    return judgedPaths.get(layout)?.get(field) ?? []; // oxlint-disable-line ex-grid/no-stand-in-default -- a layout the engine judged no path of hides none
+}
+
+/** What a question's fields hide, as the records behind one of its cells are asked for: each placed field's Hidden
+ * Items, and the Item paths with the fields each names, the axis's from the outermost down (ADR-0641). Not part of
+ * the public surface. */
+export function detailsHidingOf(query: PivotQuery): { readonly hiddenItems: readonly PivotQueryField[]; readonly hiddenPaths: readonly (readonly PivotFieldItem[])[] } {
+    const hiddenItems = placedFields(query).filter(field => field.hiddenItems.length > 0)
+        .map(field => Object.freeze({ field: field.field, hiddenItems: field.hiddenItems }));
+    const hiddenPaths: (readonly PivotFieldItem[])[] = [];
+    for (const axis of [query.rows, query.columns]) {
+        for (const field of axis) {
+            for (const path of field.hiddenPaths ?? []) { // oxlint-disable-line ex-grid/no-stand-in-default -- a field that hides no path hides none
+                hiddenPaths.push(Object.freeze(path.map((item, level) => Object.freeze({ field: elementAt(axis, level).field, item }))));
+            }
+        }
+    }
+    return Object.freeze({ hiddenItems: Object.freeze(hiddenItems), hiddenPaths: Object.freeze(hiddenPaths) });
+}
+
+/** The Item paths a judged layout hides, as text that tells two judged layouts apart where the layout's JSON, which
+ * never carries them, does not. Not part of the public surface. */
+export function hiddenPathsName(layout: PivotLayout): string {
+    const paths = judgedPaths.get(layout);
+    return paths === undefined ? '' : JSON.stringify([...paths].toSorted(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+}
+
+function askedOf(p: PivotFieldPlacement, paths: readonly (readonly PivotItemKey[])[] = []): PivotQueryField {
+    // Asked as it stands, a Label or Value Filter would be answered unfiltered: the engine judges it first (ADR-0641).
+    if (p.labelFilter !== undefined) {
+        throw new TypeError(`'${p.field}' carries a Label Filter, which a question cannot say; the engine judges its Items first, and asks `
+            + 'with those that fail hidden (ADR-0641).');
+    }
+    if (p.valueFilter !== undefined) {
+        throw new TypeError(`'${p.field}' carries a Value Filter, which a question cannot say; the engine judges its Items first, and asks `
+            + 'with those that fail hidden (ADR-0641).');
+    }
+    if (paths.length === 0) return Object.freeze({ field: p.field, hiddenItems: p.hiddenItems });
+    return Object.freeze({ field: p.field, hiddenItems: p.hiddenItems, hiddenPaths: paths });
 }
 
 /** The question a layout asks (ADR-0066): its row and column fields, the Filters that hide something, and
@@ -335,10 +432,11 @@ export function queryForLayout(layout: PivotLayout, maxLeaves: number = defaultM
         if (held === undefined) values.push({ field: value.field, parts });
         else held.parts |= parts;
     }
+    layout.filters.forEach(placement => askedOf(placement));
     return pivotQuery({
-        rows: layout.rows.map(askedOf),
-        columns: layout.columns.map(askedOf),
-        filters: hidingFilters(layout.filters).map(askedOf),
+        rows: layout.rows.map(placement => askedOf(placement, hiddenPathsOf(layout, placement.field))),
+        columns: layout.columns.map(placement => askedOf(placement, hiddenPathsOf(layout, placement.field))),
+        filters: hidingFilters(layout.filters).map(placement => askedOf(placement)),
         values: values.map(value => ({ field: value.field, parts: partList(value.parts) })),
         maxLeaves,
     });
@@ -396,8 +494,21 @@ function sameFields(one: readonly PivotQueryField[], other: readonly PivotQueryF
     return one.length === other.length
         && one.every((field, i) => {
             const theirs = other[i];
-            return theirs !== undefined && field.field === theirs.field && sameKeys(field.hiddenItems, theirs.hiddenItems);
+            return theirs !== undefined && field.field === theirs.field && sameKeys(field.hiddenItems, theirs.hiddenItems)
+                && samePaths(field.hiddenPaths ?? [], theirs.hiddenPaths ?? []); // oxlint-disable-line ex-grid/no-stand-in-default -- a field that hides no path hides none
         });
+}
+
+function pathId(path: readonly PivotItemKey[]): string {
+    return path.map(publicKeyId).join('\u0000');
+}
+
+/** Whether two lists of Item paths hide the same paths, in any order. */
+export function samePaths(one: readonly (readonly PivotItemKey[])[], other: readonly (readonly PivotItemKey[])[]): boolean {
+    if (one === other || (one.length === 0 && other.length === 0)) return true;
+    const mine = new Set(one.map(pathId));
+    const theirs = new Set(other.map(pathId));
+    return mine.size === theirs.size && [...mine].every(id => theirs.has(id));
 }
 
 /** Whether two questions are one. */
@@ -464,6 +575,9 @@ export interface PivotDetailsQuery {
     readonly columnItems: readonly PivotFieldItem[];
     /** Every placed field's Hidden Items. */
     readonly hiddenItems: readonly PivotQueryField[];
+    /** The Item paths the report's Value Filters hide below the outermost field of an axis (ADR-0641), each its
+     * fields' Items from the outermost down: a record carrying every Item of one is left out. */
+    readonly hiddenPaths: readonly (readonly PivotFieldItem[])[];
     /** The place of the page's first record. */
     readonly start: number;
     /** The most records the page holds; every one, 2^31 − 1 as the C# engine's `int.MaxValue`, when the
@@ -473,11 +587,12 @@ export interface PivotDetailsQuery {
 
 /** A question for the records behind a cell, checked: a path naming a field twice, or Hidden Items given
  * twice for one field, are refused by name. */
-export function pivotDetailsQuery({ sourceVersion, rowItems = [], columnItems = [], hiddenItems = [], start = 0, count = everyRecord }: {
+export function pivotDetailsQuery({ sourceVersion, rowItems = [], columnItems = [], hiddenItems = [], hiddenPaths = [], start = 0, count = everyRecord }: {
     readonly sourceVersion: string;
     readonly rowItems?: readonly PivotFieldItem[];
     readonly columnItems?: readonly PivotFieldItem[];
-    readonly hiddenItems?: readonly PivotQueryField[];
+    readonly hiddenItems?: readonly PivotQueryFieldInput[];
+    readonly hiddenPaths?: readonly (readonly PivotFieldItem[])[];
     readonly start?: number;
     readonly count?: number;
 }): PivotDetailsQuery {
@@ -499,7 +614,17 @@ export function pivotDetailsQuery({ sourceVersion, rowItems = [], columnItems = 
     const hiding = new Set<string>();
     for (const field of hidden) {
         if (hiding.has(field.field)) throw new TypeError(`The question gives the Hidden Items of '${field.field}' twice.`);
+        if (field.hiddenPaths !== undefined) throw new TypeError(`A question for records gives the paths it hides in 'hiddenPaths', not with '${field.field}'.`);
         hiding.add(field.field);
     }
-    return Object.freeze({ sourceVersion, rowItems: rows, columnItems: columns, hiddenItems: hidden, start, count });
+    const paths = Object.freeze(hiddenPaths.map(path => {
+        if (path.length === 0) throw new TypeError('A hidden path names at least one Item.');
+        const fields = new Set<string>();
+        for (const each of path) {
+            if (fields.has(each.field)) throw new TypeError(`A hidden path names '${each.field}' twice.`);
+            fields.add(each.field);
+        }
+        return Object.freeze(path.map(step));
+    }));
+    return Object.freeze({ sourceVersion, rowItems: rows, columnItems: columns, hiddenItems: hidden, hiddenPaths: paths, start, count });
 }

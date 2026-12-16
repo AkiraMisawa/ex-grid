@@ -6,7 +6,7 @@
 import { PartColumns, emptyValue, type AggregateValue } from '../aggregates/parts';
 import { fromPublicKey, itemValueOf, type ItemKey, type PivotItemKey } from '../items/item-key';
 import type { FieldMeta, PivotOrderKeyValue } from '../fields/pivot-field';
-import { sameKeys, hidingFilters, levelQueryForLayout, levelsOfLayout, placedFields, sameLevels, type PivotQuery, type PivotQueryField } from './query';
+import { hiddenPathsOf, samePaths, sameKeys, hidingFilters, levelQueryForLayout, levelsOfLayout, placedFields, sameLevels, type PivotQuery, type PivotQueryField } from './query';
 import { answerColumns, type PivotAnswer, type PivotAnswerAxis, type PivotRestSide } from './answer';
 import type { PivotLayout, PivotFieldPlacement } from '../layout/pivot-layout';
 import { pivotAggregations, type PivotAggregation } from '../layout/pivot-enums';
@@ -252,9 +252,9 @@ export class PivotCube {
 
     // The fields, Hidden Items and parts the layout lays out.
     #holdsFields(layout: PivotLayout): boolean {
-        if (!sameFields(layout.rows, this.query.rows, true)
-            || !sameFields(layout.columns, this.query.columns, true)
-            || !sameFields(hidingFilters(layout.filters), this.query.filters.filter(f => f.hiddenItems.length > 0), false)) {
+        if (!sameFields(layout.rows, this.query.rows, true, layout)
+            || !sameFields(layout.columns, this.query.columns, true, layout)
+            || !sameFields(hidingFilters(layout.filters), this.query.filters.filter(f => f.hiddenItems.length > 0), false, layout)) {
             return false;
         }
         for (const value of layout.values) {
@@ -441,11 +441,14 @@ export function* buildCubeSteps(query: PivotQuery, answer: PivotAnswer, meta: Re
     return makeCube(query, answer.sourceVersion, included, parts, values, answer.isLevels);
 }
 
-function sameFields(placements: readonly PivotFieldPlacement[], held: readonly PivotQueryField[], ordered: boolean): boolean {
+function sameFields(placements: readonly PivotFieldPlacement[], held: readonly PivotQueryField[], ordered: boolean, layout: PivotLayout): boolean {
     if (placements.length !== held.length) return false;
     return placements.every((mine, i) => {
         const theirs = ordered ? held[i] : held.find(f => f.field === mine.field);
-        return theirs !== undefined && theirs.field === mine.field && sameKeys(mine.hiddenItems, theirs.hiddenItems);
+        // A filter the engine has not judged is held by no cube: the cube's question said what it hid (ADR-0641).
+        return theirs !== undefined && theirs.field === mine.field && mine.labelFilter === undefined && mine.valueFilter === undefined
+            && sameKeys(mine.hiddenItems, theirs.hiddenItems)
+            && samePaths(hiddenPathsOf(layout, mine.field), theirs.hiddenPaths ?? []); // oxlint-disable-line ex-grid/no-stand-in-default -- a question that hides no path of the field hides none
     });
 }
 

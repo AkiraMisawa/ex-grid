@@ -23,7 +23,7 @@ import { elementAt } from '../must';
 import { partBits, partList, placedFields, type PivotPart, type PivotQuery } from './query';
 
 /** Why a Pivot Source refused a question (ADR-0066). */
-export type PivotSourceRefusalKind = 'tooManyLeaves' | 'unknownField' | 'aggregationNotOffered' | 'sourceVersionNotHeld';
+export type PivotSourceRefusalKind = 'tooManyLeaves' | 'unknownField' | 'aggregationNotOffered' | 'sourceVersionNotHeld' | 'pathsNotExcluded';
 
 /** A Pivot Source's refusal to answer: its kind, a sentence a person can read, and the field or the cap it
  * concerns. The report stays on the layout it had and says why. */
@@ -57,6 +57,12 @@ export const PivotRefusals = Object.freeze({
     aggregationNotOffered: (field: string, aggregations: readonly PivotAggregation[]): PivotSourceRefusal => Object.freeze({
         kind: 'aggregationNotOffered',
         message: `The source does not offer ${aggregations.map(aggregationTitle).join(' or ')}, which the question asks of '${field}'.`,
+        field,
+    }),
+    /** A question that leaves Item paths out, asked of a source that cannot (ADR-0641). */
+    pathsNotExcluded: (field: string): PivotSourceRefusal => Object.freeze({
+        kind: 'pathsNotExcluded',
+        message: `The source cannot leave Item paths out, which the Value Filter of '${field}' needs; filter the outermost field of the axis, or use a source that can.`,
         field,
     }),
     /** A question asked under a Source Version the source no longer holds. */

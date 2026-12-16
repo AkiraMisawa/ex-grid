@@ -7,7 +7,7 @@
 // answers.
 import { describe, expect, it } from 'vitest';
 import {
-    chooseLayout, computePivot, isLayoutChosen, layoutChoiceChanges, moveEntry, pivotLayoutChoices, placeField, readPivotLayoutJson,
+    chooseLayout, computePivot, setLabelFilter, setValueFilter, isLayoutChosen, layoutChoiceChanges, moveEntry, pivotLayoutChoices, placeField, readPivotLayoutJson,
     refusalWord, removeEntry, setCollapsed, setFieldCollapsed, setHiddenItems, setSort, setSubtotals, setValueField, tickField,
     untickField, valuesPseudoField, writePivotLayoutJson, type PivotArea, type PivotEditResult, type PivotEntry, type PivotFieldInfo,
     type PivotLayout, type PivotLayoutChoice, type PivotOptions,
@@ -75,6 +75,20 @@ function apply(layout: PivotLayout, step: JsonObject, infos: ReadonlyMap<string,
     if (hide !== undefined) {
         const result = setHiddenItems(layout, text(hide), array(must(step, 'hidden')).map(itemKeyOf), array(must(step, 'items')).map(itemKeyOf));
         return { made: result.layout, result };
+    }
+    const labelled = step['setLabelFilter'];
+    if (labelled !== undefined) {
+        // The filter as a layout's JSON writes one, or null to clear it (ADR-0641).
+        const written = step['filter'];
+        const filter = written === undefined || written === null ? undefined : layoutOf({ rows: [{ field: 'f', labelFilter: written }] }).rows[0]?.labelFilter;
+        return { made: setLabelFilter(layout, text(labelled), filter) };
+    }
+    const valued = step['setValueFilter'];
+    if (valued !== undefined) {
+        // The filter as a layout's JSON writes one, or null to clear it (ADR-0641).
+        const written = step['filter'];
+        const filter = written === undefined || written === null ? undefined : layoutOf({ rows: [{ field: 'f', valueFilter: written }] }).rows[0]?.valueFilter;
+        return { made: setValueFilter(layout, text(valued), filter) };
     }
     const sort = step['setSort'];
     if (sort !== undefined) {

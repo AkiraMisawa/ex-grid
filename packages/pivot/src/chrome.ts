@@ -116,6 +116,95 @@ export interface PivotFieldSettingsSlotContext extends PivotPanelSlotContext {
     readonly setSort: (index: number) => void;
 }
 
+/** What Label Filters… shows now (ADR-0641): a new object at each change, and the same one otherwise. */
+export interface PivotLabelFilterView {
+    /** The panel's title: "Label Filter (Region)". */
+    readonly title: string;
+    /** The words before the comparison: "Show items for which the label". */
+    readonly show: string;
+    /** The comparisons there are, each by its words, in the engine's order (`pivotLabelComparisons`). */
+    readonly comparisons: readonly string[];
+    /** The draft's comparison, by its index in `comparisons`. */
+    readonly comparison: number;
+    /** The draft's operand, as typed. */
+    readonly value: string;
+    /** The draft's second operand, as typed; shown, after `and`, only while `between` says so. */
+    readonly value2: string;
+    /** Whether the comparison takes a second operand: between and not between. */
+    readonly between: boolean;
+    /** The word between the two operands. */
+    readonly and: string;
+    /** The two lines under the operands on the wildcards, as Excel's dialog has them; empty for an ordering comparison,
+     * which reads them as plain characters. */
+    readonly hints: readonly string[];
+}
+
+/** What Label Filters…' contents are handed (ADR-0641): a row or column field's comparison and its operands. A request
+ * for the keyboard is for the first control, the comparison's choice. */
+export interface PivotLabelFilterSlotContext extends PivotPanelSlotContext {
+    /** What the panel shows now. */
+    readonly view: () => PivotLabelFilterView;
+    /** Sets the draft's comparison, by its index in the view's `comparisons`. */
+    readonly setComparison: (index: number) => void;
+    /** Sets the draft's operand as it is typed. */
+    readonly setValue: (text: string) => void;
+    /** Sets the draft's second operand as it is typed. */
+    readonly setValue2: (text: string) => void;
+}
+
+/** What Value Filters… or Top 10… shows now (ADR-0641): a new object at each change, and the same one otherwise. One
+ * panel draws both: `top` says which, and with it which choices there are and the order Excel's dialog sets them in. */
+export interface PivotValueFilterView {
+    /** The panel's title: "Value Filter (Region)", or "Top 10 Filter (Region)". */
+    readonly title: string;
+    /** Whether it is Top 10…: "Show [Top] [10] [Items] by [Sum of Sales]", where Value Filters… reads "Show items for
+     * which [Sum of Sales] [is greater than] [100]". */
+    readonly top: boolean;
+    /** The words the panel's line begins with: "Show items for which", or Top 10's "Show". */
+    readonly show: string;
+    /** The Value Fields, each by its caption, in the layout's order: which one's figure is compared. */
+    readonly values: readonly string[];
+    /** The draft's Value Field, by its index in `values`. */
+    readonly value: number;
+    /** The comparisons there are, each by its words: Value Filters…' eight, or Top 10's Top and Bottom. */
+    readonly comparisons: readonly string[];
+    /** The draft's comparison, by its index in `comparisons`. */
+    readonly comparison: number;
+    /** The draft's operand as typed: a number in the pivot's locale; Top 10's count, percentage or sum. */
+    readonly operand: string;
+    /** The draft's second operand as typed; shown, after `and`, only while `between` says so. */
+    readonly operand2: string;
+    /** Whether the comparison takes a second operand: between and not between. */
+    readonly between: boolean;
+    /** The word between the two operands. */
+    readonly and: string;
+    /** What Top 10's operand counts, each by its words: Items, Percent, Sum; empty for Value Filters…. */
+    readonly bases: readonly string[];
+    /** The draft's basis, by its index in `bases`; 0 for Value Filters…. */
+    readonly basis: number;
+    /** The word before Top 10's Value Field: "by". */
+    readonly by: string;
+    /** Why OK last refused, in words: an operand that is not a number, a count Top 10 cannot keep; absent otherwise. */
+    readonly refusal?: string;
+}
+
+/** What Value Filters…' and Top 10…' contents are handed (ADR-0641): the Value Field compared, the comparison and its
+ * operands, and Top 10's basis. A request for the keyboard is for the first control in the view's order. */
+export interface PivotValueFilterSlotContext extends PivotPanelSlotContext {
+    /** What the panel shows now. */
+    readonly view: () => PivotValueFilterView;
+    /** Sets the draft's Value Field, by its index in the view's `values`. */
+    readonly setValue: (index: number) => void;
+    /** Sets the draft's comparison, by its index in the view's `comparisons`. */
+    readonly setComparison: (index: number) => void;
+    /** Sets the draft's operand as it is typed. */
+    readonly setOperand: (text: string) => void;
+    /** Sets the draft's second operand as it is typed. */
+    readonly setOperand2: (text: string) => void;
+    /** Sets Top 10's basis, by its index in the view's `bases`. */
+    readonly setBasis: (index: number) => void;
+}
+
 /** A choice a panel offers: its value, its words, and whether it may be chosen. */
 export interface PivotChoice<T> {
     /** The choice. */
@@ -547,6 +636,10 @@ export interface PivotChrome {
     readonly fieldSettings?: PivotChromeSlot<PivotFieldSettingsSlotContext>;
     /** Value Field Settings…. */
     readonly valueFieldSettings?: PivotChromeSlot<PivotValueFieldSettingsSlotContext>;
+    /** Label Filters… of a row or column field. */
+    readonly labelFilter?: PivotChromeSlot<PivotLabelFilterSlotContext>;
+    /** Value Filters… and Top 10… of a row or column field. */
+    readonly valueFilter?: PivotChromeSlot<PivotValueFilterSlotContext>;
     /** The Pivot Toolbar above the report. */
     readonly toolbar?: PivotChromeSlot<PivotToolbarSlotContext>;
     /** The report filter band, on the Pivot Toolbar's left. */
@@ -562,8 +655,8 @@ export interface PivotChrome {
     readonly detailsDialog?: PivotChromeSlot<PivotDetailsDialogSlotContext>;
 }
 
-const slotNames: readonly Exclude<keyof PivotChrome, 'stylesheets'>[] = ['grid', 'menu', 'itemFilter', 'fieldSettings', 'valueFieldSettings', 'toolbar', 'reportFilters', 'staleReport', 'fieldList', 'detailsTabs',
-    'detailsDialog'];
+const slotNames: readonly Exclude<keyof PivotChrome, 'stylesheets'>[] = ['grid', 'menu', 'itemFilter', 'fieldSettings', 'valueFieldSettings', 'labelFilter', 'valueFilter', 'toolbar', 'reportFilters', 'staleReport', 'fieldList',
+    'detailsTabs', 'detailsDialog'];
 
 /** A pivot's `chrome`, checked as a script may hand it: an object whose slots are each a mount function, and whose
  * `grid` is an object the report grid checks. */

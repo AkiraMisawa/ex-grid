@@ -128,3 +128,25 @@ internal readonly struct ItemKey : IEquatable<ItemKey>
         _ => (int)Kind,
     };
 }
+
+/// <summary>Item paths as the passes compare them (ADR-0641): Item by Item, as <see cref="ItemKey"/>
+/// tells Items apart.</summary>
+internal sealed class ItemPaths : IEqualityComparer<ItemKey[]>
+{
+    public static ItemPaths Instance { get; } = new();
+
+    /// <summary>The paths, as a set a row's path is looked up in.</summary>
+    public static HashSet<ItemKey[]> Of(IEnumerable<IReadOnlyList<PivotItemKey>> paths)
+        => paths.Select(path => path.Select(ItemKey.FromPublic).ToArray()).ToHashSet(Instance);
+
+    public bool Equals(ItemKey[]? x, ItemKey[]? y)
+        => ReferenceEquals(x, y) || (x is not null && y is not null && x.AsSpan().SequenceEqual(y));
+
+    public int GetHashCode(ItemKey[] path)
+    {
+        var hash = new HashCode();
+        foreach (var key in path)
+            hash.Add(key);
+        return hash.ToHashCode();
+    }
+}

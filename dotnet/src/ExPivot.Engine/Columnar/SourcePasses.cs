@@ -107,6 +107,7 @@ internal sealed class DetailsPass
     private readonly IReadOnlyList<SnapshotRow> _order;
     private readonly (FieldBinding Binding, ItemKey Item)[] _conditions;
     private readonly (FieldBinding Binding, HashSet<ItemKey> Hidden)[] _hidden;
+    private readonly (FieldBinding Binding, ItemKey Item)[][] _paths;
     private readonly int _start;
     private readonly int _count;
     private readonly Action<long>? _rowsRead;
@@ -118,6 +119,7 @@ internal sealed class DetailsPass
         _conditions = [.. query.RowItems.Concat(query.ColumnItems).Select(step => (bindings[step.Field], ItemKey.FromPublic(step.Item)))];
         _hidden = [.. query.HiddenItems.Where(h => h.HiddenItems.Count > 0)
             .Select(h => (bindings[h.Field], h.HiddenItems.Select(ItemKey.FromPublic).ToHashSet()))];
+        _paths = [.. query.HiddenPaths.Select(path => path.Select(step => (bindings[step.Field], ItemKey.FromPublic(step.Item))).ToArray())];
         _start = query.Start;
         _count = query.Count;
         _rowsRead = rowsRead;
@@ -158,6 +160,20 @@ internal sealed class DetailsPass
         foreach (var (binding, hidden) in _hidden)
         {
             if (hidden.Contains(RowValues.KeyAt(binding, _snapshot, slice, row.Offset)))
+                return false;
+        }
+        foreach (var path in _paths)
+        {
+            var carries = true;
+            foreach (var (binding, item) in path)
+            {
+                if (!RowValues.KeyAt(binding, _snapshot, slice, row.Offset).Equals(item))
+                {
+                    carries = false;
+                    break;
+                }
+            }
+            if (carries)
                 return false;
         }
         return true;

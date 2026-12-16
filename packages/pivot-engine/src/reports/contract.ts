@@ -6,12 +6,13 @@
 // The C# engine's PivotReportContract and PivotReportOperations.
 
 import type { PivotSourceRefusal } from '../cube/answer';
-import { everyRecord, placedFields, pivotDetailsQuery, queryForLayout, type PivotDetailsQuery, type PivotFieldItem } from '../cube/query';
+import { detailsHidingOf, everyRecord, pivotDetailsQuery, queryForLayout, type PivotDetailsQuery, type PivotFieldItem, type PivotQueryField } from '../cube/query';
 import type { PivotItemInfo } from '../engine';
 import type { PivotItemKey } from '../items/item-key';
 import type { PivotColumnRole, PivotRowRole } from '../layout/pivot-enums';
 import type { PivotLayout } from '../layout/pivot-layout';
 import type { PivotNumber } from '../cube/answer';
+import { layoutJudgedAs } from '../report/value-filter';
 import type { PivotHeaderSpan, PivotLabelColumn, PivotRowLabel } from '../report/report';
 import type { PivotValue } from '../report/value';
 import type { PivotLabelMetrics } from './label-metrics';
@@ -117,6 +118,10 @@ export interface PivotReportMetadata {
     readonly rowSequenceVersion: string;
     /** The layout it was laid out under. */
     readonly layout: PivotLayout;
+    /** What the layout's Label and Value Filters hide under this Source Version, a field at a time (ADR-0641):
+     * Items, and the Item paths a Value Filter below the outermost field of an axis hides; empty for a layout
+     * with no filter. The engine judged them: the records behind a cell leave them out. */
+    readonly filteredItems: readonly PivotQueryField[];
     /** The settings it was laid out under. */
     readonly settings: PivotReportSettings;
     /** The whole report's row count, rows outside the Window included. */
@@ -323,7 +328,7 @@ export function pivotReportDetailsQuery(metadata: PivotReportMetadata, row: Pivo
         sourceVersion: metadata.sourceVersion,
         rowItems: row.rowPath,
         columnItems: column === undefined ? [] : column.columnPath,
-        hiddenItems: placedFields(queryForLayout(metadata.layout)).filter(field => field.hiddenItems.length > 0),
+        ...detailsHidingOf(queryForLayout(layoutJudgedAs(metadata.layout, metadata.filteredItems))),
         start,
         count,
     });
