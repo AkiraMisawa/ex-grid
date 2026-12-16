@@ -81,8 +81,6 @@ ExPivot.Chrome.PivotValueFilterView.ValueFieldLabel.get -> string!
 ExPivot.Chrome.PivotValueFilterView.ValueFieldLabel.init -> void
 ExPivot.Chrome.PivotValueFilterView.Values.get -> System.Collections.Generic.IReadOnlyList<string!>!
 ExPivot.Chrome.PivotValueFilterView.Values.init -> void
-ExPivot.Components.ExPivot.AriaLabel.get -> string?
-ExPivot.Components.ExPivot.AriaLabel.set -> void
 override ExPivot.Chrome.PivotLabelFilterView.Equals(object? obj) -> bool
 override ExPivot.Chrome.PivotLabelFilterView.GetHashCode() -> int
 override ExPivot.Chrome.PivotLabelFilterView.ToString() -> string!

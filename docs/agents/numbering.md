@@ -77,7 +77,9 @@ block on `main` before it uses the first number.
 | 0620–0629 | `claude/project-thread-9i9sgo` | A grid's name, carried by its root and its Keyboard Field, for issue #629 (ADR-0620, decided with the user 2026-12-14). Reserved in the branch's own pull request: a session cannot push to `main` |
 | 0630–0639 | `claude/project-thread-ao119e` | The browser measures each font once per document, so a grid takes any font size and family (ADR-0630, issue #636, decided with the user 2026-12-15). Reserved in the branch's own pull request: a session cannot push to `main` |
 | 0640–0649 | `claude/project-thread-1sfpdl` | ExPivot's Later rows and its report written to `.xlsx` (ADR-0640, decided 2026-12-15). Reserved in the branch's own pull request: a session cannot push to `main` |
-| 0650– | free | reserve a block of ten |
+| 0650–0669 | two other threads of the same project | Reserved by the project's coordinator on 2026-12-16 (ExSheet cell protection, the Docs Site's export Example); each branch writes its own row |
+| 0670–0679 | `claude/project-thread-gwrhr3` | A version is tagged from a form that checks it first and starts its release (ADR-0670, asked for by the user 2026-12-15). Reserved in the branch's own pull request: a session cannot push to `main` |
+| 0680– | free | reserve a block of ten |
 
 ## ExSheet tickets (`docs/specs/exsheet/issues/`)
 
