@@ -2538,3 +2538,84 @@ ExGrid.GridColumn<TRow>.EditableWhen.get -> System.Func<TRow, bool>?
 ExGrid.GridColumn<TRow>.EditableWhen.init -> void
 ExGrid.InMemoryGridSource<TRow>.Replace(ExGrid.Finding.GridReplaceRequest! request, System.Func<TRow, string!, string!, ExGrid.Finding.GridReplaceWrite<TRow>>! write, System.Func<TRow, string!, string?>? entryOf, System.Collections.Generic.IReadOnlyList<ExGrid.GridColumn<TRow>!>! editableColumns) -> ExGrid.Finding.GridReplaceAnswer<TRow>!
 static ExGrid.Finding.GridReplace.Plan<TRow>(System.Collections.Generic.IReadOnlyList<TRow>! rows, int rowSequenceVersion, ExGrid.Finding.GridReplaceRequest! request, System.Func<string!, System.Func<TRow, string!>?>! entryOf, System.Func<TRow, string!, string!, ExGrid.Finding.GridReplaceWrite<TRow>>! write, System.Func<TRow, string!, bool>? editable) -> ExGrid.Finding.GridReplaceAnswer<TRow>!
+ExGrid.Chrome.ColumnWidthLabelIds
+const ExGrid.Chrome.GridLabelIds.Grid = "grid" -> string!
+ExGrid.Components.ExGrid<TRow>.AriaLabel.get -> string?
+ExGrid.Components.ExGrid<TRow>.AriaLabel.set -> void
+ExGrid.Components.ExGrid<TRow>.Font.get -> ExGrid.GridFont?
+ExGrid.Components.ExGrid<TRow>.Font.set -> void
+ExGrid.Components.ExGrid<TRow>.OnFontProblem.get -> Microsoft.AspNetCore.Components.EventCallback<ExGrid.GridFontProblem!>
+ExGrid.Components.ExGrid<TRow>.OnFontProblem.set -> void
+ExGrid.Components.ExGrid<TRow>.PinnedRowCount.get -> int
+ExGrid.Components.ExGrid<TRow>.PinnedRowCount.set -> void
+ExGrid.Components.ExGrid<TRow>.PinnedTrailingRowCount.get -> int
+ExGrid.Components.ExGrid<TRow>.PinnedTrailingRowCount.set -> void
+ExGrid.FetchingGridSource<TRow>.OnPinnedRowsChanged(int leading, int trailing) -> void
+ExGrid.FetchingGridSource<TRow>.PinnedRows.get -> System.Collections.Generic.IReadOnlyList<ExGrid.GridPinnedRow<TRow>>!
+ExGrid.GridFont
+ExGrid.GridFont.<Clone>$() -> ExGrid.GridFont!
+ExGrid.GridFont.Equals(ExGrid.GridFont? other) -> bool
+ExGrid.GridFont.Family.get -> string?
+ExGrid.GridFont.GridFont(double? sizePx = null, string? family = null) -> void
+ExGrid.GridFont.SizePx.get -> double?
+ExGrid.GridFontProblem
+ExGrid.GridFontProblem.<Clone>$() -> ExGrid.GridFontProblem!
+ExGrid.GridFontProblem.Deconstruct(out double SizePx, out string! FontFamily, out string! Family) -> void
+ExGrid.GridFontProblem.Equals(ExGrid.GridFontProblem? other) -> bool
+ExGrid.GridFontProblem.Family.get -> string!
+ExGrid.GridFontProblem.Family.init -> void
+ExGrid.GridFontProblem.FontFamily.get -> string!
+ExGrid.GridFontProblem.FontFamily.init -> void
+ExGrid.GridFontProblem.GridFontProblem(double SizePx, string! FontFamily, string! Family) -> void
+ExGrid.GridFontProblem.SizePx.get -> double
+ExGrid.GridFontProblem.SizePx.init -> void
+ExGrid.GridPinnedRow<TRow>
+ExGrid.GridPinnedRow<TRow>.Deconstruct(out int Position, out TRow Row) -> void
+ExGrid.GridPinnedRow<TRow>.Equals(ExGrid.GridPinnedRow<TRow> other) -> bool
+ExGrid.GridPinnedRow<TRow>.GridPinnedRow() -> void
+ExGrid.GridPinnedRow<TRow>.GridPinnedRow(int Position, TRow Row) -> void
+ExGrid.GridPinnedRow<TRow>.Position.get -> int
+ExGrid.GridPinnedRow<TRow>.Position.init -> void
+ExGrid.GridPinnedRow<TRow>.Row.get -> TRow
+ExGrid.GridPinnedRow<TRow>.Row.init -> void
+ExGrid.GridPresentationDefaults.FontFamily.get -> string?
+ExGrid.GridPresentationDefaults.FontFamily.init -> void
+ExGrid.IPinnedRowsSource<TRow>
+ExGrid.IPinnedRowsSource<TRow>.OnPinnedRowsChanged(int leading, int trailing) -> void
+ExGrid.IPinnedRowsSource<TRow>.PinnedRows.get -> System.Collections.Generic.IReadOnlyList<ExGrid.GridPinnedRow<TRow>>!
+ExGrid.InMemoryGridSource<TRow>.OnPinnedRowsChanged(int leading, int trailing) -> void
+ExGrid.InMemoryGridSource<TRow>.PinnedRows.get -> System.Collections.Generic.IReadOnlyList<ExGrid.GridPinnedRow<TRow>>!
+const ExGrid.Chrome.ColumnWidthLabelIds.Apply = "column-width-apply" -> string!
+const ExGrid.Chrome.ColumnWidthLabelIds.Cancel = "column-width-cancel" -> string!
+const ExGrid.Chrome.ColumnWidthLabelIds.ColumnPlaceholder = "{column}" -> string!
+const ExGrid.Chrome.ColumnWidthLabelIds.Field = "column-width-field" -> string!
+const ExGrid.Chrome.ColumnWidthLabelIds.MaxPlaceholder = "{max}" -> string!
+const ExGrid.Chrome.ColumnWidthLabelIds.MinPlaceholder = "{min}" -> string!
+const ExGrid.Chrome.ColumnWidthLabelIds.OutOfRange = "column-width-out-of-range" -> string!
+const ExGrid.Chrome.ColumnWidthLabelIds.Title = "column-width-title" -> string!
+const ExGrid.Chrome.GridCommandIds.ColumnWidth = "column-width" -> string!
+const ExGrid.Chrome.GridCommandIds.MoveLeft = "move-left" -> string!
+const ExGrid.Chrome.GridCommandIds.MoveRight = "move-right" -> string!
+const ExGrid.Chrome.GridLabelIds.CellEditor = "cell-editor" -> string!
+const ExGrid.Chrome.GridLabelIds.ColumnPlaceholder = "{column}" -> string!
+const ExGrid.Chrome.GridLabelIds.EditorModeEdit = "editor-mode-edit" -> string!
+const ExGrid.Chrome.GridLabelIds.EditorModeEnter = "editor-mode-enter" -> string!
+const ExGrid.Chrome.GridLabelIds.EditorModePoint = "editor-mode-point" -> string!
+const ExGrid.Chrome.GridLabelIds.RowPlaceholder = "{row}" -> string!
+override ExGrid.GridFont.Equals(object? obj) -> bool
+override ExGrid.GridFont.GetHashCode() -> int
+override ExGrid.GridFont.ToString() -> string!
+override ExGrid.GridFontProblem.Equals(object? obj) -> bool
+override ExGrid.GridFontProblem.GetHashCode() -> int
+override ExGrid.GridFontProblem.ToString() -> string!
+static ExGrid.GridFont.operator !=(ExGrid.GridFont? left, ExGrid.GridFont? right) -> bool
+static ExGrid.GridFont.operator ==(ExGrid.GridFont? left, ExGrid.GridFont? right) -> bool
+static ExGrid.GridFontProblem.operator !=(ExGrid.GridFontProblem? left, ExGrid.GridFontProblem? right) -> bool
+static ExGrid.GridFontProblem.operator ==(ExGrid.GridFontProblem? left, ExGrid.GridFontProblem? right) -> bool
+~override ExGrid.GridPinnedRow<TRow>.Equals(object obj) -> bool
+override ExGrid.GridPinnedRow<TRow>.GetHashCode() -> int
+~override ExGrid.GridPinnedRow<TRow>.ToString() -> string
+static ExGrid.GridPinnedRow<TRow>.operator !=(ExGrid.GridPinnedRow<TRow> left, ExGrid.GridPinnedRow<TRow> right) -> bool
+static ExGrid.GridPinnedRow<TRow>.operator ==(ExGrid.GridPinnedRow<TRow> left, ExGrid.GridPinnedRow<TRow> right) -> bool
+static ExGrid.GridSource.From<TRow>(System.Collections.Generic.IReadOnlyList<TRow>! rows, System.Func<System.Collections.Generic.IReadOnlyList<TRow>!, System.Collections.Generic.IReadOnlyList<TRow>!>! trailingRows) -> ExGrid.InMemoryGridSource<TRow>!
+static ExGrid.GridSource.From<TRow>(System.Collections.Generic.IReadOnlyList<TRow>! rows, System.Func<TRow, object!>! rowKey, System.Func<System.Collections.Generic.IReadOnlyList<TRow>!, System.Collections.Generic.IReadOnlyList<TRow>!>! trailingRows, System.TimeProvider? clock = null) -> ExGrid.InMemoryGridSource<TRow>!

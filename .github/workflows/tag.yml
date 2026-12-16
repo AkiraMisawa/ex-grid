@@ -1,0 +1,239 @@
+# Tags a version from GitHub's own form, "Run workflow" on this workflow's page, so that a version can be
+# tagged where only a browser or the GitHub app is at hand, a phone among them (ADR-0670). It is given the
+# version and the commit, the one the release thread names, and:
+#
+# 1. checks, before any tag exists, what release.yml's first job will check on the tag: the version as
+#    SemVer writes it, the commit on main or a release/* branch, the Release Notes cut, and for a release
+#    candidate and a version without a suffix the stable path's checks, the sign-off among them. They are
+#    the same tool and the same script, run on the same commit, so a version this refuses is one its
+#    release would have refused after the tag was made;
+# 2. makes the tag, lightweight, as `git tag v0.6.0-rc.1 <commit>` does;
+# 3. starts release.yml on it. A tag a workflow makes with its own token starts no workflow by its push,
+#    so release.yml is started by workflow_dispatch on the tag, the one event that token's actions do start:
+#    its run is release.yml at the tag's commit, with the tag as its ref, as a push would have given.
+#
+# What a tag publishes cannot be taken back, so the form asks for the commit, not "the tip of main": a run
+# tags only the commit it was given, whatever has merged since it was looked at (the spine's sixth rule),
+# and is refused when the tag exists already. A version that may not be released yet, as a stable version
+# not signed off, is refused at step 1, before anything is made. Pushing a tag and GitHub's release page
+# remain; this is the third way, and the one that needs no terminal.
+#
+# A pull request that changes this workflow, or the script it shares with release.yml, runs step 1 against
+# the newest v* tag on main, which must pass, and expects that tag to exist where it is: the checks are seen
+# to work before they are trusted. Steps 2 and 3 run only from the form.
+name: Tag a version
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'The version, as 0.6.0-rc.1, or 0.6.0 once it is signed off (a leading v is taken too)'
+        type: string
+        required: true
+      commit:
+        description: 'The commit to tag, as the release thread gives it: seven or more of its hex digits, or all forty'
+        type: string
+        required: true
+  pull_request:
+    paths:
+      - .github/workflows/tag.yml
+      - tools/scripts/release-notes-cut.sh
+
+permissions:
+  contents: read
+
+# One tag at a time: two runs never race for one version.
+concurrency:
+  group: tag-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  check:
+    name: What release.yml will check, before the tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      tag: ${{ steps.ask.outputs.tag }}
+      commit: ${{ steps.ask.outputs.commit }}
+      kind: ${{ steps.admit.outputs.kind }}
+    steps:
+      # Every branch and every tag, as release.yml's admit job fetches them: main and release/* for where
+      # the commit is, the tags for what is tagged already and for the verified/* tags the checks read.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: The version and the commit asked for
+        id: ask
+        env:
+          EVENT: ${{ github.event_name }}
+          VERSION_IN: ${{ inputs.version }}
+          COMMIT_IN: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT" == pull_request ]]; then
+            # The newest v* tag whose commit is on main, checked as if it were about to be made.
+            tag=$(git tag --merged origin/main --sort=-creatordate --list 'v*' | head -n 1)
+            if [[ -z "$tag" ]]; then
+              echo "::error::No v* tag is on main, so there is nothing to check this workflow against."
+              exit 1
+            fi
+            commit=$(git rev-parse "refs/tags/$tag^{commit}")
+            echo "::notice::A pull request's run: the checks run for $tag at ${commit:0:12}, where it is tagged already. No tag is made and no release is started."
+          else
+            # Spaces before and after are a phone keyboard's; one inside is refused below, not removed.
+            version=$(sed -E 's/^[[:space:]]+|[[:space:]]+$//g' <<< "$VERSION_IN")
+            version=${version#v}
+            if [[ ! "$version" =~ ^[0-9A-Za-z.+-]+$ ]]; then
+              echo "::error::'$VERSION_IN' is not a version: write it as 0.6.0-rc.1 or 0.6.0 (ADR-0042)."
+              exit 1
+            fi
+            tag="v$version"
+            given=$(sed -E 's/^[[:space:]]+|[[:space:]]+$//g' <<< "$COMMIT_IN" | tr 'A-F' 'a-f')
+            if [[ ! "$given" =~ ^[0-9a-f]{7,40}$ ]]; then
+              echo "::error::'$COMMIT_IN' is not a commit: give seven or more of its hex digits, or all forty."
+              exit 1
+            fi
+            # An abbreviation that names two objects, or none, is refused rather than guessed.
+            if ! commit=$(git rev-parse --verify --quiet "$given^{commit}"); then
+              echo "::error::$given names no single commit of this repository. Give more of its digits, or all forty."
+              exit 1
+            fi
+          fi
+          {
+            echo "tag=$tag"
+            echo "version=${tag#v}"
+            echo "commit=$commit"
+          } >> "$GITHUB_OUTPUT"
+          echo "Asked: $tag at $commit" >> "$GITHUB_STEP_SUMMARY"
+
+      # From here on every check runs once the question itself stands, whatever the checks before it
+      # answered, so that one run names every refusal, as release.yml's admit job does.
+
+      # The tag must not exist: a tag names one commit for good, and nuget.org and npm never replace a
+      # version. Nor may a branch carry the tag's name, since release.yml is started on the name.
+      - name: The tag is not made yet
+        if: ${{ !cancelled() && steps.ask.outcome == 'success' }}
+        env:
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ steps.ask.outputs.tag }}
+          COMMIT: ${{ steps.ask.outputs.commit }}
+        run: |
+          set -euo pipefail
+          remote=$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}" | awk '{ print $1 }' | tail -n 1)
+          if [[ "$EVENT" == pull_request ]]; then
+            if [[ "$remote" != "$COMMIT" ]]; then
+              echo "::error::$TAG was read as tagged at $COMMIT, and the remote answers '${remote:-no such tag}'."
+              exit 1
+            fi
+          elif [[ -n "$remote" ]]; then
+            echo "::error::$TAG is tagged already, at $remote. A tag names one commit for good, and nuget.org and npm never replace a version: a fix is a new version."
+            exit 1
+          fi
+          if [[ -n "$(git ls-remote --heads origin "refs/heads/$TAG")" ]]; then
+            echo "::error::A branch is named $TAG, so release.yml could not be started on the tag by its name. Rename or delete the branch first."
+            exit 1
+          fi
+
+      # release.yml is started by workflow_dispatch, which runs the release.yml of the tag's commit: one from
+      # before ADR-0670 has no such trigger, and GitHub would refuse to start it after the tag was made.
+      - name: The commit's release.yml can be started on its tag
+        if: ${{ !cancelled() && steps.ask.outcome == 'success' }}
+        env:
+          EVENT: ${{ github.event_name }}
+          COMMIT: ${{ steps.ask.outputs.commit }}
+        run: |
+          set -euo pipefail
+          if git show "$COMMIT:.github/workflows/release.yml" | grep -q '^  workflow_dispatch:'; then
+            exit 0
+          fi
+          if [[ "$EVENT" == pull_request ]]; then
+            echo "::notice::The release.yml of ${COMMIT:0:12} cannot be started by workflow_dispatch (it predates ADR-0670). It was released by a pushed tag; a run from the form would refuse this commit here."
+            exit 0
+          fi
+          echo "::error::The release.yml of ${COMMIT:0:12} cannot be started by workflow_dispatch: it predates ADR-0670. Tag this commit by pushing the tag, or on GitHub's release page."
+          exit 1
+
+      # The commit itself, checked out beside this workflow's own: its release tool is the one release.yml
+      # will run on the tag.
+      - name: The commit, checked out
+        id: worktree
+        if: ${{ !cancelled() && steps.ask.outcome == 'success' }}
+        env:
+          COMMIT: ${{ steps.ask.outputs.commit }}
+        run: git worktree add --detach "$RUNNER_TEMP/commit" "$COMMIT"
+
+      - uses: ./.github/actions/dotnet
+        id: dotnet
+        if: ${{ !cancelled() && steps.worktree.outcome == 'success' }}
+        with:
+          fallback: false
+
+      # release.yml's admit job, on the commit: the version, and the commit on main or a release/* branch.
+      - id: admit
+        name: The version, and the branch the commit is on
+        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        env:
+          TAG: ${{ steps.ask.outputs.tag }}
+          COMMIT: ${{ steps.ask.outputs.commit }}
+        working-directory: ${{ runner.temp }}/commit/dotnet
+        run: dotnet run --project tools/release/ExGrid.Release -c Release -- admit --tag "$TAG" --commit "$COMMIT"
+
+      - name: The Release Notes are cut
+        if: ${{ !cancelled() && (steps.admit.outcome == 'success' || steps.admit.outcome == 'failure') }}
+        env:
+          VERSION: ${{ steps.ask.outputs.version }}
+          SCRIPT: ${{ github.workspace }}/tools/scripts/release-notes-cut.sh
+        working-directory: ${{ runner.temp }}/commit
+        run: '"$SCRIPT" "$VERSION"'
+
+      - name: The stable path's checks
+        if: ${{ !cancelled() && steps.admit.outcome == 'success' && steps.admit.outputs.kind != 'prerelease' }}
+        env:
+          TAG: ${{ steps.ask.outputs.tag }}
+          COMMIT: ${{ steps.ask.outputs.commit }}
+        working-directory: ${{ runner.temp }}/commit/dotnet
+        run: >-
+          dotnet run --project tools/release/ExGrid.Release -c Release -- gate
+          --tag "$TAG" --commit "$COMMIT" --fetch-missing
+
+  tag:
+    name: The tag, and its release started
+    needs: check
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write   # the tag
+      actions: write    # release.yml, started on it
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      TAG: ${{ needs.check.outputs.tag }}
+      COMMIT: ${{ needs.check.outputs.commit }}
+      KIND: ${{ needs.check.outputs.kind }}
+    steps:
+      # GitHub refuses a ref that exists, so a tag made since the check is not moved.
+      - name: The tag
+        run: |
+          set -euo pipefail
+          if ! gh api -X POST "repos/$REPO/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$COMMIT" > /dev/null; then
+            echo "::error::GitHub refused the tag $TAG at $COMMIT, and nothing was made. If it says the token may not create or update a workflow, the commit changes a file under .github/workflows/, which GitHub lets this workflow's token tag only where a branch or tag already names it: tag it by pushing the tag, or on GitHub's release page (ADR-0670)."
+            exit 1
+          fi
+          echo "Tagged $TAG at $COMMIT ($KIND)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Its release
+        run: |
+          set -euo pipefail
+          if ! gh api -X POST "repos/$REPO/actions/workflows/release.yml/dispatches" -f "ref=$TAG" > /dev/null; then
+            echo "::error::$TAG is made, and GitHub refused to start release.yml on it. Start it by hand: Actions, Release, Run workflow, and choose the tag $TAG under 'Use workflow from' (ADR-0670)."
+            exit 1
+          fi
+          runs="https://github.com/$REPO/actions/workflows/release.yml?query=branch%3A$TAG"
+          echo "::notice::release.yml is started on $TAG: $runs"
+          echo "release.yml is started on $TAG: [its run]($runs)." >> "$GITHUB_STEP_SUMMARY"

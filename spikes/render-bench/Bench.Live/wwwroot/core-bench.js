@@ -54,9 +54,13 @@
         return height;
     };
 
+    // The element carrying role="grid", the counts and, on a grid with no Keyboard Field, the tab stop and
+    // aria-activedescendant (ADR-0610); a grid made before it carries them on its root.
+    const gridElement = (r) => r?.querySelector(':scope > .ex-scroller > .ex-spacer > .ex-table') ?? null;
     const focusId = () => {
         const r = root();
         return r?.querySelector('.ex-key-field')?.getAttribute('aria-activedescendant')
+            ?? gridElement(r)?.getAttribute('aria-activedescendant')
             ?? r?.getAttribute('aria-activedescendant') ?? '';
     };
     const focusAt = () => {
@@ -266,7 +270,7 @@
         await phase(entry, 'keys', async () => {
             await gridHome();
             const r = root();
-            (r.querySelector('.ex-key-field') ?? r).focus();
+            (r.querySelector('.ex-key-field') ?? gridElement(r) ?? r).focus();
             if (focusAt() === null) {
                 key('ArrowDown');
                 await seen(() => focusAt() !== null, 'a Focus');
@@ -303,7 +307,7 @@
     const typeNumber = (v) => { for (const c of String(v)) key(c); key('Enter'); };
     const sheetFocus = async (col) => {
         const r = root();
-        (r.querySelector('.ex-key-field') ?? r).focus();
+        (r.querySelector('.ex-key-field') ?? gridElement(r) ?? r).focus();
         key('Home', { ctrl: true });
         await seen(at(0, 0), 'the Focus at A1');
         for (let i = 0; i < col; i++) key('ArrowRight');

@@ -373,3 +373,5 @@ virtual ExBoard.BoardView.EqualityContract.get -> System.Type!
 virtual ExBoard.BoardView.Equals(ExBoard.BoardView? other) -> bool
 virtual ExBoard.BoardView.PrintMembers(System.Text.StringBuilder! builder) -> bool
 ExBoard.BoardReading.Deconstruct(out string! Title, out System.Collections.Generic.IReadOnlyList<ExGrid.Data.BoardInput!>! Inputs, out System.Collections.Generic.IReadOnlyList<ExBoard.BoardView!>! Views, out System.Collections.Generic.IReadOnlyList<ExBoard.BoardRow!>! Layout, out System.Collections.Generic.IReadOnlyList<ExBoard.BoardLink!>! Links, out System.Collections.Generic.IReadOnlyList<ExBoard.BoardOutputDeclaration!>! Outputs) -> void
+ExBoard.Components.ExBoard.SanitizeFormulas.get -> bool
+ExBoard.Components.ExBoard.SanitizeFormulas.set -> void
