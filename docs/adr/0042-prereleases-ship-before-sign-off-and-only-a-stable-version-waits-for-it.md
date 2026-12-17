@@ -390,6 +390,13 @@ said the release would do and `release.yml` had not yet done. What holds for NuG
   named, and moves it to whatever is published without a tag. A prerelease and a release candidate are published
   under `next`; a version without a suffix under `latest` when it is the latest stable line, no stable tag above
   it (the admit job's `latest`), and under `release-<major>.<minor>` when it is a patch to an older line.
+  A version without a suffix that no tag is above, a prerelease's included (the admit job's `site`), also moves
+  `next` to it, so `next` names the newest version and is never older than `latest`.
+  *(2026-12-17: until then nothing moved `next` at a stable version. After `0.5.0`, `next` still named
+  `0.5.0-rc.2`, so `npm install @ex-grid/react@next`, which the README and the Docs Site give, took the candidate
+  over the version signed off from it, and the README's npm badge, which reads `next` beside NuGet's newest
+  version, showed the candidate. npm moves a dist-tag through Trusted Publishing from npm 11.21.0, for a package
+  whose Trusted Publisher allows npm dist-tag, so the move takes no stored key.)*
   *(2026-11-03: until then the admit job's `site` said it, the same question while only a stable version could
   publish the Docs Site. Once a prerelease could, ADR-0205, the two came apart: `0.1.1` after `0.2.0-beta.3`
   publishes no site and is still the latest stable line.)* One exception npm makes itself: a package's first version also takes `latest`, whatever its tag, and
