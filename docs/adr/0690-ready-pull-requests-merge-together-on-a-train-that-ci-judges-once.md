@@ -70,7 +70,10 @@ CI once, and merged with a merge commit.
   request, titled as its squash was; the branches' own commits are kept behind them.
 - **A stack goes in at once.** A pull request based on another's branch is taken after it in the same
   train, and the train's merge of its head brings both. Nothing above a merged pull request has to take
-  `main` again.
+  `main` again. The script first makes `main` its base: GitHub marks a pull request merged only when its
+  head reaches its own base, and refuses to retarget it once `main` holds every commit. On the first
+  train (#652) #647 kept #643's branch as its base, stayed open with its head in `main`, and was closed by
+  hand with a comment naming the commit.
 
 ### 2. What does not change
 
