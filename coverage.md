@@ -21,7 +21,7 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 | `packages/react` | ExGrid | 88.8% | 83.6% | 198 |
 | `packages/mantine` | ExGrid | 83.5% | 73.7% | 97 |
 | `packages/mui` | ExGrid | 85.8% | 75.7% | 106 |
-| `packages/blazor` | ExGrid | 83.8% | 67.3% | 1534 |
+| `packages/blazor` | ExGrid | 83.8% | 67.2% | 1534 |
 | `packages/sheet` | ExSheet | 89.1% | 78.2% | 4180 |
 | `packages/sheet-engine` | ExSheet | 96.6% | 89.6% | 9391 |
 | `packages/sheet-xlsx` | ExSheet | 95.4% | 87.1% | 1366 |
@@ -54,7 +54,7 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 
 |||
 |:---|:---|
-| Generated on: | 12/17/2026 - 10:16:31 |
+| Generated on: | 12/17/2026 - 10:37:03 |
 | Parser: | MultiReport (44x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1174 |
@@ -64,8 +64,8 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 | Uncovered lines: | 10003 |
 | Coverable lines: | 74040 |
 | Total lines: | 111080 |
-| **Branch coverage:** | 82.2% (37856 of 46037) |
-| Covered branches: | 37856 |
+| **Branch coverage:** | 82.2% (37858 of 46037) |
+| Covered branches: | 37858 |
 | Total branches: | 46037 |
 | **Method coverage:** | [Feature is only available for sponsors](https://reportgenerator.io/pro) |
 
@@ -161,7 +161,7 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 |ExChart.Components.ChartRazorSlot|95.5%|86.1%|
 |ExChart.Components.ChartWire|81%|75%|
 |ExChart.Components.DrawingState|100%||
-|ExChart.Components.ExChart|88.1%|86.6%|
+|ExChart.Components.ExChart|88.1%|87.3%|
 |ExChart.Components.ExChartStylesheet|0%||
 |ExChart.Components.ExSurface|79%|62.9%|
 |ExChart.Components.RowKeys|77.5%|71.6%|
