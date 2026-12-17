@@ -290,8 +290,8 @@ dotnet new exgrid -o MyApp                              # a Blazor Web App; add 
 npm install @ex-grid/core@next @ex-grid/react@next react react-dom
 ```
 
-`@next` takes the newest prerelease, which is what this page describes: a beta or a release candidate is published
-under npm's `next` tag. Without it, `npm install @ex-grid/core @ex-grid/react` takes the latest version without a
+`@next` takes the newest version, which is what this page describes: a beta or a release candidate is published
+under npm's `next` tag, and a stable version moves `next` to it when nothing newer is tagged. Without it, `npm install @ex-grid/core @ex-grid/react` takes the latest version without a
 suffix, the one that was signed off. React 19 is a peer dependency. Import the grid's stylesheet once, in the module that starts the application, and hand the grid a
 source and its columns, made once outside the component:
 

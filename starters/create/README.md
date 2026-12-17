@@ -19,7 +19,7 @@ npm create @ex-grid@latest my-app -- --chrome mantine
 npm create @ex-grid@latest my-app -- --chrome mui
 ```
 
-`@latest` takes the latest version without a suffix. `npm create @ex-grid@next` takes the newest prerelease.
+`@latest` takes the latest version without a suffix. `npm create @ex-grid@next` takes the newest version, a prerelease or a stable one.
 
 ## What it writes
 
