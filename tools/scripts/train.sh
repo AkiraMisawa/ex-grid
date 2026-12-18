@@ -23,7 +23,7 @@ if [ "$#" -lt 2 ]; then
 fi
 branch=$1
 shift
-repo=${EXGRID_REPO:-AkiraMisawa/ex-grid}
+repo=${EXGRID_REPO:-exgrid/ex-grid}
 
 case "${branch}" in
   claude/train-*) ;;

@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
-  "name": "io.github.AkiraMisawa/ex-grid",
+  "name": "io.github.exgrid/ex-grid",
   "description": "The documentation of the ExGrid family for a coding agent, answered from the text of the version the package carries. No key, no network.",
   "version": "0.0.0-dev",
   "packages": [
@@ -17,7 +17,7 @@
     }
   ],
   "repository": {
-    "url": "https://github.com/AkiraMisawa/ex-grid",
+    "url": "https://github.com/exgrid/ex-grid",
     "source": "github"
   }
 }

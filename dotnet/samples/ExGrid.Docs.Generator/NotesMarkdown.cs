@@ -118,7 +118,7 @@ public sealed record NotesContext(ImmutableDictionary<string, string> Adrs, stri
 public static class NotesMarkdown
 {
     /// <summary>The repository's address on GitHub.</summary>
-    public const string Repository = "https://github.com/AkiraMisawa/ex-grid";
+    public const string Repository = "https://github.com/exgrid/ex-grid";
 
     private static readonly Regex OrderedItem = new(@"^[0-9]+[.)](\s|$)", RegexOptions.CultureInvariant);
     private static readonly Regex Rule = new(@"^(-{3,}|\*{3,}|_{3,}|={3,})\s*$", RegexOptions.CultureInvariant);

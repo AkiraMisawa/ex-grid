@@ -434,4 +434,4 @@ that collide at one level are refused when the toolbar renders. ExSheet's items 
 ## More
 
 The decisions behind ExSheet are ADR-0046 to ADR-0051 in
-[`docs/adr/`](https://github.com/AkiraMisawa/ex-grid/tree/main/docs/adr).
+[`docs/adr/`](https://github.com/exgrid/ex-grid/tree/main/docs/adr).

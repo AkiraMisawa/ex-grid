@@ -40,4 +40,4 @@ Node 22.23, 24.22 or 26.12, or later within those lines. Chrome and Edge are the
 
 ## License
 
-[MIT](https://github.com/AkiraMisawa/ex-grid/blob/main/LICENSE).
+[MIT](https://github.com/exgrid/ex-grid/blob/main/LICENSE).

@@ -30,7 +30,7 @@ version's [Release Notes](https://ex-grid.com/release-notes).
 > **The API may still change.** While the version is `0.x`, it may change from one version to the next; each
 > version's Release Notes say what changed. A prerelease, a version with a suffix such as `-rc.1`, passed every
 > test layer in CI on the commit it was built from. A version without a suffix is published only once the
-> project's [Definition of Done](https://github.com/AkiraMisawa/ex-grid/blob/main/docs/definition-of-done.md) is
+> project's [Definition of Done](https://github.com/exgrid/ex-grid/blob/main/docs/definition-of-done.md) is
 > signed off on it.
 
 ## Requirements

@@ -183,7 +183,7 @@ public class RoadmapTests
         var source = run.Source("Roadmap.g.cs");
         Assert.Contains("""public const string Decided = "Decided, ready to build";""", source);
         Assert.Contains("""public const string NotPlanned = "Not planned";""", source);
-        Assert.Contains("""new("exsheet-functions", "14", "LET, as Excel's keyboard accepts it", "LET, as Excel's keyboard accepts it", ["ExSheet"], "LET, to name a value once and use it across one Formula (<a href=\"https://github.com/AkiraMisawa/ex-grid/blob/main/docs/adr/0181-let-binds-names.md\" target=\"_blank\" rel=\"noopener\">ADR-0181</a>).", """, source);
+        Assert.Contains("""new("exsheet-functions", "14", "LET, as Excel's keyboard accepts it", "LET, as Excel's keyboard accepts it", ["ExSheet"], "LET, to name a value once and use it across one Formula (<a href=\"https://github.com/exgrid/ex-grid/blob/main/docs/adr/0181-let-binds-names.md\" target=\"_blank\" rel=\"noopener\">ADR-0181</a>).", """, source);
         Assert.Contains("""global::ExGrid.Docs.RoadmapState.Decided, "ready-for-agent", "docs/specs/exsheet-functions/issues/14-let-bindings.md"),""", source);
         // A line that wraps is read whole.
         Assert.Contains("\"Dragging a Reference Outline to move the Reference it outlines, by the corner squares Excel draws (ADR-0057).\", global::ExGrid.Docs.RoadmapState.Waiting, \"needs-triage\"", source);
@@ -200,9 +200,9 @@ public class RoadmapTests
 
         Assert.Contains("""new("ExSheet", "0046", "0046-exsheet-is-a-general-purpose-sheet.md", global::ExGrid.Docs.RoadmapScope.FirstVersion, "Inserting and deleting rows and columns",""", source);
         Assert.Contains("""global::ExGrid.Docs.RoadmapScope.Later, "Frozen rows", "Frozen rows", "ExGrid has no pinned rows; a core change", "ExGrid has no pinned rows; a core change"),""", source);
-        Assert.Contains("""global::ExGrid.Docs.RoadmapScope.Later, "Several Sheets (a workbook)", "Several Sheets (a workbook)", "in <a href=\"https://github.com/AkiraMisawa/ex-grid/blob/main/docs/adr/0046-exsheet-is-a-general-purpose-sheet.md\" target=\"_blank\" rel=\"noopener\">ADR-0046</a>", "in ADR-0046"),""", source);
+        Assert.Contains("""global::ExGrid.Docs.RoadmapScope.Later, "Several Sheets (a workbook)", "Several Sheets (a workbook)", "in <a href=\"https://github.com/exgrid/ex-grid/blob/main/docs/adr/0046-exsheet-is-a-general-purpose-sheet.md\" target=\"_blank\" rel=\"noopener\">ADR-0046</a>", "in ADR-0046"),""", source);
         // A link to a decision record becomes its number, linked at the ref.
-        Assert.Contains("""<code>Editable</code> is per column (<a href=\"https://github.com/AkiraMisawa/ex-grid/blob/main/docs/adr/0035-paste-and-fill-respect-the-editable-declaration.md\" target=\"_blank\" rel=\"noopener\">ADR-0035</a>); per cell is a core change""", source);
+        Assert.Contains("""<code>Editable</code> is per column (<a href=\"https://github.com/exgrid/ex-grid/blob/main/docs/adr/0035-paste-and-fill-respect-the-editable-declaration.md\" target=\"_blank\" rel=\"noopener\">ADR-0035</a>); per cell is a core change""", source);
         Assert.Contains("\"ExGrid's header menus first (in ADR-0059)\"", source);
         // "above" that is the feature's own words stays.
         Assert.Contains("\"The Layout menu that sets them, and the Pivot Toolbar above the report\"", source);

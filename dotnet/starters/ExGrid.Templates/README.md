@@ -39,4 +39,4 @@ The .NET 10 SDK or newer. Chrome and Edge are the browsers the family supports.
 
 ## License
 
-[MIT](https://github.com/AkiraMisawa/ex-grid/blob/main/LICENSE).
+[MIT](https://github.com/exgrid/ex-grid/blob/main/LICENSE).

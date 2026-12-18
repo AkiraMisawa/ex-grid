@@ -8,7 +8,7 @@ what the packages do and do not do that a security review usually asks.
 ## Reporting a vulnerability
 
 **Report it privately, not in a public issue.** Use GitHub's private report:
-[Report a vulnerability](https://github.com/AkiraMisawa/ex-grid/security/advisories/new), which is
+[Report a vulnerability](https://github.com/exgrid/ex-grid/security/advisories/new), which is
 also under the repository's **Security** tab. Only the maintainer sees it. Without a GitHub account,
 write to [security@ex-grid.com](mailto:security@ex-grid.com), which reaches the maintainer alone.
 

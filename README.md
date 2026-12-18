@@ -1,11 +1,11 @@
 # <img src="docs/readme/logo.png" alt="" width="40" height="40" align="top" /> ExGrid
 
-[![CI](https://github.com/AkiraMisawa/ex-grid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AkiraMisawa/ex-grid/actions/workflows/ci.yml)
+[![CI](https://github.com/exgrid/ex-grid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/exgrid/ex-grid/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@ex-grid/react/next?label=npm)](https://www.npmjs.com/package/@ex-grid/react)
 [![NuGet](https://img.shields.io/nuget/vpre/ExGrid)](https://www.nuget.org/packages/ExGrid)
 [![Docs](https://img.shields.io/badge/docs-live%20examples-1b6ac9)](https://ex-grid.com/)
-[![TypeScript coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FAkiraMisawa%2Fex-grid%2Fbadges%2Fcoverage-ts.json)](https://github.com/AkiraMisawa/ex-grid/blob/badges/coverage.md)
-[![.NET coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FAkiraMisawa%2Fex-grid%2Fbadges%2Fcoverage-dotnet.json)](https://github.com/AkiraMisawa/ex-grid/blob/badges/coverage.md)
+[![TypeScript coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fexgrid%2Fex-grid%2Fbadges%2Fcoverage-ts.json)](https://github.com/exgrid/ex-grid/blob/badges/coverage.md)
+[![.NET coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fexgrid%2Fex-grid%2Fbadges%2Fcoverage-dotnet.json)](https://github.com/exgrid/ex-grid/blob/badges/coverage.md)
 
 **Excel-like grids for React and Blazor, built for reading money and risk numbers.**
 
@@ -465,8 +465,8 @@ or not planned is on the [Roadmap](https://ex-grid.com/roadmap).
 ## Questions, bugs and security
 
 A question, how to do something or why the family behaves as it does, goes to
-[Discussions](https://github.com/AkiraMisawa/ex-grid/discussions). A bug or a request goes to
-[an issue](https://github.com/AkiraMisawa/ex-grid/issues/new/choose), whose form asks for what makes it quick to
+[Discussions](https://github.com/exgrid/ex-grid/discussions). A bug or a request goes to
+[an issue](https://github.com/exgrid/ex-grid/issues/new/choose), whose form asks for what makes it quick to
 answer. A vulnerability is reported privately: [SECURITY.md](SECURITY.md) says how, and
 which versions take a fix.
 

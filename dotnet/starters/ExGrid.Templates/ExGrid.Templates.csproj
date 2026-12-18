@@ -19,8 +19,8 @@
     <Description>dotnet new exgrid: a Blazor Web App with an ExGrid on its first page, under the built-in Chrome or MudBlazor, on the version of the ExGrid family this package carries.</Description>
     <PackageTags>dotnet-new;templates;blazor;grid;datagrid;excel</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/AkiraMisawa/ex-grid</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/AkiraMisawa/ex-grid</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/exgrid/ex-grid</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/exgrid/ex-grid</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>

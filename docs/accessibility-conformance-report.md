@@ -7,7 +7,7 @@ its format; ITI has not reviewed it.*
 
 ## Name of product and version
 
-ExGrid, ExSheet, ExPivot and ExChart, the components of `akiramisawa/ex-grid`, as they stand on `main` after
+ExGrid, ExSheet, ExPivot and ExChart, the components of `exgrid/ex-grid`, as they stand on `main` after
 `0.4.0` with the changes of [ADR-0580](adr/0580-the-cell-editors-field-is-named-by-its-cell-and-described-by-its-mode.md),
 [ADR-0581](adr/0581-a-columns-menu-moves-and-sizes-it-without-a-drag.md),
 [ADR-0582](adr/0582-forced-colours-reach-every-stylesheet-the-family-ships.md) and
@@ -30,7 +30,7 @@ developer's, and the criteria that judge only the page are marked "Not Applicabl
 
 ## Contact
 
-The project's issue tracker on GitHub, `akiramisawa/ex-grid`: **Report a problem**. Security reports go by
+The project's issue tracker on GitHub, `exgrid/ex-grid`: **Report a problem**. Security reports go by
 `SECURITY.md`.
 
 ## Evaluation methods used

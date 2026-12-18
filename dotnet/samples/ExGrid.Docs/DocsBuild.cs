@@ -10,7 +10,7 @@ namespace ExGrid.Docs;
 internal static partial class DocsBuild
 {
     /// <summary>The repository the site documents.</summary>
-    public const string Repository = "https://github.com/AkiraMisawa/ex-grid";
+    public const string Repository = "https://github.com/exgrid/ex-grid";
 
     /// <summary>The address the site is published at (docs.yml), which the README gives: what a page
     /// written as text names itself and its neighbours by, since a file read alone has no base (ADR-0110).</summary>
