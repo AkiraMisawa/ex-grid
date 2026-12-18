@@ -2,11 +2,13 @@
 // Layer 2 (ADR-0630): a grid given a font, mounted in the DOM emulation, with the browser's reading of the font told by
 // the harness (Told.readFont). The ledger is the document's, and the file's tests share one document, so each test
 // uses sizes no other test of the file uses.
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CellTextMetrics } from '../src/columns/cell-text-metrics';
 import type { FontKey } from '../src/columns/measured-font';
 import type { GridColumn } from '../src/dom/grid-column';
 import { GridPresentationDefaults } from '../src/grid-presentation-defaults';
+import { cellTextMeasure } from '../src/dom/cell-paint';
+import { gridCellMetrics, gridHeaderRequiredPx, gridTextGeometry } from '../src/text-geometry';
 import type { FontProblem, GridOptions } from '../src/dom/grid-view';
 import { mount, painted, rowsOf, unmountAll } from './grid-harness';
 
@@ -145,5 +147,118 @@ describe('a grid given a font', () => {
         expect(() => { view.update(options({ family: '' })); }).toThrow(/font\.family/u);
         expect(() => { view.update(options({ sizePx: 13 }, { onFontProblem: 1 as unknown as () => void })); }).toThrow(/onFontProblem is a function/u);
         expect(token(root, '--ex-font-size')).toBe('13px');
+    });
+});
+
+// The emulation lays nothing out, so a reading the helpers take themselves is told here, as the harness tells a grid's:
+// each glyph of the hidden reading laid out at `widthOf` its text, and every face loaded unless `settled` says not.
+const browserLike = (widthOf: (text: string, sizePx: number) => number, settled: () => boolean = () => true): () => void => {
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement): DOMRect {
+        const reading = this.closest('[data-ex-font-reading]') !== null;
+        const column = this.parentElement;
+        const width = reading && column?.parentElement?.hasAttribute('data-ex-font-reading') === true
+            ? widthOf(this.textContent, Number.parseFloat(column.style.fontSize)) : 0;
+        return DOMRect.fromRect({ width, height: 0 });
+    });
+    Object.defineProperty(document, 'fonts', { value: { check: settled }, configurable: true });
+    return () => {
+        rect.mockRestore();
+        Reflect.deleteProperty(document, 'fonts');
+    };
+};
+
+// Digits at 0.5 of the em, everything else at 0.45, a run of ten exactly ten glyphs wide. Every glyph measured is one
+// code point, which is what the length counts.
+const evenly = (text: string, sizePx: number): number => Array.from(text).length * sizePx * (/[0-9]/u.test(text) ? 0.5 : 0.45);
+// The header a column named Notional needs beside an Arial grid of `sizePx`, with its button and its sort mark.
+const notionalRequired = (sizePx: number): number => gridHeaderRequiredPx('Notional', { font: { sizePx, family: 'Arial' }, document, menuButton: true, sortable: true });
+
+// Issue #638: the helpers a Consumer sizes columns with beside the grid take its font, and charge what the grid charges.
+describe('the text-geometry helpers given a font', () => {
+    it('#638, ADR-0630 section 2: a width sized by the helpers in the grid\'s document is the grid\'s, read once for both', async () => {
+        const { told } = mount(options({ sizePx: 18, family: 'Arial' }));
+        await painted();
+        const metrics = gridCellMetrics({ font: { sizePx: 18, family: 'Arial' }, document });
+
+        // The harness lays the digit class's widest glyph, a currency sign, out at 0.6 of the em: 10.8px at 18px,
+        // rounded up to the next 1/64px.
+        expect(metrics.digitWidthPx).toBe(Math.ceil(18 * 0.6 * 64) / 64);
+        expect(gridTextGeometry({ font: { sizePx: 18, family: 'Arial' }, document }).digitWidthPx).toBe(metrics.digitWidthPx);
+        expect(cellTextMeasure('compact', { font: { sizePx: 18, family: 'Arial' }, document })).toBe(metrics);
+        expect(told.fontReads).toEqual([{ sizePx: 18, family: 'Arial' }]);
+    });
+
+    it('#638, ADR-0630 section 2: the helpers read a font no grid has read yet, and a grid of it drawn after reads nothing', async () => {
+        const restore = browserLike(evenly);
+        let metrics;
+        try {
+            metrics = gridCellMetrics({ font: { sizePx: 20, family: 'Arial' }, document });
+        } finally {
+            restore();
+        }
+        expect(metrics.digitWidthPx).toBe(10);
+        // Any other glyph is charged no less than a digit, though this face lays its letters out narrower.
+        expect(metrics.otherWidthPx).toBe(10);
+        expect(metrics.fullWidthPx).toBe(20);
+        const { told } = mount(options({ sizePx: 20, family: 'Arial' }));
+        await painted();
+        expect(told.fontReads).toEqual([]);
+        // Asked again, the helpers hand the same metrics: nothing is resolved or read twice.
+        expect(gridCellMetrics({ font: { sizePx: 20, family: 'Arial' }, document })).toBe(metrics);
+    });
+
+    it('#638, ADR-0630 section 1: the font resolves as the grid resolves it, its family the Wrapper\'s where it names none, its size the preset\'s', async () => {
+        const defaults = new GridPresentationDefaults({ wideWidthPx: 14, digitWidthPx: 9, narrowWidthPx: 6, fontSizePx: 14, fontFamily: 'Georgia, serif' });
+        const { told } = mount(options({ family: 'Verdana' }, { presentationDefaults: defaults, density: 'excel' }));
+        const wrapped = mount(options({ sizePx: 18 }, { presentationDefaults: defaults }));
+        await painted();
+        expect([...told.fontReads, ...wrapped.told.fontReads]).toEqual([{ sizePx: 12, family: 'Verdana' }, { sizePx: 18, family: 'Georgia, serif' }]);
+
+        // Both are in the ledger already: the helpers read nothing, and would refuse a reading in the emulation.
+        const excel = gridTextGeometry({ density: 'excel', font: { family: 'Verdana' }, document });
+        expect(excel.digitWidthPx).toBe(Math.ceil(12 * 0.6 * 64) / 64);
+        expect(excel.fullWidthPx).toBe(12);
+        const georgia = gridTextGeometry({ presentationDefaults: defaults, font: { sizePx: 18 }, document });
+        expect(georgia.digitWidthPx).toBe(Math.ceil(18 * 0.6 * 64) / 64);
+    });
+
+    it('#638: a header sized beside a grid given a font is charged that font\'s widths, the larger size charging more', async () => {
+        mount(options({ sizePx: 12, family: 'Arial' }));
+        mount(options({ sizePx: 18, family: 'Arial' }));
+        await painted();
+        const small = notionalRequired(12);
+        const large = notionalRequired(18);
+        expect(large).toBeGreaterThan(small);
+        // Eight letters at 0.6 of the em, then the same slack, button and mark: the difference is the letters' alone,
+        // and the slack's em (ADR-0016).
+        expect(large - small).toBeCloseTo(8 * (Math.ceil(18 * 0.6 * 64) - Math.ceil(12 * 0.6 * 64)) / 64 + (18 - 12), 5);
+    });
+
+    it('#638, ADR-0630 section 4: asked after a face of the font loaded, the helpers follow the face, as the grid does', () => {
+        let loaded = false;
+        let wide = false;
+        const restore = browserLike((text, sizePx) => evenly(text, sizePx) * (wide ? 2 : 1), () => loaded);
+        try {
+            const before = gridCellMetrics({ font: { sizePx: 9.5, family: '"Late Face"' }, document });
+            expect(before.digitWidthPx).toBe(4.75);
+            loaded = true;
+            wide = true;
+            const after = gridCellMetrics({ font: { sizePx: 9.5, family: '"Late Face"' }, document });
+            expect(after.digitWidthPx).toBe(9.5);
+        } finally {
+            restore();
+        }
+    });
+
+    it('#638, ADR-0630 section 5: a font with no document to read it in is refused by name, never charged the preset\'s widths', () => {
+        expect(() => gridTextGeometry({ font: { sizePx: 13 } })).toThrow(/font of 13px system-ui, sans-serif is measured in the document the grid is drawn in: give its document too.*ADR-0630/u);
+        expect(() => cellTextMeasure('compact', { font: { family: 'Inter' } })).toThrow(/give its document too/u);
+        expect(() => gridCellMetrics({ font: { sizePx: 13 }, document: Object.create(null) as Document })).toThrow(/document is the Document the grid is drawn in/u);
+        expect(() => gridCellMetrics({ font: { sizePx: -1 }, document })).toThrow(/font\.sizePx is a finite, positive number/u);
+        // Cell Metrics given state the widths: nothing is read, and the size still charges a full-width glyph its em.
+        const cellMetrics = new CellTextMetrics({ digitWidthPx: 8, cellHorizontalPaddingPx: 4 });
+        const given = gridCellMetrics({ font: { sizePx: 13 }, cellMetrics });
+        expect(given.digitWidthPx).toBe(8);
+        expect(given.fullWidthPx).toBe(13);
     });
 });

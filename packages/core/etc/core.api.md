@@ -142,7 +142,7 @@ export interface CellTextMeasure {
 }
 
 // @public
-export function cellTextMeasure(density: GridDensity): CellTextMeasure;
+export function cellTextMeasure(density: GridDensity, options?: Pick<GridTextOptions, 'font' | 'document' | 'presentationDefaults'>): CellTextMeasure;
 
 // @public
 export class CellTextMetrics {
@@ -1824,6 +1824,8 @@ export function gridTextGeometry(options?: GridTextOptions): GridTextGeometry;
 export interface GridTextOptions {
     readonly cellMetrics?: CellTextMetrics;
     readonly density?: GridDensity;
+    readonly document?: Document;
+    readonly font?: GridFont;
     readonly presentationDefaults?: GridPresentationDefaults;
 }
 

@@ -1,6 +1,7 @@
 /** The browser's interfaces the grid asks a value about, by the name the browser gives each. */
 interface BrowserInterfaces {
     readonly Node: Node;
+    readonly Document: Document;
     readonly Element: Element;
     readonly HTMLElement: HTMLElement;
     readonly SVGElement: SVGElement;

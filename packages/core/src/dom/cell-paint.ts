@@ -8,7 +8,8 @@ import type { CellAppearance, CellTextMeasure, EdgeBorderOf } from '../cells/cel
 import { defaultChangeHighlightMs } from '../cells/change-highlight';
 import type { CellChangedAt } from '../source/cell-change-times';
 import type { CellAlign, CellState } from '../paint/cell-classes';
-import { GridMetrics, type GridDensity } from '../grid-metrics';
+import type { GridDensity } from '../grid-metrics';
+import { gridCellMetrics, type GridTextOptions } from '../text-geometry';
 import type { ColumnType } from '../query/columns';
 import type { GridColumn } from './grid-column';
 
@@ -140,7 +141,9 @@ export class CellPaint<Row> {
 }
 
 /** The Cell Metrics a grid of `density` judges its cells by (ADR-0016, ADR-0028), for a Consumer that sizes its
- * columns in the grid's digits before the grid is drawn, as a Sheet sizes Excel's 8.43 characters. */
-export function cellTextMeasure(density: GridDensity): CellTextMeasure {
-    return GridMetrics.resolve({ density }).cellMetrics;
+ * columns in the grid's digits before the grid is drawn, as a Sheet sizes Excel's 8.43 characters. A grid given a
+ * `font` judges by that font's widths, read in its `document` (ADR-0630): give the two here and the measure is the
+ * one that grid charges. */
+export function cellTextMeasure(density: GridDensity, options: Pick<GridTextOptions, 'font' | 'document' | 'presentationDefaults'> = {}): CellTextMeasure {
+    return gridCellMetrics({ ...options, density });
 }

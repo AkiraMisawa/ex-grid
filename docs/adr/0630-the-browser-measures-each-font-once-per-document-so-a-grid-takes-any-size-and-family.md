@@ -194,9 +194,8 @@ is the option this ADR rejects.
   is clipped, never hashed, so a pair kerned wider is at worst a pixel clipped.
 - `CLAUDE.md`'s rule 2 is restated to section 3's wording.
 - ExSheet and ExPivot do not take a `font` yet: each draws its grid through options of its own, and passing
-  one through is a change of their own, with its own Example. Nor do the text-geometry helpers a Consumer
-  sizes columns with (`metricsAt`, `cellTextMeasure`), which keep the preset's widths until they take a font
-  too. Both are follow-ups: #637 and #638.
+  one through is a change of their own, with its own Example: #637. The text-geometry helpers a Consumer
+  sizes columns with took a font on 2026-12-18 (#638, the note below).
 - The estimate is over by the class model's margin (ADR-0016): each digit-class glyph is charged the class's
   widest member, so in a face whose currency signs are wider than its digits a figure shows `####` a few
   percent before it would overflow (CI's Linux face at 11px: 87.95px of text hashed in a 95px room). Charging
@@ -220,3 +219,26 @@ is the option this ADR rejects.
   are not the font's, which is the quietly wrong figure the spine refuses.
 - **Observing font loading with `document.fonts.ready` once.** It resolves once per load and says nothing of
   a later family, where `loadingdone` names the faces that changed.
+
+## Note of 2026-12-18: the helpers a Consumer sizes columns with take the grid's font
+
+Issue #638, a follow-up of this ADR's Consequences. `gridTextGeometry`, `gridCellMetrics` and
+`gridHeaderRequiredPx` take the grid's `font` in their `GridTextOptions`, with the `document` the grid is drawn
+in, and `cellTextMeasure(density, options)` takes the same two. The font resolves as section 1 resolves it (the
+preset's size, the Wrapper's family, the stylesheet's), through one function the grid calls too, and its widths
+are the document's Measured Font, from the ledger of section 2: the helpers and the grids of one document read a
+Font Key once between them, whichever asks first, so a width sized beside a grid is the one that grid charges.
+Explicit Cell Metrics still beat the font, and then nothing is read.
+
+- **A font with no `document` is refused by name**, rather than charged the preset's widths, for section 5's
+  reason: the recorded widths hold at the preset's size alone. A document is never taken from the global scope,
+  because a grid in a popped-out window measures in that window's document (section 2).
+- **The helpers measure where the grid would, and no more often.** They are not on a paint path: a Consumer calls
+  them as it declares its columns. Section 3's rule holds, a font once per Font Key and document and never a
+  cell; a helper that finds the font in the ledger reads nothing.
+- **A face that loads later** is the ledger's affair, as section 4 says: asked again once the face has loaded, the
+  helpers follow it. They hear nothing themselves; a Consumer that sized columns before the face arrived sizes
+  them again when it hears `loadingdone`, or leaves the grid to show `####` where a figure no longer fits, which
+  the grid still decides by its own reading.
+- **Blazor** has no counterpart: `GridMetrics.Resolve` runs in .NET, where there is no document to measure in,
+  and keeps refusing a size other than the preset's without Cell Metrics.

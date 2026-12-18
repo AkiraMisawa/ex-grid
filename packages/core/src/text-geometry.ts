@@ -1,9 +1,15 @@
 // The text geometry a grid charges text with (ADR-0016), handed out as plain data, so a Consumer that lays text
 // out beside the grid's, or has it estimated elsewhere, charges it alike: ExPivot tells its report source the
 // geometry its label widths are estimated under, as the Razor component tells it the grid's Cell Metrics
-// (ADR-0151). Nothing here reads a browser's layout (ADR-0021).
+// (ADR-0151). Nothing here reads a browser's layout (ADR-0021), save a `font` given with its `document`: that font is
+// measured as a grid in that document measures it, once per Font Key and document, in the ledger the grids there
+// share (ADR-0630, issue #638).
 
 import type { CellTextMetrics } from './columns/cell-text-metrics';
+import { checkedGridFont, fontKeyText, stylesheetFontFamily, type FontKey, type GridFont, type MeasuredFont } from './columns/measured-font';
+import { isA } from './dom/any-window';
+import { browserReports } from './dom/browser-reports';
+import { FontLedger } from './dom/font-ledger';
 import { GridMetrics, type GridDensity, type GridHeaderDisplay } from './grid-metrics';
 import type { GridPresentationDefaults } from './grid-presentation-defaults';
 
@@ -26,7 +32,7 @@ export interface GridTextGeometry {
 }
 
 /** What a grid's text is charged by, as `createGrid` takes it (ADR-0028): its Density, its Cell Metrics, and a
- * Wrapper's defaults, each beating the next. */
+ * Wrapper's defaults, each beating the next, and its `font` (ADR-0630). */
 export interface GridTextOptions {
     /** The preset, beating a Wrapper's; compact where neither gives one. */
     readonly density?: GridDensity;
@@ -34,19 +40,67 @@ export interface GridTextOptions {
     readonly cellMetrics?: CellTextMetrics;
     /** A Wrapper's widths and Density (ADR-0030). */
     readonly presentationDefaults?: GridPresentationDefaults;
+    /**
+     * The grid's font (ADR-0630), part by part beating the Wrapper's family and the preset's size, as the grid resolves
+     * it. Its widths are the ones the browser lays out in {@link GridTextOptions.document}, read once per font and
+     * document in the reading the grids there share, so a width sized here is the one a grid of that font charges.
+     * Cell Metrics given beat its widths, and then nothing is read. Asked again after a face of the font loaded, the
+     * answer follows that face, as the grid's does.
+     */
+    readonly font?: GridFont;
+    /** The document the grid is drawn in, where its `font` is measured: given with a `font` whose widths are read, since
+     * the recorded widths hold only at the preset's size and are not scaled to another (ADR-0630 section 5). */
+    readonly document?: Document;
+}
+
+/**
+ * The font a grid given `font` paints and measures (ADR-0630 section 1): its size, or the preset's under `density`, and
+ * its family, or the Wrapper's, or the stylesheet's.
+ *
+ * @internal
+ */
+export function gridFontKey(font: GridFont, density: GridDensity, defaults: GridPresentationDefaults | undefined): FontKey {
+    return Object.freeze({
+        sizePx: font.sizePx ?? GridMetrics.presetFontSizePx(density),
+        family: font.family ?? defaults?.fontFamily ?? stylesheetFontFamily,
+    });
+}
+
+// The Measured Font of `key` in `doc`, from the ledger every grid of the document reads from (ADR-0630 section 2).
+function measuredIn(doc: Document, key: FontKey): MeasuredFont {
+    const element = doc.documentElement;
+    return FontLedger.of(doc).measured(key, () => browserReports.readFont(element, key), () => browserReports.fontSettled(element, key));
 }
 
 // Each grid's metrics and geometry, made once: resolving builds the glyph table. Metrics and defaults given are
 // told apart by identity, as a grid tells a Wrapper's defaults apart.
 const presets = new Map<GridDensity, GridMetrics>();
-const given = new WeakMap<object, Map<GridDensity, GridMetrics>>();
+const given = new WeakMap<object, Map<string, GridMetrics>>();
 const geometries = new WeakMap<GridMetrics, GridTextGeometry>();
 
 function metricsAt(options: GridTextOptions): GridMetrics {
-    const { cellMetrics, presentationDefaults: defaults } = options;
+    const { cellMetrics, presentationDefaults: defaults }: GridTextOptions = options;
     // oxlint-disable-next-line ex-grid/no-stand-in-default -- ADR-0028: an untouched grid is compact, as createGrid's is
     const density = options.density ?? defaults?.density ?? 'compact';
-    const keyed = cellMetrics ?? defaults;
+    // Checked as an untyped caller may hand them, where they arrive (CONVENTIONS.md).
+    const font = checkedGridFont(options.font);
+    const { document: doc }: { readonly document?: unknown } = options;
+    if (doc !== undefined && !isA(doc, 'Document')) {
+        throw new TypeError('document is the Document the grid is drawn in, where its font is measured (ADR-0630).');
+    }
+    const key = font === undefined ? undefined : gridFontKey(font, density, defaults);
+    let measured: MeasuredFont | undefined;
+    if (key !== undefined && cellMetrics === undefined) {
+        if (doc === undefined) {
+            throw new TypeError(`A font of ${fontKeyText(key)} is measured in the document the grid is drawn in: give its document too. `
+                + 'The recorded widths hold only at the preset\'s size and family (ADR-0630 section 5).');
+        }
+        measured = measuredIn(doc, key);
+    }
+    // A Measured Font beats the defaults' widths, and Cell Metrics given beat both, so the first of them that stands keys
+    // the metrics, the Density and the font naming the rest. A font read again after a face loaded is another object
+    // only where its widths moved.
+    const keyed = measured ?? cellMetrics ?? defaults;
     if (keyed === undefined) {
         let metrics = presets.get(density);
         if (metrics === undefined) {
@@ -55,20 +109,22 @@ function metricsAt(options: GridTextOptions): GridMetrics {
         }
         return metrics;
     }
-    let byDensity = given.get(keyed);
-    if (byDensity === undefined) {
-        byDensity = new Map();
-        given.set(keyed, byDensity);
+    let byName = given.get(keyed);
+    if (byName === undefined) {
+        byName = new Map();
+        given.set(keyed, byName);
     }
-    // Metrics given beat the defaults' widths, so the defaults count only for their Density, which the key names.
-    let metrics = byDensity.get(density);
+    const name = key === undefined ? density : `${density} ${fontKeyText(key)}`;
+    let metrics = byName.get(name);
     if (metrics === undefined) {
         metrics = GridMetrics.resolve({
             density,
+            ...(key === undefined ? {} : { fontSizePx: key.sizePx, fontFamily: key.family }),
+            ...(measured === undefined ? {} : { measuredFont: measured }),
             ...(cellMetrics === undefined ? {} : { cellMetrics }),
             ...(defaults === undefined ? {} : { defaults }),
         });
-        byDensity.set(density, metrics);
+        byName.set(name, metrics);
     }
     return metrics;
 }
