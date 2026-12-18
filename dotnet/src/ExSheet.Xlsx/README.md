@@ -34,7 +34,7 @@ is read and written by `ExGrid.Data.Xlsx`.
 
 > **ExSheet.Xlsx ships with ExSheet, at the same version.** While the version is `0.x`, the API
 > may change from one version to the next; each version's
-> [Release Notes](https://akiramisawa.github.io/ex-grid/release-notes) say what changed.
+> [Release Notes](https://ex-grid.com/release-notes) say what changed.
 
 ## Requirements
 

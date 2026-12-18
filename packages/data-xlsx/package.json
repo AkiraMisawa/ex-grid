@@ -8,7 +8,7 @@
     "url": "git+https://github.com/AkiraMisawa/ex-grid.git",
     "directory": "packages/data-xlsx"
   },
-  "homepage": "https://akiramisawa.github.io/ex-grid/",
+  "homepage": "https://ex-grid.com/",
   "type": "module",
   "sideEffects": false,
   "exports": {

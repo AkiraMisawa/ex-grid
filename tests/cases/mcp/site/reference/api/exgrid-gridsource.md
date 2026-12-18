@@ -1,6 +1,6 @@
 # `GridSource`
 
-> Class of the package `ExGrid`, in the namespace `ExGrid`, as of the cases' site. [The API reference](https://akiramisawa.github.io/ex-grid/reference/api.md) lists every public type.
+> Class of the package `ExGrid`, in the namespace `ExGrid`, as of the cases' site. [The API reference](https://ex-grid.com/reference/api.md) lists every public type.
 
 Sources of rows.
 

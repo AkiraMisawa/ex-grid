@@ -1,7 +1,7 @@
 # An ExGrid application
 
 Written by `dotnet new exgrid`: a Blazor Web App, interactive on the server, with an
-[ExGrid](https://akiramisawa.github.io/ex-grid/) on its first page.
+[ExGrid](https://ex-grid.com/) on its first page.
 
 ```sh
 dotnet run
@@ -21,6 +21,6 @@ dotnet run
 
 The family's packages in the project file are at one version, and each depends on exactly that version of the
 others: upgrade them together. The rest of the family, a sheet with formulas, pivot tables, charts and boards, is
-added a package at a time, as [Installation](https://akiramisawa.github.io/ex-grid/getting-started) says.
+added a package at a time, as [Installation](https://ex-grid.com/getting-started) says.
 
 Chrome and Edge are the supported browsers.

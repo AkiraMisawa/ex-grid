@@ -16,7 +16,7 @@ for. Where it cannot do something correctly, it refuses rather than guess: a cop
 truncated, and a number that does not fit shows `####`.
 
 > **The API may still change.** While the version is `0.x`, it may change from one version to the
-> next; each version's [Release Notes](https://akiramisawa.github.io/ex-grid/release-notes) say what
+> next; each version's [Release Notes](https://ex-grid.com/release-notes) say what
 > changed. A prerelease, a version with a suffix such as `-rc.1`, passed every test layer in CI on
 > the commit it was built from, and its Release Notes say what the project's
 > [Definition of Done](https://github.com/AkiraMisawa/ex-grid/blob/main/docs/definition-of-done.md)
@@ -70,7 +70,7 @@ GitHub Pages too. A standalone application's first visit can show the grid unsty
 until its stylesheet arrives. A page that still holds another version's script shows "This page
 holds another version of the grid's script. Reload the page." in place of the rows, and another
 version's stylesheet shows a notice of its own. The
-[Installation](https://akiramisawa.github.io/ex-grid/getting-started) page says more.
+[Installation](https://ex-grid.com/getting-started) page says more.
 
 ## A first grid
 

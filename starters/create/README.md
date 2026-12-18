@@ -1,8 +1,8 @@
 # @ex-grid/create
 
 The Starter for React: one command writes a Vite application for React and TypeScript with an
-[ExGrid](https://akiramisawa.github.io/ex-grid/) on its first page, set up as
-[Installation for React](https://akiramisawa.github.io/ex-grid/getting-started/react) says.
+[ExGrid](https://ex-grid.com/) on its first page, set up as
+[Installation for React](https://ex-grid.com/getting-started/react) says.
 
 ```sh
 npm create @ex-grid@latest my-app

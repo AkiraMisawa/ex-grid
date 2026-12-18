@@ -15,8 +15,8 @@ It depends on exactly the version of `@ex-grid/data` it was built with, so upgra
 
 ## Documentation
 
-[ExPivot on the documentation site](https://akiramisawa.github.io/ex-grid/expivot), read for React with the switch at the top, and every
-version's [Release Notes](https://akiramisawa.github.io/ex-grid/release-notes).
+[ExPivot on the documentation site](https://ex-grid.com/expivot), read for React with the switch at the top, and every
+version's [Release Notes](https://ex-grid.com/release-notes).
 
 > **The API may still change.** While the version is `0.x`, it may change from one version to the next; each
 > version's Release Notes say what changed. A prerelease, a version with a suffix such as `-rc.1`, passed every

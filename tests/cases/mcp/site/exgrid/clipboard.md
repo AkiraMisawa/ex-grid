@@ -1,6 +1,6 @@
 # Clipboard
 
-> ExGrid · The documentation of the cases' site. [This page in a browser](https://akiramisawa.github.io/ex-grid/exgrid/clipboard). [Every page as Markdown](https://akiramisawa.github.io/ex-grid/llms.txt).
+> ExGrid · The documentation of the cases' site. [This page in a browser](https://ex-grid.com/exgrid/clipboard). [Every page as Markdown](https://ex-grid.com/llms.txt).
 
 Copy and paste behave as a spreadsheet user expects.
 

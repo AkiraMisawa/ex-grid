@@ -23,7 +23,7 @@ same. The Chrome draws and calls back; ExChart decides what every command and ty
 > **It ships at the same version as ExChart,** and depends on exactly that version and on the
 > matching `ExGrid.MudBlazor`, so upgrade them together. While the version is `0.x`, the API may
 > change from one version to the next; each version's
-> [Release Notes](https://akiramisawa.github.io/ex-grid/release-notes) say what changed.
+> [Release Notes](https://ex-grid.com/release-notes) say what changed.
 
 ## Install
 

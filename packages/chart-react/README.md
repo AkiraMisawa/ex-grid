@@ -24,8 +24,8 @@ import '@ex-grid/chart/styles.css';
 
 ## Documentation
 
-[ExChart on the documentation site](https://akiramisawa.github.io/ex-grid/exchart), read for React with the switch at the top, and every
-version's [Release Notes](https://akiramisawa.github.io/ex-grid/release-notes).
+[ExChart on the documentation site](https://ex-grid.com/exchart), read for React with the switch at the top, and every
+version's [Release Notes](https://ex-grid.com/release-notes).
 
 > **The API may still change.** While the version is `0.x`, it may change from one version to the next; each
 > version's Release Notes say what changed. A prerelease, a version with a suffix such as `-rc.1`, passed every

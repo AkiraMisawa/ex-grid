@@ -75,6 +75,6 @@ public partial class SkillsTests(WrittenSite site) : IClassFixture<WrittenSite>
 
     // An address of the site in a skill's prose or in a link, up to what cannot be part of one. A trailing
     // full stop ends a sentence, not an address.
-    [GeneratedRegex(@"https://akiramisawa\.github\.io/ex-grid/(?<path>[A-Za-z0-9/_.-]*[A-Za-z0-9])(#(?<anchor>[A-Za-z0-9-]+))?")]
+    [GeneratedRegex(@"https://ex-grid\.com/(?<path>[A-Za-z0-9/_.-]*[A-Za-z0-9])(#(?<anchor>[A-Za-z0-9-]+))?")]
     private static partial Regex SiteAddress();
 }

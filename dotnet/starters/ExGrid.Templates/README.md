@@ -1,8 +1,8 @@
 # ExGrid.Templates
 
 The Starter for Blazor: one command writes a Blazor Web App with an
-[ExGrid](https://akiramisawa.github.io/ex-grid/) on its first page, set up as
-[Installation](https://akiramisawa.github.io/ex-grid/getting-started) says.
+[ExGrid](https://ex-grid.com/) on its first page, set up as
+[Installation](https://ex-grid.com/getting-started) says.
 
 ```sh
 dotnet new install ExGrid.Templates

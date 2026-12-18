@@ -41,7 +41,7 @@ const base = String(args.base ?? 'http://localhost:5310/').replace(/\/?$/, '/');
 const only = args.only ? String(args.only).split(',') : null;
 const out = join(here, 'out');
 const published = join(repo, 'samples', 'ExGrid.Docs', 'wwwroot', 'figures');
-const site = 'https://akiramisawa.github.io/ex-grid/';
+const site = 'https://ex-grid.com/';
 mkdirSync(out, { recursive: true });
 
 // A number's circle, the gap between it and what it stands beside, the space between two numbers,
