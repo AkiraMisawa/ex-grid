@@ -95,3 +95,7 @@ CI once, and merged with a merge commit.
 - The script and its rules are this repository's to keep, where the merge queue would have been GitHub's.
   If the repository moves to an organization (option 1), the merge queue replaces the train, and this ADR
   is rewritten to say so.
+- *(Added 2026-12-18.)* The user chose to move the repository to an organization, `exgrid`, and bought the
+  domain `ex-grid.com` for the Docs Site first, so that the move breaks no address (ADR-0110's note of
+  2026-12-18). Ahead of the move, `ci.yml` runs on `merge_group`, which does nothing until a ruleset asks for
+  the queue. Once the queue is on, this ADR is rewritten to retire the train.
