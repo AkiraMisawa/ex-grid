@@ -21,7 +21,7 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 | `packages/react` | ExGrid | 88.8% | 83.6% | 198 |
 | `packages/mantine` | ExGrid | 83.5% | 73.7% | 97 |
 | `packages/mui` | ExGrid | 85.8% | 75.7% | 106 |
-| `packages/blazor` | ExGrid | 83.8% | 67.3% | 1534 |
+| `packages/blazor` | ExGrid | 83.8% | 67.2% | 1534 |
 | `packages/sheet` | ExSheet | 89.1% | 78.2% | 4180 |
 | `packages/sheet-engine` | ExSheet | 96.6% | 89.6% | 9391 |
 | `packages/sheet-xlsx` | ExSheet | 95.4% | 87.1% | 1366 |
@@ -54,14 +54,14 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 
 |||
 |:---|:---|
-| Generated on: | 12/18/2026 - 03:13:41 |
+| Generated on: | 12/18/2026 - 05:00:00 |
 | Parser: | MultiReport (44x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1174 |
 | Files: | 518 |
-| **Line coverage:** | 86.4% (64036 of 74040) |
-| Covered lines: | 64036 |
-| Uncovered lines: | 10004 |
+| **Line coverage:** | 86.4% (64037 of 74040) |
+| Covered lines: | 64037 |
+| Uncovered lines: | 10003 |
 | Coverable lines: | 74040 |
 | Total lines: | 111080 |
 | **Branch coverage:** | 82.2% (37857 of 46037) |
@@ -552,7 +552,7 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 
 |**Name**|**Line**|**Branch**|
 |:---|---:|---:|
-|**ExGrid.Data**|**96.2%**|**92.6%**|
+|**ExGrid.Data**|**96.2%**|**92.7%**|
 |ExGrid.Cultures.ConventionsName|100%|75%|
 |ExGrid.Cultures.CulturesWithConventions|98.3%|97%|
 |ExGrid.Cultures.CulturesWithConventions.Carried|100%||
@@ -661,7 +661,7 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 |ExGrid.Data.Storage.DoubleColumnWriter|100%||
 |ExGrid.Data.Storage.DoubleData|100%||
 |ExGrid.Data.Storage.DoubleObjectColumn<T>|100%|100%|
-|ExGrid.Data.Storage.FixedCodes|93.5%|75%|
+|ExGrid.Data.Storage.FixedCodes|96.7%|87.5%|
 |ExGrid.Data.Storage.Gather|98.8%|96.1%|
 |ExGrid.Data.Storage.Int32ObjectColumn<T>|82.3%|100%|
 |ExGrid.Data.Storage.IntegerColumnWriter|100%||
