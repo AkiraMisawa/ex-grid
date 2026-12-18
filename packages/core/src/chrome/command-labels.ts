@@ -26,6 +26,7 @@ const words: ReadonlyMap<string, string> = new Map([
     [gridCommandIds.columnWidth, 'Column width…'],
     [gridCommandIds.copy, 'Copy'],
     [gridCommandIds.copyWithHeaders, 'Copy with headers'],
+    [gridCommandIds.paste, 'Paste'],
     [gridLabelIds.grid, 'Grid'],
     [gridLabelIds.nameBox, 'Name Box'],
     [gridLabelIds.formulaBar, 'Formula Bar'],

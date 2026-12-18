@@ -915,6 +915,7 @@ export const gridCommandIds: Readonly<{
     readonly columnWidth: 'column-width';
     readonly copy: 'copy';
     readonly copyWithHeaders: 'copy-with-headers';
+    readonly paste: 'paste';
 }>;
 
 // @public

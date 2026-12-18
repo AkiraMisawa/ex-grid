@@ -114,6 +114,14 @@
             wrote it, and another program ignores it. ExSheet marks a refused cell so that a paste into a Sheet is
             refused.
         </p>
+        <p>
+            The Context Menu offers <em>Paste</em> too, on a grid that takes one: it reads the clipboard in the
+            click or tap that chose it and pastes what it read under the same rules as <kbd>Ctrl</kbd>+<kbd>V</kbd>.
+            It is how a phone, which has no <kbd>Ctrl</kbd>+<kbd>V</kbd>, pastes. The browser decides whether a
+            script may read the clipboard: Chrome may ask the user once, and Safari shows its own Paste button
+            first. A read the browser refuses is a paste refused as <code>Unreadable</code>, said as every refusal
+            is; nothing is pasted from a guess.
+        </p>
         <DocsExample Title="Copy out, paste in" Builtin="typeof(ClipboardGrid)" Mud="typeof(ClipboardGridMud)"
                      Files="@(["Examples/Grid/Position.cs"])">
             This grid's cap is set to 2,000 cells so the refusal is easy to see: press <kbd>Ctrl</kbd>+<kbd>A</kbd>,
@@ -121,6 +129,22 @@
             the other columns refuse it. The grid announces each refusal itself; this Example replaces the words for
             two of them through the label function, and shows the reason beneath the grid.
         </DocsExample>
+    </DocsSection>
+
+    <DocsSection Title="Copy and paste by touch">
+        <p>
+            On a touch screen, a long press on a cell opens the Context Menu: inside the Selection it keeps the
+            Selection, and outside it the pressed cell is selected first. Its <em>Copy</em> and <em>Paste</em> are the
+            ones above, so copying a cell into another app and pasting back works without a keyboard. A swipe still
+            scrolls, a tap selects without opening the software keyboard, and a double tap opens the edit on a cell
+            that takes one.
+        </p>
+        <p>
+            This is the first part of touch support, planned to be complete in 0.6.0: the Selection Handle, the
+            editing dialog, column operations by touch, ExSheet's Fill and ExPivot's Field List follow, and the whole is
+            checked on a real Android phone, iPhone and iPad before the family says it supports phones. Until then a
+            touch device is not a verified platform.
+        </p>
     </DocsSection>
 
     <DocsSection Title="A paste under way and Escape">

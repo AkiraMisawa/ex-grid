@@ -94,6 +94,10 @@
    the same either way: frame intervals on /wide and /sheet, slow and flung, at 100% and 150%,
    headless, within 0.2 ms of each other at the median. */
 .ex-viewport { position: absolute; top: var(--ex-header-height); left: 0; right: 0; }
+/* The touch path (ADR-0700 section 6): a finger on the rows pans and pinches as the browser does, and gives up only
+   the browser's double-tap zoom, which would otherwise take a double tap the grid opens an edit with. A long press is
+   the grid's, so iOS shows no callout over the rows. */
+.ex-viewport { touch-action: manipulation; -webkit-touch-callout: none; }
 /* The bands of Pinned Rows (ADR-0600): the result's leading rows held under the header and its trailing rows held at
    the Viewport's bottom edge, sticky in the one scroll container as the header is. They cannot be sticky inside
    .ex-viewport: a sticky box inside a transformed one is held against the scroll container as if no transform were

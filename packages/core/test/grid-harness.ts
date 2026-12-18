@@ -119,6 +119,13 @@ export class Told implements BrowserReports {
         };
     }
 
+    /** What a read of the clipboard answers: `undefined` as a browser that refused it. */
+    readable: { readonly text: string; readonly html: string } | undefined = undefined;
+
+    readClipboard(_element: HTMLElement): Promise<{ readonly text: string; readonly html: string } | undefined> {
+        return Promise.resolve(this.readable);
+    }
+
     async writeClipboard(_element: HTMLElement, flavours: Promise<CopyFlavours | undefined>): Promise<boolean> {
         this.writing += 1;
         const held = this.#held;
