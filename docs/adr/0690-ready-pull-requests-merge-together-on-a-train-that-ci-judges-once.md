@@ -99,3 +99,9 @@ CI once, and merged with a merge commit.
   domain `ex-grid.com` for the Docs Site first, so that the move breaks no address (ADR-0110's note of
   2026-12-18). Ahead of the move, `ci.yml` runs on `merge_group`, which does nothing until a ruleset asks for
   the queue. Once the queue is on, this ADR is rewritten to retire the train.
+- *(Added 2026-12-18, the queue on.)* `main` now takes changes through the merge queue alone (its ruleset), and a
+  pull request enters it by its button or by GraphQL's `enqueuePullRequest`. An agent's session has GitHub's REST API
+  only, so the user asked for a way in from there: `.github/workflows/queue.yml` queues a pull request when the
+  label `merge-queue` is added to it, or from its own form given the number and the head. It queues the head the
+  asker saw, refused by the queue if the pull request moved since (the spine's sixth rule), and only for an admin or
+  a maintainer. A thread still queues a pull request only on the user's word to merge it.
