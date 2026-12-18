@@ -1,0 +1,41 @@
+@using ExSheet
+@using ExSheet.Components
+@using ExSheet.Engine
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 12px; font-size: 14px">
+    <label>
+        Size
+        <select @bind="_sizePx">
+            @foreach (var px in Sizes)
+            {
+                <option value="@px">@(px)px</option>
+            }
+        </select>
+    </label>
+    <label>
+        Family
+        <select @bind="_family">
+            @foreach (var family in Families)
+            {
+                <option value="@family">@(family.Length == 0 ? "the stylesheet's" : family)</option>
+            }
+        </select>
+    </label>
+</div>
+
+<ExSheet @bind-Document="_document" Font="FontOf(_sizePx, _family)" SheetSize="_size"
+         ViewportHeight="260" ViewportWidth="ViewportSize.Stretch" ShowSheetTabs="false" />
+
+@code {
+    private static readonly double[] Sizes = [11, 13, 16, 18];
+    // An empty family leaves it to the stylesheet's.
+    private static readonly string[] Families = ["", "Georgia, serif", "ui-monospace, monospace"];
+    private readonly SheetSize _size = new(8, 6);
+
+    private SheetDocument? _document = FontSheetBook.Document();
+    private double _sizePx = 16;
+    private string _family = "";
+
+    // A record: the same size and family is an equal font, so a render that changes neither changes nothing.
+    private static GridFont FontOf(double sizePx, string family) => family.Length == 0 ? new(sizePx) : new(sizePx, family);
+}

@@ -8,7 +8,7 @@ import type { FontKey } from '../src/columns/measured-font';
 import type { GridColumn } from '../src/dom/grid-column';
 import { GridPresentationDefaults } from '../src/grid-presentation-defaults';
 import { cellTextMeasure } from '../src/dom/cell-paint';
-import { gridCellMetrics, gridHeaderRequiredPx, gridTextGeometry } from '../src/text-geometry';
+import { gridCellMetrics, gridHeaderRequiredPx, gridTextGeometry, onGridFontLoaded } from '../src/text-geometry';
 import type { FontProblem, GridOptions } from '../src/dom/grid-view';
 import { mount, painted, rowsOf, unmountAll } from './grid-harness';
 
@@ -260,5 +260,41 @@ describe('the text-geometry helpers given a font', () => {
         const given = gridCellMetrics({ font: { sizePx: 13 }, cellMetrics });
         expect(given.digitWidthPx).toBe(8);
         expect(given.fullWidthPx).toBe(13);
+    });
+});
+
+// Issue #637: what a Consumer that sized something with the helpers, as a Sheet sizes its columns, sizes again by.
+describe('onGridFontLoaded', () => {
+    it('#637, ADR-0630 section 4: tells a face of the font loaded once the font is read again for it, and nothing else', () => {
+        let wide = false;
+        const restore = browserLike((text, sizePx) => evenly(text, sizePx) * (wide ? 2 : 1));
+        const fonts = new EventTarget();
+        Object.defineProperty(document, 'fonts', { value: Object.assign(fonts, { check: () => true }), configurable: true });
+        try {
+            const heard = { font: { sizePx: 10.5, family: '"Heard Face", serif' }, document };
+            expect(gridCellMetrics(heard).digitWidthPx).toBe(5.25);
+            let told = 0;
+            const stop = onGridFontLoaded(document.body, heard, () => {
+                told++;
+                // The font is read again for the report before the Consumer is told, though every face read had loaded.
+                expect(gridCellMetrics(heard).digitWidthPx).toBe(10.5);
+            });
+            wide = true;
+            fonts.dispatchEvent(Object.assign(new Event('loadingdone'), { fontfaces: [{ family: 'Another Face' }] }));
+            fonts.dispatchEvent(Object.assign(new Event('loadingerror'), { fontfaces: [{ family: 'Heard Face' }] }));
+            expect(told).toBe(0);
+            fonts.dispatchEvent(Object.assign(new Event('loadingdone'), { fontfaces: [{ family: '"Heard Face"' }] }));
+            expect(told).toBe(1);
+            stop();
+            fonts.dispatchEvent(Object.assign(new Event('loadingdone'), { fontfaces: [{ family: 'Heard Face' }] }));
+            expect(told).toBe(1);
+        } finally {
+            restore();
+        }
+    });
+
+    it('#637: refuses options with no font, and a loaded that is no function', () => {
+        expect(() => onGridFontLoaded(document.body, {}, () => undefined)).toThrow(/options give none.*ADR-0630/u);
+        expect(() => onGridFontLoaded(document.body, { font: { sizePx: 12 } }, 'later' as unknown as () => void)).toThrow(/loaded is a function/u);
     });
 });

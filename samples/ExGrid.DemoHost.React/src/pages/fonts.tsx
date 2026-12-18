@@ -1,7 +1,12 @@
 import { useState, type ReactElement } from 'react';
 import type { GridColumn } from '@ex-grid/core';
 import { ExGrid } from '@ex-grid/react';
+import { ExPivot } from '@ex-grid/pivot-react';
+import { RecordPivotSource } from '@ex-grid/pivot-engine';
+import { CellAddress, CellRange, Culture, NumberFormat, SheetEdit, Workbook, type WorkbookDocument } from '@ex-grid/sheet-engine';
+import { ExSheet } from '@ex-grid/sheet-react';
 import { DemoNav } from '../demo-nav';
+import { demoPivotFields, demoPivotFirstLayout, demoPivotTrades } from '../pivot-data';
 // Roboto, as the Blazor hosts serve it: the face that arrives after the first paint, at the press of a button.
 import robotoLatin from '../../../../dotnet/samples/ExGrid.DemoPages/wwwroot/fonts/roboto/roboto-latin.woff2?url';
 
@@ -30,6 +35,25 @@ const columns: readonly GridColumn<AmountRow>[] = Object.freeze([
 // The face's family, and the fallback the grid paints and measures until it arrives.
 const lateFamily = '"Late Face", monospace';
 const lateFont = Object.freeze({ sizePx: 16, family: lateFamily });
+
+// ExSheet and ExPivot at a size no Density has (ADR-0630's note of 2026-12-18, issue #637).
+const otherFont = Object.freeze({ sizePx: 18 });
+
+/** A sheet whose column A holds the amounts of the grids above, formatted so that one too wide shows ####, never a
+ * shorter form of itself: General would turn a long one into an exponent. */
+function amountsBook(): WorkbookDocument {
+    const sheet = 'Sheet1';
+    const workbook = new Workbook(Culture.of('en-US'), [sheet]);
+    rows.forEach((row, r) => { workbook.do(sheet, SheetEdit.enter(new CellAddress(r, 0), String(row.amount))); });
+    workbook.do(sheet, SheetEdit.setNumberFormat(CellRange.parse(`A1:A${String(rows.length)}`), NumberFormat.parse('#,##0')));
+    return workbook.toDocument();
+}
+const book = amountsBook();
+const sheetSize = Object.freeze({ rows: rows.length, columns: 3 });
+
+// Made once: a new source is a refresh. The demo trades' P&L by region and desk, across products.
+const pivotSource = new RecordPivotSource(demoPivotTrades(), demoPivotFields);
+const pivotLayout = demoPivotFirstLayout();
 
 /** Loads the late face: Roboto, set 40% larger, so its figures are plainly wider than the fallback's. Resolves to its
  * status once the browser has it. */
@@ -85,6 +109,16 @@ export function Fonts(): ReactElement {
             </p>
             <div id="font-web">
                 <ExGrid columns={columns} rows={rows} font={lateFont} rowHeight={24} viewportHeight={760} viewportWidth={200} />
+            </div>
+            <p>
+                A sheet and a pivot at 18px, a size no Density has: each measures its font as a grid does, and sizes its
+                columns and judges <code>####</code> by it.
+            </p>
+            <div id="font-sheet">
+                <ExSheet document={book} font={otherFont} sheetSize={sheetSize} viewportHeight={1100} viewportWidth={420} showSheetTabs={false} />
+            </div>
+            <div id="font-pivot" style={{ marginTop: 16 }}>
+                <ExPivot source={pivotSource} layout={pivotLayout} font={otherFont} rowHeight={28} viewportHeight={560} />
             </div>
         </>
     );

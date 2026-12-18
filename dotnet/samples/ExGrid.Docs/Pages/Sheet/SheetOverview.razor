@@ -173,6 +173,22 @@
         </ul>
     </DocsSection>
 
+    <DocsSection Title="A sheet in any font size">
+        <p>
+            <code>Font</code> (<code>font</code> under React) paints the cells at any size and in any family, as it does
+            for ExGrid: a <code>GridFont</code> of a size in pixels, a CSS font family, or both. The browser measures the
+            font once per page, and the Sheet measures its columns in that font's characters, so a column of Excel's
+            8.43 characters is 8.43 of its digits, and the figures that filled it at the default size still fit at a
+            larger one. <code>####</code> is judged by the same widths. A web font that loads after the first paint is
+            measured again, and the columns with it; one that fails to load is told to <code>OnFontProblem</code>, and the
+            cells keep the face the browser fell back to. A size whose line, 1.2 times the size, is taller than
+            <code>RowHeight</code> is refused by name, and the Sheet keeps what it had. The document's own Cell Formats
+            (bold, italic, a colour) still apply; a font size or family set per cell is not carried yet.
+        </p>
+        <DocsExample Title="A sheet at any size and family" Builtin="typeof(SizedFontSheet)" Mud="typeof(SizedFontSheetMud)"
+                     Files="@(["Examples/Sheet/FontSheetBook.cs"])" />
+    </DocsSection>
+
     <DocsSection Title="A sheet drawn in the browser">
         <p>
             Blazor's ExSheet runs on the same TypeScript core as React's, as ExGrid and ExPivot do: every Example on

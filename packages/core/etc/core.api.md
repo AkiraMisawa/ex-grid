@@ -2019,6 +2019,9 @@ export type MenuKeyKind = 'none' | 'move' | 'run' | 'close' | 'filterFirst' | 'f
 export const nameBoxFieldAttribute = "data-ex-name-box-field";
 
 // @public
+export function onGridFontLoaded(element: HTMLElement, options: GridTextOptions, loaded: () => void): () => void;
+
+// @public
 export function operatorLabelId(operator: FilterOperator): string;
 
 // @public

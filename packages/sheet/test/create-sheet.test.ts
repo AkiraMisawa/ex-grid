@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CellAddress, CellFormatChange, Culture, type CellFormat, RepeatedKeyError, SheetEdit, SheetRefusedError, Value, Workbook } from '@ex-grid/sheet-engine';
 import { createGrid, GridPresentationDefaults, type GridHandle } from '@ex-grid/core';
 import { createSheet, type SheetChrome, type SheetHandle, type SheetOptions, type SheetsChange, type SheetSizeOptions } from '../src/create-sheet';
@@ -2415,6 +2415,102 @@ describe("a Wrapper's widths (ADR-0030)", () => {
     it('takes only the defaults a Wrapper makes', () => {
         expect(() => sheetOf({ presentationDefaults: { digitWidthPx: 20 } as unknown as GridPresentationDefaults }))
             .toThrow('presentationDefaults is a GridPresentationDefaults, as a Wrapper makes one (ADR-0030).');
+    });
+});
+
+/** The browser's reading of a font, told where the emulation lays nothing out (ADR-0630): each glyph box of the hidden
+ * reading `widthOf` its text, and a FontFaceSet that tells a test's faces loading or failing. */
+function fontsLikeABrowser(widthOf: (text: string, sizePx: number) => number): {
+    readonly fonts: EventTarget; readonly listeners: () => number; readonly restore: () => void;
+} {
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement): DOMRect {
+        const column = this.parentElement;
+        const width = column?.parentElement?.hasAttribute('data-ex-font-reading') === true ? widthOf(this.textContent, Number.parseFloat(column.style.fontSize)) : 0;
+        return DOMRect.fromRect({ width, height: 0 });
+    });
+    const fonts = Object.assign(new EventTarget(), { check: (): boolean => true });
+    let count = 0;
+    const add = fonts.addEventListener.bind(fonts);
+    const remove = fonts.removeEventListener.bind(fonts);
+    fonts.addEventListener = (...args: Parameters<EventTarget['addEventListener']>): void => { count++; add(...args); };
+    fonts.removeEventListener = (...args: Parameters<EventTarget['removeEventListener']>): void => { count--; remove(...args); };
+    Object.defineProperty(document, 'fonts', { value: fonts, configurable: true });
+    return {
+        fonts,
+        listeners: () => count,
+        restore: () => {
+            rect.mockRestore();
+            Reflect.deleteProperty(document, 'fonts');
+        },
+    };
+}
+
+/** A FontFaceSet's event of a face of `family`. */
+const faceEvent = (type: 'loadingdone' | 'loadingerror', family: string): Event => Object.assign(new Event(type), { fontfaces: [{ family }] });
+
+describe('a Sheet given a font (ADR-0630, issue #637)', () => {
+    // Every glyph laid out at `share` of the em, a run of ten ten glyphs wide; digits at half the em, other glyphs a
+    // little narrower.
+    let digitShare = 0.5;
+    const widthOf = (text: string, sizePx: number): number => Array.from(text).length * sizePx * (/[0-9]/u.test(text) ? digitShare : 0.45);
+    let browser: ReturnType<typeof fontsLikeABrowser>;
+    beforeEach(() => {
+        digitShare = 0.5;
+        browser = fontsLikeABrowser(widthOf);
+    });
+    afterEach(() => { browser.restore(); });
+
+    it('paints its cells in the font, and measures its columns in its characters, again when a face of it loads', async () => {
+        const plain = sheetOf({ rowHeight: 28 });
+        const { element } = sheetOf({ rowHeight: 28, font: { sizePx: 20, family: '"Sheet Face A"' } });
+        const root = element.querySelector<HTMLElement>('.ex-grid');
+        expect(root?.style.getPropertyValue('--ex-font-size')).toBe('20px');
+        expect(root?.style.getPropertyValue('--ex-font-family')).toBe('"Sheet Face A"');
+        // Excel's default column is 8.43 of the font's digits, 10px each at 20px, and the cell's padding.
+        const before = headerWidthOfA(element);
+        expect(before).toBeGreaterThan(84.3);
+        expect(before).toBeGreaterThan(headerWidthOfA(plain.element));
+        expect(before).toBeLessThan(84.3 + 20);
+
+        // The face arrives with digits twice as wide: the grid reads it again, and the columns are measured again.
+        digitShare = 1;
+        browser.fonts.dispatchEvent(faceEvent('loadingdone', 'Sheet Face A'));
+        await vi.waitFor(() => { expect(headerWidthOfA(element)).toBeGreaterThan(168.6); });
+        // A face of another family is not the Sheet's: nothing is measured again.
+        digitShare = 2;
+        browser.fonts.dispatchEvent(faceEvent('loadingdone', 'Someone Else'));
+        expect(headerWidthOfA(element)).toBeLessThan(168.6 + 20);
+    });
+
+    it('tells a face that failed to load, and hears the fonts only while it has a font and stands', () => {
+        const problems: unknown[] = [];
+        const { sheet } = sheetOf({ rowHeight: 28, font: { sizePx: 19, family: '"Sheet Face B"' }, onFontProblem: problem => { problems.push(problem); } });
+        browser.fonts.dispatchEvent(faceEvent('loadingerror', 'Sheet Face B'));
+        expect(problems).toEqual([{ font: { sizePx: 19, family: '"Sheet Face B"' }, family: 'sheet face b' }]);
+        // The grid's listeners and the Sheet's own, each for loaded and failed faces.
+        expect(browser.listeners()).toBeGreaterThan(0);
+        sheet.update({ locale: 'en-US', viewportWidth: 600, viewportHeight: 300, rowHeight: 28 });
+        expect(browser.listeners()).toBe(0);
+        sheet.update({ locale: 'en-US', viewportWidth: 600, viewportHeight: 300, rowHeight: 28, font: { sizePx: 19, family: '"Sheet Face B"' } });
+        expect(browser.listeners()).toBeGreaterThan(0);
+        sheet.destroy();
+        expect(browser.listeners()).toBe(0);
+    });
+
+    it('refuses a size whose line does not fit the row before it touches anything, and keeps the options it had', () => {
+        const element = document.createElement('div');
+        document.body.append(element);
+        expect(() => createSheet(element, { locale: 'en-US', viewportWidth: 600, viewportHeight: 300, rowHeight: 20, font: { sizePx: 18 } }))
+            .toThrow(/Text of 18px is laid out .*px tall, taller than the row \(20px\).*ADR-0630/u);
+        expect(element.childElementCount).toBe(0);
+        element.remove();
+
+        const { element: shown, sheet } = sheetOf({ rowHeight: 28, font: { sizePx: 13 } });
+        expect(() => { sheet.update({ locale: 'en-US', viewportWidth: 600, viewportHeight: 300, rowHeight: 28, font: { sizePx: 24 } }); })
+            .toThrow(/taller than the row \(28px\)/u);
+        expect(() => { sheet.update({ locale: 'en-US', viewportWidth: 600, viewportHeight: 300, onFontProblem: 1 as unknown as () => void }); })
+            .toThrow('onFontProblem is a function of the font problem (ADR-0630).');
+        expect(shown.querySelector<HTMLElement>('.ex-grid')?.style.getPropertyValue('--ex-font-size')).toBe('13px');
     });
 });
 

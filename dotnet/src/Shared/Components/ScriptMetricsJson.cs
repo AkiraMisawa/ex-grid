@@ -22,6 +22,26 @@ internal static class ScriptMetricsJson
 
     private sealed record Written(CellTextMetrics Metrics, byte[] Text);
 
+    /// <summary>Writes <paramref name="font"/> as the property <paramref name="name"/>, each part only where given
+    /// (ADR-0630): the Script Core resolves the rest as it resolves a grid's.</summary>
+    public static void WriteFont(Utf8JsonWriter json, string name, GridFont font)
+    {
+        json.WriteStartObject(name);
+        if (font.SizePx is { } size)
+            json.WriteNumber("sizePx", size);
+        if (font.Family is { } family)
+            json.WriteString("family", family);
+        json.WriteEndObject();
+    }
+
+    /// <summary>A face that failed to load, as the Script Core tells it (ADR-0630 section 4): the font the grid resolved
+    /// and the family whose face failed.</summary>
+    public static GridFontProblem ReadFontProblem(JsonElement payload)
+    {
+        var font = payload.GetProperty("font");
+        return new GridFontProblem(font.GetProperty("sizePx").GetDouble(), ScriptJson.Text(font, "family"), ScriptJson.Text(payload, "family"));
+    }
+
     /// <summary>Writes <paramref name="metrics"/> as the property <paramref name="name"/>. A glyph table is written as
     /// each glyph's charge at the size the metrics are true at, regular and bold, so the browser charges what .NET
     /// would: a table measured at one pixel, scaled to one.</summary>

@@ -2,7 +2,7 @@
 // ExPivot's Script Core in a DOM emulation (layer 2, ADR-0350 section 13). What the grid paints is the core's,
 // tested there: here the grid is a stand-in that records what the pivot hands it, and the tests judge what the
 // pivot decides — what it asks, which answer it shows, what the Field List draws and marks, what it refuses.
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CellTextMetrics, GridPresentationDefaults, systemClock } from '@ex-grid/core';
 import type {
     CellPosition, CopyPlan, GridCommand, GridFindRequest, GridFindResult, GridHandle, GridOptions, GridSelection, GridSummaryResult, SelectionRange, SummaryFigure,
@@ -634,6 +634,84 @@ describe('ExPivot\'s report', () => {
 
     it('ADR-0016: Cell Metrics that are not CellTextMetrics are refused by name', () => {
         expect(() => mount({ source: local(), cellMetrics: { digitWidthPx: 7 } as unknown as CellTextMetrics })).toThrow(/cellMetrics is a CellTextMetrics/u);
+    });
+});
+
+/** The browser's reading of a font, told where the emulation lays nothing out (ADR-0630): each glyph box of the hidden
+ * reading `widthOf` its text, and a FontFaceSet that tells a test's faces loading. */
+function fontsLikeABrowser(widthOf: (text: string, sizePx: number) => number): {
+    readonly fonts: EventTarget; readonly listeners: () => number; readonly restore: () => void;
+} {
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement): DOMRect {
+        const column = this.parentElement;
+        const width = column?.parentElement?.hasAttribute('data-ex-font-reading') === true ? widthOf(this.textContent, Number.parseFloat(column.style.fontSize)) : 0;
+        return DOMRect.fromRect({ width, height: 0 });
+    });
+    const fonts = Object.assign(new EventTarget(), { check: (): boolean => true });
+    let count = 0;
+    const add = fonts.addEventListener.bind(fonts);
+    const remove = fonts.removeEventListener.bind(fonts);
+    fonts.addEventListener = (...args: Parameters<EventTarget['addEventListener']>): void => { count++; add(...args); };
+    fonts.removeEventListener = (...args: Parameters<EventTarget['removeEventListener']>): void => { count--; remove(...args); };
+    Object.defineProperty(document, 'fonts', { value: fonts, configurable: true });
+    return {
+        fonts,
+        listeners: () => count,
+        restore: () => {
+            rect.mockRestore();
+            Reflect.deleteProperty(document, 'fonts');
+        },
+    };
+}
+
+/** The width the report's grid is handed for its first label column. */
+function labelWidth(grid: GridStandIn): number {
+    const width = grid.current.columns[0]?.width;
+    if (width === undefined || typeof width === 'number' || 'auto' in width) throw new Error('A label column is handed a width of its own.');
+    return width.px;
+}
+
+/** A Consumer's ear for a failed face, told apart by identity. */
+function fontProblemHeard(): void { /* heard: the test asks only that it is handed on */ }
+
+describe('a pivot given a font (ADR-0630, issue #637)', () => {
+    // Every glyph laid out at a share of the em, a run of ten ten glyphs wide.
+    let share = 0.5;
+    const widthOf = (text: string, sizePx: number): number => Array.from(text).length * sizePx * share;
+    let browser: ReturnType<typeof fontsLikeABrowser>;
+    beforeEach(() => {
+        share = 0.5;
+        browser = fontsLikeABrowser(widthOf);
+    });
+    afterEach(() => { browser.restore(); });
+
+    it('hands the font to the report\'s grid and its records\' grids, charges its labels in it, and again when a face of it loads', async () => {
+        const plain = mount({ source: local(), layout: byRegion });
+        const font = { sizePx: 20, family: '"Pivot Face A"' };
+        const { grid, view } = mount({ source: local(), layout: byRegion, rowHeight: 28, font, onFontProblem: fontProblemHeard });
+        await settled();
+        expect(grid.current.font).toBe(font);
+        expect(grid.current.onFontProblem).toBe(fontProblemHeard);
+        const before = labelWidth(grid);
+        expect(before).toBeGreaterThan(labelWidth(plain.grid));
+
+        share = 1;
+        browser.fonts.dispatchEvent(Object.assign(new Event('loadingdone'), { fontfaces: [{ family: 'Pivot Face A' }] }));
+        await settled();
+        expect(labelWidth(grid)).toBeGreaterThan(before);
+
+        await doubleClick(grid, 1, 1);
+        const details = defined(grid.detailsShown[0], 'a details grid').options;
+        expect(details.font).toBe(font);
+        expect(details.onFontProblem).toBe(fontProblemHeard);
+        expect(browser.listeners()).toBeGreaterThan(0);
+        view.destroy();
+        expect(browser.listeners()).toBe(0);
+    });
+
+    it('refuses a size whose line does not fit the row before anything is drawn, and an onFontProblem that is no function', () => {
+        expect(() => mount({ source: local(), layout: byRegion, rowHeight: 20, font: { sizePx: 18 } })).toThrow(/taller than the row \(20px\).*ADR-0630/u);
+        expect(() => mount({ source: local(), onFontProblem: 'tell me' as unknown as () => void })).toThrow('onFontProblem is a function of the font problem (ADR-0630).');
     });
 });
 

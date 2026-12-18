@@ -65,7 +65,10 @@
             the box. In Blazor, <code>GridMetrics</code> keeps the Density's size: .NET has no browser to measure in.
         </p>
         <p>
-            A Sheet and a pivot do not take a font yet: ExSheet and ExPivot paint at their Density's size.
+            ExSheet and ExPivot take the same <code>Font</code>: see
+            <a href="exsheet#a-sheet-in-any-font-size">a sheet in any font size</a> and
+            <a href="expivot#a-pivot-in-any-font-size">a pivot in any font size</a>. A Consumer that sized something with
+            the helpers hears a web font arrive with <code>onGridFontLoaded</code>, and asks them again.
         </p>
         <DocsExample Title="A grid at any size and family" Builtin="typeof(SizedFontGrid)" Mud="typeof(SizedFontGridMud)"
                      Files="@(["Examples/Grid/Position.cs"])" />

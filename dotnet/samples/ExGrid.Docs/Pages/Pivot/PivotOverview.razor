@@ -247,6 +247,19 @@
         </p>
     </DocsSection>
 
+    <DocsSection Title="A pivot in any font size">
+        <p>
+            <code>Font</code> (<code>font</code> under React) paints the report and Show Details' records at any size and in
+            any family, as it does for ExGrid. The browser measures the font once per page; the report's label columns are
+            sized in its widths, and <code>####</code> is judged by them. A web font that loads after the first paint is
+            measured again and the labels sized again; one that fails to load is told to <code>OnFontProblem</code>. A size
+            whose line, 1.2 times the size, is taller than <code>RowHeight</code> is refused by name before anything is
+            drawn. <code>CellMetrics</code>, if you give them, still win over the font's measured widths.
+        </p>
+        <DocsExample Title="A pivot at any size and family" Builtin="typeof(SizedFontPivot)" Mud="typeof(SizedFontPivotMud)"
+                     Files="@(["Examples/Pivot/Sales.cs"])" />
+    </DocsSection>
+
     <DocsSection Title="Saving the layout">
         <p>
             <code>PivotLayoutJson.Write</code> turns a layout into versioned JSON, and <code>Read</code> turns
