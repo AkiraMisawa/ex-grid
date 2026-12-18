@@ -49,3 +49,8 @@ the visual viewport beside the finger (Q11's adaptive frame, ADR-0262), and an e
 the editing dialog (Q11, RT-7: field, Cancel and OK from the start, the same field and draft kept as the visual
 viewport moves). The grid places these frames itself, inside its root (Q22, decided with the user 2026-12-18; ADR-0700 section 9). Checked by layers 1
 and 2 and by `touch.spec.mjs`; not yet on a real device.
+
+**In since 2026-12-18, fourth part (ADR-0700 section 10):** RT-11's column operations in ExGrid: Select column in
+every column menu, and while touch is the input Resize by dragging and Move by dragging, which stand a column handle
+whose drag resizes or moves the column through the existing notifications; a header tap keeps its meaning and a
+header swipe pans. Checked by layers 1 and 2 and by `touch.spec.mjs`; not yet on a real device.

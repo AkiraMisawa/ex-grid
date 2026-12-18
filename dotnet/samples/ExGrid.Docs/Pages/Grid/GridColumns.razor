@@ -253,6 +253,15 @@
             <code>CommandLabel</code> like the commands' (in React, <code>columnWidthLabelIds</code> and
             <code>commandLabel</code>).
         </p>
+        <p>
+            Every column menu also has <em>Select column</em>, which selects the whole column for an input with no
+            <kbd>Shift</kbd>+click. <strong>By touch</strong>, a tap on a header still sorts and a swipe across the
+            header scrolls; the grip at a header's edge is too narrow for a finger, so the column menu adds
+            <em>Resize by dragging</em> and <em>Move by dragging</em> while touch is the input. Each stands a round handle
+            in the header, on the column's right edge or on its middle: drag it and the guide or the drop indicator follows
+            as it does for the mouse, under the same limits, and lifting the finger reports the width or the order once.
+            Escape, a tap anywhere else in the grid, or a cancelled touch takes the handle away and reports nothing.
+        </p>
         <DocsExample Title="Pinned columns, two tiers of groups, and layout events" Builtin="typeof(ColumnLayout)" Mud="typeof(ColumnLayoutMud)"
                      Files="@(["Examples/Grid/Position.cs", "Examples/Grid/ColumnOrder.cs"])" />
     </DocsSection>

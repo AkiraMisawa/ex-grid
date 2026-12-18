@@ -57,7 +57,7 @@ describe('opening the column menu', () => {
         expect(shown(root)).toEqual([
             '[S]ort ascending', 'S[o]rt descending', '[C]lear filter (disabled)', 'Hide this column (disabled)',
             'Pin up to this column (disabled)', 'Unpin all columns (disabled)', 'Size to fit (disabled)',
-            'Move left (disabled)', 'Move right (disabled)', 'Column width… (disabled)',
+            'Move left (disabled)', 'Move right (disabled)', 'Column width… (disabled)', 'Select column',
         ]);
         expect(active()).toBe(item(root, 'Sort ascending'));
         // Below the header band, at the column's left edge (ADR-0040).
@@ -139,7 +139,7 @@ describe('the column menu\'s commands', () => {
         // Pinned up to Book already: pinning there again is no command.
         expect(shown(root).slice(3)).toEqual(['Hide this column', 'Pin up to this column (disabled)', 'Unpin all columns', 'Size to fit',
             // No order is heard, so neither move is a command; the width is (ADR-0581).
-            'Move left (disabled)', 'Move right (disabled)', 'Column width…']);
+            'Move left (disabled)', 'Move right (disabled)', 'Column width…', 'Select column']);
         item(root, 'Hide this column').click();
         pressButton(root, 1);
         item(root, 'Pin up to this column').click();

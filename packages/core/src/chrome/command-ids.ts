@@ -24,6 +24,14 @@ export const gridCommandIds = Object.freeze({
     moveRight: 'move-right',
     /** Opens the Column width form, where a width is typed (ADR-0581). */
     columnWidth: 'column-width',
+    /** Selects the whole column: ExGrid's explicit column selection, for an input with no Shift+click (ADR-0700
+     * section 10). */
+    selectColumn: 'select-column',
+    /** Stands a handle on the column's right edge that a drag resizes it by; shown while touch is the input (ADR-0700
+     * section 10). */
+    resizeColumn: 'resize-column',
+    /** Stands a handle on the column that a drag moves it by; shown while touch is the input (ADR-0700 section 10). */
+    moveColumn: 'move-column',
     /** The Context Menu's copy of the selection (ADR-0036). */
     copy: 'copy',
     /** The Context Menu's copy of the selection with its headers (ADR-0005, ADR-0036). */

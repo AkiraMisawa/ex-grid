@@ -930,6 +930,9 @@
     background: var(--ex-selection-handle-color, var(--ex-focus-outline, CanvasText));
     border: calc(2 * var(--ex-rule-width, 1px)) solid Canvas;
 }
+/* A column handle (ADR-0700 section 10) is the Selection Handle's box and dot, standing in the header band from the
+   column menu's Resize by dragging or Move by dragging: above the band, beside the guide or the drop indicator. */
+.ex-column-handle { z-index: 8; }
 /* The pointing outline (ADR-0051): the range a Formula's Reference is being pointed at, while
    the Selection and the Focus stay where they are — dashed and heavier, so it reads as neither.
    Paint only, like every rectangle here. */

@@ -268,6 +268,7 @@ describe('the column menu\'s slot', () => {
             ['sort-ascending', true, 'S'], ['sort-descending', true, 'O'], ['clear-filter', false, 'C'], ['hide', false, undefined],
             ['pin', false, undefined], ['unpin', false, undefined], ['size-to-fit', false, undefined],
             ['move-left', false, undefined], ['move-right', false, undefined], ['column-width', false, undefined],
+            ['select-column', true, undefined],
         ]);
         expect(active()).toBe(plainItems(root)[0]);
     });

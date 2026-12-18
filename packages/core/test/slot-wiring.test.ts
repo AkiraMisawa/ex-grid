@@ -91,6 +91,7 @@ describe('a menu slot\'s contents wired from their attributes', () => {
                 ['menuitem', -1, 'false', 'click keydown'], ['menuitem', -1, 'false', 'click keydown'], ['menuitem', -1, 'true', null],
                 ['menuitem', -1, 'true', null], ['menuitem', -1, 'true', null], ['menuitem', -1, 'true', null], ['menuitem', -1, 'true', null],
                 ['menuitem', -1, 'true', null], ['menuitem', -1, 'true', null], ['menuitem', -1, 'true', null],
+                ['menuitem', -1, 'false', 'click keydown'],
             ]);
         expect(active()).toBe(items[0]);
     });
@@ -127,7 +128,8 @@ describe('keys typed before a menu slot\'s contents arrive', () => {
         expect(key(root, 'End').defaultPrevented).toBe(true);
         key(root, 'Enter');
         await painted();
-        expect([root.querySelector('.ex-popover'), q(root, '.ex-header-cell:nth-child(2)').getAttribute('aria-sort')]).toEqual([null, 'descending']);
+        // The last enabled command is Select column (ADR-0700 section 10): it ran, and no sort did.
+        expect([root.querySelector('.ex-popover'), q(root, '.ex-header-cell:nth-child(2)').getAttribute('aria-sort')]).toEqual([null, 'none']);
         expect(late.cleanups).toBe(late.slots.length);
     });
 
