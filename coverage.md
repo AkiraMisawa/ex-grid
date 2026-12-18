@@ -54,7 +54,7 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 
 |||
 |:---|:---|
-| Generated on: | 12/17/2026 - 10:37:03 |
+| Generated on: | 12/18/2026 - 01:06:45 |
 | Parser: | MultiReport (44x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1174 |
