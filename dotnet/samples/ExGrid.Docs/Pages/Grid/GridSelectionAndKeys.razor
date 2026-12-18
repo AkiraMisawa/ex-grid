@@ -73,6 +73,21 @@
         </p>
     </DocsSection>
 
+    <DocsSection Title="Selecting by touch">
+        <p>
+            <strong>By touch</strong>, a tap selects one cell, and a round <strong>Selection Handle</strong> stands at
+            the corner of the range across from the Focus. Drag it with a finger and the Extent follows it while the
+            Focus stays, as a Shift+click would move it; a range reaches the next cell once the handle is half a row
+            into it. Whole columns stay whole columns and whole rows stay whole rows. The handle only selects: it never
+            changes a cell, and it is not the fill handle. While several ranges are selected there is no handle. A
+            swipe anywhere else still scrolls, and a second finger still zooms. Which handle shows follows the input:
+            a touch shows the Selection Handle, a mouse click brings back what a mouse sees, and a device without a
+            mouse starts with the Selection Handle. Its colour is <code>--ex-selection-handle-color</code>, the Focus
+            outline's unless you set it. With a range selected, a long press inside it opens its Copy and Paste
+            (<a href="exgrid/clipboard#copy-and-paste-by-touch">Copy and paste by touch</a>).
+        </p>
+    </DocsSection>
+
     <DocsSection Title="Placing a selection">
         <p>
             The Selection is the grid's, and you ask the grid to place it: a Name Box that goes to a cell, a command

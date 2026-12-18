@@ -119,6 +119,13 @@ export class Told implements BrowserReports {
         };
     }
 
+    /** What the browser reports of its pointers (ADR-0260): a mouse's, unless a test says otherwise. */
+    finely: boolean | undefined = true;
+
+    pointsFinely(_element: HTMLElement): boolean | undefined {
+        return this.finely;
+    }
+
     /** What a read of the clipboard answers: `undefined` as a browser that refused it. */
     readable: { readonly text: string; readonly html: string } | undefined = undefined;
 
@@ -221,7 +228,7 @@ export function unmountAll(): void {
 /** Mounts a grid; `browser` sets what the browser can do before the grid attaches, and `parent` is what the grid's
  * root is placed in. */
 export function mount<Row>(
-    options: GridOptions<Row>, browser: Partial<Pick<Told, 'clipboardWatched' | 'primaryIsMeta' | 'devicePixelRatio' | 'glyphWidth' | 'fontSettled'>> = {}, parent: HTMLElement = document.body,
+    options: GridOptions<Row>, browser: Partial<Pick<Told, 'clipboardWatched' | 'primaryIsMeta' | 'devicePixelRatio' | 'glyphWidth' | 'fontSettled' | 'finely'>> = {}, parent: HTMLElement = document.body,
 ): { readonly root: HTMLElement; readonly view: GridView<Row>; readonly told: Told } {
     const root = document.createElement('div');
     parent.append(root);

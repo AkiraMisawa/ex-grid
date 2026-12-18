@@ -19,6 +19,7 @@ import type { ColumnGeometry } from '../columns/column-geometry';
 import { itemAt, unreachable } from '../must';
 import type { CellPosition } from '../selection/cell';
 import type { FillHandleCorner } from '../selection/fill-rules';
+import { selectionHandleCell, type SelectionHandleCorner } from '../selection/selection-handle';
 import { bottomRow, rangeCellCount, rangeContains, rightColumn, selectionRange, type SelectionRange } from '../selection/range';
 import type { RowRange } from '../viewport/row-range';
 
@@ -338,6 +339,46 @@ export function handleCentrePx(
         default:
             return unreachable(corner);
     }
+}
+
+/**
+ * The Selection Handle's box (ADR-0045 Q6, ADR-0700): a square of `grabPx` that takes a finger, centred on the
+ * corner of the range across from the Focus, in the layer that corner's cell belongs to; `undefined` for the other
+ * layer and while that cell is not among the painted rows, as the fill handle's. The dot drawn in it is `dotPx` across,
+ * given to the stylesheet as a custom property, so the stylesheet holds no length of its own. Whole columns hold it
+ * at the readable area's top and whole rows at its left, inside the range, where the header and the Row Headings
+ * cover none of it. Its box's top-left comes with the style, so a contact on it is read without the layout.
+ */
+export function selectionHandle(
+    range: SelectionRange, corner: SelectionHandleCorner, columns: ColumnGeometry, rowHeightPx: number, painted: RowRange,
+    grabPx: number, dotPx: number, pinnedLayer: boolean, readable: ReadableEdge,
+): { readonly style: string; readonly leftPx: number; readonly topPx: number } | undefined {
+    const cell = selectionHandleCell(range, corner);
+    if (sideOf(cellRange(cell), columns, pinnedLayer) === undefined) return undefined;
+    if ((!corner.wholeColumns && cell.row < painted.start - 1) || cell.row > painted.start + painted.count) return undefined;
+    const [centreX, centreY] = selectionHandleCentrePx(range, corner, columns, rowHeightPx, painted.start, dotPx, readable);
+    const leftPx = centreX - (grabPx / 2);
+    const topPx = centreY - (grabPx / 2);
+    return Object.freeze({
+        style: `left: ${String(leftPx)}px; top: ${String(topPx)}px; width: ${String(grabPx)}px; height: ${String(grabPx)}px; `
+            + `--ex-selection-handle-dot: ${String(dotPx)}px`,
+        leftPx, topPx,
+    });
+}
+
+/** The Selection Handle's centre, `[left, top]`, in the coordinates its layer paints in, as `handleCentrePx`'s. */
+export function selectionHandleCentrePx(
+    range: SelectionRange, corner: SelectionHandleCorner, columns: ColumnGeometry, rowHeightPx: number, firstPaintedRow: number,
+    dotPx: number, readable: ReadableEdge,
+): readonly [number, number] {
+    const half = dotPx / 2;
+    const left = corner.wholeRows
+        ? (range.leftColumn < columns.pinnedCount ? columns.offsetPxOf(range.leftColumn) : Math.max(columns.offsetPxOf(range.leftColumn), readable.leftPx)) + half
+        : columns.offsetPxOf(corner.horizontal === 'left' ? range.leftColumn : rightColumn(range) + 1);
+    const top = corner.wholeColumns
+        ? Math.max((range.topRow - firstPaintedRow) * rowHeightPx, readable.topPx) + half
+        : ((corner.vertical === 'top' ? range.topRow : bottomRow(range) + 1) - firstPaintedRow) * rowHeightPx;
+    return [left, top];
 }
 
 // The sides that need their outline inside (ADR-0008, D2, 2026-10-14). A Heading Mark replaces the side

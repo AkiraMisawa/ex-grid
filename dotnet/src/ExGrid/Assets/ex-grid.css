@@ -918,6 +918,18 @@
    grabs it reads the same numbers. Paint only, like every rectangle here. */
 .ex-fill-handle { position: absolute; box-sizing: border-box; background: var(--ex-fill-handle-color, var(--ex-focus-outline, CanvasText)); border: var(--ex-rule-width, 1px) solid Canvas; }
 .ex-fill-target { position: absolute; outline: 1px dashed var(--ex-fill-outline, var(--ex-focus-outline, CanvasText)); outline-offset: -1px; }
+/* The Selection Handle (ADR-0045 Q6, ADR-0700), painted in the fill handle's place while touch is the input:
+   a box a finger takes, its side and place inline from the touch parameters, with a round dot at its centre whose
+   side arrives inline too (--ex-selection-handle-dot). Unlike every other rectangle here it takes the pointer, and
+   it pans nothing: a finger on it moves the Extent. A second finger still pinches (ADR-0260). */
+.ex-selection-handle { position: absolute; box-sizing: border-box; pointer-events: auto; touch-action: pinch-zoom; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.ex-selection-handle::after {
+    content: ''; position: absolute; box-sizing: border-box; left: 50%; top: 50%;
+    width: var(--ex-selection-handle-dot); height: var(--ex-selection-handle-dot);
+    transform: translate(-50%, -50%); border-radius: 50%;
+    background: var(--ex-selection-handle-color, var(--ex-focus-outline, CanvasText));
+    border: calc(2 * var(--ex-rule-width, 1px)) solid Canvas;
+}
 /* The pointing outline (ADR-0051): the range a Formula's Reference is being pointed at, while
    the Selection and the Focus stay where they are — dashed and heavier, so it reads as neither.
    Paint only, like every rectangle here. */
@@ -965,7 +977,7 @@
    Template's control — let the press through to the rows or the header, which hand it on as the
    cell or the column it landed on. Nothing else marks the grid. */
 .ex-pointed-at > .ex-scroller > .ex-spacer > :is(.ex-viewport, .ex-header) { cursor: cell; }
-.ex-pointed-at > .ex-scroller > .ex-spacer > :is(.ex-viewport, .ex-header, .ex-pinned-rows) :is(.ex-menu-button, .ex-resize-grip, .ex-mark, .ex-action, .ex-interactive, .ex-header-group-toggle, .ex-hidden-mark, .ex-reference-grip) { pointer-events: none; }
+.ex-pointed-at > .ex-scroller > .ex-spacer > :is(.ex-viewport, .ex-header, .ex-pinned-rows) :is(.ex-menu-button, .ex-resize-grip, .ex-mark, .ex-action, .ex-interactive, .ex-header-group-toggle, .ex-hidden-mark, .ex-reference-grip, .ex-selection-handle) { pointer-events: none; }
 .ex-reference-1 { color: var(--ex-reference-1, light-dark(#326ac7, color-mix(in srgb, #326ac7 67%, white))); }
 .ex-reference-2 { color: var(--ex-reference-2, light-dark(#c0353e, color-mix(in srgb, #c0353e 67%, white))); }
 .ex-reference-3 { color: var(--ex-reference-3, light-dark(#8157b7, color-mix(in srgb, #8157b7 67%, white))); }

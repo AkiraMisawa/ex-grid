@@ -94,3 +94,35 @@ test('ADR-0700 section 5: a long press opens the Selection\'s actions, whose Cop
         await context.close();
     }
 });
+
+test('RT-5 / ADR-0045 Q6: the Selection Handle a tap shows moves the Extent under the finger, and a long press copies the range it made @behaviour', async ({ browser }) => {
+    const { context, page, grid, tap, longPress, centre, touch, errors } = await phone(browser);
+    try {
+        await tap(1, KIND);
+        const handle = grid.locator('.ex-selection-handle');
+        await expect(handle).toHaveCount(1);
+        const box = await handle.boundingBox();
+        const from = { x: Math.round(box.x + (box.width / 2)), y: Math.round(box.y + (box.height / 2)) };
+        // The handle's corner keeps its place against the finger, and reaches a cell once it is half a row into it:
+        // a finger a little below a cell's middle has taken the corner there.
+        const to = await centre(3, QUANTITY);
+        await touch('touchStart', from);
+        await touch('touchMove', { x: Math.round((from.x + to.x) / 2), y: Math.round((from.y + to.y) / 2) });
+        await touch('touchMove', { x: to.x, y: to.y + 4 });
+        await touch('touchEnd');
+        await settled(grid);
+        // The Focus still on line 1's Kind; the range, Kind to Quantity on lines 1 to 3, is what the copy below holds.
+        await expectActiveDescendant(grid, new RegExp(`r1c${KIND}$`, 'u'));
+        await expect(handle).toHaveCount(1);
+        // Inside the Selection, a long press keeps it and copies all of it.
+        await longPress(2, KIND + 1);
+        const menu = grid.locator(':scope > .ex-popover[role=menu]');
+        await menu.getByRole('menuitem', { name: 'Copy', exact: true }).tap();
+        await expect(menu).toBeHidden();
+        await expect.poll(async () => (await page.evaluate(() => navigator.clipboard.readText())).trimEnd().split(/\r?\n/u)
+            .map(line => line.split('\t').length)).toEqual([3, 3, 3]);
+        expect(errors).toEqual([]);
+    } finally {
+        await context.close();
+    }
+});

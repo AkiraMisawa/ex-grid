@@ -104,6 +104,40 @@ ADR-0045 left the numbers to the implementation, to be documented and tested. Th
 A cancelled candidate does nothing when its timer runs out (ADR-0045: "the timer alone must not make a
 cancelled gesture act").
 
+*(2026-12-18, the Selection Handle.)* Three more:
+
+| Parameter | Value | Why |
+|---|---|---|
+| The Selection Handle's box | 40 CSS px square, centred on its corner | near the platforms' smallest comfortable touch target (44 to 48), and small enough that it covers little of the cells around it |
+| The Selection Handle's dot | 14 CSS px across | visible beside a 1 px outline at a phone's density; the box, not the dot, takes the finger |
+| What the corner reaches | the cell the corner lies in after it is moved half a row height towards the range | a drag reaches the next cell when the corner is half a row into it, not at the first pixel, so a finger that trembles at a boundary does not flicker the Extent |
+
+### 7. The Selection Handle *(2026-12-18)*
+
+ADR-0045 (Q6, Q9, Q15, Q17) says what the handle means; these are the choices it left open.
+
+- **The first presentation is `(any-pointer: fine) and (any-hover: hover)`**, read once as the grid is made
+  (ADR-0260's one-time capability report). A browser that answers yes starts with the fill handle where
+  Fill is declared; one that answers no, or cannot be asked, starts with the Selection Handle (Q24). After
+  that, a `pointerdown` whose `pointerType` is `touch` chooses the Selection Handle and one whose type is
+  `mouse` chooses the mouse's, while no drag is running. A pen chooses nothing.
+- **It stands at the corner across from the Focus**, which is where the Extent is: a range one cell deep
+  on an axis puts it on the bottom or the right. Whole columns hold it at the readable area's top and whole
+  rows at the first column's left, inside the range, as the fill handle's are; a drag of it keeps whole
+  columns whole columns and whole rows whole rows (RT-5). A range that covers every column is whole rows,
+  as it is for the fill handle and the Selection's own `extendToRow`.
+- **Its box takes the pointer** (`pointer-events: auto; touch-action: pinch-zoom`), the one rectangle of
+  the selection layers that does, as a Reference Outline's grips do (ADR-0480). So a finger on it pans
+  nothing and a second finger still pinches (ADR-0260). The Viewport takes the pointer's capture, so the
+  moves are read in its offsets by the rows' arithmetic, whatever the layers repaint meanwhile.
+- **The corner keeps its distance from the finger.** Wherever in the box the finger came down, the corner
+  moves with it, so a finger that lands off-centre does not make the Extent jump.
+- **A lift that never passed the slop is a tap where the box lies.** Its box lies over the cells around
+  the corner, so a tap there that meant a cell outside the Selection selects that cell; inside the
+  Selection the Selection stands. A double tap there opens no edit; the user taps beside the handle.
+- **A cancelled drag keeps the last Selection it reached** (RT-12), and a Row Sequence Version that moved
+  under the drag ends it with nothing more moved (principle 6).
+
 ## Consequences
 
 - ADR-0045, ADR-0260 to ADR-0263 and section 34 carry a dated note pointing here; their text is not

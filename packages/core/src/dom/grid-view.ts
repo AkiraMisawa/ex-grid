@@ -9,7 +9,7 @@
 // microtask, so a burst of changes in one task paints once.
 
 import { isA } from './any-window';
-import { TouchGestures, type TouchCandidate } from './touch-gestures';
+import { TouchGestures, touchParameters, type TouchCandidate } from './touch-gestures';
 import { showCaret } from './caret-shown';
 import { AutoWidth } from '../columns/auto-width';
 import { assembleCopy, checkedCopyAnswer, fieldCopyFlavours, type CopyFlavours, type GridCopyAnswer, type GridCopyRequest } from '../clipboard/clipboard-data';
@@ -77,6 +77,7 @@ import { HeldSelection } from '../selection/held';
 import { bottomRow, boundingRange, fromCorners, rangeCellCount, rangeContains, rightColumn, sameRange as sameSelectionRange, selectionRange, spansEveryColumn, spansEveryRow, type SelectionRange } from '../selection/range';
 import { GridFillIntent } from '../selection/fill-intent';
 import { fillExtensionFor, fillHandleCorner, fillHandleRange, planHandleFill, type FillExtension, type FillHandleCorner } from '../selection/fill-rules';
+import { selectionHandleAt, selectionHandleMove, type SelectionHandleCorner } from '../selection/selection-handle';
 import { gripCursor, gripResizes, type ReferenceGripKind } from '../paint/selection-styles';
 import { Selection, type EdgeAnswer, type GridSelection } from '../selection/selection';
 import { nextSort } from '../query/sort';
@@ -204,6 +205,28 @@ interface DrawnGrip {
     readonly band?: RowRange;
 }
 
+// The Selection Handle as its layer drew it (ADR-0700): its box's top-left in the layer, and the layer.
+interface DrawnSelectionHandle {
+    readonly leftPx: number;
+    readonly topPx: number;
+    readonly pinned: boolean;
+    readonly band?: RowRange;
+}
+
+// A drag of the Selection Handle (ADR-0045 Q6, ADR-0700): the finger it follows, the Row Sequence Version the Selection
+// it moves was made in, the distance from the finger to the handle's corner when it was taken, which the corner keeps
+// while the finger moves, where the finger came down, whether it has moved past the slop, and the cell last reached.
+interface SelectionDrag {
+    readonly pointerId: number;
+    readonly version: number;
+    readonly corner: SelectionHandleCorner;
+    readonly toCornerX: number;
+    readonly toCornerY: number;
+    readonly downX: number;
+    readonly downY: number;
+    moved: boolean;
+    reached: CellPosition | undefined;
+}
 interface PinnedRowCounts {
     readonly leading: number;
     readonly trailing: number;
@@ -1983,6 +2006,15 @@ export class GridView<Row> {
     readonly #gestures: TouchGestures;
     #touchPress: TouchPress | undefined;
     #touchTaken = false;
+    // The handles' presentation (ADR-0045 revised Q9, ADR-0260): the Selection Handle while touch is the input, the fill
+    // handle (where declared) while the mouse is. First what the browser reports of its pointers, then the input
+    // itself. The Selection Handle as drawn, and its drag; and a first touch that landed on a painted fill handle,
+    // which only changes the presentation (Q9), by its pointer.
+    #touchHandles: boolean;
+    readonly #selectionHandleElements = new WeakMap<Element, DrawnSelectionHandle>();
+    #selectionDrag: SelectionDrag | undefined;
+    #selectionDragDown: CellPosition | undefined;
+    #swallowedTouch: number | undefined;
     // How many times the marks have said they changed, and the page's checkbox state with what it was asked over, so a
     // pass that changed none of it asks no row again (ADR-0027).
     #marksStamp = 0;
@@ -2411,6 +2443,7 @@ export class GridView<Row> {
         this.#inputRoot = gridInputRoot(root);
         this.#reports = reports;
         this.#gestures = new TouchGestures((ms, run) => reports.clock.setTimer(run, ms), this.#onLongPress);
+        this.#touchHandles = reports.pointsFinely(root) !== true;
         instances += 1;
         this.#ids = `ex${instances}-`;
         const doc = root.ownerDocument;
@@ -2631,6 +2664,7 @@ export class GridView<Row> {
                 () => {
                     this.#viewport.removeEventListener('pointerdown', this.#onTouchDown);
                     this.#viewport.removeEventListener('pointermove', this.#onTouchMove);
+                    this.#viewport.removeEventListener('pointermove', this.#onSelectionHandleMove);
                     this.#viewport.removeEventListener('pointerup', this.#onTouchUp);
                     this.#viewport.removeEventListener('pointercancel', this.#onTouchCancel);
                     this.#viewport.removeEventListener('touchend', this.#onTouchEnd);
@@ -8744,6 +8778,11 @@ export class GridView<Row> {
     // never appears over the rows. A press past an open editor commits it first; a Reject or a refusal holds
     // it, and the click opens nothing (ADR-0010, ADR-0034).
     readonly #onContextMenu = (event: MouseEvent): void => {
+        // The browser's own menu for a finger held on the Selection Handle is not the user's (ADR-0700).
+        if (isA(event.target, 'Element') && this.#selectionHandleElements.has(event.target)) {
+            event.preventDefault();
+            return;
+        }
         if (event.target !== this.#viewport) return;
         event.preventDefault();
         // The browser's own menu for a held touch (Android's long press) is the grid's long press, made now and once;
@@ -8781,10 +8820,22 @@ export class GridView<Row> {
     readonly #onPointerKind = (event: PointerEvent): void => {
         if (event.pointerType === 'touch') {
             this.#keyField.setAttribute('inputmode', 'none');
+            // A touch takes the Selection Handle, but not while a drag holds the meaning it began with (Q9). A first touch
+            // on the fill handle painted for the mouse only does that: it starts no Fill and no selection.
+            if (!this.#touchHandles && !this.#dragging) {
+                this.#swallowedTouch = this.#fillHandleUnder(event) === undefined ? undefined : event.pointerId;
+                this.#touchHandles = true;
+                this.#invalidate();
+            }
         } else if (event.pointerType === 'mouse') {
             this.#keyField.removeAttribute('inputmode');
             // A touch the grid answered is over: the mouse's own secondary click opens its menu again.
             this.#touchTaken = false;
+            // A mouse press brings its presentation back; a mouse that only moves does not (Q9).
+            if (this.#touchHandles && !this.#dragging) {
+                this.#touchHandles = false;
+                this.#invalidate();
+            }
         }
     };
 
@@ -8793,6 +8844,19 @@ export class GridView<Row> {
     // action's button or a row's checkbox, is that control's, and makes no candidate here.
     readonly #onTouchDown = (event: PointerEvent): void => {
         if (event.pointerType !== 'touch') return;
+        // A first touch on the mouse's fill handle has done its one thing, and its lift is stopped (Q9).
+        if (this.#swallowedTouch === event.pointerId) {
+            this.#swallowedTouch = undefined;
+            this.#touchTaken = true;
+            return;
+        }
+        // While the Selection Handle is dragged, another finger makes nothing of its own here.
+        if (this.#selectionDrag !== undefined) return;
+        const handle = isA(event.target, 'Element') ? this.#selectionHandleElements.get(event.target) : undefined;
+        if (handle !== undefined && !this.#gestures.active) {
+            this.#startSelectionDrag(event, handle);
+            return;
+        }
         if (!this.#gestures.active) {
             this.#touchTaken = false;
             this.#touchPress = event.target === this.#viewport || event.target === this.#spacer
@@ -8814,6 +8878,10 @@ export class GridView<Row> {
     // tap of a double tap is the grid's, and its compatibility events are stopped at the touchend that follows.
     readonly #onTouchUp = (event: PointerEvent): void => {
         if (event.pointerType !== 'touch') return;
+        if (this.#selectionDrag?.pointerId === event.pointerId) {
+            this.#liftSelectionHandle();
+            return;
+        }
         const candidate = this.#gestures.up(touchFact(event));
         if (!this.#gestures.active) this.#viewport.removeEventListener('pointermove', this.#onTouchMove);
         if (candidate?.kind !== 'doubleTap') return;
@@ -8823,6 +8891,12 @@ export class GridView<Row> {
 
     readonly #onTouchCancel = (event: PointerEvent): void => {
         if (event.pointerType !== 'touch') return;
+        // A drag of the Selection Handle the browser took back keeps the last Selection it reached (RT-12).
+        if (this.#selectionDrag?.pointerId === event.pointerId) {
+            this.#setDragging(false);
+            this.#invalidate();
+            return;
+        }
         this.#gestures.cancel(event.pointerId);
         if (!this.#gestures.active) this.#viewport.removeEventListener('pointermove', this.#onTouchMove);
     };
@@ -8837,6 +8911,105 @@ export class GridView<Row> {
         this.#touchTaken = true;
         this.#takeTouch(candidate);
     };
+
+    // A finger taken on the Selection Handle (ADR-0045 Q6, ADR-0700): the drag follows it wherever it goes, the Viewport
+    // holding the pointer, so its moves are read in the Viewport's offsets, the rows' arithmetic (ADR-0012), whatever
+    // the layers paint meanwhile. The handle's box takes `touch-action: pinch-zoom`, so the finger pans nothing, and a
+    // second finger still pinches (ADR-0260). Its lift's compatibility events are the grid's to stop.
+    #startSelectionDrag(event: PointerEvent, drawn: DrawnSelectionHandle): void {
+        const handle = this.#selectionHandle();
+        if (handle === undefined) return;
+        this.#touchTaken = true;
+        const half = touchParameters.selectionHandleGrabPx / 2;
+        const fingerX = drawn.leftPx + event.offsetX;
+        const fingerY = drawn.topPx + event.offsetY;
+        this.#selectionDrag = {
+            pointerId: event.pointerId, version: this.#sequence(), corner: handle.corner,
+            toCornerX: half - event.offsetX, toCornerY: half - event.offsetY,
+            downX: event.clientX, downY: event.clientY, moved: false, reached: undefined,
+        };
+        // The cell under the finger, for a lift that never moved (#liftSelectionHandle).
+        this.#selectionDragDown = this.#cellAtSelectionHandle(drawn, fingerX, fingerY);
+        this.#viewport.setPointerCapture(event.pointerId);
+        this.#viewport.addEventListener('pointermove', this.#onSelectionHandleMove);
+        this.#setDragging(true);
+    }
+
+    // The cell under a point of the handle's box, given in the box's layer's offsets (#cellAtGrip's arithmetic).
+    #cellAtSelectionHandle(drawn: DrawnSelectionHandle, x: number, y: number): CellPosition | undefined {
+        const geometry = this.#geometry;
+        const visible = this.#visible;
+        if (geometry === undefined || visible === undefined) return undefined;
+        const band = drawn.band;
+        const row = band === undefined ? geometry.rowAt(y + geometry.offsetPxOf(visible.start)) : this.#bandRowAt(band, y);
+        const column = this.#styles.geometry.columnAt(x + (drawn.pinned ? this.#scrollLeftPx : 0), this.#scrollLeftPx);
+        return row === undefined || column === undefined ? undefined : cellPosition(row, column);
+    }
+
+    // A move of the finger on the handle: the corner, which keeps its distance from the finger, reaches a cell when it
+    // passes half a row into it, and the Extent goes there; the Focus stays (RT-5). At the Viewport's edge the rows
+    // scroll as a selecting drag's do (ADR-0008).
+    readonly #onSelectionHandleMove = (event: PointerEvent): void => {
+        const drag = this.#selectionDrag;
+        if (drag?.pointerId !== event.pointerId || event.target !== this.#viewport) return;
+        if (!drag.moved && Math.hypot(event.clientX - drag.downX, event.clientY - drag.downY) > touchParameters.slopPx) drag.moved = true;
+        const bias = this.#metrics.rowHeightPx / 2;
+        const x = event.offsetX + drag.toCornerX + (drag.corner.horizontal === 'right' ? -bias : bias);
+        const y = event.offsetY + drag.toCornerY + (drag.corner.vertical === 'bottom' ? -bias : bias);
+        const at = drag.moved ? this.#handleTarget(x, y, drag.corner) : undefined;
+        if (at !== undefined && (drag.reached === undefined || !sameCell(at, drag.reached))) {
+            drag.reached = at;
+            if (this.#moveSelectionHandle(at)) this.#invalidate();
+        }
+        const fingerY = this.#viewportYOf(event);
+        if (fingerY !== undefined) this.#updateEdgeBand(event.offsetX - this.#scrollLeftPx, fingerY);
+    };
+
+    // The cell a handle's corner at (x, y) in the Viewport's offsets reaches. Whole columns move along the columns
+    // only, so a corner over the header still reaches its column; whole rows along the rows only.
+    #handleTarget(x: number, y: number, corner: SelectionHandleCorner): CellPosition | undefined {
+        const geometry = this.#geometry;
+        const visible = this.#visible;
+        if (geometry === undefined || visible === undefined) return undefined;
+        const column = this.#styles.geometry.columnAt(x, this.#scrollLeftPx);
+        const row = geometry.rowAtReadable(y + geometry.offsetPxOf(visible.start) - geometry.contentOffsetAt(this.#scrollTopPx), this.#scrollTopPx);
+        if (corner.wholeColumns) return column === undefined ? undefined : cellPosition(0, column);
+        if (corner.wholeRows) return row === undefined ? undefined : cellPosition(row, 0);
+        return row === undefined || column === undefined ? undefined : cellPosition(row, column);
+    }
+
+    // The Selection a reached cell makes, against the Selection the drag began on: an order moved or a Selection
+    // replaced meanwhile ends the drag, and nothing moves (principle 6).
+    #moveSelectionHandle(at: CellPosition): boolean {
+        const drag = this.#selectionDrag;
+        if (drag === undefined) return false;
+        if (this.#sequence() !== drag.version || this.#handedOver()) {
+            this.#setDragging(false);
+            return false;
+        }
+        const next = selectionHandleMove(this.#held.selection, at, this.#extent);
+        return next !== undefined && this.#apply(next);
+    }
+
+    // The finger lifted from the handle. One that never moved was a tap where the handle's box lies over the cells:
+    // outside the Selection it selects the cell, as a tap there would; inside it, the Selection stands.
+    #liftSelectionHandle(): void {
+        const drag = this.#selectionDrag;
+        const down = this.#selectionDragDown;
+        this.#setDragging(false);
+        this.#invalidate();
+        if (drag === undefined || drag.moved || down === undefined || this.#sequence() !== drag.version) return;
+        this.#answered += 1;
+        if (!this.#held.selection.contains(down)) this.#apply(this.#held.selection.click(down, this.#extent));
+    }
+
+    #endSelectionDrag(): void {
+        if (this.#selectionDrag === undefined) return;
+        this.#selectionDrag = undefined;
+        this.#selectionDragDown = undefined;
+        this.#stopEdgeTimer();
+        this.#viewport.removeEventListener('pointermove', this.#onSelectionHandleMove);
+    }
 
     // A candidate taken in its place in the Input Order, behind whatever is held (ADR-0240), against the press it was
     // made of: a press read in another Row Sequence Version, or made where no cell was, means nothing now (principle 6).
@@ -11239,6 +11412,7 @@ export class GridView<Row> {
             this.#forgetHeadingDrag();
             this.#endHandleDrag();
             this.#endGripDrag();
+            this.#endSelectionDrag();
             this.#pointDragging = false;
             this.#pointedDrag = undefined;
         }
@@ -11280,7 +11454,7 @@ export class GridView<Row> {
     // The handle where it is painted: declared, with no edit open, on a Selection of one range that is not every
     // cell, at the corner that range's shape names.
     #fillHandle(): { readonly range: SelectionRange; readonly corner: FillHandleCorner } | undefined {
-        if (!this.#showFillHandle || this.#edit !== undefined) return undefined;
+        if (!this.#showFillHandle || this.#touchHandles || this.#edit !== undefined) return undefined;
         const range = fillHandleRange(this.#held.selection);
         const corner = range === undefined ? undefined : fillHandleCorner(range, this.#extent);
         return range === undefined || corner === undefined ? undefined : { range, corner };
@@ -11288,10 +11462,20 @@ export class GridView<Row> {
 
     // What the layers paint of the fill: the handle where it stands, and a running drag's outline.
     #fillPaint(handle: { readonly range: SelectionRange; readonly corner: FillHandleCorner } | undefined, readable: ReadableEdge | undefined): FillPaint {
+        const selectionHandle = this.#selectionHandle();
         return {
             outline: this.#handleOutline,
             handle: handle === undefined || readable === undefined ? undefined : { ...handle, sizePx: this.#metrics.fillHandleSizePx, readable },
+            selectionHandle: selectionHandle === undefined || readable === undefined ? undefined : {
+                ...selectionHandle, grabPx: touchParameters.selectionHandleGrabPx, dotPx: touchParameters.selectionHandleDotPx, readable,
+            },
         };
+    }
+
+    // The Selection Handle where it is painted (ADR-0045 Q6/Q17, ADR-0700): while touch is the presentation, with no edit
+    // open, on a Selection of one range that is not every cell.
+    #selectionHandle(): { readonly range: SelectionRange; readonly corner: SelectionHandleCorner } | undefined {
+        return !this.#touchHandles || this.#edit !== undefined ? undefined : selectionHandleAt(this.#held.selection, this.#extent);
     }
 
     // Where the readable area begins over the painted rows, for a handle held at its edge: its top below the first
@@ -11982,6 +12166,7 @@ export class GridView<Row> {
             const current = this.#held.selection;
             changed = this.#gripDrag !== undefined ? this.#moveGripDrag(cellPosition(row, column))
                 : this.#handleDrag !== undefined ? this.#moveHandlePointer(cellPosition(row, column))
+                : this.#selectionDrag !== undefined ? this.#moveSelectionHandle(cellPosition(row, column))
                 : this.#apply(!this.#headingDrag ? current.extendTo(cellPosition(row, column), extent)
                     : this.#headingAxis === 'rows' ? current.extendToRow(row, extent, this.#firstVisibleColumn)
                         : current.extendToColumn(column, extent, this.#firstVisibleRow));
@@ -12296,7 +12481,8 @@ export class GridView<Row> {
         const firstOpenRow = visible === undefined || geometry === undefined ? -1 : this.#firstOpenRow(visible, geometry);
         // The fill handle, and where the readable area it is held at the edge of begins (ADR-0050, item 5).
         const handle = this.#fillHandle();
-        const readable = handle === undefined || visible === undefined || geometry === undefined ? undefined : this.#readableEdge(visible, geometry);
+        const readable = (handle === undefined && this.#selectionHandle() === undefined) || visible === undefined || geometry === undefined
+            ? undefined : this.#readableEdge(visible, geometry);
         const inputs = this.#layerInputsNow(visible, firstOpenRow, handle, readable);
         const was = this.#layerInputs;
         // A pass that moved none of them, every scroll frame along an axis the layers ignore, writes nothing.
@@ -12335,6 +12521,8 @@ export class GridView<Row> {
             rowHeightPx: this.#metrics.rowHeightPx, scrollLeftPx: this.#scrollLeftPx, firstOpenRow,
             handleRange: handle?.range, handleCorner: handle?.corner, handleSizePx: this.#metrics.fillHandleSizePx,
             readableTopPx: readable?.topPx, readableLeftPx: readable?.leftPx, fillOutline: this.#handleOutline,
+            // The Selection Handle's presentation, and an edit that takes it away (ADR-0700).
+            touchHandles: this.#touchHandles, editing: this.#edit !== undefined,
             // A row the source has since taken away has no band; the next movement finds the row there now.
             hoverRow: this.#hoverRow !== undefined && this.#hoverRow < this.#totalRows ? this.#hoverRow : undefined,
             focusRow: this.#highlightFocusRow,
@@ -12376,13 +12564,16 @@ export class GridView<Row> {
     #fillLayers(pieces: SelectionLayers, shade: HTMLElement, pinnedLayer: HTMLElement, scrollableLayer: HTMLElement, band?: RowRange): void {
         const fill = (layer: HTMLElement, held: readonly LayerPiece[]): void => {
             const pinned = layer !== scrollableLayer;
-            layer.replaceChildren(...held.map(({ className, style, grip }) => {
+            layer.replaceChildren(...held.map(({ className, style, grip, selectionHandle }) => {
                 const made = this.#root.ownerDocument.createElement('div');
                 made.className = className;
                 writeStyle(made, style);
                 if (grip !== undefined) {
                     made.setAttribute('data-ex-grip', grip.kind);
                     this.#gripElements.set(made, band === undefined ? { grip, pinned } : { grip, pinned, band });
+                }
+                if (selectionHandle !== undefined) {
+                    this.#selectionHandleElements.set(made, band === undefined ? { ...selectionHandle, pinned } : { ...selectionHandle, pinned, band });
                 }
                 return made;
             }));
@@ -12399,7 +12590,8 @@ export class GridView<Row> {
         const visible = this.#visible;
         const geometry = this.#geometry;
         const handle = this.#fillHandle();
-        const readable = handle === undefined || visible === undefined || geometry === undefined ? undefined : this.#readableEdge(visible, geometry);
+        const readable = (handle === undefined && this.#selectionHandle() === undefined) || visible === undefined || geometry === undefined
+            ? undefined : this.#readableEdge(visible, geometry);
         const pieces = this.#selectionPieces(held, band.edge === 'top' ? held.start + 1 : held.start, handle, readable);
         const signature = JSON.stringify(pieces);
         if (signature !== band.painted) {

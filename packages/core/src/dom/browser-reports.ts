@@ -75,6 +75,12 @@ export interface BrowserReports {
      * browser refuses (a permission denied, a paste callout dismissed) answers `undefined`; it is never guessed.
      */
     readClipboard(element: HTMLElement): Promise<{ readonly text: string; readonly html: string } | undefined>;
+    /**
+     * Whether the browser reports a pointer that points finely and hovers, a mouse's or a trackpad's, read once as the
+     * grid is made (ADR-0260): the first presentation of the handles, never an inventory of the hardware. `undefined`
+     * where the browser cannot answer, which the grid takes as touch (ADR-0045 Q24).
+     */
+    pointsFinely(element: HTMLElement): boolean | undefined;
     /** Hears each change of the clipboard, by any write, the grid's own included (ADR-0170), told with the change
      * itself, which every grid of the document hears alike: `undefined` where the browser cannot say the
      * clipboard changed, and the grid then outlines no copy. */
@@ -180,6 +186,11 @@ export const browserReports: BrowserReports = Object.freeze({
         return () => { query?.removeEventListener('change', arm); };
     },
     clock: systemClock,
+    pointsFinely(element: HTMLElement): boolean | undefined {
+        const view = element.ownerDocument.defaultView;
+        if (view === null || typeof view.matchMedia !== 'function') return undefined;
+        return view.matchMedia('(any-pointer: fine) and (any-hover: hover)').matches;
+    },
     readClipboard(element: HTMLElement): Promise<{ readonly text: string; readonly html: string } | undefined> {
         const view = windowOf(element, 'it has no clipboard');
         const clipboard = view.navigator.clipboard as Clipboard | undefined;

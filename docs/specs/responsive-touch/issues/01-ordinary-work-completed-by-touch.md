@@ -38,3 +38,8 @@ opens the inline edit (the editing dialog follows), a long press that opens the 
 Paste beside its Copy. Checked by layers 1 and 2 and by `touch.spec.mjs` under Chrome's touch emulation; nothing is
 recorded on a real device yet. The user decided on 2026-12-18 that 0.6.0 ships this ticket whole, for all three
 products and four Chromes (ADR-0700 sections 2 and 3).
+
+**In since 2026-12-18, second part ([ADR-0700](../../../adr/0700-touch-is-the-script-cores-every-chrome-carries-it-and-0-6-0-ships-it-whole.md) section 7):**
+the Selection Handle (RT-4's presentation switch and first capability report, RT-5's drag with whole axes kept and
+no handle on a disjoint Selection, RT-12's cancelled drag keeping the last Selection). Checked by layers 1 and 2 and
+by `touch.spec.mjs`; not yet on a real device.
