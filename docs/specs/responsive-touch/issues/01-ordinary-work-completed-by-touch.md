@@ -47,5 +47,5 @@ by `touch.spec.mjs`; not yet on a real device.
 **In since 2026-12-18, third part (ADR-0700 sections 8 and 9):** a Context Menu opened by a long press stands in
 the visual viewport beside the finger (Q11's adaptive frame, ADR-0262), and an edit begun by a double tap opens in
 the editing dialog (Q11, RT-7: field, Cancel and OK from the start, the same field and draft kept as the visual
-viewport moves). Where the shared host for these frames lives (Q22) is open with the user. Checked by layers 1
+viewport moves). The grid places these frames itself, inside its root (Q22, decided with the user 2026-12-18; ADR-0700 section 9). Checked by layers 1
 and 2 and by `touch.spec.mjs`; not yet on a real device.

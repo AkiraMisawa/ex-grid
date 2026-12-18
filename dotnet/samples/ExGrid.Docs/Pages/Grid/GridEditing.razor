@@ -464,7 +464,9 @@ rules.evaluate(trades, columns);   // after each apply, over the whole collectio
             menu opened by touch, stands above the page's own fixed bars on <code>--ex-frame-layer</code>, its
             <code>z-index</code>: 1400 by default, and the design system's modal level under a MudBlazor, Mantine or MUI
             Chrome, so that the design system's own popups still open above it. Set it if your page puts something
-            fixed higher.
+            fixed higher. You install nothing for it: the grid draws the dialog itself. Inside an ancestor that has a
+            <code>transform</code>, <code>filter</code> or <code>contain</code>, the dialog is placed against that
+            ancestor rather than the screen.
         </p>
     </DocsSection>
 

@@ -151,9 +151,8 @@ keyboard, a pinch). A menu opened by the mouse or the keyboard keeps ADR-0040's 
 
 The menu's element stays inside the grid's root, so its keyboard, focus and Input Order are the grid's as before.
 A fixed element is placed against the layout viewport only where no ancestor of the grid makes a containing block
-for it (a `transform`, `filter` or `contain` on a Consumer's panel); there it is placed against that ancestor. The
-shared host that ADR-0045 Q22 puts outside every such ancestor is section 9's open question, and this menu moves
-into it when it is answered.
+for it (a `transform`, `filter` or `contain` on a Consumer's panel); there it is placed against that ancestor. Where
+these frames live was decided with the user in section 9.
 
 ### 9. An edit begun by touch opens in an editing dialog *(2026-12-18)*
 
@@ -190,10 +189,13 @@ start. A double tap opens it (section 4); a mouse, a key and a typed character k
 - **Nothing stands over the cell while the dialog is open.** The Selection and the Focus are painted as for an
   inline edit, and the cell scrolls with the rows as usual; the dialog does not follow it.
 
-The dialog's element, like section 8's menu, stays inside the grid's root for now, with the same limitation
-under a Consumer's `transform`. Where a shared host outside such ancestors lives (the grid placing it by itself,
-or a host component the Consumer places) is a question put to the user on 2026-12-18; this section changes
-when it is answered.
+**The grid provides the frames' place itself** (decided with the user, 2026-12-18, over a host component the
+Consumer places). The dialog's element, like section 8's menu, is drawn by the grid inside its own root and fixed
+against the visual viewport, so a Consumer installs nothing, and keys, focus and the Input Order stay the
+instance's (ADR-0018, ADR-0240). This reads ADR-0045 Q22's "shared dialog host installed at application level" as
+met by the grid itself for touch's frames. What it leaves: under an ancestor with a `transform`, `filter` or
+`contain` a fixed element is placed against that ancestor and not the visual viewport, so a Consumer who puts a
+grid inside such an ancestor sees the frame there; the Docs say so.
 
 ## Consequences
 
