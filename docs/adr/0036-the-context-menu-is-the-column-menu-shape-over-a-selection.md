@@ -11,14 +11,21 @@ implementation parameters to verify. This is a decision, not an implemented touc
 Core now recognizes the press itself from the browser's pointer events (`LongPress`, `dom/long-press.ts`): a primary
 touch held within 10 CSS pixels for 500 ms opens the menu on the cell it landed on, read as it landed, under the rule
 above. It is cancelled by its lift, by `pointercancel` (the browser taking it for a pan or a pinch), by a drift past
-the slop, by a second finger and by a scroll of the rows. Where the browser raises its own `contextmenu` for the
-press (Android), the menu still opens once: the browser's event, if first, ends the timing and is answered as a
-secondary click's; if late, it is consumed. The finger's `touchend` after a press that opened is cancelled, so the
-compatibility mouse press and click neither select nor close the menu. A Pending Commit holds the press like any
-input (ADR-0380). The visible control, and the touch presentation it belongs to, stay with the touch work's ticket
-(`docs/specs/responsive-touch/issues/01`); until it lands, a finger reaches the Selection's actions by the long press
-alone. The thresholds are the platforms' own long press; they are verified in Chromium's touch emulation, not yet on
-a real iPhone, iPad or Android phone.)*
+the slop, by a second finger and by a scroll of the rows; and it opens nothing when the row sequence moved under the
+resting finger, as a gesture taken against rows that no longer stand is refused (spine rule 6). Where the browser
+raises its own `contextmenu` for a touch (Android's during the hold, Chromium on Windows as the finger lifts), the menu
+still opens once: the browser's event, if first, ends the timing and is answered on the cell the finger landed on; if
+late, it is consumed. The menu key's `contextmenu`, which names no touch, is answered as ever. The finger's `touchend`
+after a press that opened is cancelled, so the compatibility mouse press and click neither select nor close the menu.
+A Pending Commit holds the press like any input (ADR-0380). As a secondary click does, a long press past an open
+Cell Editor commits it first (ADR-0010); the menu's opening writes nothing of its own, which is what Q5's "opening the
+menu writes no cell data" is read to mean. 500 ms is near the platforms' own long press, not read from them: a user's
+longer system setting is not followed, and on Android the grid's menu may then come before the browser's event, which
+is consumed. The rows' box tells WebKit, which reads `user-select` only prefixed, to select no text under a long press
+and to show no callout there; its editors stay selectable. The visible control, and the touch presentation it belongs
+to, stay with the touch work's ticket (`docs/specs/responsive-touch/issues/01`); until it lands, a finger reaches the
+Selection's actions by the long press alone. All of this is verified in Chromium's touch emulation, not yet on a real
+iPhone, iPad or Android phone, and not on the Blazor hosts.)*
 
 A secondary click opens a menu whose items the core decides and the Consumer extends, exactly as
 [ADR-0010](./0010-chrome-seams-column-menu-editor-loading.md) settled for the column menu. Almost

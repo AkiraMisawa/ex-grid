@@ -1811,6 +1811,8 @@ interface RowsPress {
     readonly at: CellPosition;
     readonly leftPx: number;
     readonly topPx: number;
+    /** The row sequence the press was made over: a press whose rows moved before it opened opens nothing. */
+    readonly version: number;
 }
 
 /**
@@ -2570,7 +2572,7 @@ export class GridView<Row> {
             this.#viewport.addEventListener('click', this.#onMarkClick);
             this.#viewport.addEventListener('dblclick', this.#onDoubleClick);
             // Heard ahead of #onContextMenu, so the contextmenu of a long press that opened already opens nothing more.
-            const longPress = new LongPress(this.#viewport, { read: this.#readLongPress, open: this.#openLongPress });
+            const longPress = new LongPress(this.#viewport, { read: this.#readLongPress, open: this.#openLongPress, raised: this.#raisedLongPress });
             this.#longPress = longPress;
             this.#stops.push(() => { longPress.stop(); });
             this.#viewport.addEventListener('contextmenu', this.#onContextMenu);
@@ -8755,7 +8757,13 @@ export class GridView<Row> {
         if (event.target !== this.#viewport || this.#pointedAtNow()) return undefined;
         const at = this.#cellUnder(event);
         const topPx = this.#viewportYOf(event);
-        return at === undefined || topPx === undefined ? undefined : { at, leftPx: event.offsetX - this.#scrollLeftPx, topPx };
+        return at === undefined || topPx === undefined ? undefined : { at, leftPx: event.offsetX - this.#scrollLeftPx, topPx, version: this.#sequence() };
+    };
+
+    // The browser's own contextmenu for a long press, Android's, comes while the press is timed: it is answered on the
+    // cell the finger landed on, as a secondary press's is, not on what lies under it when the event arrives.
+    readonly #raisedLongPress = (press: RowsPress): void => {
+        this.#secondaryPress = { at: press.at, leftPx: press.leftPx, topPx: press.topPx };
     };
 
     // A long press held (ADR-0036, ADR-0045 Q5, issue #658): the Context Menu opens on its cell as a secondary click's
@@ -8767,7 +8775,9 @@ export class GridView<Row> {
             pending.held.push({ kind: 'turn', take: () => { this.#openLongPress(press); } });
             return;
         }
-        if (this.#destroyed || this.#handedOver()) return;
+        // Rows that moved under the resting finger (an order, a source, an update) are not the rows it pressed: the press
+        // opens nothing rather than a menu over another row (spine rule 6).
+        if (this.#destroyed || this.#handedOver() || press.version !== this.#sequence()) return;
         this.#answered += 1;
         this.#invalidate();
         if (!this.#commitEdit()) return;

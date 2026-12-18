@@ -34,11 +34,12 @@ function pointer(root: HTMLElement, type: string, x: number, y: number, { pointe
     return event;
 }
 
-/** The browser's own contextmenu, as Android raises it for a long press. */
-function contextMenu(root: HTMLElement, x: number, y: number): MouseEvent {
+/** The browser's own contextmenu: Chromium's for a long touch names the touch, the menu key's names no pointer. */
+function contextMenu(root: HTMLElement, x: number, y: number, pointerType = 'touch'): MouseEvent {
     const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 0 });
     Object.defineProperty(event, 'offsetX', { value: x });
     Object.defineProperty(event, 'offsetY', { value: y });
+    Object.defineProperty(event, 'pointerType', { value: pointerType });
     q(root, '.ex-viewport').dispatchEvent(event);
     return event;
 }
@@ -165,8 +166,8 @@ describe('a long press by touch opens the Context Menu (ADR-0036, ADR-0045 Q5, R
         expect([late.defaultPrevented, opened.length, menu(root) !== null]).toEqual([true, 2, true]);
     });
 
-    it('the finger lifting from a press that opened raises no mouse press or click; a plain tap\'s does', async () => {
-        const { root } = heard();
+    it('the finger lifting from a press that opened raises no mouse press or click, and no second menu; a plain tap\'s does', async () => {
+        const { root, opened } = heard();
         await painted();
         pointer(root, 'pointerdown', 150, rowY(4));
         vi.advanceTimersByTime(longPressMs);
@@ -174,11 +175,41 @@ describe('a long press by touch opens the Context Menu (ADR-0036, ADR-0045 Q5, R
         pointer(root, 'pointerup', 150, rowY(4));
         expect(lift(root).defaultPrevented).toBe(true);
         expect(menu(root)).not.toBeNull();
-        // The press is over: a tap after it is a tap, and the menu key after it opens the menu.
+        // A contextmenu the browser raises as the finger lifts, as Chromium does on Windows, is the same press's: one menu.
+        const late = contextMenu(root, 150, rowY(4));
+        await painted();
+        expect([late.defaultPrevented, opened.length]).toEqual([true, 1]);
+        // The menu key is no touch: it opens the menu as ever.
+        contextMenu(root, 150, rowY(4), '');
+        await painted();
+        expect(opened.length).toBe(2);
+        // The press is over: a tap after it is a tap.
         pointer(root, 'pointerdown', 10, rowY(6));
         pointer(root, 'pointerup', 10, rowY(6));
         expect(lift(root).defaultPrevented).toBe(false);
-        expect(contextMenu(root, 10, rowY(6)).defaultPrevented).toBe(true);
+    });
+
+    it('Android\'s contextmenu, coming first, is answered on the cell the finger landed on, not the one under it now', async () => {
+        const { root, selection } = heard();
+        await painted();
+        pointer(root, 'pointerdown', 150, rowY(4));
+        vi.advanceTimersByTime(longPressMs - 20);
+        // The event's own point names another cell, as it would once the rows had scrolled under it.
+        contextMenu(root, 10, rowY(8));
+        await painted();
+        expect(selection().focus).toEqual({ row: 4, column: 1 });
+    });
+
+    it('rows reordered under a resting finger open nothing: the press was made over other rows (spine rule 6)', async () => {
+        const { root, view } = heard();
+        await painted();
+        pointer(root, 'pointerdown', 150, rowY(4));
+        vi.advanceTimersByTime(longPressMs / 2);
+        view.update({ ...base, rows: trades(100).toReversed() });
+        await painted();
+        vi.advanceTimersByTime(longPressMs);
+        await painted();
+        expect(menu(root)).toBeNull();
     });
 
     it('the grid destroyed while a press is timed opens nothing, and hears no more', async () => {

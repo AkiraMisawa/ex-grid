@@ -16,6 +16,9 @@ export interface LongPressHandlers<Press> {
     readonly read: (event: PointerEvent) => Press | undefined;
     /** A press held long and still: open what it opens. Called once per press. */
     readonly open: (press: Press) => void;
+    /** The browser raised its own `contextmenu` for the press while it was timed (Android): the press as read where it
+     * was made, for the grid's answer to that event to open on, ahead of it. */
+    readonly raised: (press: Press) => void;
 }
 
 /** The one press being timed: its pointer, where it began, what it read, and its timer. */
@@ -42,12 +45,12 @@ export class LongPress<Press> {
     readonly #element: HTMLElement;
     readonly #handlers: LongPressHandlers<Press>;
     #candidate: Candidate<Press> | undefined;
-    // The pointer of the press that has opened, until its finger lifts or the next press begins: its late `contextmenu` and its release's
-    // compatibility events are its own, and answered here.
+    // The pointer of the press that has opened, until the next press begins: its late `contextmenu` (Android's during
+    // the hold, Windows' as the finger lifts) and its release's compatibility events are its own, and answered here.
     #opened: number | undefined;
-    // The press whose `contextmenu` the browser raised while it was being timed: the grid answers that one, and the
-    // release's compatibility events are refused as for one that opened here.
-    #raised = false;
+    // Whether the browser raised its own `contextmenu` for the press while it was being timed: the grid answers that
+    // one, and the release's compatibility events are refused as for one that opened here.
+    #browserRaised = false;
 
     constructor(element: HTMLElement, handlers: LongPressHandlers<Press>) {
         this.#element = element;
@@ -84,7 +87,7 @@ export class LongPress<Press> {
         // A second finger makes the gesture a pinch or a two-finger pan, never a long press.
         this.cancel();
         this.#opened = undefined;
-        this.#raised = false;
+        this.#browserRaised = false;
         if (event.pointerType !== 'touch' || !event.isPrimary) return;
         const press = this.#handlers.read(event);
         if (press === undefined) return;
@@ -113,27 +116,32 @@ export class LongPress<Press> {
     }
 
     readonly #onContextMenu = (event: MouseEvent): void => {
-        if (this.#opened !== undefined) {
-            // This press has opened its menu already: the browser's own, late, opens nothing, the grid's or its own.
+        if (this.#opened !== undefined && raisedByTouch(event)) {
+            // This press has opened its menu already: the browser's own, late, opens nothing, the grid's or its own. The
+            // menu key's, which is no touch's, is answered as ever.
             event.preventDefault();
             event.stopImmediatePropagation();
             return;
         }
-        if (this.#candidate !== undefined) {
-            // The browser said it first (Android): the grid answers its event, and the timer opens nothing more.
+        const candidate = this.#candidate;
+        if (candidate !== undefined) {
+            // The browser said it first (Android): the grid answers its event, on the press as it was made, and the timer
+            // opens nothing more.
             this.cancel();
-            this.#raised = true;
+            this.#browserRaised = true;
+            this.#handlers.raised(candidate.press);
         }
     };
 
     readonly #onTouchEnd = (event: TouchEvent): void => {
         // A finger lifted from a press that opened: the mouse events the browser would raise for it, a press and a
         // click on the cell under it, are not raised.
-        if ((this.#opened !== undefined || this.#raised) && event.cancelable) event.preventDefault();
-        // The press is over: a `contextmenu` from here on (the menu key, another press) is not this press's.
-        if (event.touches.length === 0) {
-            this.#opened = undefined;
-            this.#raised = false;
-        }
+        if ((this.#opened !== undefined || this.#browserRaised) && event.cancelable) event.preventDefault();
     };
+}
+
+/** Whether a `contextmenu` was raised by a touch: Chromium's is a `PointerEvent` naming its pointer, the menu key's
+ * names none. A browser whose event names no pointer (WebKit) raises none for a long press at all. */
+function raisedByTouch(event: MouseEvent): boolean {
+    return !('pointerType' in event) || event.pointerType === 'touch';
 }
