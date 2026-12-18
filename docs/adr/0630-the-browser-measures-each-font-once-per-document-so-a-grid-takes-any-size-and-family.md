@@ -224,7 +224,7 @@ is the option this ADR rejects.
 
 Issue #638, a follow-up of this ADR's Consequences. `gridTextGeometry`, `gridCellMetrics` and
 `gridHeaderRequiredPx` take the grid's `font` in their `GridTextOptions`, with the `document` the grid is drawn
-in, and `cellTextMeasure(density, options)` takes the same two. The font resolves as section 1 resolves it (the
+in, and `cellTextMeasure(density, options)` takes the same two beside `presentationDefaults`. The font resolves as section 1 resolves it (the
 preset's size, the Wrapper's family, the stylesheet's), through one function the grid calls too, and its widths
 are the document's Measured Font, from the ledger of section 2: the helpers and the grids of one document read a
 Font Key once between them, whichever asks first, so a width sized beside a grid is the one that grid charges.
@@ -240,5 +240,10 @@ Explicit Cell Metrics still beat the font, and then nothing is read.
   helpers follow it. They hear nothing themselves; a Consumer that sized columns before the face arrived sizes
   them again when it hears `loadingdone`, or leaves the grid to show `####` where a figure no longer fits, which
   the grid still decides by its own reading.
+- **Under a Wrapper the family is the Consumer's to hand over.** The helpers resolve the family from the
+  `presentationDefaults` they are given, as the grid does from the ones its Wrapper gives it; handed a font with
+  neither a family nor the Wrapper's defaults, they measure the stylesheet's family, which a Wrapper's grid does not
+  paint in. They cannot tell, since nothing names the Wrapper to them. The Docs Site says to hand them the Wrapper's
+  defaults (`mantinePresentationDefaults`, `muiPresentationDefaults`) or name the family, and its Examples do.
 - **Blazor** has no counterpart: `GridMetrics.Resolve` runs in .NET, where there is no document to measure in,
   and keeps refusing a size other than the preset's without Cell Metrics.

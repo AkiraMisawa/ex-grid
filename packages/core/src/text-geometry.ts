@@ -97,8 +97,8 @@ function metricsAt(options: GridTextOptions): GridMetrics {
         }
         measured = measuredIn(doc, key);
     }
-    // A Measured Font beats the defaults' widths, and Cell Metrics given beat both, so the first of them that stands keys
-    // the metrics, the Density and the font naming the rest. A font read again after a face loaded is another object
+    // What states the widths keys the metrics, the Density and the font naming the rest: Cell Metrics given, or else the
+    // Measured Font (read only where none are given), or else the Wrapper's defaults. A font read again after a face loaded is another object
     // only where its widths moved.
     const keyed = measured ?? cellMetrics ?? defaults;
     if (keyed === undefined) {
