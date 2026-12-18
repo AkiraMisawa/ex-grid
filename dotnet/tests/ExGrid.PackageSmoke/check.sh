@@ -60,7 +60,7 @@ for id in $packages; do
   spec=$(nuspec "$id")
   grep -q '<license type="expression">MIT</license>' <<<"$spec" || fail "$id does not declare MIT"
   grep -q '<readme>README.md</readme>' <<<"$spec" || fail "$id has no readme"
-  grep -qE '<repository type="git" url="https://github.com/AkiraMisawa/ex-grid"[^>]* commit="[0-9a-f]{40}"' <<<"$spec" \
+  grep -qE '<repository type="git" url="https://github.com/exgrid/ex-grid"[^>]* commit="[0-9a-f]{40}"' <<<"$spec" \
     || fail "$id does not name its repository and commit"
   files=$(entries "$id")
   for f in README.md "lib/net10.0/$id.dll" "lib/net10.0/$id.xml" "lib/net11.0/$id.dll" "lib/net11.0/$id.xml"; do
@@ -212,7 +212,7 @@ for id in $starters; do
   grep -q '<packageType name="Template" />' <<<"$spec" || fail "$id is not a template package"
   grep -q '<license type="expression">MIT</license>' <<<"$spec" || fail "$id does not declare MIT"
   grep -q '<readme>README.md</readme>' <<<"$spec" || fail "$id has no readme"
-  grep -qE '<repository type="git" url="https://github.com/AkiraMisawa/ex-grid"[^>]* commit="[0-9a-f]{40}"' <<<"$spec" \
+  grep -qE '<repository type="git" url="https://github.com/exgrid/ex-grid"[^>]* commit="[0-9a-f]{40}"' <<<"$spec" \
     || fail "$id does not name its repository and commit"
   if grep -q '<dependency ' <<<"$spec"; then fail "$id declares a dependency"; fi
   files=$(entries "$id")

@@ -18,7 +18,7 @@ public class DocsGeneratorTests
 
         Assert.Empty(run.Diagnostics);
         Assert.Contains(
-            "https://github.com/AkiraMisawa/ex-grid/blob/v0.1.0-beta.3/docs/adr/0016-row-height-is-a-parameter.md",
+            "https://github.com/exgrid/ex-grid/blob/v0.1.0-beta.3/docs/adr/0016-row-height-is-a-parameter.md",
             run.Source("ApiDocs.g.cs"));
     }
 

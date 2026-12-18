@@ -77,8 +77,8 @@ you name or decorate the rest.
 ## More
 
 What a Wrapper may and may not do is recorded in
-[ADR-0030](https://github.com/AkiraMisawa/ex-grid/blob/main/docs/adr/0030-what-a-design-system-wrapper-owns-and-what-it-may-not-touch.md),
+[ADR-0030](https://github.com/exgrid/ex-grid/blob/main/docs/adr/0030-what-a-design-system-wrapper-owns-and-what-it-may-not-touch.md),
 and the criteria it is held to are in §23 of the
-[Definition of Done](https://github.com/AkiraMisawa/ex-grid/blob/main/docs/definition-of-done.md).
+[Definition of Done](https://github.com/exgrid/ex-grid/blob/main/docs/definition-of-done.md).
 
 MIT licensed.

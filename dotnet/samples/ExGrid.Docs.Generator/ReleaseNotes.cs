@@ -565,7 +565,7 @@ public static class ReleaseNotes
             {
                 problems.Add(new NotesProblem(NotesProblemKind.Shape, 0, 1,
                     $"{which} names no {{ref}}: it links what the Definition of Done still owes at the commit a version was built from, "
-                    + "as https://github.com/AkiraMisawa/ex-grid/blob/{ref}/docs/implementation-status.md (ADR-0042)."));
+                    + "as https://github.com/exgrid/ex-grid/blob/{ref}/docs/implementation-status.md (ADR-0042)."));
             }
             return html.ToString();
         }

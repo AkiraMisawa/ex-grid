@@ -30,7 +30,7 @@ after **From** up to **To**. Each version is a second-level heading, newest firs
 
 If a version between the two is missing from the file, say so and stop: do not guess what it changed.
 If the file cannot be fetched, each version's notes are also the text of its GitHub release, at
-`https://github.com/AkiraMisawa/ex-grid/releases`.
+`https://github.com/exgrid/ex-grid/releases`.
 
 ## 3. Move every package in one change
 
@@ -46,7 +46,7 @@ versions.
 Make the edit each Breaking change names, where the project uses what it names. Then build or
 typecheck. An error that no note explains is not something to silence: read the page of the member it
 names (`https://ex-grid.com/llms.txt` lists the pages), and if the page and the
-package disagree, report it as a defect at `https://github.com/AkiraMisawa/ex-grid/issues`.
+package disagree, report it as a defect at `https://github.com/exgrid/ex-grid/issues`.
 
 Run the project's tests. A test of a grid that now fails on timing should wait for the Settled Mark,
 `data-ex-settled` on the grid's root, not for longer.

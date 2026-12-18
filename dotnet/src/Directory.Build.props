@@ -11,8 +11,8 @@
     <Authors>AkiraMisawa</Authors>
     <Copyright>Copyright (c) 2026 AkiraMisawa</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/AkiraMisawa/ex-grid</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/AkiraMisawa/ex-grid</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/exgrid/ex-grid</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/exgrid/ex-grid</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>

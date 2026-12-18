@@ -27,7 +27,7 @@ public class SiteMapTests
 
         public static class DocsNav
         {
-            private const string Repository = "https://github.com/AkiraMisawa/ex-grid";
+            private const string Repository = "https://github.com/exgrid/ex-grid";
 
             public static System.Collections.Generic.IReadOnlyList<DocsGroup> Groups { get; } =
             [
@@ -182,7 +182,7 @@ public class SiteMapTests
     {
         var groups = Groups
             .Replace("\"docs/adr/\"", "\"/docs/adr/\"")
-            .Replace("Repository + \"/issues\"", "\"github.com/AkiraMisawa/ex-grid/issues\"");
+            .Replace("Repository + \"/issues\"", "\"github.com/exgrid/ex-grid/issues\"");
         var run = Run(Nav(groups), Pages);
 
         Assert.Equal(["EXDOCS002", "EXDOCS002"], run.Diagnostics.Select(d => d.Id));

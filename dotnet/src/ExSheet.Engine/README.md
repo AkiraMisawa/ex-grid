@@ -231,7 +231,7 @@ it, each because every reading gives the one answer. A function that would read 
 run has settled makes the Formula `#VALUE!`.
 
 Which functions come next, each with its status and priority, is catalogued in
-[`docs/specs/exsheet-functions/spec.md`](https://github.com/AkiraMisawa/ex-grid/blob/main/docs/specs/exsheet-functions/spec.md).
+[`docs/specs/exsheet-functions/spec.md`](https://github.com/exgrid/ex-grid/blob/main/docs/specs/exsheet-functions/spec.md).
 
 `DeclaredFunction.ValuesOf(index)` gives the values an argument takes from a fixed list, in Excel's
 order and with Excel's texts, which completion lists there: `XLOOKUP`'s `match_mode` (`0 - Exact
@@ -638,6 +638,6 @@ with the cells it names or the Linked Table column it reads, for Reference Outli
 ## More
 
 The decisions behind the engine are ADR-0046 to ADR-0051 in
-[`docs/adr/`](https://github.com/AkiraMisawa/ex-grid/tree/main/docs/adr), and the terms — Sheet,
+[`docs/adr/`](https://github.com/exgrid/ex-grid/tree/main/docs/adr), and the terms — Sheet,
 Entry, Value, Formula, Reference, Error Value, Sheet Document — are defined in
-[`CONTEXT.md`](https://github.com/AkiraMisawa/ex-grid/blob/main/CONTEXT.md).
+[`CONTEXT.md`](https://github.com/exgrid/ex-grid/blob/main/CONTEXT.md).

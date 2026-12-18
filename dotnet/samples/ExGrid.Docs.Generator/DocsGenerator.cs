@@ -446,7 +446,7 @@ public sealed class DocsGenerator : IIncrementalGenerator
     // they stood then.
     private static string LinkAdrs(string html, ImmutableDictionary<string, string> adrs, string gitRef) =>
         AdrMention.Replace(html, m => adrs.TryGetValue(m.Groups[1].Value, out var file)
-            ? "<a href=\"https://github.com/AkiraMisawa/ex-grid/blob/" + gitRef + "/docs/adr/" + file + "\" target=\"_blank\" rel=\"noopener\">" + m.Value + "</a>"
+            ? "<a href=\"https://github.com/exgrid/ex-grid/blob/" + gitRef + "/docs/adr/" + file + "\" target=\"_blank\" rel=\"noopener\">" + m.Value + "</a>"
             : m.Value);
 
     private static ImmutableArray<KeyValuePair<string, string>> Summaries(string xml, ImmutableDictionary<string, string> adrs, string gitRef)

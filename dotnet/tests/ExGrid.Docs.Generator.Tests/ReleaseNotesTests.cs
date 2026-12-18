@@ -36,10 +36,10 @@ public class ReleaseNotesTests
     ];
 
     private const string PrereleaseNote =
-        "A prerelease (ADR-0042): what it still owes is [at this commit](https://github.com/AkiraMisawa/ex-grid/blob/{ref}/docs/implementation-status.md).\n";
+        "A prerelease (ADR-0042): what it still owes is [at this commit](https://github.com/exgrid/ex-grid/blob/{ref}/docs/implementation-status.md).\n";
 
     private const string CandidateNote =
-        "A release candidate (ADR-0042): the sign-off is being made against it; what it still owes is [at this commit](https://github.com/AkiraMisawa/ex-grid/blob/{ref}/docs/implementation-status.md).\n";
+        "A release candidate (ADR-0042): the sign-off is being made against it; what it still owes is [at this commit](https://github.com/exgrid/ex-grid/blob/{ref}/docs/implementation-status.md).\n";
 
     // A version's notes with every heading; `replace` swaps a heading's "None." for other lines.
     private static string Version(string name, string published = "2026-10-04", params (string Heading, string Body)[] replace)
@@ -112,7 +112,7 @@ public class ReleaseNotesTests
         Assert.Contains("""new("ExGrid", global::ExGrid.Docs.ReleaseSectionKind.Product, "ExGrid", false,""", source);
         Assert.Contains("""global::ExGrid.Docs.ReleaseKind.Added, [], true),""", source);
         Assert.Contains("""["exgrid/selection#status-bar-figures"], true),""", source);
-        Assert.Contains("""new("selection-summary", "ExGrid", global::ExGrid.Docs.ReleaseKind.Added, "exgrid/selection#status-bar-figures", [new("0130", "https://github.com/AkiraMisawa/ex-grid/blob/main/docs/adr/0130-the-selection-summary.md")],""", source);
+        Assert.Contains("""new("selection-summary", "ExGrid", global::ExGrid.Docs.ReleaseKind.Added, "exgrid/selection#status-bar-figures", [new("0130", "https://github.com/exgrid/ex-grid/blob/main/docs/adr/0130-the-selection-summary.md")],""", source);
         Assert.Contains("private static partial string ReadPrereleaseNote() => \"<p>A prerelease (", source);
         Assert.Contains("private static partial string ReadCandidateNote() => \"<p>A release candidate (", source);
         Assert.Contains("/blob/{ref}/docs/implementation-status.md", source);
@@ -130,8 +130,8 @@ public class ReleaseNotesTests
         var source = run.Source("ReleaseNotes.g.cs");
         Assert.Contains("<code>&lt;ExGrid&gt;</code> &amp; <strong>bold</strong> <a href=\\\"exgrid/selection#status-bar-figures\\\">a page</a>", source);
         Assert.Contains("<a href=\\\"https://example.com/x\\\" target=\\\"_blank\\\" rel=\\\"noopener\\\">out</a>", source);
-        Assert.Contains("<a href=\\\"https://github.com/AkiraMisawa/ex-grid/blob/v0.1.0-beta.3/docs/adr/0130-the-selection-summary.md\\\" target=\\\"_blank\\\" rel=\\\"noopener\\\">ADR-0130</a>", source);
-        Assert.Contains("<a href=\\\"https://github.com/AkiraMisawa/ex-grid/pull/65\\\" target=\\\"_blank\\\" rel=\\\"noopener\\\">#65</a>", source);
+        Assert.Contains("<a href=\\\"https://github.com/exgrid/ex-grid/blob/v0.1.0-beta.3/docs/adr/0130-the-selection-summary.md\\\" target=\\\"_blank\\\" rel=\\\"noopener\\\">ADR-0130</a>", source);
+        Assert.Contains("<a href=\\\"https://github.com/exgrid/ex-grid/pull/65\\\" target=\\\"_blank\\\" rel=\\\"noopener\\\">#65</a>", source);
         Assert.Contains("<ul><li>A nested line.</li></ul>", source);
         // The plain text the search reads.
         Assert.Contains("\"<ExGrid> & bold a page, out, ADR-0130 and (#65). A nested line.\"", source);
@@ -567,7 +567,7 @@ public class ReleaseNotesTests
 
     // The Signed off block of the version `name`, its record linked at that version's tag.
     private static string SignedOffAt(string name) => string.Join("\n",
-        $"- **Record:** [verification/2026-11-02/results.md](https://github.com/AkiraMisawa/ex-grid/blob/v{name}/verification/2026-11-02/results.md)",
+        $"- **Record:** [verification/2026-11-02/results.md](https://github.com/exgrid/ex-grid/blob/v{name}/verification/2026-11-02/results.md)",
         $"- **Commit:** `{Commit}`",
         "- **Toolchain:** .NET SDK 10.0.203, Node 22.11.0, Playwright 1.56.0",
         "- **OS:** Ubuntu 24.04 (CI), Windows 11 24H2 and macOS 15.1 (by hand)",
@@ -594,7 +594,7 @@ public class ReleaseNotesTests
             ("Data", "No change. Its packages are republished at this version."),
             ("Signed off", ReleaseNotes.VersionKindOf(name) == ReleaseNotes.VersionKind.Candidate ? PendingAt(name) : SignedOffAt(name)),
             ("SHOULD criteria accepted failing", "- **UX-10:** The bar's width follows the token on Chrome and not on Edge's overlay scrollbars; accepted in writing on 2026-11-01."),
-            ("Out of scope for this version", "- Find All and Replace, a reservation of §21.11 ([accepted in writing](https://github.com/AkiraMisawa/ex-grid/blob/v0.1.0/docs/definition-of-done.md#2111-reserved-with-a-named-trigger--not-open-and-not-to-be-mistaken-for-oversights))."),
+            ("Out of scope for this version", "- Find All and Replace, a reservation of §21.11 ([accepted in writing](https://github.com/exgrid/ex-grid/blob/v0.1.0/docs/definition-of-done.md#2111-reserved-with-a-named-trigger--not-open-and-not-to-be-mistaken-for-oversights))."),
             ("Supported", Supported),
         };
         var text = $"# {name}\n\nPublished: {published}\nPackages: ExGrid, ExGrid.MudBlazor\nTarget: net10.0\n";
@@ -636,7 +636,7 @@ public class ReleaseNotesTests
         // A known limitation names its products for the page's filter, and is no change, so it marks no section.
         Assert.Contains("""["ExGrid", "ExSheet"], global::ExGrid.Docs.ReleaseKind.None, ["exgrid/selection#bulk-changes--delete-and-undo"], true),""", source);
         // The labelled lines keep their labels, and the record and the commit read as written.
-        Assert.Contains("<strong>Record:</strong> <a href=\\\"https://github.com/AkiraMisawa/ex-grid/blob/v0.1.0/verification/2026-11-02/results.md\\\"", source);
+        Assert.Contains("<strong>Record:</strong> <a href=\\\"https://github.com/exgrid/ex-grid/blob/v0.1.0/verification/2026-11-02/results.md\\\"", source);
         Assert.Contains($"<strong>Commit:</strong> <code>{Commit}</code>", source);
         Assert.Contains("<strong>UX-10:</strong> The bar", source);
         Assert.Contains("<strong>Packages:</strong> ExGrid and ExGrid.MudBlazor.", source);
@@ -837,8 +837,8 @@ public class ReleaseNotesTests
     [InlineData("- **Commit:** `0123456`", "**Commit:** is the commit X the sign-off was made against, its full 40 characters", "- **Commit:**")]
     [InlineData("- **Commit:** `0123456789ABCDEF0123456789ABCDEF01234567`", "its full 40 characters in lower case", "- **Commit:**")]
     [InlineData("- **Commit:** 0123456789abcdef0123456789abcdef01234567", "and this line names none", "- **Commit:**")]
-    [InlineData("- **Record:** `verification/2026-11-02/results.md`", "**Record:** links the record at this version's tag, as [verification/2026-11-02/results.md](https://github.com/AkiraMisawa/ex-grid/blob/v0.1.0/verification/2026-11-02/results.md)", "- **Record:**")]
-    [InlineData("- **Record:** [the record](https://github.com/AkiraMisawa/ex-grid/blob/v0.1.0/verification/2026-11-02/results.md)", "**Record:** names no verification/<date>/results.md", "- **Record:**")]
+    [InlineData("- **Record:** `verification/2026-11-02/results.md`", "**Record:** links the record at this version's tag, as [verification/2026-11-02/results.md](https://github.com/exgrid/ex-grid/blob/v0.1.0/verification/2026-11-02/results.md)", "- **Record:**")]
+    [InlineData("- **Record:** [the record](https://github.com/exgrid/ex-grid/blob/v0.1.0/verification/2026-11-02/results.md)", "**Record:** names no verification/<date>/results.md", "- **Record:**")]
     [InlineData("- **Record:** `verification/a/results.md` and `verification/b/results.md`", "names 2 records", "- **Record:**")]
     [InlineData("- **Toolchain:**", "**Toolchain:** says nothing. Name the versions of the toolchain", "- **Toolchain:**")]
     [InlineData("- **Date:** 2026-11-02", "**Date:** is not one of them", "- **Date:**")]
@@ -866,7 +866,7 @@ public class ReleaseNotesTests
         var text = Release(replace: ("Signed off", SignedOff.Replace("/blob/v0.1.0/", "/blob/v0.1.0-rc.2/")));
 
         var error = One(RunRelease(text), "EXDOCS009");
-        Assert.Contains("This link leads to https://github.com/AkiraMisawa/ex-grid/blob/v0.1.0-rc.2/verification/2026-11-02/results.md, and the record this line names is https://github.com/AkiraMisawa/ex-grid/blob/v0.1.0/verification/2026-11-02/results.md", error.GetMessage());
+        Assert.Contains("This link leads to https://github.com/exgrid/ex-grid/blob/v0.1.0-rc.2/verification/2026-11-02/results.md, and the record this line names is https://github.com/exgrid/ex-grid/blob/v0.1.0/verification/2026-11-02/results.md", error.GetMessage());
         Assert.Equal(LineOf(text, "- **Record:**"), Line(error));
     }
 
@@ -874,10 +874,10 @@ public class ReleaseNotesTests
     [InlineData("- **OS:** Ubuntu 24.04, as fedcba9876543210fedcba9876543210fedcba98 recorded.", "'## Signed off' names a second commit, fedcba9876543210fedcba9876543210fedcba98", "- **OS:**")]
     [InlineData("- **OS:** Ubuntu 24.04, as `verification/2026-10-30/results.md` says.", "verification/2026-10-30/results.md is named outside the **Record:** line", "- **OS:**")]
     [InlineData("- **OS:** Ubuntu 24.04\n  - **Record:** verification/2026-10-30/results.md, nested", "verification/2026-10-30/results.md is named outside the **Record:** line", "  - **Record:**")]
-    [InlineData("- **Record:** [verification/2026-11-02/results.md](https://github.com/AkiraMisawa/ex-grid/blob/v0.1.0/verification/2026-11-02/results.md), whose by-hand rows stand on "
-        + "[the seventeenth Windows run](https://github.com/AkiraMisawa/ex-grid/blob/v0.1.0/verification/2026-10-11-windows-17/results.md)",
+    [InlineData("- **Record:** [verification/2026-11-02/results.md](https://github.com/exgrid/ex-grid/blob/v0.1.0/verification/2026-11-02/results.md), whose by-hand rows stand on "
+        + "[the seventeenth Windows run](https://github.com/exgrid/ex-grid/blob/v0.1.0/verification/2026-10-11-windows-17/results.md)",
         "**Record:** names a second record, verification/2026-10-11-windows-17/results.md, in a link's address", "- **Record:**")]
-    [InlineData(@"- **Record:** [verification/2026\-11\-02/results.md](https://github.com/AkiraMisawa/ex-grid/blob/v0.1.0/verification/2026-11-02/results.md)",
+    [InlineData(@"- **Record:** [verification/2026\-11\-02/results.md](https://github.com/exgrid/ex-grid/blob/v0.1.0/verification/2026-11-02/results.md)",
         @"**Record:** writes verification/2026\-11\-02/results.md, which the site renders as verification/2026-11-02/results.md", "- **Record:**")]
     public void A_signed_off_block_that_names_two_commits_or_records_is_an_error(string line, string message, string at)
     {
@@ -890,7 +890,7 @@ public class ReleaseNotesTests
         Assert.Equal(LineOf(text, at), Line(error));
 
         // The commit linked on its own line names it once.
-        var linked = SignedOff.Replace($"`{Commit}`", $"[`{Commit}`](https://github.com/AkiraMisawa/ex-grid/commit/{Commit})");
+        var linked = SignedOff.Replace($"`{Commit}`", $"[`{Commit}`](https://github.com/exgrid/ex-grid/commit/{Commit})");
         Assert.Empty(Notices(RunRelease(Release(replace: ("Signed off", linked)))));
     }
 

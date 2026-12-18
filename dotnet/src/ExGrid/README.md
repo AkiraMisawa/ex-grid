@@ -19,7 +19,7 @@ truncated, and a number that does not fit shows `####`.
 > next; each version's [Release Notes](https://ex-grid.com/release-notes) say what
 > changed. A prerelease, a version with a suffix such as `-rc.1`, passed every test layer in CI on
 > the commit it was built from, and its Release Notes say what the project's
-> [Definition of Done](https://github.com/AkiraMisawa/ex-grid/blob/main/docs/definition-of-done.md)
+> [Definition of Done](https://github.com/exgrid/ex-grid/blob/main/docs/definition-of-done.md)
 > still owed. A version without a suffix is published only once the Definition of Done is signed off
 > on it.
 
@@ -122,8 +122,8 @@ fills them with MudBlazor's controls.
 ## More
 
 The specification is a set of decision records, one per decision, with its reasons:
-[`docs/adr/`](https://github.com/AkiraMisawa/ex-grid/tree/main/docs/adr). The terms used above —
+[`docs/adr/`](https://github.com/exgrid/ex-grid/tree/main/docs/adr). The terms used above —
 Consumer, Window, Chrome, Header Group — are defined in
-[`CONTEXT.md`](https://github.com/AkiraMisawa/ex-grid/blob/main/CONTEXT.md).
+[`CONTEXT.md`](https://github.com/exgrid/ex-grid/blob/main/CONTEXT.md).
 
 MIT licensed.

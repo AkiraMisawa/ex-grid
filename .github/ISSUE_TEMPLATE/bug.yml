@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Thank you for taking the time. The fields below are the ones that decide how fast this can be answered.
-        A vulnerability is not reported here: see [SECURITY.md](https://github.com/AkiraMisawa/ex-grid/blob/main/SECURITY.md).
+        A vulnerability is not reported here: see [SECURITY.md](https://github.com/exgrid/ex-grid/blob/main/SECURITY.md).
   - type: dropdown
     id: product
     attributes:
