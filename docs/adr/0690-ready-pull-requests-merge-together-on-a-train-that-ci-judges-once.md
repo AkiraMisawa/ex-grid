@@ -4,7 +4,8 @@
 "a ridiculous time", one CI wait after another ("PRをたくさん立てるとマージするまでアホみたいに時間かかるのおどうにかならんかな。スタックさせてたとしても毎回待たなきゃいけないの？"). GitHub's merge queue was proposed and approved, and the existing open
 pull requests were to go in through it. The merge queue turned out not to be available to this repository
 (Context); the train is what replaces it, put to the user on a card in the thread that wrote this ADR.
-Status: **decided** once the pull request that adds it merges.*
+Status: **decided** once the pull request that adds it merges. **Retired on 2026-12-18**: the repository moved to
+the organization `exgrid` and its ruleset asks for GitHub's merge queue, which replaces the train (below).*
 
 ## Context
 
@@ -99,3 +100,27 @@ CI once, and merged with a merge commit.
   domain `ex-grid.com` for the Docs Site first, so that the move breaks no address (ADR-0110's note of
   2026-12-18). Ahead of the move, `ci.yml` runs on `merge_group`, which does nothing until a ruleset asks for
   the queue. Once the queue is on, this ADR is rewritten to retire the train.
+
+## The merge queue replaces the train (2026-12-18)
+
+*Rewritten 2026-12-18, after the user transferred the repository to `exgrid/ex-grid` and turned on
+**Require merge queue** in the ruleset `main` (id 24004334).* Option 1 is now taken, and the train is retired:
+
+- **A ready pull request goes in through the queue**, alone or beside others: GitHub builds each group on a
+  `gh-readonly-queue/main/…` branch, `ci.yml` runs on `merge_group`, and a group whose required check passes
+  is merged. What the train did by hand, judging several heads together once, the queue does itself.
+- **The ruleset's queue, as the user set it**: merge method squash, groups of one to five (`ALLGREEN`), five
+  minutes' wait for a group to fill, sixty minutes for the required check to report. That check is still the
+  React host's layer-3 verdict, which reported 29 minutes after its run started on #659. The other jobs run on
+  `merge_group` too, but only the required check holds a group back, as it held a single pull request before;
+  the train's rule that every job be green is not carried over. A red job that is not required is read and
+  answered as on a pull request.
+- **A conflict between two queued pull requests** removes the later one from the queue; its thread merges
+  `main` into it, gets it green again, and queues it again. A conflict that is a decision is still the user's.
+- **A stack** goes in from the bottom: a pull request is queued once its base is `main`, after the one below it
+  merged and it was retargeted.
+- **What does not change** (section 2): a release cut is queued alone, and nothing else is queued from the
+  cut's merge until its tag, so the commit the sign-off names is the cut's own.
+- **`tools/scripts/train.sh` is removed**, with `browser-repeat`'s exception for `claude/train-` branches.
+  The first train, #652, and the history above stay as the record of why the queue was wanted.
+
