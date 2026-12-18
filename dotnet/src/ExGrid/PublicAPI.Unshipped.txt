@@ -1,4 +1,6 @@
 #nullable enable
+const ExGrid.Chrome.GridLabelIds.EditDialogCancel = "edit-dialog-cancel" -> string!
+const ExGrid.Chrome.GridLabelIds.EditDialogCommit = "edit-dialog-commit" -> string!
 ExGrid.Components.ExGrid<TRow>.OnEditNotOpened.get -> Microsoft.AspNetCore.Components.EventCallback<ExGrid.Selection.CellPosition>
 ExGrid.Components.ExGrid<TRow>.OnEditNotOpened.set -> void
 const ExGrid.Chrome.GridCommandIds.Paste = "paste" -> string!

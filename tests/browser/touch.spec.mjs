@@ -11,6 +11,15 @@ import { expectActiveDescendant } from './keyboard.mjs';
 const KIND = 1;
 const QUANTITY = 3;
 
+// Whether an element stands wholly inside the visual viewport, both read in the page in the layout viewport's
+// coordinates: on a phone the visual viewport can be panned inside a wider layout viewport.
+const inVisualViewport = (locator) => locator.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const left = visualViewport.offsetLeft;
+    const top = visualViewport.offsetTop;
+    return box.left >= left && box.right <= left + visualViewport.width && box.top >= top && box.bottom <= top + visualViewport.height;
+});
+
 async function phone(browser, viewport = { width: 800, height: 900 }) {
     const context = await ownContext(browser, {
         // By default a window as wide as the page's grid, so every cell a test touches is on screen; the frame test
@@ -129,7 +138,7 @@ test('RT-5 / ADR-0045 Q6: the Selection Handle a tap shows moves the Extent unde
 
 test('ADR-0045 Q11 / ADR-0262: on a phone narrower than the grid, a long press\'s menu stands inside the screen, not where the grid\'s box would put it @behaviour', async ({ browser }) => {
     const width = 412;
-    const { context, page, grid, longPress, errors } = await phone(browser, { width, height: 839 });
+    const { context, grid, longPress, errors } = await phone(browser, { width, height: 839 });
     try {
         const cell = grid.locator(`[id$='r3c2']`);
         await cell.scrollIntoViewIfNeeded();
@@ -138,12 +147,36 @@ test('ADR-0045 Q11 / ADR-0262: on a phone narrower than the grid, a long press\'
         expect(box.x + box.width).toBeGreaterThan(width / 2);
         await longPress(3, 2);
         const menu = grid.locator(':scope > .ex-popover[role=menu]');
-        const shown = await menu.boundingBox();
-        const inView = await page.evaluate(() => ({ left: visualViewport.offsetLeft, right: visualViewport.offsetLeft + visualViewport.width }));
-        expect(shown.x).toBeGreaterThanOrEqual(inView.left);
-        expect(shown.x + shown.width).toBeLessThanOrEqual(inView.right);
+        expect(await inVisualViewport(menu)).toBe(true);
         await menu.getByRole('menuitem', { name: 'Copy', exact: true }).tap();
         await expect(menu).toBeHidden();
+        expect(errors).toEqual([]);
+    } finally {
+        await context.close();
+    }
+});
+
+test('RT-7 / ADR-0045 Q11: on a phone, a double tap edits in a dialog inside the screen, and its OK commits what was typed @behaviour', async ({ browser }) => {
+    const width = 412;
+    const { context, page, grid, tap, errors } = await phone(browser, { width, height: 839 });
+    try {
+        await tap(3, QUANTITY);
+        await tap(3, QUANTITY);
+        const dialog = grid.locator(':scope > .ex-edit-dialog[role=dialog]');
+        await expect(dialog).toBeVisible();
+        // Named by its cell, with the field focused and asking for the keyboard, and its two buttons.
+        await expect(dialog).toHaveAccessibleName(/, row 4$/u);
+        const field = dialog.locator('input.ex-editor');
+        await expect(field).toBeFocused();
+        await expect(field).not.toHaveAttribute('inputmode', 'none');
+        // The frame stands inside what the phone shows, though the grid's box is wider than the screen.
+        expect(await inVisualViewport(dialog)).toBe(true);
+        await field.fill('250');
+        await dialog.getByRole('button', { name: 'OK', exact: true }).tap();
+        await expect(dialog).toBeHidden();
+        await settled(grid);
+        await expect(page.locator('#edit-status')).toHaveText(/Quantity=250$/u);
+        await expectActiveDescendant(grid, /r3c3$/u);
         expect(errors).toEqual([]);
     } finally {
         await context.close();

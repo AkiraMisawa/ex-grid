@@ -104,7 +104,7 @@ import {
 import { CopiedRange } from './copied-range';
 import type { GridCommand, GridContextMenuContext } from './grid-command';
 import {
-    contextMenuRoomPx, contextMenuStyle, framedContextMenuStyle, MenuItems, popoverAcross, popoverMinWidthPx, type MenuKeyTable, type MenuPlace, type VisualRect,
+    contextMenuRoomPx, contextMenuStyle, editDialogStyle, framedContextMenuStyle, MenuItems, popoverAcross, popoverMinWidthPx, type MenuKeyTable, type MenuPlace, type VisualRect,
 } from './menu-popover';
 import {
     checkedChrome, columnMenuExtra, ShownSlot, SlottedEditor, SlottedFilterPanel, SlottedFindPanel, SlottedMenu, type EditorField,
@@ -1476,6 +1476,9 @@ interface OpenEdit<Row> {
     readonly element: HTMLElement;
     /** The Chrome's contents, where its cellEditor slot draws the field. */
     readonly slot: SlottedEditor | undefined;
+    /** Opened by touch: the editing dialog the field stands in, placed against the visual viewport instead of over the
+     * cell, with its OK and Cancel, for the whole of the edit (ADR-0045 Q11, ADR-0700 section 9). */
+    readonly dialog?: EditDialog | undefined;
     /** The source, the columns and the Row Sequence Version it opened under. */
     readonly source: GridSource<Row>;
     readonly columnNames: readonly string[];
@@ -1714,10 +1717,23 @@ interface TouchPress {
     readonly client: ClientPoint;
 }
 
+// The editing dialog's elements (ADR-0700 section 9): the frame, the place the field stands in, and where a message
+// about the edit is said.
+interface EditDialog {
+    readonly frame: HTMLElement;
+    readonly field: HTMLElement;
+    readonly said: HTMLElement;
+}
+
 // A point in the layout viewport's coordinates, as a pointer event's clientX and clientY give it.
 interface ClientPoint {
     readonly x: number;
     readonly y: number;
+}
+
+// A press on the editing dialog's button keeps the keyboard in the field, and the software keyboard up (ADR-0700).
+function keepKeyboard(event: Event): void {
+    event.preventDefault();
 }
 
 // A touch pointer event's facts, as the recogniser takes them.
@@ -5460,7 +5476,8 @@ export class GridView<Row> {
         return true;
     }
 
-    #startEdit(at: CellPosition, mode: OpenEdit<Row>['mode'], text: string, surface: OpenEdit<Row>['surface'] = 'cell', onOwnText = false): void {
+    #startEdit(at: CellPosition, mode: OpenEdit<Row>['mode'], text: string, surface: OpenEdit<Row>['surface'] = 'cell', onOwnText = false,
+        framed = false): void {
         // An edit opening ends the Copied Range, as an edit ends Excel's copy mode (ADR-0170), and a flagged cell's
         // message, which the editor's own outranks from here on (ADR-0034).
         this.#copied = undefined;
@@ -5522,7 +5539,9 @@ export class GridView<Row> {
         if (slot === undefined) this.#hearSurface(builtInEditor(element));
         const rowKey = this.#source.rowKey;
         const held = defined(this.#rowAt(at.row), 'the row an edit opens on');
+        const dialog = framed ? this.#editDialog(at) : undefined;
         const opened: OpenEdit<Row> = {
+            dialog,
             cell: at, mode, element, slot, source: this.#source, columnNames: this.#columnNames, sequence: this.#sequence(),
             key: rowKey === undefined ? undefined : keyOf(rowKey, held.row, 'The row an edit opens on'),
             seenText: this.#paintedTextAt(at), openedOn: held.row, error: undefined,
@@ -5545,6 +5564,10 @@ export class GridView<Row> {
         for (const node of nodes) {
             if (!node.isConnected) container.insertBefore(node, rowsBox.parentNode === container ? rowsBox : null);
         }
+        if (dialog !== undefined) {
+            this.#scroller.after(dialog.frame);
+            this.#hearVisualViewport();
+        }
         slot?.open();
         this.#focusEditor();
         this.#tellEditing();
@@ -5561,6 +5584,50 @@ export class GridView<Row> {
             this.#completionSeen = { text, caret: surface === 'bar' ? -1 : text.length };
         }
         this.#tellPointState();
+    }
+
+    // The editing dialog for an edit opened by touch on `at` (ADR-0045 Q11, ADR-0700 section 9): named as the field is,
+    // by its cell; the field goes in its middle, a message about the edit below it, and Cancel and OK after. A press on
+    // a button keeps the keyboard where it is, in the field, so the software keyboard stays up; its click then cancels
+    // as Escape does, or commits as Enter does without moving the Focus. The buttons' clicks take their turn as every
+    // click does (ADR-0240).
+    #editDialog(at: CellPosition): EditDialog {
+        const doc = this.#root.ownerDocument;
+        const make = (tag: string, className: string): HTMLElement => {
+            const made = doc.createElement(tag);
+            made.className = className;
+            return made;
+        };
+        const frame = make('div', 'ex-edit-dialog');
+        frame.setAttribute('role', 'dialog');
+        const name = this.#labelOf(gridLabelIds.cellEditor)
+            .replaceAll('{column}', itemAt(this.#columns, at.column).header).replaceAll('{row}', String(at.row + 1));
+        const title = make('div', 'ex-edit-dialog-title');
+        title.id = `${this.#ids}edit-dialog-title`;
+        title.textContent = name;
+        frame.setAttribute('aria-labelledby', title.id);
+        const field = make('div', 'ex-edit-dialog-field');
+        const said = make('div', 'ex-edit-dialog-said');
+        const actions = make('div', 'ex-edit-dialog-actions');
+        const button = (id: string, run: () => void): HTMLElement => {
+            const made = make('button', `ex-edit-dialog-button ex-${id}`);
+            made.setAttribute('type', 'button');
+            made.textContent = this.#labelOf(id);
+            made.addEventListener('mousedown', keepKeyboard);
+            made.addEventListener('click', () => {
+                if (this.#edit?.dialog?.frame !== frame) return;
+                this.#answered += 1;
+                run();
+                this.#invalidate();
+            });
+            return made;
+        };
+        actions.append(
+            button(gridLabelIds.editDialogCancel, () => { this.#endEdit(undefined); }),
+            button(gridLabelIds.editDialogCommit, () => { this.#commitEdit(); }),
+        );
+        frame.append(title, field, said, actions);
+        return { frame, field, said };
     }
 
     // Raises the key when it is declared (ADR-0050, item 14), and answers whether it was: the key then means nothing
@@ -6953,6 +7020,10 @@ export class GridView<Row> {
         if (this.#inEditor(edit, doc.activeElement) || doc.activeElement === this.#bar.text) this.#takeKeyboard();
         element.remove();
         edit.slot?.dispose();
+        if (edit.dialog !== undefined) {
+            edit.dialog.frame.remove();
+            this.#releaseVisualViewport();
+        }
         this.#referenceText?.cell.element.remove();
         // A composition the editor took with it is over, whether or not the browser says so.
         this.#composingIn = undefined;
@@ -9063,7 +9134,7 @@ export class GridView<Row> {
         this.#invalidate();
         if (this.#isEditableCell(at)) {
             this.#apply(this.#held.selection.click(at, this.#extent));
-            this.#startEdit(at, 'caret', this.#openingTextAt(at), 'cell', true);
+            this.#startEdit(at, 'caret', this.#openingTextAt(at), 'cell', true, true);
             return;
         }
         this.#tellEditNotOpened(at);
@@ -9181,12 +9252,7 @@ export class GridView<Row> {
                 (control, preventScroll, owed) => { this.#takeChromeFocus(control, preventScroll, owed); });
         this.#popover = { ...popover, items };
         // A frame placed against the visual viewport follows it while it stands, and only then (ADR-0262).
-        if (popover.kind === 'context' && popover.client !== undefined) {
-            this.#stopVisualViewport ??= this.#reports.observeVisualViewport(this.#root, rect => {
-                this.#visualViewport = rect;
-                this.#placePopover();
-            });
-        }
+        if (popover.kind === 'context' && popover.client !== undefined) this.#hearVisualViewport();
         this.#placePopover();
         this.#scroller.after(popover.element);
         try {
@@ -9309,9 +9375,7 @@ export class GridView<Row> {
         const active = doc.activeElement;
         const ours = active === null || active === doc.body || active === doc.documentElement || this.#root.contains(active);
         popover.element.remove();
-        this.#stopVisualViewport?.();
-        this.#stopVisualViewport = undefined;
-        this.#visualViewport = undefined;
+        this.#releaseVisualViewport();
         if (held || (giveBack && ours)) this.#takeKeyboard();
         this.#invalidate();
     }
@@ -9396,6 +9460,34 @@ export class GridView<Row> {
         if (this.#popover?.kind !== 'consumer' || this.#popover.own) return;
         this.#closePopover(true);
         this.#answer();
+    }
+
+    // The visual viewport is heard while a frame placed against it stands, a touch's menu or the editing dialog, and
+    // only then (ADR-0262, RT-15): its first report places the frame, and each later one places it again.
+    #hearVisualViewport(): void {
+        this.#stopVisualViewport ??= this.#reports.observeVisualViewport(this.#root, rect => {
+            this.#visualViewport = rect;
+            this.#placePopover();
+            this.#placeEditDialog();
+        });
+    }
+
+    // Stops hearing it once the last frame placed against it is gone.
+    #releaseVisualViewport(): void {
+        const popover = this.#popover;
+        if ((popover?.kind === 'context' && popover.client !== undefined) || this.#edit?.dialog !== undefined) return;
+        this.#stopVisualViewport?.();
+        this.#stopVisualViewport = undefined;
+        this.#visualViewport = undefined;
+    }
+
+    // The editing dialog stands across the top of the visual viewport, where a software keyboard, which rises from the
+    // bottom, leaves it in view, and no taller than the room it leaves (ADR-0700 section 9).
+    #placeEditDialog(): void {
+        const dialog = this.#edit?.dialog;
+        const rect = this.#visualViewport;
+        if (dialog === undefined || rect === undefined) return;
+        setAttribute(dialog.frame, 'style', editDialogStyle(rect));
     }
 
     // The popover's place and bounds, from the geometry the grid already holds (ADR-0040): written again as the
@@ -14079,10 +14171,17 @@ export class GridView<Row> {
         const layers = this.#referenceTextLayers();
         const layer = edit.slot === undefined ? layers?.cell.element : undefined;
         // Over a Pinned Row the editor stands in its band, laid out against the rows the band holds (ADR-0600).
-        const band = this.#away(edit) ? undefined : this.#bandOf(edit.cell.row);
+        const band = edit.dialog !== undefined || this.#away(edit) ? undefined : this.#bandOf(edit.cell.row);
         this.#editorBand = band;
         const visible = band === undefined ? this.#visible : this.#bandRows(band);
-        if (visible !== undefined) {
+        if (edit.dialog !== undefined) {
+            // In the editing dialog the field takes the dialog's width, wherever its cell has scrolled (ADR-0700 section 9).
+            const look = this.#editorLook(edit);
+            setAttribute(element, 'class', look === undefined ? 'ex-editor ex-editor-framed' : `ex-editor ex-editor-framed ${look}`);
+            setAttribute(element, 'style', undefined);
+            setAttribute(element, 'data-ex-cell', `${edit.cell.row} ${edit.cell.column}`);
+            if (element.parentNode !== edit.dialog.field) edit.dialog.field.append(element);
+        } else if (visible !== undefined) {
             // Away, it takes its column's box on the first painted row, where it holds the keyboard but is neither
             // seen nor pressed (ADR-0011's note of 2026-10-07).
             const away = band === undefined && this.#editorAway(edit.cell, visible);
@@ -14114,6 +14213,7 @@ export class GridView<Row> {
             setAttribute(field, 'aria-description', this.#labelOf(editorModeLabelIds[edit.mode]));
         }
         edit.slot?.review();
+        if (edit.dialog !== undefined) return [];
         if (edit.cell.column < this.#styles.geometry.pinnedCount) {
             const anchor = band === undefined ? this.#editorPinned : band.editorPinned;
             if (element.parentNode !== anchor) anchor.append(element);
@@ -14151,6 +14251,15 @@ export class GridView<Row> {
         // holds none there, as its verdict is judged against (ADR-0034).
         const said = edit === undefined ? shown
             : edit.error === undefined ? undefined : { cell: edit.cell, text: edit.error, row: this.#rowAt(edit.cell.row)?.row ?? edit.openedOn };
+        // In the editing dialog, the message is said in it, under its field (ADR-0700 section 9).
+        const dialog = edit?.dialog;
+        if (dialog !== undefined && said !== undefined) {
+            setAttribute(this.#message, 'class', 'ex-message ex-message-error ex-message-framed');
+            setAttribute(this.#message, 'style', undefined);
+            this.#sayMessage(said.cell, said.text, true, 'normal');
+            if (this.#message.parentNode !== dialog.said) dialog.said.append(this.#message);
+            return;
+        }
         if (said === undefined || geometry === undefined || visible === undefined || this.#editorAway(said.cell, visible)) {
             this.#messageSlot.hide();
             this.#message.remove();

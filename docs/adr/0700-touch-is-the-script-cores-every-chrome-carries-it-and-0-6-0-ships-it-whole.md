@@ -152,8 +152,38 @@ keyboard, a pinch). A menu opened by the mouse or the keyboard keeps ADR-0040's 
 The menu's element stays inside the grid's root, so its keyboard, focus and Input Order are the grid's as before.
 A fixed element is placed against the layout viewport only where no ancestor of the grid makes a containing block
 for it (a `transform`, `filter` or `contain` on a Consumer's panel); there it is placed against that ancestor. The
-shared host that ADR-0045 Q22 puts outside every such ancestor comes with the editing dialog, and this menu moves
-into it then.
+shared host that ADR-0045 Q22 puts outside every such ancestor is section 9's open question, and this menu moves
+into it when it is answered.
+
+### 9. An edit begun by touch opens in an editing dialog *(2026-12-18)*
+
+ADR-0045 Q11 puts an edit begun by touch into an editing dialog that shows its field, commit and cancel from the
+start. A double tap opens it (section 4); a mouse, a key and a typed character keep the inline Cell Editor.
+
+- **The dialog is a frame across the top of the visual viewport**, `position: fixed`, inset by section 8's 8 px
+  margin and as wide as the visual viewport less those margins, its height capped by what the visual viewport
+  leaves. The grid hears the visual viewport only while the dialog is open (ADR-0262) and places it again on
+  every report, so a software keyboard that rises, a rotation or a pinch moves the frame and never the edit:
+  the field is the same element, its text and caret kept (Q11, "presentation is retained").
+- **It is `role="dialog"`, named by its cell** with the Cell Editor's own label (ADR-0580, for example
+  "Book, row 3"), and holds the field, the cell's message when the edit is refused (ADR-0011's message, said
+  inside the dialog, not over a cell the dialog may cover), and two buttons, Cancel and OK, labelled through
+  `gridLabelIds.editDialogCancel` and `editDialogCommit` so that a Consumer's or a language's words reach them as
+  every other label does.
+- **The field is the edit's own field**, the core's input or the Chrome's `cellEditor` slot, moved into the
+  dialog. So the edit's draft, its validation, its commit and its cancel are the inline edit's, and a Chrome swap
+  changes the look and nothing else (spine 4). OK commits the edit and leaves the Focus on its cell; Cancel
+  cancels as Escape does. Neither button takes the keyboard from the field on its press, so a refused commit
+  leaves the caret where it was.
+- **Its targets are at least 44 px** and the field's text at least 16 px, so that iOS Safari does not zoom the
+  page when the field takes the keyboard. These lengths are named in the stylesheet-lengths test as a frame's.
+- **Nothing stands over the cell while the dialog is open.** The Selection and the Focus are painted as for an
+  inline edit, and the cell scrolls with the rows as usual; the dialog does not follow it.
+
+The dialog's element, like section 8's menu, stays inside the grid's root for now, with the same limitation
+under a Consumer's `transform`. Where a shared host outside such ancestors lives (the grid placing it by itself,
+or a host component the Consumer places) is a question put to the user on 2026-12-18; this section changes
+when it is answered.
 
 ## Consequences
 

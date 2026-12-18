@@ -1155,6 +1155,40 @@
     color: inherit;
     outline: var(--ex-grid-focus-outline, 1px solid Highlight);
 }
+/* The editing dialog (ADR-0045 Q11, ADR-0700 section 9): an edit begun by touch is typed here rather than over its
+   cell, a frame across the top of the visual viewport whose place and bounds arrive inline from the browser's report
+   of it (ADR-0262). The field takes the frame's width, at 16px at least so that a phone's browser does not zoom in to
+   it; the buttons are a finger's size. Its own look comes from the popover's tokens. */
+.ex-edit-dialog {
+    z-index: 11;
+    box-sizing: border-box;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--ex-header-background, Canvas);
+    color: inherit;
+    outline: var(--ex-grid-focus-outline, 1px solid Highlight);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+    user-select: text;
+}
+.ex-edit-dialog-title { font-weight: 600; }
+.ex-edit-dialog .ex-editor.ex-editor-framed {
+    position: static;
+    width: 100%;
+    min-height: 44px;
+    font-size: max(16px, 1em);
+    line-height: normal;
+}
+/* A Chrome's own field (the cellEditor slot) fills the framed box, so its text and its own line stand across the
+   whole touch target rather than at the top of it (ADR-0700 section 9). */
+.ex-edit-dialog .ex-editor.ex-editor-framed:not(input, textarea) { display: flex; }
+.ex-edit-dialog .ex-editor.ex-editor-framed:not(input, textarea) > * { flex: 1 1 auto; align-self: stretch; height: auto; min-width: 0; font-size: inherit; }
+.ex-edit-dialog-said:empty { display: none; }
+.ex-edit-dialog .ex-message.ex-message-framed { position: static; max-width: none; }
+.ex-edit-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.ex-edit-dialog-button { font: inherit; min-height: 44px; min-width: 88px; padding: 0 16px; cursor: pointer; }
 /* A cell's message (ADR-0034): the same popover machinery, carrying a sentence rather
    than commands. Never an element in the row — the row's height does not move
    (ADR-0013) — and outside the scroll container like every other popover. A sentence

@@ -43,3 +43,9 @@ products and four Chromes (ADR-0700 sections 2 and 3).
 the Selection Handle (RT-4's presentation switch and first capability report, RT-5's drag with whole axes kept and
 no handle on a disjoint Selection, RT-12's cancelled drag keeping the last Selection). Checked by layers 1 and 2 and
 by `touch.spec.mjs`; not yet on a real device.
+
+**In since 2026-12-18, third part (ADR-0700 sections 8 and 9):** a Context Menu opened by a long press stands in
+the visual viewport beside the finger (Q11's adaptive frame, ADR-0262), and an edit begun by a double tap opens in
+the editing dialog (Q11, RT-7: field, Cancel and OK from the start, the same field and draft kept as the visual
+viewport moves). Where the shared host for these frames lives (Q22) is open with the user. Checked by layers 1
+and 2 and by `touch.spec.mjs`; not yet on a real device.

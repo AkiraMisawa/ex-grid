@@ -75,6 +75,13 @@ export function framedContextMenuStyle(client: { readonly x: number; readonly y:
         + `min-width: ${String(Math.min(popoverMinWidthPx, widest))}px; max-width: ${String(widest)}px; max-height: ${String(Math.max(below, at))}px`;
 }
 
+/** The editing dialog's place (ADR-0700 section 9): across the top of the visual viewport, inside its margin, and no
+ * taller than it, so a software keyboard rising from the bottom leaves the field and its buttons in view. */
+export function editDialogStyle(rect: VisualRect): string {
+    return `position: fixed; left: ${String(rect.left + visualMarginPx)}px; top: ${String(rect.top + visualMarginPx)}px; `
+        + `width: ${String(Math.max(0, rect.width - (2 * visualMarginPx)))}px; max-height: ${String(Math.max(0, rect.height - (2 * visualMarginPx)))}px`;
+}
+
 /** The room the Context Menu has, opened `atPx` down a box `visibleHeightPx` tall: the side it opened on. */
 export function contextMenuRoomPx(atPx: number, visibleHeightPx: number): number {
     const at = Math.min(Math.max(atPx, 0), Math.max(0, visibleHeightPx));
