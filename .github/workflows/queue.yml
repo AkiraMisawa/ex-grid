@@ -1,24 +1,23 @@
-# Puts a pull request into GitHub's merge queue from where a REST call reaches, ADR-0690's note of 2026-12-18.
+# Puts a pull request into GitHub's merge queue from where a REST call reaches, ADR-0690's notes of 2026-12-18.
 # `main` takes changes through the merge queue alone, and the queue is entered by a button on the pull request or
 # by GraphQL's `enqueuePullRequest`. A session that has only GitHub's REST API, as the agents' do, has neither, so
 # the user asked (2026-12-18) for a way in that it has:
 #
-# - the label `merge-queue` added to the pull request, or
-# - "Run workflow" on this workflow's page, given the pull request's number and the head commit to queue.
+# "Run workflow" on this workflow's page, or REST's `actions/workflows/queue.yml/dispatches`, given the pull request's
+# number and the head commit to queue. It asks the queue for that head: a head that moved since is refused by the
+# queue itself (`expectedHeadOid`), so what is merged is what was looked at (the spine's sixth rule). Only an admin or
+# a maintainer of the repository may ask. Nothing of the pull request is checked out or run.
 #
-# Either asks the queue for the head the asker saw: the label's event carries the head the pull request had when
-# the label was added, and the form names it. A head that moved since is refused by the queue itself
-# (`expectedHeadOid`), so what is merged is what was looked at (the spine's sixth rule). Only an admin or a
-# maintainer of the repository may ask: a label anyone with triage could add queues nothing. The label is taken off
-# once the asking is answered, so adding it again asks again; a refusal is said on the pull request.
+# The entry is made with the secret MERGE_QUEUE_TOKEN, a fine-grained token of a maintainer's for this repository
+# with Contents and Pull requests read and write, never with the workflow's own token: GitHub starts no workflow for
+# what that token does, and an entry it made was seen (#660, 2026-12-18) to wait in the queue with no `merge_group`
+# run until it timed out. Without the secret the run refuses, by name, before it asks.
 #
-# Nothing of the pull request is checked out or run: `pull_request_target` runs this file as `main` holds it, with
-# the repository's token, and the only input it reads from the pull request is its number and head.
+# A label was the first way in (#665). GitHub refuses `pull_request_target` on a public repository unless an Actions
+# policy allows it, and the form reaches as far, so the label is gone.
 name: Queue a pull request
 
 on:
-  pull_request_target:
-    types: [labeled]
   workflow_dispatch:
     inputs:
       pull_request:
@@ -33,25 +32,23 @@ on:
 permissions: {}
 
 concurrency:
-  group: queue-${{ github.event.pull_request.number || inputs.pull_request }}
+  group: queue-${{ inputs.pull_request }}
   cancel-in-progress: false
 
 jobs:
   queue:
     name: Ask the merge queue
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'merge-queue'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
+      pull-requests: read
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       REPO: ${{ github.repository }}
-      ASKER: ${{ github.actor }}
-      NUMBER: ${{ github.event.pull_request.number || inputs.pull_request }}
-      HEAD: ${{ github.event.pull_request.head.sha || inputs.head }}
-      FROM_LABEL: ${{ github.event_name == 'pull_request_target' }}
+      ASKER: ${{ github.triggering_actor }}
+      NUMBER: ${{ inputs.pull_request }}
+      HEAD: ${{ inputs.head }}
     steps:
       - name: Who asks, and for what
         run: |
@@ -71,23 +68,17 @@ jobs:
           fi
 
       - name: Queue the head asked for
-        id: queue
+        env:
+          GH_TOKEN: ${{ secrets.MERGE_QUEUE_TOKEN }}
         run: |
           set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The secret MERGE_QUEUE_TOKEN is not set: an entry made with the workflow's own token starts no merge_group CI and times out (see the head of this file)."
+            exit 1
+          fi
           id=$(gh api "repos/$REPO/pulls/$NUMBER" --jq .node_id)
           # The query's $id and $head are GraphQL's variables, filled by -f, not the shell's.
           # shellcheck disable=SC2016
           query='mutation($id: ID!, $head: GitObjectID!) { enqueuePullRequest(input: {pullRequestId: $id, expectedHeadOid: $head}) { mergeQueueEntry { position } } }'
           position=$(gh api graphql -f query="$query" -f id="$id" -f head="$HEAD" --jq .data.enqueuePullRequest.mergeQueueEntry.position)
           echo "#$NUMBER at $HEAD is in the merge queue, at position $position."
-
-      - name: Say a refusal on the pull request
-        if: failure() && env.FROM_LABEL == 'true'
-        run: |
-          gh api "repos/$REPO/issues/$NUMBER/comments" -f body="The merge queue was not asked for $HEAD: see $GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID. Remove the label and add it again to ask again."
-
-      - name: Take the label off
-        if: always() && env.FROM_LABEL == 'true'
-        run: |
-          # A label already taken off by someone else is no failure of this run.
-          gh api -X DELETE "repos/$REPO/issues/$NUMBER/labels/merge-queue" --silent || echo "The label was already off."

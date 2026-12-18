@@ -101,7 +101,10 @@ CI once, and merged with a merge commit.
   the queue. Once the queue is on, this ADR is rewritten to retire the train.
 - *(Added 2026-12-18, the queue on.)* `main` now takes changes through the merge queue alone (its ruleset), and a
   pull request enters it by its button or by GraphQL's `enqueuePullRequest`. An agent's session has GitHub's REST API
-  only, so the user asked for a way in from there: `.github/workflows/queue.yml` queues a pull request when the
-  label `merge-queue` is added to it, or from its own form given the number and the head. It queues the head the
+  only, so the user asked for a way in from there: `.github/workflows/queue.yml` queues a pull request from its own
+  form, which REST's `dispatches` reaches, given the number and the head. (A label was the first trigger; GitHub
+  refuses `pull_request_target` on a public repository by default, so it went. The entry is made with a maintainer's
+  token, the secret `MERGE_QUEUE_TOKEN`: one made with the workflow's own token started no `merge_group` run and
+  waited in the queue until it timed out, as #660's did.) It queues the head the
   asker saw, refused by the queue if the pull request moved since (the spine's sixth rule), and only for an admin or
   a maintainer. A thread still queues a pull request only on the user's word to merge it.
