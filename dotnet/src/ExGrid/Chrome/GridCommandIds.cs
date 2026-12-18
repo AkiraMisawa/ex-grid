@@ -46,4 +46,8 @@ public static class GridCommandIds
 
     /// <summary>The Context Menu's copy of the selection with its headers (ADR-0005/0036).</summary>
     public const string CopyWithHeaders = "copy-with-headers";
+
+    /// <summary>The Context Menu's paste onto the selection, read from the clipboard in the tap or click that chose it:
+    /// the path a phone, which has no Ctrl+V, pastes by (ADR-0700). Shown on a grid that edits.</summary>
+    public const string Paste = "paste";
 }

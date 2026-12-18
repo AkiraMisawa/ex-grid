@@ -221,6 +221,7 @@ public sealed class MudGridChrome : IGridChrome
         GridCommandIds.ColumnWidth => Icons.Material.Filled.SettingsEthernet,
         GridCommandIds.Copy => Icons.Material.Filled.ContentCopy,
         GridCommandIds.CopyWithHeaders => Icons.Material.Filled.CopyAll,
+        GridCommandIds.Paste => Icons.Material.Filled.ContentPaste,
         _ => null,
     };
 }

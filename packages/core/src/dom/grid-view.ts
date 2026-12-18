@@ -9,6 +9,7 @@
 // microtask, so a burst of changes in one task paints once.
 
 import { isA } from './any-window';
+import { TouchGestures, type TouchCandidate } from './touch-gestures';
 import { showCaret } from './caret-shown';
 import { AutoWidth } from '../columns/auto-width';
 import { assembleCopy, checkedCopyAnswer, fieldCopyFlavours, type CopyFlavours, type GridCopyAnswer, type GridCopyRequest } from '../clipboard/clipboard-data';
@@ -913,7 +914,7 @@ const defaultViewportWidthPx = 800;
 const messageMaxWidthPx = 320;
 
 /** One of the core's own commands, frozen as a Consumer's would be handed it. */
-const coreCommand = (id: string, enabled: boolean, invoke: () => void): GridCommand => Object.freeze({ id, enabled, invoke });
+const coreCommand = (id: string, enabled: boolean, invoke: () => void | PromiseLike<void>): GridCommand => Object.freeze({ id, enabled, invoke });
 
 /** The commands a Consumer's `contextCommands` answered, checked: a command the menu cannot show or run is the
  * Consumer's defect, refused by name rather than shown as a blank or a button that does nothing. */
@@ -1673,6 +1674,21 @@ interface BarReading<Row> {
 }
 
 /** The refusals the grid words itself (ADR-0203); a commit's is the Consumer's to word (A11Y-16). */
+// A touch contact's press on the rows (ADR-0700): the cell under it and where in the Viewport's readable box, read as it
+// was made, and the Row Sequence Version they are written in.
+interface TouchPress {
+    readonly pointerId: number;
+    readonly at: CellPosition | undefined;
+    readonly leftPx: number;
+    readonly topPx: number | undefined;
+    readonly version: number;
+}
+
+// A touch pointer event's facts, as the recogniser takes them.
+function touchFact(event: PointerEvent): { readonly pointerId: number; readonly x: number; readonly y: number; readonly time: number } {
+    return { pointerId: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp };
+}
+
 type WordedRefusal = Extract<GridRefusal, { readonly kind: 'copy' | 'paste' }>;
 
 /** A column's tone rule's answer about a value, refused by the column's name where it is no tone (ADR-0006). */
@@ -1960,6 +1976,13 @@ export class GridView<Row> {
     // The cell a secondary press on the rows landed on, and where, which the Context Menu its contextmenu raises opens
     // on: what that menu commits may move the page before the event arrives (ADR-0036, ADR-0240).
     #secondaryPress: { readonly at: CellPosition | undefined; readonly leftPx: number; readonly topPx: number | undefined } | undefined;
+    // The touch path (ADR-0260, ADR-0700): the recogniser; the press a touch contact made on the rows, read as it was
+    // made with the Row Sequence Version it was read in, which is what its candidate is taken against (principle 6);
+    // and whether the browser's compatibility mouse events for the contact's lift are the grid's to stop, because the
+    // grid answered its candidate itself.
+    readonly #gestures: TouchGestures;
+    #touchPress: TouchPress | undefined;
+    #touchTaken = false;
     // How many times the marks have said they changed, and the page's checkbox state with what it was asked over, so a
     // pass that changed none of it asks no row again (ADR-0027).
     #marksStamp = 0;
@@ -2387,6 +2410,7 @@ export class GridView<Row> {
         this.#root = root;
         this.#inputRoot = gridInputRoot(root);
         this.#reports = reports;
+        this.#gestures = new TouchGestures((ms, run) => reports.clock.setTimer(run, ms), this.#onLongPress);
         instances += 1;
         this.#ids = `ex${instances}-`;
         const doc = root.ownerDocument;
@@ -2560,6 +2584,14 @@ export class GridView<Row> {
             this.#viewport.addEventListener('click', this.#onMarkClick);
             this.#viewport.addEventListener('dblclick', this.#onDoubleClick);
             this.#viewport.addEventListener('contextmenu', this.#onContextMenu);
+            // The touch path (ADR-0260, ADR-0700): a touch pointer's facts on the rows, and its lift's compatibility
+            // mouse events, which only a listener that may cancel can stop. The move is heard only while a contact is down.
+            this.#viewport.addEventListener('pointerdown', this.#onTouchDown);
+            this.#viewport.addEventListener('pointerup', this.#onTouchUp);
+            this.#viewport.addEventListener('pointercancel', this.#onTouchCancel);
+            this.#viewport.addEventListener('touchend', this.#onTouchEnd, { passive: false });
+            // Which kind of pointer the user is using, from its origin and never from compatibility events (ADR-0045, Q9).
+            root.addEventListener('pointerdown', this.#onPointerKind, true);
             // A band of Pinned Rows lets every press through to the rows' layer beneath it, but an action's button or a
             // row's checkbox in it takes its own, as it does among the scrolling rows (ADR-0600, ADR-0020, ADR-0043).
             for (const band of [this.#bandTop.element, this.#bandBottom.element]) {
@@ -2596,6 +2628,15 @@ export class GridView<Row> {
             root.addEventListener('paste', this.#onPaste);
             this.#stops.push(
                 () => { this.#scroller.removeEventListener('scroll', onScroll); },
+                () => {
+                    this.#viewport.removeEventListener('pointerdown', this.#onTouchDown);
+                    this.#viewport.removeEventListener('pointermove', this.#onTouchMove);
+                    this.#viewport.removeEventListener('pointerup', this.#onTouchUp);
+                    this.#viewport.removeEventListener('pointercancel', this.#onTouchCancel);
+                    this.#viewport.removeEventListener('touchend', this.#onTouchEnd);
+                    root.removeEventListener('pointerdown', this.#onPointerKind, true);
+                    this.#gestures.stop();
+                },
                 () => { for (const type of heldEventTypes) inputRoot.removeEventListener(type, this.#onInput, true); },
                 () => { inputRoot.removeEventListener('focusin', this.#onPressFocused, true); },
                 () => { inputRoot.removeEventListener('dragstart', this.#onDragStarted, true); },
@@ -8705,6 +8746,13 @@ export class GridView<Row> {
     readonly #onContextMenu = (event: MouseEvent): void => {
         if (event.target !== this.#viewport) return;
         event.preventDefault();
+        // The browser's own menu for a held touch (Android's long press) is the grid's long press, made now and once;
+        // any other contextmenu while a touch is down, or for one the grid has answered, opens nothing more (ADR-0700).
+        if (this.#gestures.active || this.#touchTaken) {
+            const candidate = this.#gestures.pressLongNow();
+            if (candidate !== undefined) this.#onLongPress(candidate);
+            return;
+        }
         if (this.#handedOver()) return;
         this.#answered += 1;
         this.#invalidate();
@@ -8726,6 +8774,112 @@ export class GridView<Row> {
         if (!selection.contains(at)) this.#apply(selection.click(at, this.#extent));
         this.#openContextMenu(at, pressed === undefined ? event.offsetX - this.#scrollLeftPx : pressed.leftPx, topPx);
     };
+
+    // The kind of pointer pressed anywhere in the instance (ADR-0045 revised Q9, ADR-0700 section 4): a touch puts the
+    // Keyboard Field in `inputmode="none"`, so focusing it opens no software keyboard, and an actual mouse press takes
+    // that off. A pen or a pointer the browser cannot name changes nothing.
+    readonly #onPointerKind = (event: PointerEvent): void => {
+        if (event.pointerType === 'touch') {
+            this.#keyField.setAttribute('inputmode', 'none');
+        } else if (event.pointerType === 'mouse') {
+            this.#keyField.removeAttribute('inputmode');
+            // A touch the grid answered is over: the mouse's own secondary click opens its menu again.
+            this.#touchTaken = false;
+        }
+    };
+
+    // A touch contact pressed on the rows: its facts to the recogniser, and the cell it landed on read now, where the
+    // user saw it, with the Row Sequence Version it was read in. A contact on anything that takes its own press, an
+    // action's button or a row's checkbox, is that control's, and makes no candidate here.
+    readonly #onTouchDown = (event: PointerEvent): void => {
+        if (event.pointerType !== 'touch') return;
+        if (!this.#gestures.active) {
+            this.#touchTaken = false;
+            this.#touchPress = event.target === this.#viewport || event.target === this.#spacer
+                ? {
+                    pointerId: event.pointerId, at: this.#cellUnder(event), leftPx: event.offsetX - this.#scrollLeftPx, topPx: this.#viewportYOf(event),
+                    version: this.#sequence(),
+                }
+                : undefined;
+            this.#viewport.addEventListener('pointermove', this.#onTouchMove);
+        }
+        this.#gestures.down(touchFact(event));
+    };
+
+    readonly #onTouchMove = (event: PointerEvent): void => {
+        if (event.pointerType === 'touch') this.#gestures.move(touchFact(event));
+    };
+
+    // A contact lifted: a tap is left to the browser's compatibility events, which select as a press does; the second
+    // tap of a double tap is the grid's, and its compatibility events are stopped at the touchend that follows.
+    readonly #onTouchUp = (event: PointerEvent): void => {
+        if (event.pointerType !== 'touch') return;
+        const candidate = this.#gestures.up(touchFact(event));
+        if (!this.#gestures.active) this.#viewport.removeEventListener('pointermove', this.#onTouchMove);
+        if (candidate?.kind !== 'doubleTap') return;
+        this.#touchTaken = true;
+        this.#takeTouch(candidate);
+    };
+
+    readonly #onTouchCancel = (event: PointerEvent): void => {
+        if (event.pointerType !== 'touch') return;
+        this.#gestures.cancel(event.pointerId);
+        if (!this.#gestures.active) this.#viewport.removeEventListener('pointermove', this.#onTouchMove);
+    };
+
+    // The lift's touchend: where the grid answered the contact itself, the browser's compatibility mousedown, click
+    // and dblclick would answer it a second time, so they are stopped here, the one place they can be (ADR-0260).
+    readonly #onTouchEnd = (event: TouchEvent): void => {
+        if (this.#touchTaken && event.cancelable) event.preventDefault();
+    };
+
+    readonly #onLongPress = (candidate: TouchCandidate): void => {
+        this.#touchTaken = true;
+        this.#takeTouch(candidate);
+    };
+
+    // A candidate taken in its place in the Input Order, behind whatever is held (ADR-0240), against the press it was
+    // made of: a press read in another Row Sequence Version, or made where no cell was, means nothing now (principle 6).
+    #takeTouch(candidate: TouchCandidate): void {
+        const press = this.#touchPress;
+        if (press?.pointerId !== candidate.pointerId) return;
+        const take = (): void => {
+            if (this.#destroyed || press.at === undefined || press.topPx === undefined || this.#sequence() !== press.version || this.#handedOver()) return;
+            if (candidate.kind === 'longPress') this.#touchContextMenu(press.at, press.leftPx, press.topPx);
+            else if (candidate.kind === 'doubleTap') this.#touchEdit(press.at);
+        };
+        if (!this.#stepInTurn(take)) take();
+    }
+
+    // A long press on the rows: the Selection's actions, as a secondary click opens them (ADR-0045 Q5). Inside the
+    // Selection it stands; outside, the pressed cell becomes it first. The menu writes nothing.
+    #touchContextMenu(at: CellPosition, leftPx: number, topPx: number): void {
+        this.#answered += 1;
+        this.#invalidate();
+        if (!this.#commitEdit()) return;
+        this.#reconcileSelection();
+        this.#tabReleased = false;
+        const selection = this.#held.selection;
+        if (!selection.contains(at)) this.#apply(selection.click(at, this.#extent));
+        this.#openContextMenu(at, leftPx, topPx);
+    }
+
+    // A double tap on the rows: the edit a double click opens, where the cell edits (ADR-0045 Q4); elsewhere the
+    // Consumer hears it, as a double click is heard. The field the edit is typed in has no `inputmode="none"`, so the
+    // software keyboard opens for it in this gesture (ADR-0261).
+    #touchEdit(at: CellPosition): void {
+        if (this.#edit !== undefined) return;
+        this.#reconcileSelection();
+        this.#answered += 1;
+        this.#invalidate();
+        if (this.#isEditableCell(at)) {
+            this.#apply(this.#held.selection.click(at, this.#extent));
+            this.#startEdit(at, 'caret', this.#openingTextAt(at), 'cell', true);
+            return;
+        }
+        this.#tellEditNotOpened(at);
+        this.#onCellDoubleClick?.(at);
+    }
 
     // The Context Menu from the keyboard, on the Focus, which is inside the Selection by construction, so
     // nothing about the Selection changes. It opens at the Focus cell's corner, where the user's attention
@@ -8769,6 +8923,8 @@ export class GridView<Row> {
         if (!this.#hideCopyWithHeaders) {
             core.push(coreCommand(gridCommandIds.copyWithHeaders, canCopy, () => { this.#commandCopy(true); }));
         }
+        // A grid that takes a paste offers it here, where a phone, which has no Ctrl+V, finds it (ADR-0700 section 5).
+        if (this.#writes(this.#pasteHeard)) core.push(coreCommand(gridCommandIds.paste, canCopy, () => this.#commandPaste()));
         const { column } = itemAt(this.#columns, cell.column);
         const version = this.#sequence();
         const context: GridContextMenuContext<Row> = Object.freeze({
@@ -10482,6 +10638,21 @@ export class GridView<Row> {
     // The Context Menu's copy and Ctrl+Shift+C (ADR-0005, ADR-0036): neither a menu item's click nor a taken key fires
     // a copy event, so it always takes the asynchronous route, whatever the Selection's size, started inside the
     // gesture that chose it. With headers, the header row counts against the cap and goes into both flavours.
+    // The Context Menu's Paste (ADR-0700 section 5): the clipboard read by the asynchronous route, started now, in the
+    // tap or click that chose it, and pasted as Ctrl+V pastes it. Its answer takes the command's place in the Input
+    // Order, so what is typed meanwhile is taken against what the paste left. A read the browser refuses is a paste
+    // refused as unreadable.
+    #commandPaste(): Promise<void> {
+        return this.#reports.readClipboard(this.#root).then(read => {
+            if (this.#destroyed) return;
+            if (read === undefined) {
+                this.#refuse({ kind: 'paste', reason: 'unreadable' });
+                return;
+            }
+            this.#pasteFlavours(read.text, read.html);
+        });
+    }
+
     #commandCopy(withHeaders: boolean): void {
         this.#copy?.abort();
         this.#copy = undefined;

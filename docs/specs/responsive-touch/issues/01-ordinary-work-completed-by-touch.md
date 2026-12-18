@@ -30,3 +30,11 @@ and what remains, and no page says the family supports phones.
 **What is in already:** a grid that follows its box as it narrows, keeping its columns, their widths
 and their order, with pinning suspended while it would leave nothing to scroll (RT-1). That is
 responsive sizing, not touch support, and the products' Overview pages say so.
+
+**In since 2026-12-18 ([ADR-0700](../../../adr/0700-touch-is-the-script-cores-every-chrome-carries-it-and-0-6-0-ships-it-whole.md)):**
+ExGrid's base, in the Script Core and so in every Chrome and host: the gesture recogniser (tap, double tap, long
+press, with ADR-0700's thresholds), a tap that selects without asking for the software keyboard, a double tap that
+opens the inline edit (the editing dialog follows), a long press that opens the Context Menu, and the Context Menu's
+Paste beside its Copy. Checked by layers 1 and 2 and by `touch.spec.mjs` under Chrome's touch emulation; nothing is
+recorded on a real device yet. The user decided on 2026-12-18 that 0.6.0 ships this ticket whole, for all three
+products and four Chromes (ADR-0700 sections 2 and 3).

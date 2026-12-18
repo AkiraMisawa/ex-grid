@@ -6,6 +6,7 @@
 // (ADR-0170, ADR-0021's clipboard entry). A layer-2 test hands in its own, and tells by hand.
 
 import type { CopyFlavours } from '../clipboard/clipboard-data';
+import { isA } from './any-window';
 import { familyNames, measuredGlyphs, measuredWeights, runLength, type FontKey, type FontReading, type WeightReading } from '../columns/measured-font';
 import type { GridClock } from '../source/grid-clock';
 import { systemClock } from '../source/grid-clock';
@@ -30,6 +31,12 @@ export interface FontLoadReport {
     readonly families: readonly string[];
     /** The browser's event, the same object for every grid that hears it: a ledger measures once per cause. */
     readonly cause: object;
+}
+
+// One flavour of what the clipboard holds, read from the first item that carries it: an empty string where none does.
+async function clipboardFlavour(items: readonly ClipboardItem[], type: string): Promise<string> {
+    const item = items.find(each => each.types.includes(type));
+    return item === undefined ? '' : (await item.getType(type)).text();
 }
 
 /** Where the grid hears what the browser knows. Each `observe…` returns what stops hearing it. */
@@ -62,6 +69,12 @@ export interface BrowserReports {
      * it held; a write the browser refuses rejects with the browser's error.
      */
     writeClipboard(element: HTMLElement, flavours: Promise<CopyFlavours | undefined>): Promise<boolean>;
+    /**
+     * Reads the clipboard by the asynchronous route, started now, inside the gesture that asked (a menu's Paste,
+     * ADR-0700 section 5): its plain text and its HTML, an empty string for a flavour it does not hold. A read the
+     * browser refuses (a permission denied, a paste callout dismissed) answers `undefined`; it is never guessed.
+     */
+    readClipboard(element: HTMLElement): Promise<{ readonly text: string; readonly html: string } | undefined>;
     /** Hears each change of the clipboard, by any write, the grid's own included (ADR-0170), told with the change
      * itself, which every grid of the document hears alike: `undefined` where the browser cannot say the
      * clipboard changed, and the grid then outlines no copy. */
@@ -167,6 +180,16 @@ export const browserReports: BrowserReports = Object.freeze({
         return () => { query?.removeEventListener('change', arm); };
     },
     clock: systemClock,
+    readClipboard(element: HTMLElement): Promise<{ readonly text: string; readonly html: string } | undefined> {
+        const view = windowOf(element, 'it has no clipboard');
+        const clipboard = view.navigator.clipboard as Clipboard | undefined;
+        if (clipboard === undefined) return Promise.resolve(undefined);
+        // oxlint-disable-next-line ex-grid/no-catch -- ADR-0700 section 5: a read the browser refuses is a paste refused as unreadable, which the caller says
+        return clipboard.read().then(async items => ({ text: await clipboardFlavour(items, 'text/plain'), html: await clipboardFlavour(items, 'text/html') }), (error: unknown) => {
+            if (isA(error, 'DOMException') && (error.name === 'NotAllowedError' || error.name === 'SecurityError')) return undefined;
+            throw error;
+        });
+    },
     writeClipboard(element: HTMLElement, flavours: Promise<CopyFlavours | undefined>): Promise<boolean> {
         const view = windowOf(element, 'it has no clipboard');
         const flavour = (type: string, pick: (copy: CopyFlavours) => string): Promise<Blob> => flavours.then(copy => {

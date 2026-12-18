@@ -172,7 +172,7 @@ for (const chrome of CHROMES) {
             // the grid installed, so the allowlist stays at four (ADR-0021).
             expect(await prevented).toBe(true);
             const items = grid(page).locator('[role=menu] button[role=menuitem]');
-            await expect(items).toHaveText(['Copy', 'Copy with headers', 'open-trade']);
+            await expect(items).toHaveText(['Copy', 'Copy with headers', 'Paste', 'open-trade']);
         });
 
         test(`a secondary click outside the selection moves it first (CTX-1, ADR-0036) ${chromeHost(chrome)}`, async ({ page }) => {
