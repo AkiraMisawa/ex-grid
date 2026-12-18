@@ -6,6 +6,20 @@ press preserves it; outside, it selects the pressed cell before opening the acti
 cancels a long-press candidate, and opening the menu writes no cell data. Q20 and Q24 define cancellation and the browser input boundary; timing thresholds are
 implementation parameters to verify. This is a decision, not an implemented touch path.)*
 
+*(2026-12-18, issue #658: **the long press is implemented; the visible control is not yet.** iOS and iPadOS raise no
+`contextmenu` for a long press, so until then a Consumer's commands could not be reached by touch there. The Script
+Core now recognizes the press itself from the browser's pointer events (`LongPress`, `dom/long-press.ts`): a primary
+touch held within 10 CSS pixels for 500 ms opens the menu on the cell it landed on, read as it landed, under the rule
+above. It is cancelled by its lift, by `pointercancel` (the browser taking it for a pan or a pinch), by a drift past
+the slop, by a second finger and by a scroll of the rows. Where the browser raises its own `contextmenu` for the
+press (Android), the menu still opens once: the browser's event, if first, ends the timing and is answered as a
+secondary click's; if late, it is consumed. The finger's `touchend` after a press that opened is cancelled, so the
+compatibility mouse press and click neither select nor close the menu. A Pending Commit holds the press like any
+input (ADR-0380). The visible control, and the touch presentation it belongs to, stay with the touch work's ticket
+(`docs/specs/responsive-touch/issues/01`); until it lands, a finger reaches the Selection's actions by the long press
+alone. The thresholds are the platforms' own long press; they are verified in Chromium's touch emulation, not yet on
+a real iPhone, iPad or Android phone.)*
+
 A secondary click opens a menu whose items the core decides and the Consumer extends, exactly as
 [ADR-0010](./0010-chrome-seams-column-menu-editor-loading.md) settled for the column menu. Almost
 all of this ADR is derivation; three things were genuine choices, and a fourth was a contradiction

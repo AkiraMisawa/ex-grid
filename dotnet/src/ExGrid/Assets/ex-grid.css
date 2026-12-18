@@ -93,7 +93,13 @@
    Painted with its parent, it is snapped to the device pixels as any box is. Scrolling measured
    the same either way: frame intervals on /wide and /sheet, slow and flung, at 100% and 150%,
    headless, within 0.2 ms of each other at the median. */
-.ex-viewport { position: absolute; top: var(--ex-header-height); left: 0; right: 0; }
+/* A long press on the rows opens the grid's Context Menu (ADR-0036, issue #658): WebKit, which takes user-select
+   only prefixed, neither selects the text under the finger nor shows its callout there. Its editors stay selectable. */
+.ex-viewport {
+    position: absolute; top: var(--ex-header-height); left: 0; right: 0;
+    -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.ex-viewport .ex-editor { -webkit-user-select: text; }
 /* The bands of Pinned Rows (ADR-0600): the result's leading rows held under the header and its trailing rows held at
    the Viewport's bottom edge, sticky in the one scroll container as the header is. They cannot be sticky inside
    .ex-viewport: a sticky box inside a transformed one is held against the scroll container as if no transform were

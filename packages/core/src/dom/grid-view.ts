@@ -100,6 +100,7 @@ import {
     boundaryLeftPx, columnsResizedWith, dragThresholdPx, dropBoundaries, grabbedAt, guideLeftPx, nearestBoundary, type ColumnGesture, type GridColumnWidthChange,
 } from './column-gestures';
 import { CopiedRange } from './copied-range';
+import { LongPress } from './long-press';
 import type { GridCommand, GridContextMenuContext } from './grid-command';
 import { contextMenuRoomPx, contextMenuStyle, MenuItems, popoverAcross, popoverMinWidthPx, type MenuKeyTable, type MenuPlace } from './menu-popover';
 import {
@@ -1805,6 +1806,13 @@ export function gridInputRoot(root: HTMLElement): HTMLElement {
     return around?.hasAttribute('data-ex-input-root') === true ? around : root;
 }
 
+/** A press on the rows, read where it was made: the cell under it, and where in the Viewport's readable box. */
+interface RowsPress {
+    readonly at: CellPosition;
+    readonly leftPx: number;
+    readonly topPx: number;
+}
+
 /**
  * One grid in one element. Made by `createGrid`, which hands back its handle; nothing outside the core
  * holds it.
@@ -1960,6 +1968,8 @@ export class GridView<Row> {
     // The cell a secondary press on the rows landed on, and where, which the Context Menu its contextmenu raises opens
     // on: what that menu commits may move the page before the event arrives (ADR-0036, ADR-0240).
     #secondaryPress: { readonly at: CellPosition | undefined; readonly leftPx: number; readonly topPx: number | undefined } | undefined;
+    // The long press by touch that opens the Context Menu where the browser raises no contextmenu for it (issue #658).
+    readonly #longPress: LongPress<RowsPress> | undefined;
     // How many times the marks have said they changed, and the page's checkbox state with what it was asked over, so a
     // pass that changed none of it asks no row again (ADR-0027).
     #marksStamp = 0;
@@ -2559,6 +2569,10 @@ export class GridView<Row> {
             this.#viewport.addEventListener('mousedown', this.#onMarkPress);
             this.#viewport.addEventListener('click', this.#onMarkClick);
             this.#viewport.addEventListener('dblclick', this.#onDoubleClick);
+            // Heard ahead of #onContextMenu, so the contextmenu of a long press that opened already opens nothing more.
+            const longPress = new LongPress(this.#viewport, { read: this.#readLongPress, open: this.#openLongPress });
+            this.#longPress = longPress;
+            this.#stops.push(() => { longPress.stop(); });
             this.#viewport.addEventListener('contextmenu', this.#onContextMenu);
             // A band of Pinned Rows lets every press through to the rows' layer beneath it, but an action's button or a
             // row's checkbox in it takes its own, as it does among the scrolling rows (ADR-0600, ADR-0020, ADR-0043).
@@ -3677,6 +3691,8 @@ export class GridView<Row> {
         const top = this.#scroller.scrollTop;
         const left = this.#scroller.scrollLeft;
         if (top === this.#scrollTopPx && left === this.#scrollLeftPx) return;
+        // The rows moved under a finger resting on them: its press is a pan, never a long press (ADR-0045 Q5).
+        this.#longPress?.cancel();
         // The user scrolled away from a move whose cell is not painted yet: the page no longer follows it
         // (ADR-0204).
         this.#followArmed = undefined;
@@ -8717,6 +8733,12 @@ export class GridView<Row> {
         this.#reconcileSelection();
         const at = pressed === undefined ? this.#cellUnder(event) : pressed.at;
         const topPx = pressed === undefined ? this.#viewportYOf(event) : pressed.topPx;
+        this.#openContextMenuOnPress(at, pressed === undefined ? event.offsetX - this.#scrollLeftPx : pressed.leftPx, topPx);
+    };
+
+    // The Context Menu on a press of the rows, read where it was made: outside the Selection the Selection collapses
+    // onto its cell first; inside, it stands. A press on no cell closes what is open (ADR-0036).
+    #openContextMenuOnPress(at: CellPosition | undefined, leftPx: number, topPx: number | undefined): void {
         if (at === undefined || topPx === undefined) {
             this.#closePopover(true);
             return;
@@ -8724,7 +8746,33 @@ export class GridView<Row> {
         this.#tabReleased = false;
         const selection = this.#held.selection;
         if (!selection.contains(at)) this.#apply(selection.click(at, this.#extent));
-        this.#openContextMenu(at, pressed === undefined ? event.offsetX - this.#scrollLeftPx : pressed.leftPx, topPx);
+        this.#openContextMenu(at, leftPx, topPx);
+    }
+
+    // A long press by touch, read as its finger landed (#longPress): the cell under it and where, as a secondary
+    // press is read. A press handed over, or one on a button, a checkbox or a grip in the rows, opens nothing.
+    readonly #readLongPress = (event: PointerEvent): RowsPress | undefined => {
+        if (event.target !== this.#viewport || this.#pointedAtNow()) return undefined;
+        const at = this.#cellUnder(event);
+        const topPx = this.#viewportYOf(event);
+        return at === undefined || topPx === undefined ? undefined : { at, leftPx: event.offsetX - this.#scrollLeftPx, topPx };
+    };
+
+    // A long press held (ADR-0036, ADR-0045 Q5, issue #658): the Context Menu opens on its cell as a secondary click's
+    // does. A commit pending holds it, as it holds the contextmenu a long press raises on Android, and it is taken at
+    // its turn against what the answer left.
+    readonly #openLongPress = (press: RowsPress): void => {
+        const pending = this.#pending;
+        if (pending !== undefined) {
+            pending.held.push({ kind: 'turn', take: () => { this.#openLongPress(press); } });
+            return;
+        }
+        if (this.#destroyed || this.#handedOver()) return;
+        this.#answered += 1;
+        this.#invalidate();
+        if (!this.#commitEdit()) return;
+        this.#reconcileSelection();
+        this.#openContextMenuOnPress(press.at, press.leftPx, press.topPx);
     };
 
     // The Context Menu from the keyboard, on the Focus, which is inside the Selection by construction, so

@@ -34,7 +34,8 @@
             to reach the rest. Pinning is temporarily suspended when it leaves less than 40 pixels
             for scrolling, then restored on widening without changing saved View State. Columns
             narrower than the box leave empty space on the right. This is responsive sizing; the
-            complete mobile touch workflow is still being implemented.
+            complete mobile touch workflow is still being implemented. A long press already opens the Context Menu
+            (<a href="exgrid#a-grid-drawn-in-the-browser">below</a>).
         </p>
         <DocsExample Title="Resize the container" Builtin="typeof(ResponsiveBox)" Mud="typeof(ResponsiveBoxMud)"
                      Files="@(["Examples/Data/Trade.cs"])">
@@ -105,7 +106,12 @@
         </p>
         <p>
             <code>ContextCommands</code> adds your own commands to the Context Menu, after Copy and Copy with
-            headers, and <code>ContextCommandLabel</code> gives them their words. The grid's own
+            headers. The menu opens on a right-click, on the menu key or <kbd>Shift</kbd>+<kbd>F10</kbd>, and on a long press
+            by touch: a finger held still on a cell for half a second opens it. The grid recognizes the press itself, as
+            Safari on iPhone and iPad raises no menu for it, and opens it once where Android's browser does. Outside the Selection the pressed cell becomes the
+            Selection first; a finger that moves, scrolls or lifts early opens nothing. The visible entry point to the
+            menu that touch work will add is not in yet.
+            <code>ContextCommandLabel</code> gives your commands their words. The grid's own
             words, its commands', its refusals', its find panel's and its summary's, are <code>CommandLabel</code>'s, asked of
             every id as the grid is made and whenever another function is given. The menu is drawn in
             the browser, so it asks .NET for your commands as it opens and opens once they arrive. A key typed in the

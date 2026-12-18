@@ -29,4 +29,6 @@ and what remains, and no page says the family supports phones.
 
 **What is in already:** a grid that follows its box as it narrows, keeping its columns, their widths
 and their order, with pinning suspended while it would leave nothing to scroll (RT-1). That is
-responsive sizing, not touch support, and the products' Overview pages say so.
+responsive sizing, not touch support, and the products' Overview pages say so. And, since 2026-12-18
+(issue #658), a long press by touch opens the Context Menu, iOS included, in all three products, which ExGrid draws
+(ADR-0036's note of that day): RT-3's long press, not yet its visible entry point, and not yet run on a real device.
