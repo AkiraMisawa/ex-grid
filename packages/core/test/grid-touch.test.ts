@@ -209,10 +209,12 @@ describe('the touch path (ADR-0700)', () => {
         // A phone's screen, 412 px wide: the finger at 380 would put a menu opened to its right past the edge.
         touch(root, 'pointerdown', 380, rowY(4));
         told.clock.advance(touchParameters.longPressMs);
-        const shown = defined(menu(root), 'the menu');
+        const shown = q(root, ':scope > .ex-popover[role=menu]');
         // Too little room right of the finger for the menu's least width (200): it opens to the finger's left, hanging
         // from it by its own width, at the finger's height.
         expect(styleOf(shown)).toBe('position: fixed; left: 380px; top: 101px; transform: translate(-100%, 0); min-width: 200px; max-width: 320px; max-height: 691px');
+        // On the frame layer, above the page's own fixed bars (ADR-0700 section 9).
+        expect(shown.hasAttribute('data-ex-framed')).toBe(true);
         // A software keyboard takes the lower half: the menu keeps its place, bounded by the room left above the keyboard.
         told.visualMoved({ left: 0, top: 0, width: 412, height: 400 });
         expect(styleOf(shown)).toBe('position: fixed; left: 380px; top: 101px; transform: translate(-100%, 0); min-width: 200px; max-width: 320px; max-height: 291px');
@@ -230,8 +232,9 @@ describe('the touch path (ADR-0700)', () => {
         Object.defineProperty(event, 'offsetX', { value: 380 });
         Object.defineProperty(event, 'offsetY', { value: rowY(4) });
         q(root, '.ex-viewport').dispatchEvent(event);
-        const shown = defined(menu(root), 'the menu');
+        const shown = q(root, ':scope > .ex-popover[role=menu]');
         expect(styleOf(shown)).not.toContain('position: fixed');
+        expect(shown.hasAttribute('data-ex-framed')).toBe(false);
         expect(told.visualHeard).toBeUndefined();
     });
 

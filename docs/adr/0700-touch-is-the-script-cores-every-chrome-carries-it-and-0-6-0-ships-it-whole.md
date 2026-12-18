@@ -177,6 +177,16 @@ start. A double tap opens it (section 4); a mouse, a key and a typed character k
   leaves the caret where it was.
 - **Its targets are at least 44 px** and the field's text at least 16 px, so that iOS Safari does not zoom the
   page when the field takes the keyboard. These lengths are named in the stylesheet-lengths test as a frame's.
+- **A frame stands on the frame layer**, the Visual Token `--ex-frame-layer`, which is its `z-index`. Fixed against
+  the visual viewport, a frame competes with the page's own fixed bars: on the Docs Site the app bar covered the
+  dialog's title at the grid's popover level. The default is 1400, the level design systems give a modal, above an
+  app bar; each Wrapper maps it onto its design system's own modal level (`--mud-zindex-dialog`,
+  `--mantine-z-index-modal`, `--mui-zIndex-modal`), so that the design system's popups opened from inside the frame
+  still stand above it, which is why ADR-0040 refused the top layer. Section 8's menu stands on it too while it is
+  framed (`data-ex-framed`).
+- **The Chrome's field fills the framed box**, a Blazor Chrome's through the `display: contents` holder its slot is
+  drawn in, and the buttons are drawn whole by the core's stylesheet, so a page's reset of its own buttons does
+  not leave two bare words.
 - **Nothing stands over the cell while the dialog is open.** The Selection and the Focus are painted as for an
   inline edit, and the cell scrolls with the rows as usual; the dialog does not follow it.
 

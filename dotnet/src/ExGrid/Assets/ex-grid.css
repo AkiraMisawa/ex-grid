@@ -1159,8 +1159,12 @@
    cell, a frame across the top of the visual viewport whose place and bounds arrive inline from the browser's report
    of it (ADR-0262). The field takes the frame's width, at 16px at least so that a phone's browser does not zoom in to
    it; the buttons are a finger's size. Its own look comes from the popover's tokens. */
+/* A frame (the editing dialog, a menu opened by touch) is fixed against the visual viewport, so it competes with the
+   page's own fixed bars: it stands on the frame layer, a Visual Token whose default is the level design systems give
+   a modal, above an app bar. A Wrapper maps it onto its design system's own modal level, so that the design system's
+   popups opened from inside the frame stand above it (ADR-0040, ADR-0700 section 9). */
+.ex-edit-dialog, .ex-popover[data-ex-framed] { z-index: var(--ex-frame-layer, 1400); }
 .ex-edit-dialog {
-    z-index: 11;
     box-sizing: border-box;
     overflow-y: auto;
     padding: 12px;
@@ -1184,11 +1188,24 @@
 /* A Chrome's own field (the cellEditor slot) fills the framed box, so its text and its own line stand across the
    whole touch target rather than at the top of it (ADR-0700 section 9). */
 .ex-edit-dialog .ex-editor.ex-editor-framed:not(input, textarea) { display: flex; }
-.ex-edit-dialog .ex-editor.ex-editor-framed:not(input, textarea) > * { flex: 1 1 auto; align-self: stretch; height: auto; min-width: 0; font-size: inherit; }
+/* A Blazor Chrome's contents stand in a holder drawn with display: contents (RazorSlotHolders), so they are the
+   flex items there. */
+.ex-edit-dialog .ex-editor.ex-editor-framed:not(input, textarea) > :not(.ex-razor-slot),
+.ex-edit-dialog .ex-editor.ex-editor-framed:not(input, textarea) > .ex-razor-slot > * { flex: 1 1 auto; align-self: stretch; height: auto; min-width: 0; font-size: inherit; }
 .ex-edit-dialog-said:empty { display: none; }
 .ex-edit-dialog .ex-message.ex-message-framed { position: static; max-width: none; }
 .ex-edit-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
-.ex-edit-dialog-button { font: inherit; min-height: 44px; min-width: 88px; padding: 0 16px; cursor: pointer; }
+/* Drawn whole here, so that a page's reset of its own buttons does not leave two bare words. */
+.ex-edit-dialog-button {
+    font: inherit;
+    color: inherit;
+    background: var(--ex-background, ButtonFace);
+    border: var(--ex-rule-width, 1px) solid color-mix(in srgb, currentColor 60%, transparent);
+    min-height: 44px;
+    min-width: 88px;
+    padding: 0 16px;
+    cursor: pointer;
+}
 /* A cell's message (ADR-0034): the same popover machinery, carrying a sentence rather
    than commands. Never an element in the row — the row's height does not move
    (ADR-0013) — and outside the scroll container like every other popover. A sentence

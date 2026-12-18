@@ -9498,6 +9498,8 @@ export class GridView<Row> {
         if (popover.kind === 'context' && popover.client !== undefined) {
             const rect = this.#visualViewport;
             if (rect !== undefined) setAttribute(popover.element, 'style', framedContextMenuStyle(popover.client, rect));
+            // A frame stands on the page's frame layer, above its own fixed bars (ADR-0700 section 9).
+            setAttribute(popover.element, 'data-ex-framed', '');
             return;
         }
         if (popover.kind === 'context') {

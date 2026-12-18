@@ -460,7 +460,11 @@ rules.evaluate(trades, columns);   // after each apply, over the whole collectio
             moves with what you see and keeps what you typed. A Chrome's own editor (Mantine, MUI, MudBlazor) stands
             in the field. A mouse, a key and a typed character still edit in place. The two buttons' words are the
             labels <code>edit-dialog-cancel</code> and <code>edit-dialog-commit</code>
-            (<code>GridLabelIds.EditDialogCancel</code> and <code>EditDialogCommit</code> in C#).
+            (<code>GridLabelIds.EditDialogCancel</code> and <code>EditDialogCommit</code> in C#). The dialog, like a
+            menu opened by touch, stands above the page's own fixed bars on <code>--ex-frame-layer</code>, its
+            <code>z-index</code>: 1400 by default, and the design system's modal level under a MudBlazor, Mantine or MUI
+            Chrome, so that the design system's own popups still open above it. Set it if your page puts something
+            fixed higher.
         </p>
     </DocsSection>
 
