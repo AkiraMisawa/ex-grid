@@ -1,4 +1,4 @@
-# ExGrid
+# <img src="docs/readme/logo.png" alt="" width="40" height="40" align="top" /> ExGrid
 
 [![CI](https://github.com/AkiraMisawa/ex-grid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AkiraMisawa/ex-grid/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@ex-grid/react/next?label=npm)](https://www.npmjs.com/package/@ex-grid/react)

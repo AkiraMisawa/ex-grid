@@ -62,7 +62,12 @@ node record.mjs --write                                  # also copy the GIFs in
 node figures.mjs --base http://localhost:5310/           # every figure, into out/
 node figures.mjs --write                                 # also the PNGs into the Docs Site, and the names
 node figures.mjs --names                                 # the names alone, from the PNGs already there
+node logo.mjs                                            # the mark, logo.svg, as the Docs Site's icons and the README's
 ```
+
+The family's mark is `logo.svg`. Its "Ex" is text in Roboto 700, so `logo.mjs` draws it with the font the Docs
+Site serves and writes PNGs (`favicon.png` and `apple-touch-icon.png` in the site's `wwwroot`, `docs/readme/logo.png`);
+it needs no running site. Change the SVG, then run it again.
 
 Set `CHROMIUM_PATH` to use an installed Chromium instead of Playwright's own.
 
