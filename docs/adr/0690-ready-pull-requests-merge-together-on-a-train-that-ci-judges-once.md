@@ -115,6 +115,10 @@ CI once, and merged with a merge commit.
   `merge_group` too, but only the required check holds a group back, as it held a single pull request before;
   the train's rule that every job be green is not carried over. A red job that is not required is read and
   answered as on a pull request.
+- **A thread queues through auto-merge.** A direct merge into `main` is refused once the queue is required, and
+  a session's GitHub access has no GraphQL, so it cannot press **Merge when ready**. It turns on auto-merge
+  instead (squash), which queues the pull request when its required check passes; the repository's **Allow
+  auto-merge** must be on for that. As before, a thread does it only when the user asks for the merge.
 - **A conflict between two queued pull requests** removes the later one from the queue; its thread merges
   `main` into it, gets it green again, and queues it again. A conflict that is a decision is still the user's.
 - **A stack** goes in from the bottom: a pull request is queued once its base is `main`, after the one below it
