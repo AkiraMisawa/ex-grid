@@ -2619,3 +2619,5 @@ static ExGrid.GridPinnedRow<TRow>.operator !=(ExGrid.GridPinnedRow<TRow> left, E
 static ExGrid.GridPinnedRow<TRow>.operator ==(ExGrid.GridPinnedRow<TRow> left, ExGrid.GridPinnedRow<TRow> right) -> bool
 static ExGrid.GridSource.From<TRow>(System.Collections.Generic.IReadOnlyList<TRow>! rows, System.Func<System.Collections.Generic.IReadOnlyList<TRow>!, System.Collections.Generic.IReadOnlyList<TRow>!>! trailingRows) -> ExGrid.InMemoryGridSource<TRow>!
 static ExGrid.GridSource.From<TRow>(System.Collections.Generic.IReadOnlyList<TRow>! rows, System.Func<TRow, object!>! rowKey, System.Func<System.Collections.Generic.IReadOnlyList<TRow>!, System.Collections.Generic.IReadOnlyList<TRow>!>! trailingRows, System.TimeProvider? clock = null) -> ExGrid.InMemoryGridSource<TRow>!
+ExGrid.Components.ExGrid<TRow>.OnEditNotOpened.get -> Microsoft.AspNetCore.Components.EventCallback<ExGrid.Selection.CellPosition>
+ExGrid.Components.ExGrid<TRow>.OnEditNotOpened.set -> void
