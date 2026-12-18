@@ -1,5 +1,8 @@
 # Pivot touch drag resolves only registered live targets
 
+*(2026-12-18, [ADR-0700](./0700-touch-is-the-script-cores-every-chrome-carries-it-and-0-6-0-ships-it-whole.md): where this record says C#, read the owning product's Script Core (ADR-0370); the Chrome matrix is Built-in, MudBlazor, Mantine and MUI; 0.6.0 ships touch for all three products.)*
+
+
 Decided with the user, 2026-10-19, in the responsive/touch session, Q23; formalized when the user
 asked to complete implementation prerequisites. [ADR-0045](./0045-exgrid-is-a-desktop-grid.md)
 records the product behavior and its reasons. The number comes from this branch's reserved
