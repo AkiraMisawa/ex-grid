@@ -3,7 +3,7 @@
 [![CI](https://github.com/AkiraMisawa/ex-grid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AkiraMisawa/ex-grid/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@ex-grid/react/next?label=npm)](https://www.npmjs.com/package/@ex-grid/react)
 [![NuGet](https://img.shields.io/nuget/vpre/ExGrid)](https://www.nuget.org/packages/ExGrid)
-[![Docs](https://img.shields.io/badge/docs-live%20examples-1b6ac9)](https://akiramisawa.github.io/ex-grid/)
+[![Docs](https://img.shields.io/badge/docs-live%20examples-1b6ac9)](https://ex-grid.com/)
 [![TypeScript coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FAkiraMisawa%2Fex-grid%2Fbadges%2Fcoverage-ts.json)](https://github.com/AkiraMisawa/ex-grid/blob/badges/coverage.md)
 [![.NET coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FAkiraMisawa%2Fex-grid%2Fbadges%2Fcoverage-dotnet.json)](https://github.com/AkiraMisawa/ex-grid/blob/badges/coverage.md)
 
@@ -13,9 +13,9 @@ A spreadsheet user's selection, keyboard and clipboard, virtualised on both axes
 keep the same DOM, and a grid that refuses rather than guesses: a number that does not fit shows
 `####`, never a shorter number, and a copy is never truncated.
 
-**[Documentation and live examples →](https://akiramisawa.github.io/ex-grid/)**
+**[Documentation and live examples →](https://ex-grid.com/)**
 
-[![A trade blotter in ExGrid: prices tick and the changed cells flash, a desk is chosen, and a rectangle of P&L is selected with the mouse and extended with the keyboard](docs/readme/blotter-builtin.gif)](https://akiramisawa.github.io/ex-grid/showcase/blotter)
+[![A trade blotter in ExGrid: prices tick and the changed cells flash, a desk is chosen, and a rectangle of P&L is selected with the mouse and extended with the keyboard](docs/readme/blotter-builtin.gif)](https://ex-grid.com/showcase/blotter)
 
 One repository, five products, each shipped as packages of its own:
 
@@ -62,14 +62,14 @@ ExBoard has no Wrapper of its own: it takes the other products' Chromes as they 
 <details>
 <summary>The same under MudBlazor</summary>
 
-[![The trade blotter, under MudBlazor's Chrome](docs/readme/blotter-mud.gif)](https://akiramisawa.github.io/ex-grid/showcase/blotter?chrome=mud)
+[![The trade blotter, under MudBlazor's Chrome](docs/readme/blotter-mud.gif)](https://ex-grid.com/showcase/blotter?chrome=mud)
 
 </details>
 
-The parts of a grid, as [the Docs Site](https://akiramisawa.github.io/ex-grid/exgrid) and the API name them:
+The parts of a grid, as [the Docs Site](https://ex-grid.com/exgrid) and the API name them:
 
 <!-- figure grid-anatomy -->
-[![An ExGrid of positions under Header Groups, panned past its Pinned Columns, with two rows marked and a range selected; each part the list names is ringed and numbered](dotnet/samples/ExGrid.Docs/wwwroot/figures/grid-anatomy.png)](https://akiramisawa.github.io/ex-grid/exgrid)
+[![An ExGrid of positions under Header Groups, panned past its Pinned Columns, with two rows marked and a range selected; each part the list names is ringed and numbered](dotnet/samples/ExGrid.Docs/wwwroot/figures/grid-anatomy.png)](https://ex-grid.com/exgrid)
 
 1. **Pinned Column**: held at the edge while the others pan under it
 2. **Header Group**: a label over adjacent columns
@@ -95,10 +95,10 @@ The parts of a grid, as [the Docs Site](https://akiramisawa.github.io/ex-grid/ex
 - The **Sheet Document** is yours to keep: Entries, never Values, so a saved Sheet recomputes the
   same on a server as in the browser
 
-The parts of a sheet, as [the Docs Site](https://akiramisawa.github.io/ex-grid/exsheet) and the API name them:
+The parts of a sheet, as [the Docs Site](https://ex-grid.com/exsheet) and the API name them:
 
 <!-- figure sheet-anatomy -->
-[![An ExSheet expenses claim beside last quarter's, with the total's Formula open in the Cell Editor; each part the list names is ringed and numbered](dotnet/samples/ExGrid.Docs/wwwroot/figures/sheet-anatomy.png)](https://akiramisawa.github.io/ex-grid/exsheet)
+[![An ExSheet expenses claim beside last quarter's, with the total's Formula open in the Cell Editor; each part the list names is ringed and numbered](dotnet/samples/ExGrid.Docs/wwwroot/figures/sheet-anatomy.png)](https://ex-grid.com/exsheet)
 
 1. **Sheet Toolbar**: opt-in buttons that act on the Selection
 2. **Name Box**: where the Focus is
@@ -113,12 +113,12 @@ The parts of a sheet, as [the Docs Site](https://akiramisawa.github.io/ex-grid/e
 <!-- /figure sheet-anatomy -->
 
 
-[![A budget sheet in ExSheet: a month's figure is typed and every total follows, a variance shows its Formula, a block is made bold and undone](docs/readme/budget-builtin.gif)](https://akiramisawa.github.io/ex-grid/showcase/budget)
+[![A budget sheet in ExSheet: a month's figure is typed and every total follows, a variance shows its Formula, a block is made bold and undone](docs/readme/budget-builtin.gif)](https://ex-grid.com/showcase/budget)
 
 <details>
 <summary>The same under MudBlazor</summary>
 
-[![The budget sheet, under MudBlazor's Chrome](docs/readme/budget-mud.gif)](https://akiramisawa.github.io/ex-grid/showcase/budget?chrome=mud)
+[![The budget sheet, under MudBlazor's Chrome](docs/readme/budget-mud.gif)](https://ex-grid.com/showcase/budget?chrome=mud)
 
 </details>
 
@@ -134,10 +134,10 @@ The parts of a sheet, as [the Docs Site](https://akiramisawa.github.io/ex-grid/e
 - In-process data, CSV, a database, or a server answering with leaf aggregates; live data folded
   in as Change Batches
 
-The parts of a pivot, as [the Docs Site](https://akiramisawa.github.io/ex-grid/expivot) and the API name them:
+The parts of a pivot, as [the Docs Site](https://ex-grid.com/expivot) and the API name them:
 
 <!-- figure pivot-anatomy -->
-[![An ExPivot report of 2025's sales by region and country, with Europe open, beside its PivotTable Fields pane; each part the list names is ringed and numbered](dotnet/samples/ExGrid.Docs/wwwroot/figures/pivot-anatomy.png)](https://akiramisawa.github.io/ex-grid/expivot)
+[![An ExPivot report of 2025's sales by region and country, with Europe open, beside its PivotTable Fields pane; each part the list names is ringed and numbered](dotnet/samples/ExGrid.Docs/wwwroot/figures/pivot-anatomy.png)](https://ex-grid.com/expivot)
 
 1. **Report filter**: a field in Filters
 2. **Value Field**: Revenue, with its Aggregation, Sum
@@ -150,12 +150,12 @@ The parts of a pivot, as [the Docs Site](https://akiramisawa.github.io/ex-grid/e
 9. **Areas**: Filters, Columns, Rows and Values
 <!-- /figure pivot-anatomy -->
 
-[![A sales analysis in ExPivot: a region is collapsed and opened, and a field is added to the rows from the Fields pane and taken off again](docs/readme/sales-builtin.gif)](https://akiramisawa.github.io/ex-grid/showcase/sales)
+[![A sales analysis in ExPivot: a region is collapsed and opened, and a field is added to the rows from the Fields pane and taken off again](docs/readme/sales-builtin.gif)](https://ex-grid.com/showcase/sales)
 
 <details>
 <summary>The same under MudBlazor</summary>
 
-[![The sales analysis, under MudBlazor's Chrome](docs/readme/sales-mud.gif)](https://akiramisawa.github.io/ex-grid/showcase/sales?chrome=mud)
+[![The sales analysis, under MudBlazor's Chrome](docs/readme/sales-mud.gif)](https://ex-grid.com/showcase/sales?chrome=mud)
 
 </details>
 
@@ -186,12 +186,12 @@ and `ExChart.Engine` holds the definitions on a server.
 
 A selection charted into the Chart Dock under MudBlazor, a new tab beside the first:
 
-[![The Exposure profile under MudBlazor: the Date and EPE's three columns are selected by their headers, Chart is chosen from the grid's context menu, and the new chart opens in a second tab of the Chart Dock below the grid](docs/readme/exposure-mud.gif)](https://akiramisawa.github.io/ex-grid/showcase/exposure?chrome=mud)
+[![The Exposure profile under MudBlazor: the Date and EPE's three columns are selected by their headers, Chart is chosen from the grid's context menu, and the new chart opens in a second tab of the Chart Dock below the grid](docs/readme/exposure-mud.gif)](https://ex-grid.com/showcase/exposure?chrome=mud)
 
-The parts of a chart, as [the Docs Site](https://akiramisawa.github.io/ex-grid/exchart) and the API name them:
+The parts of a chart, as [the Docs Site](https://ex-grid.com/exchart) and the API name them:
 
 <!-- figure chart-anatomy -->
-[![An ExChart of two years of an equity index as weekly candles with a 25-day average and the volume in a panel below, the pointer resting on the plot; each part the list names is ringed and numbered](dotnet/samples/ExGrid.Docs/wwwroot/figures/chart-anatomy.png)](https://akiramisawa.github.io/ex-grid/exchart)
+[![An ExChart of two years of an equity index as weekly candles with a 25-day average and the volume in a panel below, the pointer resting on the plot; each part the list names is ringed and numbered](dotnet/samples/ExGrid.Docs/wwwroot/figures/chart-anatomy.png)](https://ex-grid.com/exchart)
 
 1. **Chart Filters**: the series shown and the range, raised to your application, which holds them
 2. **Export**: the CSV, SVG and PNG of what the chart draws, each saved on one click
@@ -207,7 +207,7 @@ The parts of a chart, as [the Docs Site](https://akiramisawa.github.io/ex-grid/e
 The Chart Dock beside the grid it charts:
 
 <!-- figure chart-dock-anatomy -->
-[![A grid of a curve history under MudBlazor with a range selected and its context menu open, beside the Chart Dock holding the chart made from that range; each part the list names is ringed and numbered](dotnet/samples/ExGrid.Docs/wwwroot/figures/chart-dock-anatomy.png)](https://akiramisawa.github.io/ex-grid/exchart)
+[![A grid of a curve history under MudBlazor with a range selected and its context menu open, beside the Chart Dock holding the chart made from that range; each part the list names is ringed and numbered](dotnet/samples/ExGrid.Docs/wwwroot/figures/chart-dock-anatomy.png)](https://ex-grid.com/exchart)
 
 1. **Selection**: the cells to chart, the Date beside the figures
 2. **Chart commands**: in the grid's context menu: a new chart with a series a column or a row, or the series added to a chart already open
@@ -220,7 +220,7 @@ The Chart Dock beside the grid it charts:
 Reading a chart: the tooltip and the guide follow the pointer, a legend entry hides a series, and a
 drag narrows the range that Chart Filters show:
 
-[![The Exposure profile's chart: the pointer moves along EPE before and after with the tooltip and the guide following it, a legend entry hides and shows a series, a drag narrows the dates and Chart Filters show the range, then Reset range](docs/readme/hover-builtin.gif)](https://akiramisawa.github.io/ex-grid/showcase/exposure)
+[![The Exposure profile's chart: the pointer moves along EPE before and after with the tooltip and the guide following it, a legend entry hides and shows a series, a drag narrows the dates and Chart Filters show the range, then Reset range](docs/readme/hover-builtin.gif)](https://ex-grid.com/showcase/exposure)
 
 <details>
 <summary>The 3D vol surface, candles that merge, and a scatter</summary>
@@ -228,26 +228,26 @@ drag narrows the range that Chart Filters show:
 The EURUSD volatility surface beside its quotes, turned with a drag and the arrow keys, then sliced
 into a smile and a term structure:
 
-[![The FX volatility Showcase: the surface is turned with the mouse and the arrow keys, a click on a tenor's line draws its smile beside it, and a click on the ATM line its term structure](docs/readme/surface-builtin.gif)](https://akiramisawa.github.io/ex-grid/showcase/fx-volatility)
+[![The FX volatility Showcase: the surface is turned with the mouse and the arrow keys, a click on a tenor's line draws its smile beside it, and a click on the ATM line its term structure](docs/readme/surface-builtin.gif)](https://ex-grid.com/showcase/fx-volatility)
 
 Ten years of an index merged into monthly candles, days again when the range is narrowed:
 
-[![The Equity index Showcase: a merged candle's tooltip names its month and rows, a drag across a few months narrows the range and the candles are days again, and Whole range merges them back into months](docs/readme/candles-builtin.gif)](https://akiramisawa.github.io/ex-grid/showcase/equity-index)
+[![The Equity index Showcase: a merged candle's tooltip names its month and rows, a drag across a few months narrows the range and the candles are days again, and Whole range merges them back into months](docs/readme/candles-builtin.gif)](https://ex-grid.com/showcase/equity-index)
 
 200 names' CDS spread against leverage: a rectangle narrows both axes, and a click on a mark goes to its row:
 
-[![The CDS spread vs leverage Showcase: a rectangle across the crowded lower left narrows both axes, the whole range comes back, and a click on the distressed name's mark moves the grid to its row](docs/readme/scatter-builtin.gif)](https://akiramisawa.github.io/ex-grid/showcase/cds-spread)
+[![The CDS spread vs leverage Showcase: a rectangle across the crowded lower left narrows both axes, the whole range comes back, and a click on the distressed name's mark moves the grid to its row](docs/readme/scatter-builtin.gif)](https://ex-grid.com/showcase/cds-spread)
 
 </details>
 
-The [Chart section of the Docs Site](https://akiramisawa.github.io/ex-grid/exchart) has a page and
+The [Chart section of the Docs Site](https://ex-grid.com/exchart) has a page and
 an Example for each of these, and six Showcases put them in a desk's screens:
-[exposure profile](https://akiramisawa.github.io/ex-grid/showcase/exposure),
-[curves](https://akiramisawa.github.io/ex-grid/showcase/curves),
-[FX volatility](https://akiramisawa.github.io/ex-grid/showcase/fx-volatility),
-[CDS spread vs leverage](https://akiramisawa.github.io/ex-grid/showcase/cds-spread),
-[equity index](https://akiramisawa.github.io/ex-grid/showcase/equity-index) and
-[binomial lattice](https://akiramisawa.github.io/ex-grid/showcase/binomial-lattice).
+[exposure profile](https://ex-grid.com/showcase/exposure),
+[curves](https://ex-grid.com/showcase/curves),
+[FX volatility](https://ex-grid.com/showcase/fx-volatility),
+[CDS spread vs leverage](https://ex-grid.com/showcase/cds-spread),
+[equity index](https://ex-grid.com/showcase/equity-index) and
+[binomial lattice](https://ex-grid.com/showcase/binomial-lattice).
 
 ### ExBoard
 
@@ -342,7 +342,7 @@ Each product that draws carries its stylesheet (`@ex-grid/sheet/styles.css`, `@e
 product's. Under Mantine or MUI, set the design system up as usual, under its `MantineProvider` or `ThemeProvider`
 (MUI's theme made with `createTheme({ cssVariables: true })`, whose CSS variables the Wrapper reads), and put the
 grid in `MantineExGrid` or `MuiExGrid` in place of `ExGrid`: the menus, filter panel, find panel and Cell Editor
-become the design system's controls and follow its theme, and the grid's behaviour does not change. [Installation for React](https://akiramisawa.github.io/ex-grid/getting-started/react)
+become the design system's controls and follow its theme, and the grid's behaviour does not change. [Installation for React](https://ex-grid.com/getting-started/react)
 says the rest, and [`packages/`](packages/README.md) lists every npm package.
 
 ### Blazor
@@ -414,17 +414,17 @@ needs no Node. Each package's own readme takes it from there:
 
 ## See it running
 
-Every component runs live on the **[Docs Site](https://akiramisawa.github.io/ex-grid/)**: each
+Every component runs live on the **[Docs Site](https://ex-grid.com/)**: each
 page has Examples you can drive with the mouse and the keyboard, the code each one runs, and the
 API. One switch at the top reads the site for React or for Blazor (read for React, each page says what
 it shows for React, and runs the Examples written for it), and another runs every Example under the
 built-in Chrome or a design system's: Mantine's or MUI's under React, MudBlazor's under Blazor. The Showcases are whole applications:
-[a trade blotter](https://akiramisawa.github.io/ex-grid/showcase/blotter),
-[a budget sheet](https://akiramisawa.github.io/ex-grid/showcase/budget),
-[a sales analysis](https://akiramisawa.github.io/ex-grid/showcase/sales), and ExChart's six, from
-[an exposure profile](https://akiramisawa.github.io/ex-grid/showcase/exposure) to
-[a binomial lattice](https://akiramisawa.github.io/ex-grid/showcase/binomial-lattice)
-(all of them on [the Showcases page](https://akiramisawa.github.io/ex-grid/showcases)).
+[a trade blotter](https://ex-grid.com/showcase/blotter),
+[a budget sheet](https://ex-grid.com/showcase/budget),
+[a sales analysis](https://ex-grid.com/showcase/sales), and ExChart's six, from
+[an exposure profile](https://ex-grid.com/showcase/exposure) to
+[a binomial lattice](https://ex-grid.com/showcase/binomial-lattice)
+(all of them on [the Showcases page](https://ex-grid.com/showcases)).
 
 To run the site locally, clone the repository (it needs the .NET 11 SDK, the .NET 10 runtime and Node, whose packages the
 first build installs with `npm ci`; see [CONTRIBUTING](CONTRIBUTING.md) for Nix) and open <http://localhost:5310>:
@@ -459,8 +459,8 @@ was signed off against the [Definition of Done](docs/definition-of-done.md); eac
 ships first as betas, `x.y.z-beta.N`, and release candidates, `x.y.z-rc.N`, whose API may change from
 one to the next, and its stable version waits for its own sign-off. Being 0.x, a stable version
 promises the sign-off, not a frozen API. What each version changed is in its
-[Release notes](https://akiramisawa.github.io/ex-grid/release-notes), and what is decided next, left for later
-or not planned is on the [Roadmap](https://akiramisawa.github.io/ex-grid/roadmap).
+[Release notes](https://ex-grid.com/release-notes), and what is decided next, left for later
+or not planned is on the [Roadmap](https://ex-grid.com/roadmap).
 
 ## Questions, bugs and security
 

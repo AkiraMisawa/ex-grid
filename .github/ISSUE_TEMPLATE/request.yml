@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Before writing, look at the [Roadmap](https://akiramisawa.github.io/ex-grid/roadmap): what you need may be decided already, left for later with its reason, or refused by a decision the page links. A request against a refusal is still welcome when you can say what the decision missed.
+        Before writing, look at the [Roadmap](https://ex-grid.com/roadmap): what you need may be decided already, left for later with its reason, or refused by a decision the page links. A request against a refusal is still welcome when you can say what the decision missed.
   - type: dropdown
     id: product
     attributes:

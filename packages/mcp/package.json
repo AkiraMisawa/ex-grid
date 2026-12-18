@@ -8,7 +8,7 @@
     "url": "git+https://github.com/AkiraMisawa/ex-grid.git",
     "directory": "packages/mcp"
   },
-  "homepage": "https://akiramisawa.github.io/ex-grid/ai",
+  "homepage": "https://ex-grid.com/ai",
   "type": "module",
   "bin": {
     "exgrid-mcp": "dist/index.js"

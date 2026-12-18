@@ -67,7 +67,7 @@ body:
       label: What you did
       description: The smallest steps that show it, as keys and presses. An Example of the Docs Site that shows it is the best reproduction; otherwise the columns and a few rows.
       placeholder: |
-        1. On https://akiramisawa.github.io/ex-grid/exgrid/..., select B2:C4
+        1. On https://ex-grid.com/exgrid/..., select B2:C4
         2. Press Ctrl+C
         3. ...
     validations:

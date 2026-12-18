@@ -1,6 +1,6 @@
 # Columns
 
-> ExGrid · The documentation of the cases' site. [This page in a browser](https://akiramisawa.github.io/ex-grid/exgrid/columns). [Every page as Markdown](https://akiramisawa.github.io/ex-grid/llms.txt).
+> ExGrid · The documentation of the cases' site. [This page in a browser](https://ex-grid.com/exgrid/columns). [Every page as Markdown](https://ex-grid.com/llms.txt).
 
 A column says how to read a value from a row.
 

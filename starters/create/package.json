@@ -8,7 +8,7 @@
     "url": "git+https://github.com/AkiraMisawa/ex-grid.git",
     "directory": "starters/create"
   },
-  "homepage": "https://akiramisawa.github.io/ex-grid/",
+  "homepage": "https://ex-grid.com/",
   "type": "module",
   "bin": {
     "create-ex-grid": "dist/index.js"

@@ -19,7 +19,7 @@ at once, and the Release notes say what each version changed.
 
 ## 2. Read what changed between them
 
-Fetch `https://akiramisawa.github.io/ex-grid/release-notes.md`. It is large: read only the versions
+Fetch `https://ex-grid.com/release-notes.md`. It is large: read only the versions
 after **From** up to **To**. Each version is a second-level heading, newest first, and under it:
 
 - **Breaking changes**: each says what a Consumer changes. These are the edits to make.
@@ -45,7 +45,7 @@ versions.
 
 Make the edit each Breaking change names, where the project uses what it names. Then build or
 typecheck. An error that no note explains is not something to silence: read the page of the member it
-names (`https://akiramisawa.github.io/ex-grid/llms.txt` lists the pages), and if the page and the
+names (`https://ex-grid.com/llms.txt` lists the pages), and if the page and the
 package disagree, report it as a defect at `https://github.com/AkiraMisawa/ex-grid/issues`.
 
 Run the project's tests. A test of a grid that now fails on timing should wait for the Settled Mark,

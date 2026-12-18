@@ -8,19 +8,19 @@ This file lists the pages as Markdown, as of the cases' site.
 
 ## Getting started
 
-- [Introduction](https://akiramisawa.github.io/ex-grid/index.md)
+- [Introduction](https://ex-grid.com/index.md)
 
 ## ExGrid
 
-- [Clipboard](https://akiramisawa.github.io/ex-grid/exgrid/clipboard.md): Copy and paste behave as a spreadsheet user expects.
-- [Columns](https://akiramisawa.github.io/ex-grid/exgrid/columns.md): A column says how to read a value from a row.
+- [Clipboard](https://ex-grid.com/exgrid/clipboard.md): Copy and paste behave as a spreadsheet user expects.
+- [Columns](https://ex-grid.com/exgrid/columns.md): A column says how to read a value from a row.
 
 ## Showcases
 
 ## Reference
 
-- [API reference](https://akiramisawa.github.io/ex-grid/reference/api.md): Every public type.
+- [API reference](https://ex-grid.com/reference/api.md): Every public type.
 
 ## Optional
 
-- [Trade blotter](https://akiramisawa.github.io/ex-grid/showcases/blotter): A page that runs a grid and has no text.
+- [Trade blotter](https://ex-grid.com/showcases/blotter): A page that runs a grid and has no text.

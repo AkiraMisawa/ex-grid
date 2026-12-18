@@ -1,7 +1,7 @@
 # An ExGrid application
 
 Written by `npm create @ex-grid`: a Vite application for React and TypeScript with an
-[ExGrid](https://akiramisawa.github.io/ex-grid/) on its first page.
+[ExGrid](https://ex-grid.com/) on its first page.
 
 ```sh
 npm install
@@ -23,7 +23,7 @@ npm run preview   # serve dist/
 
 The `@ex-grid` packages in `package.json` are one family at one version, and each depends on exactly that version of
 the others: upgrade them together. The rest of the family, a sheet with formulas, pivot tables, charts and boards, is
-added a package at a time, as [Installation for React](https://akiramisawa.github.io/ex-grid/getting-started/react)
+added a package at a time, as [Installation for React](https://ex-grid.com/getting-started/react)
 says.
 
 Chrome and Edge are the supported browsers.

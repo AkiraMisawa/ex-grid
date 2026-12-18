@@ -19,7 +19,7 @@ file layer of the Ex family's `.xlsx` support: ExSheet maps a workbook to its ow
 
 > **`ExGrid.Data.Xlsx` ships beside `ExGrid.Data`, at the same version.** While the version is
 > `0.x`, the API may change from one version to the next; each version's
-> [Release Notes](https://akiramisawa.github.io/ex-grid/release-notes) say what changed.
+> [Release Notes](https://ex-grid.com/release-notes) say what changed.
 
 ## Requirements
 

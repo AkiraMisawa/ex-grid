@@ -13,7 +13,7 @@ what every choice means. The same filter chosen under either Chrome gives the sa
 
 > **Released together with ExGrid, at the same version.** It depends on exactly that ExGrid version,
 > so upgrade the two together. While the version is `0.x`, the API may change from one version to
-> the next; each version's [Release Notes](https://akiramisawa.github.io/ex-grid/release-notes) say
+> the next; each version's [Release Notes](https://ex-grid.com/release-notes) say
 > what changed.
 
 ## Install

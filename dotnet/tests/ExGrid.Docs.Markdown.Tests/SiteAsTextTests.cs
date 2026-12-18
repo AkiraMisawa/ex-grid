@@ -170,7 +170,7 @@ public partial class SiteAsTextTests(WrittenSite site) : IClassFixture<WrittenSi
     }
 
     // A link to a file of the site: its path under the site's base, and its anchor.
-    [GeneratedRegex(@"\]\(https://akiramisawa\.github\.io/ex-grid/(?<path>[^)#?\s]*)(\?[^)#\s]*)?(#(?<anchor>[^)\s]*))?\)")]
+    [GeneratedRegex(@"\]\(https://ex-grid\.com/(?<path>[^)#?\s]*)(\?[^)#\s]*)?(#(?<anchor>[^)\s]*))?\)")]
     private static partial Regex SiteLink();
 
     // A file written whole: its name on a line of its own, and its fenced code.

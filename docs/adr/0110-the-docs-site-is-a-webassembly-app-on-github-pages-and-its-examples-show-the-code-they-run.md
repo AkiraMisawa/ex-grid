@@ -335,9 +335,17 @@ above; the theme and the Chrome still are not.)*
     bar says the same in the warning colour.
   - Links to an ADR, and "Source of this page", point at the tag or the commit the site was built
     from, so a site published from a tag cites the decisions as they stood then.
-- **GitHub Pages serves the site under `/ex-grid/`.** The workflow rewrites `<base href>`. It
-  copies `index.html` to `404.html` so a deep link opens the app, and adds `.nojekyll` so
+- **GitHub Pages serves the site at `https://ex-grid.com/`**, the domain's root, so `<base href>` stays `/`.
+  The workflow copies `index.html` to `404.html` so a deep link opens the app, and adds `.nojekyll` so
   `_framework/` is served.
+  *(Changed 2026-12-18, asked for by the user: the site was served under `/ex-grid/` at
+  `https://akiramisawa.github.io/ex-grid/`, an address made of the repository's owner. The repository may move
+  to an organization, for GitHub's merge queue (ADR-0690), and GitHub does not redirect a project site's
+  Pages address when its repository moves: every address a published package, a README or an agent's skill
+  gave would have broken. The user bought `ex-grid.com` and keeps its DNS on Cloudflare; GitHub Pages still
+  serves the site, from the same workflow, so publishing needs no secret. The domain is verified on the owner's
+  account, so no other repository can serve it. The workflow sets the base back to `/` for a tag built before
+  this change. Packages already published name the old address.)*
 - **CI builds the Docs Site** as part of `ExGrid.slnx`. An Example that no longer compiles fails
   the build, because its code is the code that runs. Layer 3 does not run against the site. The
   demo pages remain its fixture, and the components are tested there.

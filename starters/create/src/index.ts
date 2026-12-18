@@ -77,7 +77,7 @@ function run(argv: readonly string[]): number {
             '  npm install',
             '  npm run dev',
             '',
-            'The page is src/App.tsx. What else the family does: https://akiramisawa.github.io/ex-grid/',
+            'The page is src/App.tsx. What else the family does: https://ex-grid.com/',
             '',
         ].join('\n'));
         return 0;

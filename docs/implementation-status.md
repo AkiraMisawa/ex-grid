@@ -6,7 +6,7 @@
 > replaced, and it knows nothing of React, ExChart or ExBoard. For what is finished, read the
 > [Definition of Done](definition-of-done.md) and each version's Release Notes under
 > [`docs/releases/`](releases/); for what is decided next, the Docs Site's
-> [Roadmap](https://akiramisawa.github.io/ex-grid/roadmap).
+> [Roadmap](https://ex-grid.com/roadmap).
 
 **A snapshot, not a contract.** `docs/definition-of-done.md` says what finished means; this says
 how far along it is. Taken on **2026-09-01** (end of the core-completion run), branch

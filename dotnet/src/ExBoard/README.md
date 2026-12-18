@@ -30,4 +30,4 @@ views over typed Board Inputs.
 ExBoard takes the products' Chromes as they are (`Chrome`, `PivotChrome`, `ChartChrome`), so a
 MudBlazor application passes the Wrappers' Chromes and needs no package of its own.
 
-The guide, with an Example of each part: <https://akiramisawa.github.io/ex-grid/exboard>.
+The guide, with an Example of each part: <https://ex-grid.com/exboard>.

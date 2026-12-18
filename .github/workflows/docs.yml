@@ -260,14 +260,16 @@ jobs:
             ${DOCS_PUBLISHED_ON:+"-p:DocsPublishedOn=$DOCS_PUBLISHED_ON"} -- ../publish/wwwroot
           test -s ../publish/wwwroot/llms.txt
 
-      # GitHub Pages serves a project site under /<repository>/. A deep link has no file of its
-      # own, so 404.html is the app too; .nojekyll lets _framework/ through. The precompressed
-      # copies of index.html would be stale after the rewrite, and Pages does not serve them.
+      # GitHub Pages serves the site at its own domain's root, https://ex-grid.com/ (ADR-0110's note of
+      # 2026-12-18), so the base stays "/". A tag older than that note was built for /ex-grid/: its
+      # base is set back to "/" here, which is why this step does not trust the build. A deep link has
+      # no file of its own, so 404.html is the app too; .nojekyll lets _framework/ through. The
+      # precompressed copies of index.html would be stale after the rewrite, and Pages does not serve them.
       - name: Prepare for GitHub Pages
         run: |
           site=publish/wwwroot
-          sed -i 's#<base href="/" />#<base href="/${{ github.event.repository.name }}/" />#' "$site/index.html"
-          grep -q '<base href="/${{ github.event.repository.name }}/" />' "$site/index.html"
+          sed -i 's#<base href="/[^"]*" />#<base href="/" />#' "$site/index.html"
+          grep -q '<base href="/" />' "$site/index.html"
           rm -f "$site/index.html.br" "$site/index.html.gz"
           cp "$site/index.html" "$site/404.html"
           touch "$site/.nojekyll"

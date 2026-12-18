@@ -39,8 +39,8 @@ a page or a section that names nothing is refused, and the refusal says how to f
 
 ## Documentation
 
-[Using ExGrid with AI tools](https://akiramisawa.github.io/ex-grid/ai) on the documentation site says how to
-connect it to each client, and every version's [Release Notes](https://akiramisawa.github.io/ex-grid/release-notes)
+[Using ExGrid with AI tools](https://ex-grid.com/ai) on the documentation site says how to
+connect it to each client, and every version's [Release Notes](https://ex-grid.com/release-notes)
 say what changed.
 
 ## License

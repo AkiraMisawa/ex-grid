@@ -263,7 +263,7 @@ jobs:
         env:
           PUBLISHED_ON: ${{ steps.push.outputs.published-on }}
           REPO: ${{ github.repository }}
-          SITE: https://akiramisawa.github.io/ex-grid/
+          SITE: https://ex-grid.com/
         run: |
           set -euo pipefail
           {

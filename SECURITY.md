@@ -55,7 +55,7 @@ together.
   the board write no inline style and no inline script, so `style-src 'self'` and `script-src 'self'`
   hold; a Blazor page adds what Blazor itself needs. A chart and the sheet's toolbar still write markup
   as a string, so Trusted Types refuses them. The Docs Site's
-  [Security](https://akiramisawa.github.io/ex-grid/security) page gives the policy and what each Wrapper's
+  [Security](https://ex-grid.com/security) page gives the policy and what each Wrapper's
   design system adds
   ([ADR-0590](docs/adr/0590-the-familys-scripts-write-every-style-through-the-cssom-so-a-content-security-policy-refuses-none.md)).
 - **What is copied or exported is your data as it is.** No package rewrites a cell that begins with
