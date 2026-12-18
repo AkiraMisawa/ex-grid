@@ -11,13 +11,16 @@ import { expectActiveDescendant } from './keyboard.mjs';
 const KIND = 1;
 const QUANTITY = 3;
 
-// Whether an element stands wholly inside the visual viewport, both read in the page in the layout viewport's
-// coordinates: on a phone the visual viewport can be panned inside a wider layout viewport.
+// Where an element stands against the visual viewport, both read in the page in the layout viewport's coordinates (on a
+// phone the visual viewport can be panned inside a wider layout viewport): 'inside', or the two rectangles. A frame is
+// placed from the browser's visual viewport reports, which arrive after the pan a focus or a tap may make, so a test
+// waits for the settled answer with expect.poll rather than reading it once.
 const inVisualViewport = (locator) => locator.evaluate((element) => {
     const box = element.getBoundingClientRect();
     const left = visualViewport.offsetLeft;
     const top = visualViewport.offsetTop;
-    return box.left >= left && box.right <= left + visualViewport.width && box.top >= top && box.bottom <= top + visualViewport.height;
+    const inside = box.left >= left && box.right <= left + visualViewport.width && box.top >= top && box.bottom <= top + visualViewport.height;
+    return inside ? 'inside' : JSON.stringify({ box: [box.left, box.top, box.right, box.bottom], view: [left, top, visualViewport.width, visualViewport.height] });
 });
 
 async function phone(browser, viewport = { width: 800, height: 900 }) {
@@ -147,7 +150,7 @@ test('ADR-0045 Q11 / ADR-0262: on a phone narrower than the grid, a long press\'
         expect(box.x + box.width).toBeGreaterThan(width / 2);
         await longPress(3, 2);
         const menu = grid.locator(':scope > .ex-popover[role=menu]');
-        expect(await inVisualViewport(menu)).toBe(true);
+        await expect.poll(() => inVisualViewport(menu)).toBe('inside');
         await menu.getByRole('menuitem', { name: 'Copy', exact: true }).tap();
         await expect(menu).toBeHidden();
         expect(errors).toEqual([]);
@@ -170,7 +173,7 @@ test('RT-7 / ADR-0045 Q11: on a phone, a double tap edits in a dialog inside the
         await expect(field).toBeFocused();
         await expect(field).not.toHaveAttribute('inputmode', 'none');
         // The frame stands inside what the phone shows, though the grid's box is wider than the screen.
-        expect(await inVisualViewport(dialog)).toBe(true);
+        await expect.poll(() => inVisualViewport(dialog)).toBe('inside');
         await field.fill('250');
         await dialog.getByRole('button', { name: 'OK', exact: true }).tap();
         await expect(dialog).toBeHidden();
