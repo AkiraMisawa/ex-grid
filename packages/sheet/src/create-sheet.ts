@@ -851,6 +851,9 @@ class SheetView {
         const next = SheetView.#checked(options);
         // A height too short for the bands is refused before anything changes, so the Sheet keeps the options it had.
         this.#gridHeight(next);
+        // A font whose line does not fit the row is refused before anything changes too (ADR-0630). Measured again only
+        // where the widths are others: defaults made again with the same widths change nothing.
+        const metrics = SheetView.#metricsOf(next, this.#element.ownerDocument);
         // Judged by the culture the Sheet holds, so a locale naming that culture again changes nothing; with a document,
         // the document's culture is the one, as the option says.
         // A file opened since is a document of its own, whose culture the file's opening declared (ADR-0330 §10).
@@ -867,8 +870,6 @@ class SheetView {
         // An edit open may stand on a cell past a smaller edge, so a smaller size waits for it, as a command does.
         if (!reopening && shrinks) this.#refuseWhileEditing();
         const resized = reopening || size.equals(before) ? undefined : this.#workbook.resize(size);
-        // Measured again only where the widths are others: defaults made again with the same widths change nothing.
-        const metrics = SheetView.#metricsOf(next, this.#element.ownerDocument);
         if (!metrics.equals(this.#columnMetrics)) {
             this.#columnMetrics = metrics;
             this.#columns = new SheetColumns(metrics, error => this.#words.formulaUnreadable(error));
@@ -883,9 +884,11 @@ class SheetView {
         const seedBefore = this.#options.seed;
         const previous = this.#options;
         this.#options = next;
-        // The family heard is resolved from the Density and the Wrapper's defaults too (ADR-0630 section 1).
+        // The family heard is resolved from the Density and the Wrapper's defaults too (ADR-0630 section 1); defaults made
+        // again in a new object, as a framework's render may, leave the listener standing.
         if (next.font?.sizePx !== previous.font?.sizePx || next.font?.family !== previous.font?.family || next.density !== previous.density
-            || next.presentationDefaults !== previous.presentationDefaults) {
+            || next.presentationDefaults?.density !== previous.presentationDefaults?.density
+            || next.presentationDefaults?.fontFamily !== previous.presentationDefaults?.fontFamily) {
             this.#watchFont();
         }
         // Other figures handed over replace the choice made in the menu; the same figures again leave it standing.

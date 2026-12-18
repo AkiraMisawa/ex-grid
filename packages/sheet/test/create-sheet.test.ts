@@ -2512,6 +2512,15 @@ describe('a Sheet given a font (ADR-0630, issue #637)', () => {
             .toThrow('onFontProblem is a function of the font problem (ADR-0630).');
         expect(shown.querySelector<HTMLElement>('.ex-grid')?.style.getPropertyValue('--ex-font-size')).toBe('13px');
     });
+
+    it('refuses a font that does not fit before another Sheet Size handed with it reaches the Workbook', async () => {
+        const options: SheetOptions = { locale: 'en-US', viewportWidth: 600, viewportHeight: 300, rowHeight: 28, font: { sizePx: 13 }, sheetSize: { rows: 10, columns: 10 } };
+        const { element, sheet } = sheetOf(options);
+        expect(() => { sheet.update({ ...options, font: { sizePx: 24 }, sheetSize: { rows: 20, columns: 20 } }); }).toThrow(/taller than the row \(28px\)/u);
+        await vi.waitFor(() => { expect(cellAt(element, 0, 0)).not.toBeNull(); });
+        enter(element, 'K5');
+        await vi.waitFor(() => { expect(element.querySelector('.ex-sheet-notice')?.textContent).toBe("'K5' lies past the Sheet's edge (J10)."); });
+    });
 });
 
 /** The stylesheet notices standing directly in `root`: each one's stylesheet, stamp, inline display and words. */

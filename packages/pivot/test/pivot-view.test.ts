@@ -713,6 +713,18 @@ describe('a pivot given a font (ADR-0630, issue #637)', () => {
         expect(() => mount({ source: local(), layout: byRegion, rowHeight: 20, font: { sizePx: 18 } })).toThrow(/taller than the row \(20px\).*ADR-0630/u);
         expect(() => mount({ source: local(), onFontProblem: 'tell me' as unknown as () => void })).toThrow('onFontProblem is a function of the font problem (ADR-0630).');
     });
+
+    it('refuses a font that does not fit on an update before anything changes, so the options it had ask nothing again', async () => {
+        const options: PivotViewOptions = { source: local(), layout: byRegion, rowHeight: 28, font: { sizePx: 13 } };
+        const { view, grid } = mount(options);
+        await settled();
+        const drawn = grid.current;
+        const other = createPivotLayout({ rows: ['Region'], values: ['Amount'] });
+        expect(() => { view.update({ ...options, layout: other, font: { sizePx: 24 } }); }).toThrow(/taller than the row \(28px\)/u);
+        view.update(options);
+        await settled();
+        expect(grid.current).toBe(drawn);
+    });
 });
 
 const named = (items: readonly { readonly field: string; readonly item: { readonly value?: string } }[]): string =>

@@ -175,9 +175,8 @@ export function gridHeaderRequiredPx(label: string,
 /**
  * Hears a face of the font a grid drawn with `options` paints in load in `element`'s document, and calls `loaded` for
  * each such report (ADR-0630 section 4, issue #637), once the font has been read again for it, so the helpers asked
- * again answer with the face: what a Consumer
- * that sized something with these helpers, as a Sheet sizes its columns in characters, sizes again by, asking the
- * helpers once more. `options` must give a `font`. A face that fails to load is the grid's to tell (`onFontProblem`).
+ * again answer with the face. A Consumer that sized something with these helpers, as a Sheet sizes its columns in
+ * characters, sizes it again in `loaded` by asking the helpers once more. `options` must give a `font`. A face that fails to load is the grid's to tell (`onFontProblem`).
  * Returns the function that stops hearing; hear only while the font is in use (ADR-0018).
  */
 export function onGridFontLoaded(element: HTMLElement, options: GridTextOptions, loaded: () => void): () => void {

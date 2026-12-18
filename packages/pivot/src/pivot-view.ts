@@ -381,7 +381,7 @@ function sameDefaults(a: GridPresentationDefaults | undefined, b: GridPresentati
     if (a === b) return true;
     if (a === undefined || b === undefined) return false;
     const read = ['wideWidthPx', 'digitWidthPx', 'narrowWidthPx', 'boldWideWidthPx', 'boldDigitWidthPx', 'boldNarrowWidthPx', 'otherWidthPx',
-        'boldOtherWidthPx', 'glyphWidths', 'fontSizePx', 'density', 'highlightHoverRow', 'stripeRows'] as const;
+        'boldOtherWidthPx', 'glyphWidths', 'fontSizePx', 'fontFamily', 'density', 'highlightHoverRow', 'stripeRows'] as const;
     return read.every(name => a[name] === b[name]);
 }
 
@@ -839,6 +839,8 @@ export class PivotView {
         const asked = consumerLayout ?? (sourceMoved ? this.#layoutAhead : undefined);
         // Checked against the source it will be asked of before anything changes; a new source is always asked.
         if (asked !== undefined) validateLayout(asked, this.#declared(options.source));
+        // A font whose line does not fit the row is refused here too, before anything changes (ADR-0630).
+        const geometry = checkedGeometry(options, this.#root.ownerDocument);
         this.#options = options;
         if (layoutMoved) this.#layoutGiven = options.layout;
         // The Consumer's layout replaces the user's, a pending one too. A pending layout placing a field the new source
@@ -850,7 +852,6 @@ export class PivotView {
         }
         // What the report's text is charged by: a label's width is estimated under it, so the report is asked again
         // when it charges otherwise, and not for equal widths handed again in a new object, as a framework's render may.
-        const geometry = checkedGeometry(options, this.#root.ownerDocument);
         const textMoved = options.density !== before.density || !sameGeometry(geometry, this.#geometry);
         // The grids are handed what they resolve their own metrics from when it charges or reads otherwise, not when
         // equal values come again in new objects.
@@ -863,7 +864,7 @@ export class PivotView {
         }
         if (textMoved) this.#geometry = geometry;
         // The family heard is resolved from the Density and the Wrapper's defaults too (ADR-0630 section 1).
-        if (!sameFont(options.font, before.font) || options.density !== before.density || options.presentationDefaults !== before.presentationDefaults) {
+        if (!sameFont(options.font, before.font) || options.density !== before.density || !sameDefaults(options.presentationDefaults, before.presentationDefaults)) {
             this.#watchFont();
         }
         if (options.label !== before.label || textMoved) this.#columns = this.#columnsOf(options);
