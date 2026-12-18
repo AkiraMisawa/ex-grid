@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The family's mark: a cell selected, with its fill handle, over a grid, and "Ex" in Roboto 700.
+       The text needs that font, so the shipped pictures are PNGs drawn from this by logo.mjs. -->
+  <rect width="512" height="512" rx="96" fill="#1b6ac9"/>
+  <g stroke="#ffffff" stroke-opacity=".35" stroke-width="8"><path d="M176 64v384M336 64v384M64 176h384M64 336h384"/></g>
+  <rect x="176" y="176" width="160" height="160" fill="none" stroke="#fff" stroke-width="16"/>
+  <rect x="316" y="316" width="40" height="40" fill="#fff"/>
+  <text x="256" y="292" font-family="Roboto" font-weight="700" font-size="120" fill="#fff" text-anchor="middle" letter-spacing="-4">Ex</text>
+</svg>

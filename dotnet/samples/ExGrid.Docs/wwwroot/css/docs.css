@@ -63,6 +63,8 @@ html { scroll-padding-top: calc(var(--mud-appbar-height) - var(--mud-appbar-heig
     font-size: 1.15rem;
     letter-spacing: -0.01em;
 }
+/* The family's mark beside the name, on the name's centre line rather than its baseline. */
+.docs-brand-logo { align-self: center; margin-right: 7px; }
 .docs-brand-mark {
     color: var(--mud-palette-primary);
 }
