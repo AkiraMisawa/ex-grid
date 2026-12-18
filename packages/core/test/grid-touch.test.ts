@@ -10,7 +10,7 @@ import type { GridPasteIntent } from '../src/clipboard/paste-intent';
 import type { GridRefusal } from '../src/dom/grid-refusal';
 import type { GridSelection } from '../src/selection/selection';
 import { touchParameters } from '../src/dom/touch-gestures';
-import { mount, painted, q, trades, type Told, type Trade } from './grid-harness';
+import { mount, painted, q, styleOf, trades, type Told, type Trade } from './grid-harness';
 
 const editable: readonly GridColumn<Trade>[] = [
     { name: 'Book', type: 'text', value: trade => trade.book, width: 120, editable: true },
@@ -175,5 +175,38 @@ describe('the touch path (ADR-0700)', () => {
         touch(root, 'pointerdown', 20, rowY(3));
         told.clock.advance(touchParameters.longPressMs);
         expect(labels(root)).toEqual(['Copy', 'Copy with headers']);
+    });
+
+    it('ADR-0045 Q11 / ADR-0262: a long press\'s menu stands in a frame held inside the visual viewport, follows it while it stands, and stops hearing of it once closed', async () => {
+        expect.hasAssertions();
+        const { root, told } = heard();
+        await painted();
+        // A phone's screen, 412 px wide: the finger at 380 would put a menu opened to its right past the edge.
+        touch(root, 'pointerdown', 380, rowY(4));
+        told.clock.advance(touchParameters.longPressMs);
+        const shown = defined(menu(root), 'the menu');
+        // Too little room right of the finger for the menu's least width (200): it opens to the finger's left, hanging
+        // from it by its own width, at the finger's height.
+        expect(styleOf(shown)).toBe('position: fixed; left: 380px; top: 101px; transform: translate(-100%, 0); min-width: 200px; max-width: 320px; max-height: 691px');
+        // A software keyboard takes the lower half: the menu keeps its place, bounded by the room left above the keyboard.
+        told.visualMoved({ left: 0, top: 0, width: 412, height: 400 });
+        expect(styleOf(shown)).toBe('position: fixed; left: 380px; top: 101px; transform: translate(-100%, 0); min-width: 200px; max-width: 320px; max-height: 291px');
+        touch(root, 'pointerup', 380, rowY(4));
+        q(root, '.ex-popover').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        expect(menu(root)).toBeNull();
+        expect(told.visualHeard).toBeUndefined();
+    });
+
+    it('ADR-0040: a menu opened by the mouse stays in the grid\'s box', async () => {
+        expect.hasAssertions();
+        const { root, told } = heard();
+        await painted();
+        const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 380, clientY: 101 });
+        Object.defineProperty(event, 'offsetX', { value: 380 });
+        Object.defineProperty(event, 'offsetY', { value: rowY(4) });
+        q(root, '.ex-viewport').dispatchEvent(event);
+        const shown = defined(menu(root), 'the menu');
+        expect(styleOf(shown)).not.toContain('position: fixed');
+        expect(told.visualHeard).toBeUndefined();
     });
 });

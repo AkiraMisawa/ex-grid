@@ -3,6 +3,7 @@
 import { defined } from '../src/must';
 import type { CopyFlavours } from '../src/clipboard/clipboard-data';
 import type { BrowserReports, FontLoadReport, ViewportReport } from '../src/dom/browser-reports';
+import type { VisualRect } from '../src/dom/menu-popover';
 import { measuredGlyphs, measuredWeights, runLength, type FontKey, type FontReading } from '../src/columns/measured-font';
 import type { GridColumn } from '../src/dom/grid-column';
 import { GridView, type GridOptions } from '../src/dom/grid-view';
@@ -117,6 +118,22 @@ export class Told implements BrowserReports {
             this.#held = undefined;
             for (const resolve of release) resolve();
         };
+    }
+
+    /** The visual viewport a frame placed against it reads (ADR-0262), and who hears it while one stands. */
+    visual: VisualRect = { left: 0, top: 0, width: 412, height: 800 };
+    visualHeard: ((rect: VisualRect) => void) | undefined = undefined;
+
+    observeVisualViewport(_element: HTMLElement, tell: (rect: VisualRect) => void): () => void {
+        this.visualHeard = tell;
+        tell(this.visual);
+        return () => { this.visualHeard = undefined; };
+    }
+
+    /** The visual viewport moved or resized: a software keyboard, a pinch, a scroll. */
+    visualMoved(rect: VisualRect): void {
+        this.visual = rect;
+        this.visualHeard?.(rect);
     }
 
     /** What the browser reports of its pointers (ADR-0260): a mouse's, unless a test says otherwise. */

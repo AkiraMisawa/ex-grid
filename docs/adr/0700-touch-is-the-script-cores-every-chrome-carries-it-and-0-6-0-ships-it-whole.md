@@ -138,6 +138,23 @@ ADR-0045 (Q6, Q9, Q15, Q17) says what the handle means; these are the choices it
 - **A cancelled drag keeps the last Selection it reached** (RT-12), and a Row Sequence Version that moved
   under the drag ends it with nothing more moved (principle 6).
 
+### 8. A menu opened by touch stands in the visual viewport *(2026-12-18)*
+
+On a phone the grid's box is often wider than the screen, and a Context Menu held inside that box (ADR-0040) opened
+past the screen's edge, where a finger cannot reach it. ADR-0045 lets an adaptive command surface use space outside
+the grid's box, and ADR-0262 places such a frame against the visual viewport. So a Context Menu opened by a long
+press stands `position: fixed` at the finger, held inside the visual viewport less an 8 px margin: to the right of
+the finger where the menu's least width fits there, else to its left, hanging by its own width; down on the side
+with more room, hanging by its own height above, as ADR-0040 already hangs it. The grid hears the visual viewport
+only while such a menu stands, and places it again when the browser reports it resized or scrolled (a software
+keyboard, a pinch). A menu opened by the mouse or the keyboard keeps ADR-0040's place inside the grid's box.
+
+The menu's element stays inside the grid's root, so its keyboard, focus and Input Order are the grid's as before.
+A fixed element is placed against the layout viewport only where no ancestor of the grid makes a containing block
+for it (a `transform`, `filter` or `contain` on a Consumer's panel); there it is placed against that ancestor. The
+shared host that ADR-0045 Q22 puts outside every such ancestor comes with the editing dialog, and this menu moves
+into it then.
+
 ## Consequences
 
 - ADR-0045, ADR-0260 to ADR-0263 and section 34 carry a dated note pointing here; their text is not

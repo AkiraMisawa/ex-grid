@@ -38,6 +38,43 @@ export function contextMenuStyle(leftPx: number, atPx: number, visibleWidthPx: n
     return `left: ${left}px; top: ${at}px; ${hangs}${widths}; max-height: ${Math.max(below, at)}px`;
 }
 
+/** The visual viewport's rectangle in the layout viewport's coordinates, as the browser reports it (ADR-0262). */
+export interface VisualRect {
+    readonly left: number;
+    readonly top: number;
+    readonly width: number;
+    readonly height: number;
+}
+
+/** How far a frame placed against the visual viewport keeps from its edges. */
+export const visualMarginPx = 8;
+
+/**
+ * Where a Context Menu opened by touch stands (ADR-0045 Q11, ADR-0262, ADR-0700 section 8): fixed in the layout
+ * viewport at the finger, held inside the visual viewport, the part of the page the user sees, rather than inside the
+ * grid's box, which on a phone may reach past the screen. It opens to the right of the finger where the menu's least
+ * width fits there, else to its left, hanging from the finger by its own width, as wide as the room on that side
+ * allows; down, on the side with more room, bounded by that room, hanging by its own height above. Nothing is
+ * measured: the finger's point and the rectangle are the browser's reports.
+ */
+export function framedContextMenuStyle(client: { readonly x: number; readonly y: number }, rect: VisualRect): string {
+    const left = rect.left + visualMarginPx;
+    const top = rect.top + visualMarginPx;
+    const width = Math.max(0, rect.width - (2 * visualMarginPx));
+    const height = Math.max(0, rect.height - (2 * visualMarginPx));
+    const x = Math.min(Math.max(client.x - left, 0), width);
+    const at = Math.min(Math.max(client.y - top, 0), height);
+    const right = width - x;
+    const toRight = right >= Math.min(popoverMinWidthPx, width) || right >= x;
+    const room = toRight ? right : x;
+    const widest = Math.min(popoverMaxWidthPx, room);
+    const below = height - at;
+    const above = below < at;
+    const transform = toRight && !above ? '' : `transform: translate(${toRight ? '0' : '-100%'}, ${above ? '-100%' : '0'}); `;
+    return `position: fixed; left: ${String(left + x)}px; top: ${String(top + at)}px; ${transform}`
+        + `min-width: ${String(Math.min(popoverMinWidthPx, widest))}px; max-width: ${String(widest)}px; max-height: ${String(Math.max(below, at))}px`;
+}
+
 /** The room the Context Menu has, opened `atPx` down a box `visibleHeightPx` tall: the side it opened on. */
 export function contextMenuRoomPx(atPx: number, visibleHeightPx: number): number {
     const at = Math.min(Math.max(atPx, 0), Math.max(0, visibleHeightPx));

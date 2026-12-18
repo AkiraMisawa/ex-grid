@@ -103,7 +103,9 @@ import {
 } from './column-gestures';
 import { CopiedRange } from './copied-range';
 import type { GridCommand, GridContextMenuContext } from './grid-command';
-import { contextMenuRoomPx, contextMenuStyle, MenuItems, popoverAcross, popoverMinWidthPx, type MenuKeyTable, type MenuPlace } from './menu-popover';
+import {
+    contextMenuRoomPx, contextMenuStyle, framedContextMenuStyle, MenuItems, popoverAcross, popoverMinWidthPx, type MenuKeyTable, type MenuPlace, type VisualRect,
+} from './menu-popover';
 import {
     checkedChrome, columnMenuExtra, ShownSlot, SlottedEditor, SlottedFilterPanel, SlottedFindPanel, SlottedMenu, type EditorField,
     type CellEditorView, type GridCellMessageSlotContext, type GridChrome,
@@ -1323,6 +1325,9 @@ type MenuPopover = {
     readonly topPx: number;
     readonly version: number;
     readonly source: unknown;
+    /** Opened by touch: the menu stands in a frame placed against the visual viewport at this point, not in the
+     * grid's box, which on a phone may be wider than the screen (ADR-0045 Q11, ADR-0262, ADR-0700 section 8). */
+    readonly client?: ClientPoint | undefined;
 } | {
     readonly kind: 'column';
     readonly column: string;
@@ -1705,6 +1710,14 @@ interface TouchPress {
     readonly leftPx: number;
     readonly topPx: number | undefined;
     readonly version: number;
+    /** Where the finger came down in the layout viewport's coordinates: where a frame it opens is placed. */
+    readonly client: ClientPoint;
+}
+
+// A point in the layout viewport's coordinates, as a pointer event's clientX and clientY give it.
+interface ClientPoint {
+    readonly x: number;
+    readonly y: number;
 }
 
 // A touch pointer event's facts, as the recogniser takes them.
@@ -2015,6 +2028,9 @@ export class GridView<Row> {
     #selectionDrag: SelectionDrag | undefined;
     #selectionDragDown: CellPosition | undefined;
     #swallowedTouch: number | undefined;
+    // The visual viewport, reported while a frame placed against it stands, and how to stop hearing of it (ADR-0262).
+    #visualViewport: VisualRect | undefined;
+    #stopVisualViewport: (() => void) | undefined;
     // How many times the marks have said they changed, and the page's checkbox state with what it was asked over, so a
     // pass that changed none of it asks no row again (ADR-0027).
     #marksStamp = 0;
@@ -8862,7 +8878,7 @@ export class GridView<Row> {
             this.#touchPress = event.target === this.#viewport || event.target === this.#spacer
                 ? {
                     pointerId: event.pointerId, at: this.#cellUnder(event), leftPx: event.offsetX - this.#scrollLeftPx, topPx: this.#viewportYOf(event),
-                    version: this.#sequence(),
+                    version: this.#sequence(), client: { x: event.clientX, y: event.clientY },
                 }
                 : undefined;
             this.#viewport.addEventListener('pointermove', this.#onTouchMove);
@@ -9018,7 +9034,7 @@ export class GridView<Row> {
         if (press?.pointerId !== candidate.pointerId) return;
         const take = (): void => {
             if (this.#destroyed || press.at === undefined || press.topPx === undefined || this.#sequence() !== press.version || this.#handedOver()) return;
-            if (candidate.kind === 'longPress') this.#touchContextMenu(press.at, press.leftPx, press.topPx);
+            if (candidate.kind === 'longPress') this.#touchContextMenu(press.at, press.leftPx, press.topPx, press.client);
             else if (candidate.kind === 'doubleTap') this.#touchEdit(press.at);
         };
         if (!this.#stepInTurn(take)) take();
@@ -9026,7 +9042,7 @@ export class GridView<Row> {
 
     // A long press on the rows: the Selection's actions, as a secondary click opens them (ADR-0045 Q5). Inside the
     // Selection it stands; outside, the pressed cell becomes it first. The menu writes nothing.
-    #touchContextMenu(at: CellPosition, leftPx: number, topPx: number): void {
+    #touchContextMenu(at: CellPosition, leftPx: number, topPx: number, client: ClientPoint): void {
         this.#answered += 1;
         this.#invalidate();
         if (!this.#commitEdit()) return;
@@ -9034,7 +9050,7 @@ export class GridView<Row> {
         this.#tabReleased = false;
         const selection = this.#held.selection;
         if (!selection.contains(at)) this.#apply(selection.click(at, this.#extent));
-        this.#openContextMenu(at, leftPx, topPx);
+        this.#openContextMenu(at, leftPx, topPx, client);
     }
 
     // A double tap on the rows: the edit a double click opens, where the cell edits (ADR-0045 Q4); elsewhere the
@@ -9085,7 +9101,7 @@ export class GridView<Row> {
     // row the Window does not hold opens nothing: there is no row to hand the commands. Commands answered later
     // take the menu's place in the Input Order (ADR-0421): it stands once they come, and what was typed meanwhile
     // reaches it then.
-    #openContextMenu(cell: CellPosition, leftPx: number, topPx: number): void {
+    #openContextMenu(cell: CellPosition, leftPx: number, topPx: number, client?: ClientPoint): void {
         const { window, windowStart } = this.#state;
         const slice = cell.row - windowStart;
         if (slice < 0 || slice >= window.length || cell.column >= this.#columns.length) return;
@@ -9106,7 +9122,7 @@ export class GridView<Row> {
         });
         const answer = this.#contextCommands === undefined ? Object.freeze([]) : this.#contextCommands(context);
         if (!isThenable(answer)) {
-            this.#standContextMenu(context, [...core, ...checkedCommands(answer)], version, leftPx, topPx);
+            this.#standContextMenu(context, [...core, ...checkedCommands(answer)], version, leftPx, topPx, client);
             return;
         }
         // A menu standing goes now, the keyboard back on the grid, so no press reaches its commands while the next
@@ -9121,7 +9137,7 @@ export class GridView<Row> {
             // Selection.
             if (this.#destroyed || this.#sequence() !== version || this.#source !== source || !sameItems(this.#columnNames, names)
                 || !sameRanges(this.#held.selection.ranges, context.selection)) return;
-            this.#standContextMenu(context, [...core, ...checkedCommands(extra)], version, leftPx, topPx);
+            this.#standContextMenu(context, [...core, ...checkedCommands(extra)], version, leftPx, topPx, client);
         }, (error: unknown) => {
             // Given up by whoever answers, who says why itself, as a Find step is: no menu stands, and nothing more is
             // said (ADR-0055). Any other failure reaches the page.
@@ -9131,13 +9147,14 @@ export class GridView<Row> {
     }
 
     // Stands the Context Menu of `context` with `commands`, the core's and the Consumer's.
-    #standContextMenu(context: GridContextMenuContext<Row>, commands: readonly GridCommand[], version: number, leftPx: number, topPx: number): void {
+    #standContextMenu(context: GridContextMenuContext<Row>, commands: readonly GridCommand[], version: number, leftPx: number, topPx: number,
+        client: ClientPoint | undefined): void {
         this.#closePopover(false);
         const element = this.#root.ownerDocument.createElement('div');
         element.className = 'ex-popover';
         element.setAttribute('role', 'menu');
         const slot = this.#chrome?.contextMenu;
-        this.#standMenu({ kind: 'context', element, commands, leftPx, topPx, version, source: this.#source }, element, resolveMenuKey, false,
+        this.#standMenu({ kind: 'context', element, commands, leftPx, topPx, version, source: this.#source, client }, element, resolveMenuKey, false,
             slot === undefined ? undefined : { name: 'contextMenu', mount: slot, extra: {
                 row: context.row, column: context.column, columnType: context.columnType, selection: context.selection,
                 rowSequenceVersion: context.rowSequenceVersion,
@@ -9163,6 +9180,13 @@ export class GridView<Row> {
                 { ...answers, answered: this.#answerInput },
                 (control, preventScroll, owed) => { this.#takeChromeFocus(control, preventScroll, owed); });
         this.#popover = { ...popover, items };
+        // A frame placed against the visual viewport follows it while it stands, and only then (ADR-0262).
+        if (popover.kind === 'context' && popover.client !== undefined) {
+            this.#stopVisualViewport ??= this.#reports.observeVisualViewport(this.#root, rect => {
+                this.#visualViewport = rect;
+                this.#placePopover();
+            });
+        }
         this.#placePopover();
         this.#scroller.after(popover.element);
         try {
@@ -9285,6 +9309,9 @@ export class GridView<Row> {
         const active = doc.activeElement;
         const ours = active === null || active === doc.body || active === doc.documentElement || this.#root.contains(active);
         popover.element.remove();
+        this.#stopVisualViewport?.();
+        this.#stopVisualViewport = undefined;
+        this.#visualViewport = undefined;
         if (held || (giveBack && ours)) this.#takeKeyboard();
         this.#invalidate();
     }
@@ -9376,6 +9403,11 @@ export class GridView<Row> {
     #placePopover(): void {
         const popover = this.#popover;
         if (popover === undefined) return;
+        if (popover.kind === 'context' && popover.client !== undefined) {
+            const rect = this.#visualViewport;
+            if (rect !== undefined) setAttribute(popover.element, 'style', framedContextMenuStyle(popover.client, rect));
+            return;
+        }
         if (popover.kind === 'context') {
             setAttribute(popover.element, 'style',
                 this.#underBar(contextMenuStyle(popover.leftPx, this.#bandHeightPx + popover.topPx, this.#visibleWidthPx, this.#visibleHeightPx)));

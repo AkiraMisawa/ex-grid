@@ -11,11 +11,11 @@ import { expectActiveDescendant } from './keyboard.mjs';
 const KIND = 1;
 const QUANTITY = 3;
 
-async function phone(browser) {
+async function phone(browser, viewport = { width: 800, height: 900 }) {
     const context = await ownContext(browser, {
-        // A window as wide as the page's grid, so every cell a test touches is on screen: how the actions are framed
-        // on a screen narrower than the grid is the adaptive frames' (ADR-0045 Q11, ADR-0262), not this file's.
-        baseURL: BASE_URL, viewport: { width: 800, height: 900 }, hasTouch: true,
+        // By default a window as wide as the page's grid, so every cell a test touches is on screen; the frame test
+        // below asks for a phone's width.
+        baseURL: BASE_URL, viewport, hasTouch: true, isMobile: viewport.width < 800,
     });
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     const page = await context.newPage();
@@ -121,6 +121,29 @@ test('RT-5 / ADR-0045 Q6: the Selection Handle a tap shows moves the Extent unde
         await expect(menu).toBeHidden();
         await expect.poll(async () => (await page.evaluate(() => navigator.clipboard.readText())).trimEnd().split(/\r?\n/u)
             .map(line => line.split('\t').length)).toEqual([3, 3, 3]);
+        expect(errors).toEqual([]);
+    } finally {
+        await context.close();
+    }
+});
+
+test('ADR-0045 Q11 / ADR-0262: on a phone narrower than the grid, a long press\'s menu stands inside the screen, not where the grid\'s box would put it @behaviour', async ({ browser }) => {
+    const width = 412;
+    const { context, page, grid, longPress, errors } = await phone(browser, { width, height: 839 });
+    try {
+        const cell = grid.locator(`[id$='r3c2']`);
+        await cell.scrollIntoViewIfNeeded();
+        // The cell reaches past the screen's right half, where a menu opened to the finger's right would not fit.
+        const box = await cell.boundingBox();
+        expect(box.x + box.width).toBeGreaterThan(width / 2);
+        await longPress(3, 2);
+        const menu = grid.locator(':scope > .ex-popover[role=menu]');
+        const shown = await menu.boundingBox();
+        const inView = await page.evaluate(() => ({ left: visualViewport.offsetLeft, right: visualViewport.offsetLeft + visualViewport.width }));
+        expect(shown.x).toBeGreaterThanOrEqual(inView.left);
+        expect(shown.x + shown.width).toBeLessThanOrEqual(inView.right);
+        await menu.getByRole('menuitem', { name: 'Copy', exact: true }).tap();
+        await expect(menu).toBeHidden();
         expect(errors).toEqual([]);
     } finally {
         await context.close();
