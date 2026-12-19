@@ -1,4 +1,4 @@
-import { test, expect, record, setRoundTrip } from './fixtures.mjs';
+import { test, expect, record, setRoundTrip, settled } from './fixtures.mjs';
 import { SERVER } from './hosting.mjs';
 import { phone } from './touch.mjs';
 
@@ -97,6 +97,8 @@ test('RT-19: a touch pan and a tap beside the wheel and a click, at 0 and 150 ms
                     }
                 });
                 const watched = await stopWatching(page);
+                // The counts are read once the grid has answered the last stroke.
+                await settled(grid);
                 const rows = await grid.locator('.ex-viewport .ex-row').count();
                 // The tap or the click, on the cell in the middle of what shows, from the lift to its Focus painted.
                 const shown = await grid.locator('.ex-viewport .ex-row:not(.ex-placeholder)').nth(5).getAttribute('aria-rowindex');
