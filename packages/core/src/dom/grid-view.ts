@@ -3113,6 +3113,11 @@ export class GridView<Row> {
             }
         } else if (popover !== undefined) popover.items.dispose();
         for (const stop of this.#stops) stop();
+        // A frame that stood against the visual viewport went with the grid: it is heard no more (ADR-0262, RT-15).
+        this.#touchFill = undefined;
+        this.#stopVisualViewport?.();
+        this.#stopVisualViewport = undefined;
+        this.#visualViewport = undefined;
         this.#unsubscribe?.();
         this.#rowMarks.destroy();
         this.#summary.destroy();

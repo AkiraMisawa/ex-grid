@@ -10,6 +10,7 @@ import type { GridPasteIntent } from '../src/clipboard/paste-intent';
 import type { GridRefusal } from '../src/dom/grid-refusal';
 import type { GridSelection } from '../src/selection/selection';
 import { touchParameters } from '../src/dom/touch-gestures';
+import { EditorCompletion } from '../src/cells/editor-text';
 import { mount, painted, q, styleOf, trades, type Told, type Trade } from './grid-harness';
 
 const editable: readonly GridColumn<Trade>[] = [
@@ -224,6 +225,18 @@ describe('the touch path (ADR-0700)', () => {
         expect(told.visualHeard).toBeUndefined();
     });
 
+    it('RT-15 / ADR-0262: a grid destroyed while a frame stands against the visual viewport stops hearing of it', async () => {
+        expect.hasAssertions();
+        const { root, view, told } = mount<Trade>({ columns: editable, rows: trades(100), rowHeight: 24, viewportHeight: 320, viewportWidth: 720, onEdit: () => undefined });
+        await painted();
+        touch(root, 'pointerdown', 380, rowY(4));
+        told.clock.advance(touchParameters.longPressMs);
+        expect(menu(root)).not.toBeNull();
+        expect(told.visualHeard).toBeDefined();
+        view.destroy();
+        expect(told.visualHeard).toBeUndefined();
+    });
+
     it('ADR-0040: a menu opened by the mouse stays in the grid\'s box', async () => {
         expect.hasAssertions();
         const { root, told } = heard();
@@ -286,6 +299,37 @@ describe('the touch path (ADR-0700)', () => {
             button(root, 'Cancel').click();
             await painted();
             expect([edits.length, dialog(root), hasEditor(root)]).toEqual([0, null, false]);
+        });
+
+        it('RT-14 / ADR-0045 Q27: in the dialog, Escape closes an open completion list first; the next Escape cancels the edit, writing nothing', async () => {
+            expect.hasAssertions();
+            const edits: unknown[] = [];
+            const { root, told } = mount<Trade>({
+                columns: editable, rows: trades(100), rowHeight: 24, viewportHeight: 320, viewportWidth: 720, onEdit: edit => { edits.push(edit); },
+                completeEditorText: (text: string, caret: number) => (text.endsWith('S')
+                    ? new EditorCompletion({ candidates: [{ label: 'Sell', start: caret - 1, length: 1, insert: 'Sell' }] })
+                    : undefined),
+            });
+            await painted();
+            doubleTap(root, 20, rowY(2));
+            await painted();
+            const field = dialogField(root);
+            field.value = 'S';
+            field.setSelectionRange(1, 1);
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+            field.dispatchEvent(new KeyboardEvent('keyup', { key: 'S', bubbles: true }));
+            await painted();
+            expect(root.querySelector('.ex-completion')).not.toBeNull();
+            const escape = (): void => {
+                field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+                field.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape', bubbles: true }));
+            };
+            escape();
+            await painted();
+            expect([root.querySelector('.ex-completion'), dialog(root) !== null, field.value]).toEqual([null, true, 'S']);
+            escape();
+            await painted();
+            expect([edits.length, dialog(root), told.visualHeard]).toEqual([0, null, undefined]);
         });
 
         it('RT-7: a software keyboard that shrinks the visual viewport moves the dialog with it, its text kept', async () => {
