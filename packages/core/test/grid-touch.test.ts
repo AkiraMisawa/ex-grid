@@ -100,7 +100,7 @@ describe('the touch path (ADR-0700)', () => {
         expect(menu(root)).not.toBeNull();
         await painted();
         expect([selection().ranges, selection().focus]).toEqual([[{ topRow: 4, leftColumn: 1, rowCount: 1, columnCount: 1 }], { row: 4, column: 1 }]);
-        expect(labels(root)).toEqual(['Copy', 'Copy with headers', 'Paste']);
+        expect(labels(root)).toEqual(['Copy', 'Copy with headers', 'Paste', 'Edit']);
         time += 600;
         touch(root, 'pointerup', 150, rowY(4));
         expect(touchEnd(root).defaultPrevented).toBe(true);
@@ -200,7 +200,7 @@ describe('the touch path (ADR-0700)', () => {
         await painted();
         touch(root, 'pointerdown', 20, rowY(3));
         told.clock.advance(touchParameters.longPressMs);
-        expect(labels(root)).toEqual(['Copy', 'Copy with headers']);
+        expect(labels(root)).toEqual(['Copy', 'Copy with headers', 'Edit']);
     });
 
     it('ADR-0045 Q11 / ADR-0262: a long press\'s menu stands in a frame held inside the visual viewport, follows it while it stands, and stops hearing of it once closed', async () => {

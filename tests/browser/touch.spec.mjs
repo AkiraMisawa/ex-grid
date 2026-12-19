@@ -40,7 +40,7 @@ test('ADR-0700 section 5: a long press opens the Selection\'s actions, whose Cop
     try {
         await longPress(1, QUANTITY);
         const menu = grid.locator(':scope > .ex-popover[role=menu]');
-        await expect(menu.getByRole('menuitem')).toHaveText(['Copy', 'Copy with headers', 'Paste']);
+        await expect(menu.getByRole('menuitem')).toHaveText(['Copy', 'Copy with headers', 'Paste', 'Edit']);
         await expectActiveDescendant(grid, /r1c3$/u);
         await menu.getByRole('menuitem', { name: 'Copy', exact: true }).tap();
         await expect(menu).toBeHidden();
@@ -85,6 +85,54 @@ test('RT-5 / ADR-0045 Q6: the Selection Handle a tap shows moves the Extent unde
         await expect(menu).toBeHidden();
         await expect.poll(async () => (await page.evaluate(() => navigator.clipboard.readText())).trimEnd().split(/\r?\n/u)
             .map(line => line.split('\t').length)).toEqual([3, 3, 3]);
+        expect(errors).toEqual([]);
+    } finally {
+        await context.close();
+    }
+});
+
+test('RT-3 / ADR-0700 section 14: the Selection\'s actions button opens its menu over the range as it stands, whose Clear contents and Edit need no key @behaviour', async ({ browser }) => {
+    const { context, page, grid, tap, centre, touch, errors } = await phone(browser, undefined, '/features');
+    try {
+        const TRADER = 1;
+        await tap(2, TRADER);
+        // The handle dragged a row down makes a range of two cells, the Focus on line 2's Trader.
+        const handle = grid.locator('.ex-selection-handle');
+        const box = await handle.boundingBox();
+        const from = { x: Math.round(box.x + (box.width / 2)), y: Math.round(box.y + (box.height / 2)) };
+        const to = await centre(3, TRADER);
+        await touch('touchStart', from);
+        await touch('touchMove', { x: from.x, y: Math.round((from.y + to.y) / 2) });
+        await touch('touchMove', { x: from.x, y: to.y + 4 });
+        await touch('touchEnd');
+        await settled(grid);
+        const actions = grid.locator('.ex-selection-actions');
+        await expect(actions).toHaveCount(1);
+        const tapActions = async () => {
+            const at = await actions.boundingBox();
+            const point = { x: Math.round(at.x + (at.width / 2)), y: Math.round(at.y + (at.height / 2)) };
+            await touch('touchStart', point);
+            await touch('touchEnd');
+        };
+        await tapActions();
+        const menu = grid.locator(':scope > .ex-popover[role=menu]');
+        await expect(menu).toBeVisible();
+        expect((await menu.getByRole('menuitem').allTextContents()).slice(0, 5)).toEqual(['Copy', 'Copy with headers', 'Paste', 'Edit', 'Clear contents']);
+        // The menu stands over the range as it was: the Consumer's own command still counts both cells.
+        await menu.getByRole('menuitem', { name: 'open-trade' }).tap();
+        await expect(page.locator('#context-status')).toContainText('(2 cells selected');
+        await expectActiveDescendant(grid, new RegExp(`r2c${TRADER}$`, 'u'));
+        await tapActions();
+        await menu.getByRole('menuitem', { name: 'Clear contents', exact: true }).tap();
+        await expect(page.locator('#clear-status')).toContainText('2 cells, 2 applied');
+        await expect(grid.locator(`[id$='r2c${TRADER}']`)).toHaveText('');
+        await expect(grid.locator(`[id$='r3c${TRADER}']`)).toHaveText('');
+        // Edit opens the edit a double tap would, on the Focus, in this gesture.
+        await tap(1, TRADER);
+        await tapActions();
+        await menu.getByRole('menuitem', { name: 'Edit', exact: true }).tap();
+        await expect(grid.locator('.ex-editor')).toBeFocused();
+        await expect(actions).toHaveCount(0);
         expect(errors).toEqual([]);
     } finally {
         await context.close();

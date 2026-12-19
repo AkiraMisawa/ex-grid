@@ -81,4 +81,8 @@ double tap lands goes into that edit whole and once, a cell that takes no write 
 edit frame stands inside the screen and commits through .NET, Fill's Apply writes once and .NET's Undo takes it back,
 and a Field List grip drag reaches the layout .NET binds. RT-15: a grid destroyed while a frame stands stops hearing
 the visual viewport (it did not). RT-19's first record, Chrome's emulation on the Server host, is
-`verification/2026-12-19-linux/README.md`. Still open: the real-device record (RT-18).
+`verification/2026-12-19-linux/README.md`.
+
+The ninth part (2026-12-19, ADR-0700 section 14) gives RT-3 its visible entry point: a button beside the
+Selection, at the Focus's corner, whose tap opens the Context Menu over the Selection as it stands, and the menu's
+Edit and Clear contents while touch is the input. Still open: the real-device record (RT-18).

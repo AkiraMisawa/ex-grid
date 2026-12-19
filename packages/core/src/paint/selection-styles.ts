@@ -366,6 +366,36 @@ export function selectionHandle(
     });
 }
 
+/**
+ * The Selection's actions button's box (ADR-0045 Q5, ADR-0700 section 14): a square of `grabPx` that opens the Context
+ * Menu on a tap, standing off the range at the Focus's corner, across from the Selection Handle, so the two never meet.
+ * Across, it stands outside the range beside its Focus's edge, held at the readable area's left where that edge is the
+ * grid's first; down, it stands above the range where the readable area has room, and below it otherwise. In the layer
+ * of the column it stands against; `undefined` for the other layer, while the row it stands against is not painted,
+ * and for whole columns or whole rows, whose header or Row Heading opens their own menu. Its box's top-left comes with
+ * the style, as the handle's does.
+ */
+export function selectionActions(
+    range: SelectionRange, corner: SelectionHandleCorner, columns: ColumnGeometry, rowHeightPx: number, painted: RowRange,
+    grabPx: number, pinnedLayer: boolean, readable: ReadableEdge,
+): { readonly style: string; readonly leftPx: number; readonly topPx: number } | undefined {
+    if (corner.wholeColumns || corner.wholeRows) return undefined;
+    const onLeft = corner.horizontal === 'right';
+    const column = onLeft ? range.leftColumn : rightColumn(range);
+    if (sideOf(cellRange({ row: range.topRow, column }), columns, pinnedLayer) === undefined) return undefined;
+    const aboveTopPx = ((range.topRow - painted.start) * rowHeightPx) - grabPx;
+    const above = corner.vertical === 'bottom' && aboveTopPx >= readable.topPx;
+    const row = above ? range.topRow : bottomRow(range);
+    if (row < painted.start - 1 || row > painted.start + painted.count) return undefined;
+    const firstLeftPx = column < columns.pinnedCount ? columns.offsetPxOf(0) : readable.leftPx;
+    const leftPx = onLeft ? Math.max(columns.offsetPxOf(range.leftColumn) - grabPx, firstLeftPx) : columns.offsetPxOf(rightColumn(range) + 1);
+    const topPx = above ? aboveTopPx : (bottomRow(range) + 1 - painted.start) * rowHeightPx;
+    return Object.freeze({
+        style: `left: ${String(leftPx)}px; top: ${String(topPx)}px; width: ${String(grabPx)}px; height: ${String(grabPx)}px`,
+        leftPx, topPx,
+    });
+}
+
 /** The Selection Handle's centre, `[left, top]`, in the coordinates its layer paints in, as `handleCentrePx`'s. */
 export function selectionHandleCentrePx(
     range: SelectionRange, corner: SelectionHandleCorner, columns: ColumnGeometry, rowHeightPx: number, firstPaintedRow: number,

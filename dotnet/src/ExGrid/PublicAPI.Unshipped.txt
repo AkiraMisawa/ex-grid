@@ -1,4 +1,6 @@
 #nullable enable
+const ExGrid.Chrome.GridCommandIds.Clear = "clear" -> string!
+const ExGrid.Chrome.GridCommandIds.Edit = "edit" -> string!
 const ExGrid.Chrome.GridCommandIds.Fill = "fill" -> string!
 const ExGrid.Chrome.GridCommandIds.MoveColumn = "move-column" -> string!
 const ExGrid.Chrome.GridCommandIds.ResizeColumn = "resize-column" -> string!
