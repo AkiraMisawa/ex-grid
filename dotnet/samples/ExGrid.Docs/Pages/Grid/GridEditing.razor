@@ -449,6 +449,27 @@ rules.evaluate(trades, columns);   // after each apply, over the whole collectio
         </DocsExample>
     </DocsSection>
 
+    <DocsSection Title="Editing by touch">
+        <p>
+            On a touch screen, a double tap on a cell that takes an edit opens it in an <strong>editing dialog</strong>
+            across the top of the part of the page you see, rather than over the cell, where the software keyboard
+            would hide it. The dialog is named by its cell (for example <em>Book, row 3</em>) and holds the field,
+            <em>Cancel</em> and <em>OK</em>. <em>OK</em> commits as the inline edit does, through the same Edit
+            Intent and validation, and a refusal's message is said inside the dialog with your text kept;
+            <em>Cancel</em> writes nothing. When the keyboard rises, the phone turns or the page is zoomed, the dialog
+            moves with what you see and keeps what you typed. A Chrome's own editor (Mantine, MUI, MudBlazor) stands
+            in the field. A mouse, a key and a typed character still edit in place. The two buttons' words are the
+            labels <code>edit-dialog-cancel</code> and <code>edit-dialog-commit</code>
+            (<code>GridLabelIds.EditDialogCancel</code> and <code>EditDialogCommit</code> in C#). The dialog, like a
+            menu opened by touch, stands above the page's own fixed bars on <code>--ex-frame-layer</code>, its
+            <code>z-index</code>: 1400 by default, and the design system's modal level under a MudBlazor, Mantine or MUI
+            Chrome, so that the design system's own popups still open above it. Set it if your page puts something
+            fixed higher. You install nothing for it: the grid draws the dialog itself. Inside an ancestor that has a
+            <code>transform</code>, <code>filter</code> or <code>contain</code>, the dialog is placed against that
+            ancestor rather than the screen.
+        </p>
+    </DocsSection>
+
     <DocsSection Title="API">
         <ApiTable Type="typeof(ExGrid.Cells.EditVerdict)" />
         <ApiTable Type="typeof(ExGrid.Validation.GridRuleset<>)" />

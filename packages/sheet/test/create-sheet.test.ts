@@ -2351,14 +2351,14 @@ describe('createSheet: the options the Razor ExSheet has beside its grid (ADR-03
         const { element, sheet } = sheetOf({ document: documentOf({ A1: '1' }) });
         await vi.waitFor(() => { expect(textAt(element, 0, 0)).toBe('1'); });
         secondary(element, 0, 0);
-        await vi.waitFor(() => { expect(contextLabels(element).slice(0, 2)).toEqual(['Copy', 'Insert rows above']); });
+        await vi.waitFor(() => { expect(contextLabels(element).slice(0, 3)).toEqual(['Copy', 'Paste', 'Insert rows above']); });
         key('Escape');
 
         sheet.update({ locale: 'en-US', viewportWidth: 600, viewportHeight: 300, document: documentOf({ A1: '1' }), allowCopyWithHeaders: true,
             commandLabel: id => (id === 'copy' ? 'コピー' : undefined) });
         await vi.waitFor(() => { expect(textAt(element, 0, 0)).toBe('1'); });
         secondary(element, 0, 0);
-        await vi.waitFor(() => { expect(contextLabels(element).slice(0, 3)).toEqual(['コピー', 'Copy with headers', 'Insert rows above']); });
+        await vi.waitFor(() => { expect(contextLabels(element).slice(0, 4)).toEqual(['コピー', 'Copy with headers', 'Paste', 'Insert rows above']); });
     });
 });
 

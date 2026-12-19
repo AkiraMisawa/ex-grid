@@ -1,5 +1,8 @@
 # The Ex family keeps its grid on desktop and touch devices; Chrome adapts to the box
 
+*(2026-12-18, [ADR-0700](./0700-touch-is-the-script-cores-every-chrome-carries-it-and-0-6-0-ships-it-whole.md): where this record says C#, read the owning product's Script Core (ADR-0370); the Chrome matrix is Built-in, MudBlazor, Mantine and MUI; 0.6.0 ships touch for all three products.)*
+
+
 *(Scope revised with the user, 2026-10-19, in the responsive/touch design session, Q1–Q3.
 The original decision deliberately excluded phones and touch. The product now aims to let users
 complete ordinary work by touch, including editing, rather than offer a read-only mobile view.

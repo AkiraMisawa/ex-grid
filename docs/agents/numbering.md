@@ -82,7 +82,8 @@ block on `main` before it uses the first number.
 | 0670–0679 | `claude/project-thread-gwrhr3` | A version is tagged from a form that checks it first and starts its release (ADR-0670, asked for by the user 2026-12-15). Reserved in the branch's own pull request: a session cannot push to `main` |
 | 0680–0689 | another thread of the same project | Reserved by the project's coordinator on 2026-12-16 (the net10/net11 Script Core build race); that branch writes its own row |
 | 0690–0699 | `claude/project-thread-eqp5im` | Ready pull requests merge together on a train that CI judges once (ADR-0690, asked for by the user 2026-12-16) |
-| 0700– | free | reserve a block of ten |
+| 0700–0709 | `claude/project-thread-4ah6ep` | Touch for 0.6.0: the touch path is the Script Core's, every Chrome (Built-in, MudBlazor, Mantine, MUI) carries it, and 0.6.0 ships all three products whole (ADR-0700, decided with the user 2026-12-18). Reserved in the branch's own pull request: a session cannot push to `main` |
+| 0710– | free | reserve a block of ten |
 
 ## ExSheet tickets (`docs/specs/exsheet/issues/`)
 

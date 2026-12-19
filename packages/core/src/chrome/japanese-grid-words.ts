@@ -23,6 +23,7 @@ export const japaneseGridWordTable: ReadonlyMap<string, string> = new Map([
     ['column-width-out-of-range', '{min} から {max} までの整数を入力してください。'],
     ['copy', 'コピー'],
     ['copy-with-headers', '見出しを含めてコピー'],
+    ['paste', '貼り付け'],
     ['grid', 'グリッド'],
     ['name-box', '名前ボックス'],
     ['formula-bar', '数式バー'],
@@ -35,6 +36,8 @@ export const japaneseGridWordTable: ReadonlyMap<string, string> = new Map([
     ['editor-mode-enter', '入力モード'],
     ['editor-mode-edit', '編集モード'],
     ['editor-mode-point', '参照モード'],
+    ['edit-dialog-commit', 'OK'],
+    ['edit-dialog-cancel', 'キャンセル'],
     ['reload-notice-stylesheet', 'このページには別のバージョンのスタイルシートがあります。ページを再読み込みしてください。'],
 
     ['find', '検索'],

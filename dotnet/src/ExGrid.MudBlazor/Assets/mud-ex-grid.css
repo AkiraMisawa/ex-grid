@@ -6,6 +6,9 @@
    (ADR-0027) — and styles the Wrapper's own elements. It touches no geometry, no
    internal class and no ARIA (ADR-0029/0030). */
 .mud-ex-grid {
+    /* The frame layer (the editing dialog, a menu opened by touch): MudBlazor's own modal level, so that MudBlazor's popups
+       opened from inside a frame stand above it (ADR-0700 section 9). */
+    --ex-frame-layer: var(--mud-zindex-dialog);
     /* Ground. --ex-font-family is metrics-bearing (ADR-0027/0030): the widths
        MudExGridPaper cascades were measured for ROBOTO, so this is Roboto and not the
        theme's typography variable — a theme set to Inter would otherwise put Inter on

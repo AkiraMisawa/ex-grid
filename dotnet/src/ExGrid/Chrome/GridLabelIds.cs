@@ -45,4 +45,11 @@ public static class GridLabelIds
 
     /// <summary>The Cell Editor's accessible description, and F2's announcement, in Point mode (ADR-0580).</summary>
     public const string EditorModePoint = "editor-mode-point";
+
+    /// <summary>The editing dialog's button that commits the edit, as Enter does but moving nothing (ADR-0045 Q11,
+    /// ADR-0700).</summary>
+    public const string EditDialogCommit = "edit-dialog-commit";
+
+    /// <summary>The editing dialog's button that cancels the edit, as Escape does (ADR-0045 Q27, ADR-0700).</summary>
+    public const string EditDialogCancel = "edit-dialog-cancel";
 }

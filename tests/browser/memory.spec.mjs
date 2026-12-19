@@ -154,6 +154,8 @@ test('disposal takes the module\'s listeners off the root, and the count comes b
     // - the grid's own capture-phase keys, press, release, focus and keyup (ADR-0018/0010, ADR-0080),
     //   the focus leaving it, the two clipboard events (ADR-0005), and the hover band's mousemove
     //   and mouseleave (ADR-0029);
+    // - the pointer's kind, read in the capture phase so that a touch keeps the software keyboard
+    //   down until an edit asks for it (ADR-0700 section 4);
     // - and the Blazor adapter's capture-phase key and press, which tell .NET how many of the
     //   numbered calls it was sent before the grid hears the input (ADR-0240 section 11).
     const held = ['auxclick', 'beforeinput', 'click', 'compositionend', 'compositionstart', 'compositionupdate',
@@ -161,7 +163,7 @@ test('disposal takes the module\'s listeners off the root, and the count comes b
         .map((t) => `${t} (capture)`);
     const letThrough = ['focusin (capture)', 'dragstart (capture)'];
     const own = ['keydown (capture)', 'mousedown (capture)', 'mouseup (capture)', 'focus (capture)', 'keyup (capture)',
-        'focusout', 'copy', 'paste', 'mousemove', 'mouseleave'];
+        'focusout', 'copy', 'paste', 'mousemove', 'mouseleave', 'pointerdown (capture)'];
     const adapter = ['keydown (capture)', 'mousedown (capture)'];
     // Sorted as `attached` is, with the script after each type.
     expect(attached).toEqual([...held, ...letThrough, ...own, ...adapter].map((t) => `${t} @`).sort().map((t) => fromModule(t.slice(0, -2))));

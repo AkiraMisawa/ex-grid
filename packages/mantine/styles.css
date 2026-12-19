@@ -5,6 +5,9 @@
    Wrapper's own elements. It touches no geometry, no internal class and no ARIA (ADR-0029/0030). Mantine's own
    styles.layer.css sits in @layer mantine, which these unlayered rules always beat. */
 .mantine-ex-grid {
+    /* The frame layer (the editing dialog, a menu opened by touch): Mantine's own modal level, so that Mantine's popups
+       opened from inside a frame stand above it (ADR-0700 section 9). */
+    --ex-frame-layer: var(--mantine-z-index-modal);
     /* Ground. No --ex-font-family: it is metrics-bearing (ADR-0027/0030), so MantineExGrid writes it inline, its
        font's family beside the widths it hands the grid in the same render, never --mantine-font-family, whose
        widths the grid would not know. A frame without it keeps the core's font and the core's widths. */
