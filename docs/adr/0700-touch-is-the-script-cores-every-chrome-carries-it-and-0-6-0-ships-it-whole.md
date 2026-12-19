@@ -217,9 +217,104 @@ the ▾, and a band a finger could hit there would take the ▾'s taps; a header
   A cancelled contact, a tap anywhere else and Escape take the handle away and apply nothing (RT-12).
 - **Move left, Move right and Column width… stay** the routes with no drag (ADR-0581).
 
+### 11. Fill by touch *(2026-12-19)*
+
+ADR-0045 Q10 says what a touch Fill means: the source is captured, a handle chooses the target under the existing
+shape rules, a preview shows it, the lift writes nothing, and Apply writes once. These are the choices it left open.
+
+- **Fill is a Context Menu command** (`gridCommandIds.fill`), shown while touch is the input on a grid that fills
+  (`showFillHandle` with `onFill`, which ExSheet sets), enabled on a Selection of one range that is not every cell,
+  as the fill handle is (ADR-0050 item 5). A mouse's menu has no Fill: its fill handle is the route.
+- **Choosing it captures the source**, with the Row Sequence Version and the source it was chosen under, as a
+  fill-handle drag does. The Selection Handle stays where it stood and becomes the Fill's handle: a drag of it
+  reaches cells as the Selection Handle's drag does (section 7), and the preview is the mouse's own fill outline,
+  the source and what the Fill would write as one rectangle, along one axis. The handle then stands on the
+  preview's far corner. The Selection does not move.
+- **A bar across the bottom of the visual viewport** says what the handle does and holds Cancel and Apply, drawn
+  as the editing dialog's buttons are (section 9) and placed by the same visual viewport reports (ADR-0262). The
+  bottom, not the top, because no software keyboard is up during a Fill and the finger drags over the cells above
+  it. Apply is off until the handle has reached past the source. A finger lifted on Cancel or Apply presses it
+  then, not at the click: Chrome sends no click for a tap that follows a drag's lift by less than about 100 ms
+  (measured 2026-12-18), and the handle's drag is what comes just before Apply. The click that may follow finds
+  the Fill ended and does nothing.
+- **Apply raises the one Fill Intent the mouse's release would raise**, through the same judgement: Editable on
+  the target (ADR-0035, ADR-0520), and refused as `orderMoved` or `sourceChanged` when the rows or the source
+  moved since Fill was chosen (ADR-0011, ADR-0142). Nothing is rebound to the rows now there. ExSheet records the
+  Fill as one Undo step, as it records the mouse's.
+- **Cancel, Escape, a contact anywhere else on the rows, an actual mouse press and an interrupted drag end the
+  Fill and write nothing** (Q20, Q27).
+- **The lift's compatibility events are stopped once a lift has pressed** *(2026-12-19, section 12)*: where the
+  press changes what stands under the finger (a bar gone, a stage's next buttons), Chrome's mousedown and click
+  for that tap would land on it. The button's own touchend is cancelled after a lift pressed it, so they never
+  come.
+
+### 12. Choosing a Reference by touch *(2026-12-19)*
+
+ADR-0045 Q14 and Q21 say what the stage means: the same edit, the Focus on its cell, the chosen range written under
+the Point rules (ADR-0051), Cancel putting back the draft and caret it began with, and the Pointing Scope
+(ADR-0058) still reaching other grids. These are the choices they left open.
+
+- **Select cells is a button of the editing dialog** (section 9), on a grid that points (`pointAt` and
+  `referenceText`, which ExSheet sets), enabled only while a Reference can go at the caret, as F2's Point is.
+- **The stage keeps the field, the keyboard and the edit.** The field stays where it is, in the dialog, and keeps
+  DOM focus, so its text, caret and any composition stand; it only takes `inputmode="none"`, which asks the
+  browser for no software keyboard, and gives the field's own `inputmode` back when the stage ends. Replacing or
+  blurring the field would end a composition and, by the Pointing Scope's rule, the pointing.
+- **The dialog stands across the bottom of the visual viewport**, as the Fill bar does (section 11), saying what a
+  tap and the handle do, with Cancel and Done. Where the double tap that opened the edit was made in the lower half
+  of the visual viewport, it stays across the top instead, so the cells about the edited one, which a Reference
+  most often names, are not under it. The double tap's own client point says where that was; nothing is measured. The field stays in view in it, so the Formula being written can be
+  read as it grows.
+- **A tap points as a press does** (ADR-0051): on this grid it writes the cell's Reference at the caret, or
+  replaces the one it wrote; on another grid of the Pointing Scope it writes what that grid's Consumer answers. A
+  tap that cannot point commits nothing. A long press and a double tap open nothing while the stage stands; their
+  taps point as a tap does.
+- **The outline's own handle extends it**: the Selection Handle (section 7) stands on the pointed outline instead
+  of the Selection, and its drag extends the outline from its Focus, writing the Reference again at each cell it
+  reaches. The Reference Outlines' grips (ADR-0480), a mouse's affordance, are not drawn meanwhile, so none
+  covers the handle. A range on another grid is that grid's Consumer's to name, by key; the handle stands on
+  this grid's outline only.
+- **Done goes back to the edit** with what was pointed written, the dialog at the top again and the field asking
+  for the software keyboard; it commits nothing. **Cancel and Escape put back the text and caret the stage began
+  with**, and the edit goes on (Q21); only the dialog's own Cancel, after that, cancels the edit.
+- Whether the software keyboard comes back on Done without another tap on the field, and how a real IME behaves
+  across the stage, is the real-device record's (RT-18), as the keyboard's other behaviour is.
+
+### 13. The Field List by touch *(2026-12-19)*
+
+ADR-0045 Q8 and Q12 decide both routes, tap commands and a touch drag from a dedicated grip, and a dedicated surface
+for a narrow Field List; ADR-0263 lets the browser name the target under the finger during that drag only, among
+the instance's own targets. These are the choices they left open.
+
+- **The tap route is the one already there**: a tap ticks a field into the layout and opens an entry's menu, whose
+  Move Up, Move Down, Move to Beginning, Move to End, Move to Filters, Rows, Columns or Values, and Remove Field
+  are Q8's commands (ADR-0061). Nothing new is drawn for it.
+- **A grip is an element of the class `pivotGripClass` (`ex-pivot-grip`) inside the item the mouse drags**, at the
+  item's end, drawn by the built-in pane and by the MudBlazor, Mantine and MUI Field Lists. ExPivot's stylesheet
+  shows it only under `(any-pointer: coarse)`, with `touch-action: none`, so the rest of an item stays a tap's and
+  the list scrolls natively under a finger.
+- **A finger on a grip drags through the pane's own drag listeners.** The pivot sends the item `dragstart`, each
+  element of the pane the finger moves onto `dragenter`, `dragleave` and `dragover`, the one it lifts on `drop`
+  where its `dragover` took the drag, and the item `dragend`: the events the browser's drag and drop sends the
+  mouse, so a drop by touch is decided by the very code that decides the mouse's, under every Chrome, and the
+  target and insertion marks are the mouse's. A Chrome adds no listener of its own for touch. This is how
+  ADR-0263's "registered targets" are met: the pane's drop targets are the elements that listen for drops, and
+  the element under the finger is asked of the browser (`elementFromPoint`) only while a touch drag is on and
+  taken only inside this instance's Field List. Nothing about cells is read.
+- **A lift outside the pane drops nothing**, the report included, which the mouse's drag may drop on to remove a
+  field: the list of fields is the removal target inside the pane, with Remove Field. A second contact, the
+  browser's `pointercancel` and a lost capture end the drag with no drop (Q20). The layout a drag began on is
+  still the one a drop is judged against (ADR-0061), so a pane drawn again under the finger refuses it as it
+  refuses the mouse's.
+- **The dedicated surface is the pane itself, over the report, below 600 px of screen width** (a media query): the
+  Field List box stands across the whole pivot, and its close button and the toolbar's Field List toggle are the
+  way between it and the report. The pane stays shown by default, as on a desktop: a Consumer whose phone users
+  should meet the report first sets `showFieldList` to false there.
+
 ## Consequences
 
 - ADR-0045, ADR-0260 to ADR-0263 and section 34 carry a dated note pointing here; their text is not
   rewritten.
-- The Context Menu has a Paste item on every grid that edits, also for a mouse.
+- The Context Menu has a Paste item on every grid that edits, also for a mouse, and a Fill item while touch is
+  the input on a grid that fills.
 - RT-13's "MudBlazor uses its dialog infrastructure" extends to Mantine's and MUI's own.

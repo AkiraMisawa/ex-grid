@@ -54,3 +54,23 @@ and 2 and by `touch.spec.mjs`; not yet on a real device.
 every column menu, and while touch is the input Resize by dragging and Move by dragging, which stand a column handle
 whose drag resizes or moves the column through the existing notifications; a header tap keeps its meaning and a
 header swipe pans. Checked by layers 1 and 2 and by `touch.spec.mjs`; not yet on a real device.
+
+**In since 2026-12-19, fifth part (ADR-0700 section 11):** RT-6's Fill by touch, for ExGrid and ExSheet: Fill in the
+Context Menu while touch is the input, the handle's drag previews the target, the lift writes nothing, and the bar's
+Apply raises the one Fill Intent under the existing refusals (Source and order changes refused, never rebound); Cancel,
+Escape, a contact elsewhere and an interrupted drag write nothing. Checked by layers 1 and 2 and by `touch.spec.mjs`;
+not yet on a real device.
+
+**In since 2026-12-19, sixth part (ADR-0700 section 12):** RT-9's reference selection by touch, for ExSheet and any grid
+that points: the editing dialog's Select cells opens a stage of the same edit, the field keeping focus with
+`inputmode="none"`; a tap points, the outline's handle extends it, a tap on another grid of the Pointing Scope writes
+by key; Done returns to the edit, Cancel and Escape restore the entry text and caret (Q21). Checked by layers 1 and 2
+and by `touch.spec.mjs` on the same Sheet and on `/pointing`; the keyboard's return and a real IME are the real-device
+record's.
+
+**In since 2026-12-19, seventh part (ADR-0700 section 13):** RT-10's Field List by touch, under the built-in pane,
+MudBlazor, Mantine and MUI: a grip on each field and entry drags it by touch through the pane's own drag listeners,
+the target and insertion mark shown as for the mouse; a lift outside the pane, a second contact or a cancelled touch
+drops nothing; under 600 px the pane is a surface of its own over the report. Tap commands were already the entry
+menu's. Checked by layer 2 and by `touch.spec.mjs` on the React host; the Blazor hosts and real devices are CI's and
+the real-device record's.

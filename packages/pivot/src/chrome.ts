@@ -515,7 +515,9 @@ export type PivotDragSubject = { readonly field: string } | { readonly entry: Pi
  * Drag and drop is the browser's own: a draggable element calls `startDrag` on `dragstart` and `endDrag` on `dragend`;
  * a drop target calls `dragOver` on `dragover` always — whether it may be dropped on is decided at the drop, never by a
  * render that may still be on its way — `dragEnter` on `dragenter` for the marks, and `drop` (or `dropOnList`) on
- * `drop`. Each Area's box is handed in by `area`, so a drag that leaves every Area is seen to.
+ * `drop`. Each Area's box is handed in by `area`, so a drag that leaves every Area is seen to. A field or an entry carries
+ * a grip, an element of the class `pivotGripClass` inside the element dragged: a finger on it drags the item by touch,
+ * the pivot sending those same events to the pane's elements under the finger (ADR-0700 section 13).
  */
 export interface PivotFieldListSlotContext extends PivotStandingSlotContext<PivotFieldListView> {
     /** The search as it is typed. */

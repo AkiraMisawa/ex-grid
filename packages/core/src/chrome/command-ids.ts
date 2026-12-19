@@ -39,6 +39,9 @@ export const gridCommandIds = Object.freeze({
     /** The Context Menu's paste onto the selection, read from the clipboard in the tap or click that chose it: the path a
      * phone, which has no Ctrl+V, pastes by (ADR-0700 section 5). Shown on a grid that edits. */
     paste: 'paste',
+    /** Begins a Fill by touch from the Selection: its handle chooses the cells, a preview shows them, and nothing is
+     * written until Apply (ADR-0045 Q10, ADR-0700 section 11). Shown while touch is the input, on a grid that fills. */
+    fill: 'fill',
 } as const);
 
 /**
@@ -86,4 +89,20 @@ export const gridLabelIds = Object.freeze({
     editDialogCommit: 'edit-dialog-commit',
     /** The editing dialog's button that cancels the edit, as Escape does (ADR-0045 Q27, ADR-0700). */
     editDialogCancel: 'edit-dialog-cancel',
+    /** The words of the bar a Fill by touch stands with, which say what the handle does (ADR-0700 section 11). */
+    fillBar: 'fill-bar',
+    /** The Fill bar's button that writes the previewed Fill, once (ADR-0045 Q10, ADR-0700 section 11). */
+    fillApply: 'fill-apply',
+    /** The Fill bar's button that ends the Fill and writes nothing (ADR-0045 Q27, ADR-0700 section 11). */
+    fillCancel: 'fill-cancel',
+    /** The editing dialog's button that opens its stage of choosing a Reference by touch, where the edit can point
+     * (ADR-0045 Q14, ADR-0700 section 12). */
+    editDialogPoint: 'edit-dialog-point',
+    /** The words the editing dialog says while its stage of choosing a Reference stands (ADR-0700 section 12). */
+    editDialogPointing: 'edit-dialog-pointing',
+    /** The button that ends that stage keeping the Reference chosen, back to the edit (ADR-0045 Q14, ADR-0700 section 12). */
+    editDialogPointDone: 'edit-dialog-point-done',
+    /** The button that ends that stage, the edit's text and caret back as they stood at its start (ADR-0045 Q21,
+     * ADR-0700 section 12). */
+    editDialogPointCancel: 'edit-dialog-point-cancel',
 } as const);

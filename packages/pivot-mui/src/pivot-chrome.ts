@@ -17,6 +17,7 @@ import type {
     PivotLabelFilterSlotContext, PivotValueFilterSlotContext, PivotMenuSlotContext, PivotPanelSlotContext, PivotReportFiltersSlotContext, PivotStaleReportSlotContext, PivotToolbarSlotContext,
     PivotValueFieldSettingsSlotContext,
 } from '@ex-grid/pivot';
+import { pivotGripClass } from '@ex-grid/pivot';
 import { usePivotMenu, usePivotPanel, usePivotPart, type ExPivotChrome } from '@ex-grid/pivot-react';
 
 /** A press the pivot takes in its Input Order, as its own buttons claim theirs (ADR-0240). */
@@ -290,6 +291,12 @@ function dropTarget(context: PivotFieldListSlotContext, area: PivotArea, index: 
     };
 }
 
+// A field's or an entry's grip, which a finger drags it by; the pivot's stylesheet shows it where a pointer is coarse
+// (ADR-0700 section 13).
+function grip(): ReactElement {
+    return createElement('span', { className: pivotGripClass, 'aria-hidden': true }, '⠿');
+}
+
 /** The Field List, Excel's PivotTable Fields pane, in MUI's controls: the search and the fields with their tick boxes,
  * scrolling on their own; the four Areas, two by two, always in view at the foot; then Defer Layout Update and Update.
  * Drag and drop is the browser's own, its every event handed to the pivot. */
@@ -309,7 +316,8 @@ function MuiFieldList({ context }: { readonly context: PivotFieldListSlotContext
     field.filtered ? createElement(Typography<'span'>, { component: 'span', variant, color: 'textSecondary', 'aria-hidden': true }, '⏷') : null,
     field.count === undefined ? null : createElement(Typography<'span'>, {
         component: 'span', variant, color: 'textSecondary', title: field.countLabel, 'aria-label': field.countLabel,
-    }, field.count)));
+    }, field.count),
+    grip()));
     const areas = view.areas.map(area => createElement(Paper, {
         key: area.area, ref: context.area(area.area), variant: 'outlined', ...dropTarget(context, area.area, area.end),
         className: area.dropTarget ? 'mui-ex-pivot-area mui-ex-pivot-drop-target' : 'mui-ex-pivot-area',
@@ -326,11 +334,11 @@ function MuiFieldList({ context }: { readonly context: PivotFieldListSlotContext
             ...dropTarget(context, area.area, entry.dropIndex),
             onDragStart: (event: DragEvent<HTMLElement>) => { context.startDrag(event.nativeEvent, { entry: entry.entry }); },
             onDragEnd: context.endDrag,
-        }, createElement(Button, {
+        }, createElement('div', { className: 'mui-ex-pivot-entry-row' }, createElement(Button, {
             ref: context.control(entry.key), type: 'button', size, variant: 'outlined', color: entry.filtered ? 'primary' : 'inherit', fullWidth: true,
             className: 'mui-ex-pivot-button mui-ex-pivot-caption-button', endIcon: opens,
             'aria-label': entry.menuLabel, 'aria-haspopup': 'menu', 'aria-expanded': entry.menuOpen, onClick: () => { context.openMenu(entry.entry); }, ...claimsClick,
-        }, createElement('span', { className: 'mui-ex-pivot-caption' }, entry.caption)));
+        }, createElement('span', { className: 'mui-ex-pivot-caption' }, entry.caption)), grip()));
     }))));
     return createElement('div', { className: 'mui-ex-pivot-pane' },
         createElement('div', { className: 'mui-ex-pivot-pane-heading' },

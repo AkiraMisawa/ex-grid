@@ -14,6 +14,7 @@ import {
     tickField, untickField, valuesPseudoField, type PivotArea, type PivotEntry, type PivotField, type PivotFieldPlacement, type PivotItemCounts, type PivotLayout,
 } from '@ex-grid/pivot-engine';
 import { element } from './dom';
+import { pivotGripClass } from './touch-field-drag';
 import { defined, elementAt } from './must';
 import type { PivotScreenWords } from './words';
 
@@ -396,14 +397,14 @@ export class FieldListView {
                     const said = model.words.fill('field-item-count', written);
                     count.title = said;
                     count.setAttribute('aria-label', said);
-                    if (count.parentNode !== item) item.insertBefore(count, filtered.parentNode === item ? filtered : null);
+                    if (count.parentNode !== item) item.insertBefore(count, filtered.parentNode === item ? filtered : item.lastElementChild);
                 }
                 const at = placementOf(model.layout, field.name);
                 if (at !== undefined && isFilteredPlacement(elementAt(placementsIn(model.layout, at.area), at.index))) {
                     const word = model.words.word('filtered');
                     filtered.setAttribute('aria-label', word);
                     filtered.title = word;
-                    if (filtered.parentNode !== item) item.append(filtered);
+                    if (filtered.parentNode !== item) item.insertBefore(filtered, item.lastElementChild);
                 } else {
                     filtered.remove();
                 }
@@ -432,6 +433,7 @@ export class FieldListView {
         filtered.setAttribute('role', 'img');
         item.addEventListener('dragstart', event => { this.#startDrag(event, { kind: 'field', field: field.name }); });
         item.addEventListener('dragend', () => { this.#endDrag(); });
+        item.append(grip(document));
         return { item, box, count: element(document, 'span', 'ex-pivot-field-count'), filtered };
     }
 
@@ -476,7 +478,7 @@ export class FieldListView {
                 arrow.setAttribute('aria-hidden', 'true');
                 arrow.textContent = '▾';
                 button.append(arrow);
-                item.append(button);
+                item.append(button, grip(document));
                 item.addEventListener('dragstart', event => { this.#startDrag(event, { kind: 'entry', entry }); });
                 item.addEventListener('dragend', () => { this.#endDrag(); });
                 item.addEventListener('dragenter', event => {
@@ -607,6 +609,14 @@ export class FieldListView {
         }
         this.#list.classList.toggle('ex-pivot-drop-remove', this.removable);
     }
+}
+
+// A field's or an entry's grip, which a finger drags it by (ADR-0700 section 13): shown where the pointer is coarse.
+function grip(document: Document): HTMLElement {
+    const made = element(document, 'span', pivotGripClass);
+    made.setAttribute('aria-hidden', 'true');
+    made.textContent = '⠿';
+    return made;
 }
 
 function fieldOrValues(layout: PivotLayout, entry: PivotEntry): string {

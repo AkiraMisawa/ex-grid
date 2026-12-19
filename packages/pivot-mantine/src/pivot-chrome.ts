@@ -14,6 +14,7 @@ import type {
     PivotLabelFilterSlotContext, PivotValueFilterSlotContext, PivotMenuSlotContext, PivotPanelSlotContext, PivotReportFiltersSlotContext, PivotStaleReportSlotContext, PivotToolbarSlotContext,
     PivotValueFieldSettingsSlotContext,
 } from '@ex-grid/pivot';
+import { pivotGripClass } from '@ex-grid/pivot';
 import { usePivotMenu, usePivotPanel, usePivotPart, type ExPivotChrome } from '@ex-grid/pivot-react';
 
 /** A press the pivot takes in its Input Order, as its own buttons claim theirs (ADR-0240). */
@@ -253,6 +254,12 @@ function dropTarget(context: PivotFieldListSlotContext, area: PivotArea, index: 
     };
 }
 
+// A field's or an entry's grip, which a finger drags it by; the pivot's stylesheet shows it where a pointer is coarse
+// (ADR-0700 section 13).
+function grip(): ReactElement {
+    return createElement('span', { className: pivotGripClass, 'aria-hidden': true }, '⠿');
+}
+
 /** The Field List, Excel's PivotTable Fields pane, in Mantine's controls: the search and the fields with their tick
  * boxes, scrolling on their own; the four Areas, two by two, always in view at the foot; then Defer Layout Update and
  * Update. Drag and drop is the browser's own, its every event handed to the pivot. */
@@ -270,7 +277,8 @@ function MantineFieldList({ context }: { readonly context: PivotFieldListSlotCon
         onChange: () => { context.toggle(field.name); },
     }),
     field.filtered ? createElement(Text<'span'>, { size, c: 'dimmed', 'aria-hidden': true }, '⏷') : null,
-    field.count === undefined ? null : createElement(Text<'span'>, { size, c: 'dimmed', title: field.countLabel, 'aria-label': field.countLabel }, field.count)));
+    field.count === undefined ? null : createElement(Text<'span'>, { size, c: 'dimmed', title: field.countLabel, 'aria-label': field.countLabel }, field.count),
+    grip()));
     const areas = view.areas.map(area => createElement(Paper<'div'>, {
         key: area.area, ref: context.area(area.area), withBorder: true, ...dropTarget(context, area.area, area.end),
         className: area.dropTarget ? 'mantine-ex-pivot-area mantine-ex-pivot-drop-target' : 'mantine-ex-pivot-area',
@@ -287,11 +295,11 @@ function MantineFieldList({ context }: { readonly context: PivotFieldListSlotCon
             ...dropTarget(context, area.area, entry.dropIndex),
             onDragStart: (event: DragEvent<HTMLElement>) => { context.startDrag(event.nativeEvent, { entry: entry.entry }); },
             onDragEnd: context.endDrag,
-        }, createElement(Button<'button'>, {
+        }, createElement('div', { className: 'mantine-ex-pivot-entry-row' }, createElement(Button<'button'>, {
             ref: context.control(entry.key), type: 'button', size, variant: entry.filtered ? 'light' : 'default', fullWidth: true, justify: 'space-between',
             rightSection: createElement('span', { 'aria-hidden': true }, '▾'),
             'aria-label': entry.menuLabel, 'aria-haspopup': 'menu', 'aria-expanded': entry.menuOpen, onClick: () => { context.openMenu(entry.entry); }, ...claimsClick,
-        }, entry.caption));
+        }, entry.caption), grip()));
     }))));
     return createElement('div', { className: 'mantine-ex-pivot-pane' },
         createElement('div', { className: 'mantine-ex-pivot-pane-heading' },

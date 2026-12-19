@@ -358,6 +358,10 @@
 
 /* Forced colors (ADR-0582): what this stylesheet marks by a shadow or a ground, which forced colours
    discard, is restated in system colours. */
+/* An entry's button and its grip, side by side; its menu's anchor stands under them (ADR-0700 section 13). */
+.mud-ex-pivot-entry-row { display: flex; align-items: center; gap: 2px; }
+.mud-ex-pivot-entry-row > .mud-ex-pivot-entry-button { flex: 1 1 auto; min-width: 0; }
+
 @media (forced-colors: active) {
     /* Where a dragged field will land: the shadow above the entry becomes a line of its own. */
     .mud-ex-pivot-entry.mud-ex-pivot-drop-before { position: relative; box-shadow: none; }

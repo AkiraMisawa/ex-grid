@@ -205,7 +205,10 @@
             keyboard back to the button that opened them, as it does with its own markup. The Field List's drag and drop
             is the browser's own: a field or an entry calls <code>context.startDrag</code> on <code>dragstart</code>, each
             Area and entry calls <code>dragOver</code>, <code>dragEnter</code> and <code>drop</code> with the index its
-            view gives, and what a drop makes is the pivot's, as the built-in pane's is. Show Details' sheet tabs
+            view gives, and what a drop makes is the pivot's, as the built-in pane's is. For touch, draw a grip, an
+            element of the class <code>pivotGripClass</code> (<code>ex-pivot-grip</code>), inside each field and entry
+            that is dragged: the pivot hears a finger on it and sends those same drag events to the pane's elements
+            under the finger, and its stylesheet shows the grip only where the pointer is coarse. Show Details' sheet tabs
             (<code>detailsTabs</code>) and what its dialog draws inside the pivot's modal frame
             (<code>detailsDialog</code>) are slots the same way: a tab's control is handed in by its view's
             <code>key</code> and pressed with <code>select</code> or <code>close</code>, and the dialog hands in

@@ -3508,3 +3508,107 @@ describe('browserPivotLocale', () => {
         expect(() => browserPivotLocale(['xx-YY'])).toThrow(/pass locale/);
     });
 });
+
+// A touch pointer event on `target`, as a finger makes one.
+function touchOn(target: Element, type: string, pointerId = 3): PointerEvent {
+    const event = new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: 'touch', pointerId, clientX: 10, clientY: 10 });
+    target.dispatchEvent(event);
+    return event;
+}
+
+// A field's or an entry's grip, which a finger drags it by (ADR-0700 section 13).
+function grip(item: Element): HTMLElement {
+    const found = item.querySelector(':scope > .ex-pivot-grip, :scope > * > .ex-pivot-grip');
+    if (!(found instanceof HTMLElement)) throw new TypeError('The item has no grip.');
+    return found;
+}
+
+describe('the Field List by touch (ADR-0045 Q8/Q12, ADR-0700 section 13)', () => {
+    // The element of the pane the finger is over, as the browser would answer.
+    let under: Element | null = null;
+    function hearPoints(): void {
+        vi.spyOn(document, 'elementFromPoint').mockImplementation(() => under);
+    }
+    afterEach(() => {
+        under = null;
+        vi.restoreAllMocks();
+    });
+
+    it('a finger on a field\'s grip drags it: the Area under the finger is marked, and the lift there drops it as the mouse would', async () => {
+        hearPoints();
+        const changed: PivotLayout[] = [];
+        const { root } = mount({ source: local(), layout: byRegion, onLayoutChanged: event => changed.push(event.layout) });
+        await settled();
+        const handle = grip(field(root, 'Desk'));
+        const down = touchOn(handle, 'pointerdown');
+        expect([down.defaultPrevented, field(root, 'Desk').classList.contains('ex-pivot-dragging')]).toEqual([true, true]);
+        under = area(root, 'rows');
+        touchOn(handle, 'pointermove');
+        expect(area(root, 'rows').classList.contains('ex-pivot-drop-target')).toBe(true);
+        touchOn(handle, 'pointerup');
+        await settled();
+        expect(changed.map(layout => layout.rows.map(p => p.field))).toEqual([['Region', 'Desk']]);
+        expect(field(root, 'Desk').classList.contains('ex-pivot-dragging')).toBe(false);
+    });
+
+    it('ADR-0263: a lift outside the Field List, on the report behind it, drops nothing: the report is no removal target by touch', async () => {
+        hearPoints();
+        const changed: PivotLayout[] = [];
+        const { root } = mount({ source: local(), layout: createPivotLayout({ rows: ['Region', 'Desk'], values: ['Amount'] }), onLayoutChanged: event => changed.push(event.layout) });
+        await settled();
+        const entry = elementAt([...area(root, 'rows').querySelectorAll('.ex-pivot-entry')], 1);
+        const handle = grip(entry);
+        touchOn(handle, 'pointerdown');
+        under = area(root, 'rows');
+        touchOn(handle, 'pointermove');
+        under = defined(root.querySelector('.ex-pivot-sheet'), 'the report');
+        touchOn(handle, 'pointermove');
+        expect(area(root, 'rows').classList.contains('ex-pivot-drop-target')).toBe(false);
+        touchOn(handle, 'pointerup');
+        await settled();
+        expect([changed, root.querySelector('.ex-pivot-dragging')]).toEqual([[], null]);
+    });
+
+    it('ADR-0045 Q12: an entry dragged by touch onto the list of fields, the removal target inside the pane, leaves the report', async () => {
+        hearPoints();
+        const changed: PivotLayout[] = [];
+        const { root } = mount({ source: local(), layout: createPivotLayout({ rows: ['Region', 'Desk'], values: ['Amount'] }), onLayoutChanged: event => changed.push(event.layout) });
+        await settled();
+        const handle = grip(elementAt([...area(root, 'rows').querySelectorAll('.ex-pivot-entry')], 1));
+        touchOn(handle, 'pointerdown');
+        under = defined(root.querySelector('.ex-pivot-fields'), 'the list of fields');
+        touchOn(handle, 'pointermove');
+        touchOn(handle, 'pointerup');
+        await settled();
+        expect(changed.map(layout => layout.rows.map(p => p.field))).toEqual([['Region']]);
+    });
+
+    it('ADR-0045 Q20: a second contact or the browser\'s cancellation ends the drag, and nothing is dropped', async () => {
+        hearPoints();
+        const changed: PivotLayout[] = [];
+        const { root } = mount({ source: local(), layout: byRegion, onLayoutChanged: event => changed.push(event.layout) });
+        await settled();
+        const handle = grip(field(root, 'Desk'));
+        touchOn(handle, 'pointerdown');
+        under = area(root, 'columns');
+        touchOn(handle, 'pointermove');
+        touchOn(area(root, 'filters'), 'pointerdown', 4);
+        touchOn(handle, 'pointerup');
+        touchOn(handle, 'pointerdown');
+        touchOn(handle, 'pointermove');
+        touchOn(handle, 'pointercancel');
+        touchOn(handle, 'pointerup');
+        await settled();
+        expect([changed, root.querySelector('.ex-pivot-dragging'), root.querySelector('.ex-pivot-drop-target')]).toEqual([[], null, null]);
+    });
+
+    it('a mouse on the grip starts nothing of the touch path: the mouse drags the item itself', async () => {
+        hearPoints();
+        const { root } = mount({ source: local(), layout: byRegion });
+        await settled();
+        const handle = grip(field(root, 'Desk'));
+        const down = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'mouse', pointerId: 1 });
+        handle.dispatchEvent(down);
+        expect([down.defaultPrevented, root.querySelector('.ex-pivot-dragging')]).toEqual([false, null]);
+    });
+});

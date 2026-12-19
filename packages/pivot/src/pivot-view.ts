@@ -35,6 +35,7 @@ import { DetailsSheets, type MountGrid } from './details-view';
 import { entryMenuCommands, entryOfField, type EntryMenuCommand, type EntryPanel } from './entry-menu';
 import { FieldListView, fieldOf, sameEntry, type FieldListEdit, type FieldListHandlers, type FieldListMove } from './field-list';
 import { entryKey, SlottedFieldList } from './field-list-slot';
+import { hearTouchGrips } from './touch-field-drag';
 import { itemFilterPanel, itemsProblemText } from './item-filter';
 import { ItemListings, pendingFirst, searchItems, type FieldItems, type ItemsUnder } from './items';
 import { PivotMenuFrame, SlottedMenuFrame, type PivotMenu, type PivotMenuCommand } from './menu';
@@ -775,6 +776,8 @@ export class PivotView {
         // pivot for an element the browser names. WebKit names none on leaving one element for another, so a
         // leave that names nothing is not taken as one.
         const listening = { signal: this.#listening.signal };
+        // A field or an entry dragged by its grip, by touch (ADR-0700 section 13).
+        hearTouchGrips(this.#fieldListBox, this.#listening.signal);
         const gestured = (): void => { this.#gestures++; };
         this.#gridRoot.addEventListener('pointerdown', gestured, { capture: true, ...listening });
         this.#gridRoot.addEventListener('wheel', gestured, { capture: true, passive: true, ...listening });

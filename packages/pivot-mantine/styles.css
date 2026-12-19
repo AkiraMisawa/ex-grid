@@ -166,3 +166,7 @@
    taking what is left, and Close at the end. */
 .mantine-ex-pivot-dialog { display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; min-height: 0; padding: 8px; }
 .mantine-ex-pivot-dialog-records { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+
+/* An entry's button and its grip, side by side; a menu opened on the entry stands under them (ADR-0700 section 13). */
+.mantine-ex-pivot-entry-row { display: flex; align-items: center; gap: 2px; }
+.mantine-ex-pivot-entry-row > button { flex: 1 1 auto; min-width: 0; }

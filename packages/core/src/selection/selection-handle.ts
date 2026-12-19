@@ -59,3 +59,18 @@ export function selectionHandleMove(selection: Selection, at: CellPosition, exte
     if (handle.corner.wholeRows) return selection.extendToRow(at.row, extent);
     return selection.extendTo(at, extent);
 }
+
+/**
+ * Where a Fill by touch stands its handle (ADR-0700 section 11): on the corner of the preview that lies furthest from the
+ * source, bottom and right until the preview reaches above or to the left of it, so the handle follows the finger.
+ * Whole columns keep it at the top and whole rows at the left, as the Selection Handle's are.
+ */
+export function touchFillHandleAt(source: SelectionRange, outline: SelectionRange | undefined, extent: GridExtent):
+    { readonly range: SelectionRange; readonly corner: SelectionHandleCorner } {
+    const range = outline ?? source;
+    const wholeColumns = spansEveryRow(source, extent);
+    const wholeRows = spansEveryColumn(source, extent);
+    const vertical = wholeColumns || range.topRow < source.topRow ? 'top' : 'bottom';
+    const horizontal = wholeRows || range.leftColumn < source.leftColumn ? 'left' : 'right';
+    return Object.freeze({ range, corner: Object.freeze({ vertical, horizontal, wholeColumns, wholeRows }) });
+}
