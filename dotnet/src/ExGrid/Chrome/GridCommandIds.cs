@@ -62,4 +62,9 @@ public static class GridCommandIds
     /// <summary>The Context Menu's paste onto the selection, read from the clipboard in the tap or click that chose it:
     /// the path a phone, which has no Ctrl+V, pastes by (ADR-0700). Shown on a grid that edits.</summary>
     public const string Paste = "paste";
+
+    /// <summary>Begins a Fill by touch from the Selection: its handle chooses the cells, a preview shows them, and
+    /// nothing is written until Apply (ADR-0045 Q10, ADR-0700 section 11). Shown while touch is the input, on a grid
+    /// that fills.</summary>
+    public const string Fill = "fill";
 }

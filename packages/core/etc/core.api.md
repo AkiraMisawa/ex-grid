@@ -919,6 +919,7 @@ export const gridCommandIds: Readonly<{
     readonly copy: 'copy';
     readonly copyWithHeaders: 'copy-with-headers';
     readonly paste: 'paste';
+    readonly fill: 'fill';
 }>;
 
 // @public
@@ -1264,6 +1265,9 @@ export const gridLabelIds: Readonly<{
     readonly editorModePoint: 'editor-mode-point';
     readonly editDialogCommit: 'edit-dialog-commit';
     readonly editDialogCancel: 'edit-dialog-cancel';
+    readonly fillBar: 'fill-bar';
+    readonly fillApply: 'fill-apply';
+    readonly fillCancel: 'fill-cancel';
 }>;
 
 // @public

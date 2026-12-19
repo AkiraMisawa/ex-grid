@@ -82,6 +82,13 @@ export function editDialogStyle(rect: VisualRect): string {
         + `width: ${String(Math.max(0, rect.width - (2 * visualMarginPx)))}px; max-height: ${String(Math.max(0, rect.height - (2 * visualMarginPx)))}px`;
 }
 
+/** The Fill bar's place (ADR-0700 section 11): across the bottom of the visual viewport, its bottom edge one margin above
+ * the viewport's, so it stands clear of the cells a finger drags over above it, and of the browser's own bars. */
+export function fillBarStyle(rect: VisualRect): string {
+    return `position: fixed; left: ${String(rect.left + visualMarginPx)}px; top: ${String(rect.top + rect.height - visualMarginPx)}px; `
+        + `transform: translateY(-100%); width: ${String(Math.max(0, rect.width - (2 * visualMarginPx)))}px`;
+}
+
 /** The room the Context Menu has, opened `atPx` down a box `visibleHeightPx` tall: the side it opened on. */
 export function contextMenuRoomPx(atPx: number, visibleHeightPx: number): number {
     const at = Math.min(Math.max(atPx, 0), Math.max(0, visibleHeightPx));

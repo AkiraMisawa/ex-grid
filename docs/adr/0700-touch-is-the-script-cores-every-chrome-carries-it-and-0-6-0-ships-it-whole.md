@@ -217,9 +217,37 @@ the ▾, and a band a finger could hit there would take the ▾'s taps; a header
   A cancelled contact, a tap anywhere else and Escape take the handle away and apply nothing (RT-12).
 - **Move left, Move right and Column width… stay** the routes with no drag (ADR-0581).
 
+### 11. Fill by touch *(2026-12-19)*
+
+ADR-0045 Q10 says what a touch Fill means: the source is captured, a handle chooses the target under the existing
+shape rules, a preview shows it, the lift writes nothing, and Apply writes once. These are the choices it left open.
+
+- **Fill is a Context Menu command** (`gridCommandIds.fill`), shown while touch is the input on a grid that fills
+  (`showFillHandle` with `onFill`, which ExSheet sets), enabled on a Selection of one range that is not every cell,
+  as the fill handle is (ADR-0050 item 5). A mouse's menu has no Fill: its fill handle is the route.
+- **Choosing it captures the source**, with the Row Sequence Version and the source it was chosen under, as a
+  fill-handle drag does. The Selection Handle stays where it stood and becomes the Fill's handle: a drag of it
+  reaches cells as the Selection Handle's drag does (section 7), and the preview is the mouse's own fill outline,
+  the source and what the Fill would write as one rectangle, along one axis. The handle then stands on the
+  preview's far corner. The Selection does not move.
+- **A bar across the bottom of the visual viewport** says what the handle does and holds Cancel and Apply, drawn
+  as the editing dialog's buttons are (section 9) and placed by the same visual viewport reports (ADR-0262). The
+  bottom, not the top, because no software keyboard is up during a Fill and the finger drags over the cells above
+  it. Apply is off until the handle has reached past the source. A finger lifted on Cancel or Apply presses it
+  then, not at the click: Chrome sends no click for a tap that follows a drag's lift by less than about 100 ms
+  (measured 2026-12-18), and the handle's drag is what comes just before Apply. The click that may follow finds
+  the Fill ended and does nothing.
+- **Apply raises the one Fill Intent the mouse's release would raise**, through the same judgement: Editable on
+  the target (ADR-0035, ADR-0520), and refused as `orderMoved` or `sourceChanged` when the rows or the source
+  moved since Fill was chosen (ADR-0011, ADR-0142). Nothing is rebound to the rows now there. ExSheet records the
+  Fill as one Undo step, as it records the mouse's.
+- **Cancel, Escape, a contact anywhere else on the rows, an actual mouse press and an interrupted drag end the
+  Fill and write nothing** (Q20, Q27).
+
 ## Consequences
 
 - ADR-0045, ADR-0260 to ADR-0263 and section 34 carry a dated note pointing here; their text is not
   rewritten.
-- The Context Menu has a Paste item on every grid that edits, also for a mouse.
+- The Context Menu has a Paste item on every grid that edits, also for a mouse, and a Fill item while touch is
+  the input on a grid that fills.
 - RT-13's "MudBlazor uses its dialog infrastructure" extends to Mantine's and MUI's own.

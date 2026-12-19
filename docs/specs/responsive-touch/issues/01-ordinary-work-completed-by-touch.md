@@ -54,3 +54,9 @@ and 2 and by `touch.spec.mjs`; not yet on a real device.
 every column menu, and while touch is the input Resize by dragging and Move by dragging, which stand a column handle
 whose drag resizes or moves the column through the existing notifications; a header tap keeps its meaning and a
 header swipe pans. Checked by layers 1 and 2 and by `touch.spec.mjs`; not yet on a real device.
+
+**In since 2026-12-19, fifth part (ADR-0700 section 11):** RT-6's Fill by touch, for ExGrid and ExSheet: Fill in the
+Context Menu while touch is the input, the handle's drag previews the target, the lift writes nothing, and the bar's
+Apply raises the one Fill Intent under the existing refusals (Source and order changes refused, never rebound); Cancel,
+Escape, a contact elsewhere and an interrupted drag write nothing. Checked by layers 1 and 2 and by `touch.spec.mjs`;
+not yet on a real device. Reference selection by touch (RT-9) is next.

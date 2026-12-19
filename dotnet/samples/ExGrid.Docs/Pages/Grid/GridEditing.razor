@@ -468,6 +468,19 @@ rules.evaluate(trades, columns);   // after each apply, over the whole collectio
             <code>transform</code>, <code>filter</code> or <code>contain</code>, the dialog is placed against that
             ancestor rather than the screen.
         </p>
+        <p>
+            A phone has no fill handle to drag, so on a grid with <code>ShowFillHandle</code> and <code>OnFill</code>
+            the menu a long press opens has <strong>Fill</strong>. It takes the selected range as the source, and a bar
+            across the bottom of the screen says to drag the round handle over the cells to fill. The drag shows the
+            cells the fill would write, outlined as the mouse's drag outlines them, and lifting the finger writes
+            nothing. <em>Apply</em> raises the one <code>OnFill</code> the mouse's release would raise, judged the same
+            way: a column that does not take an edit is refused, and so is a fill whose rows moved or whose source was
+            replaced after Fill was chosen, never written to the rows now there. <em>Cancel</em>, <kbd>Escape</kbd>, a
+            tap anywhere else on the rows and a drag the browser takes back write nothing. The bar's words are the
+            labels <code>fill-bar</code>, <code>fill-cancel</code> and <code>fill-apply</code>
+            (<code>GridLabelIds.FillBar</code>, <code>FillCancel</code> and <code>FillApply</code>), and the command is
+            <code>gridCommandIds.fill</code> (<code>GridCommandIds.Fill</code>).
+        </p>
     </DocsSection>
 
     <DocsSection Title="API">

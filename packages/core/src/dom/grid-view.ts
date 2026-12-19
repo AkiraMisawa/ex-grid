@@ -77,7 +77,7 @@ import { HeldSelection } from '../selection/held';
 import { bottomRow, boundingRange, fromCorners, rangeCellCount, rangeContains, rightColumn, sameRange as sameSelectionRange, selectionRange, spansEveryColumn, spansEveryRow, type SelectionRange } from '../selection/range';
 import { GridFillIntent } from '../selection/fill-intent';
 import { fillExtensionFor, fillHandleCorner, fillHandleRange, planHandleFill, type FillExtension, type FillHandleCorner } from '../selection/fill-rules';
-import { selectionHandleAt, selectionHandleMove, type SelectionHandleCorner } from '../selection/selection-handle';
+import { selectionHandleAt, selectionHandleMove, touchFillHandleAt, type SelectionHandleCorner } from '../selection/selection-handle';
 import { gripCursor, gripResizes, type ReferenceGripKind } from '../paint/selection-styles';
 import { Selection, type EdgeAnswer, type GridSelection } from '../selection/selection';
 import { nextSort } from '../query/sort';
@@ -105,7 +105,7 @@ import {
 import { CopiedRange } from './copied-range';
 import type { GridCommand, GridContextMenuContext } from './grid-command';
 import {
-    contextMenuRoomPx, contextMenuStyle, editDialogStyle, framedContextMenuStyle, MenuItems, popoverAcross, popoverMinWidthPx, type MenuKeyTable, type MenuPlace, type VisualRect,
+    contextMenuRoomPx, contextMenuStyle, editDialogStyle, fillBarStyle, framedContextMenuStyle, MenuItems, popoverAcross, popoverMinWidthPx, type MenuKeyTable, type MenuPlace, type VisualRect,
 } from './menu-popover';
 import {
     checkedChrome, columnMenuExtra, ShownSlot, SlottedEditor, SlottedFilterPanel, SlottedFindPanel, SlottedMenu, type EditorField,
@@ -1727,6 +1727,19 @@ interface TouchPress {
     readonly client: ClientPoint;
 }
 
+// A Fill by touch standing (ADR-0045 Q10, ADR-0700 section 11): the source, and the order and the source it was taken
+// under, as a fill-handle drag's are; the bar that applies or cancels it; and what the handle has reached, the cell and
+// the outline the preview paints, kept after the finger lifts until Apply or Cancel.
+interface TouchFill<Row> {
+    readonly source: SelectionRange;
+    readonly sequence: number;
+    readonly binding: GridSource<Row>;
+    readonly bar: HTMLElement;
+    readonly apply: HTMLButtonElement;
+    outline: SelectionRange | undefined;
+    reached: CellPosition | undefined;
+}
+
 // The editing dialog's elements (ADR-0700 section 9): the frame, the place the field stands in, and where a message
 // about the edit is said.
 interface EditDialog {
@@ -2022,6 +2035,8 @@ export class GridView<Row> {
     #handleDrag: { readonly source: SelectionRange; readonly sequence: number; readonly binding: GridSource<Row> } | undefined;
     #handlePointer: CellPosition | undefined;
     #handleOutline: SelectionRange | undefined;
+    // A Fill by touch standing (TouchFill).
+    #touchFill: TouchFill<Row> | undefined;
     #highlightFocusRow = false;
     #highlightFocusColumn = false;
     #highlightHoverRow = false;
@@ -4431,6 +4446,14 @@ export class GridView<Row> {
         }
         // A grip drag is the innermost layer Escape peels: the Reference goes back, and the edit stays (ADR-0480, section 6).
         if (escape && !event.repeat && this.#gripDrag !== undefined && this.#cancelGripDrag()) {
+            this.#taken(event);
+            return;
+        }
+        // A Fill by touch is peeled next: it ends, and nothing is written (ADR-0045 Q27).
+        if (escape && !event.repeat && this.#touchFill !== undefined) {
+            this.#setDragging(false);
+            this.#cancelTouchFill();
+            this.#escapeAnswered = true;
             this.#taken(event);
             return;
         }
@@ -8948,6 +8971,8 @@ export class GridView<Row> {
             }
         } else if (event.pointerType === 'mouse') {
             this.#keyField.removeAttribute('inputmode');
+            // The mouse has its own fill handle: a Fill by touch standing ends, written nothing.
+            if (this.#touchFill !== undefined && !(isA(event.target, 'Node') && this.#touchFill.bar.contains(event.target))) this.#cancelTouchFill();
             // A touch the grid answered is over: the mouse's own secondary click opens its menu again.
             this.#touchTaken = false;
             // A mouse press brings its presentation back; a mouse that only moves does not (Q9).
@@ -8972,6 +8997,8 @@ export class GridView<Row> {
         // While the Selection Handle is dragged, another finger makes nothing of its own here.
         if (this.#selectionDrag !== undefined) return;
         const handle = isA(event.target, 'Element') ? this.#selectionHandleElements.get(event.target) : undefined;
+        // A contact anywhere else on the rows ends a Fill by touch, written nothing (ADR-0045 Q27).
+        if (handle === undefined) this.#cancelTouchFill();
         if (handle !== undefined && !this.#gestures.active) {
             this.#startSelectionDrag(event, handle);
             return;
@@ -9013,6 +9040,8 @@ export class GridView<Row> {
         // A drag of the Selection Handle the browser took back keeps the last Selection it reached (RT-12).
         if (this.#selectionDrag?.pointerId === event.pointerId) {
             this.#setDragging(false);
+            // A Fill's drag interrupted discards its preview, and the Fill with it (ADR-0045 Q20).
+            this.#cancelTouchFill();
             this.#invalidate();
             return;
         }
@@ -9102,6 +9131,8 @@ export class GridView<Row> {
     #moveSelectionHandle(at: CellPosition): boolean {
         const drag = this.#selectionDrag;
         if (drag === undefined) return false;
+        const fill = this.#touchFill;
+        if (fill !== undefined) return this.#moveTouchFill(fill, drag.version, at);
         if (this.#sequence() !== drag.version || this.#handedOver()) {
             this.#setDragging(false);
             return false;
@@ -9117,6 +9148,8 @@ export class GridView<Row> {
         const down = this.#selectionDragDown;
         this.#setDragging(false);
         this.#invalidate();
+        // A Fill's handle lifted writes nothing: its preview stands for Apply (ADR-0045 Q10).
+        if (this.#touchFill !== undefined) return;
         if (drag === undefined || drag.moved || down === undefined || this.#sequence() !== drag.version) return;
         this.#answered += 1;
         if (!this.#held.selection.contains(down)) this.#apply(this.#held.selection.click(down, this.#extent));
@@ -9217,6 +9250,10 @@ export class GridView<Row> {
         }
         // A grid that takes a paste offers it here, where a phone, which has no Ctrl+V, finds it (ADR-0700 section 5).
         if (this.#writes(this.#pasteHeard)) core.push(coreCommand(gridCommandIds.paste, canCopy, () => this.#commandPaste()));
+        // While touch is the input, a grid that fills offers Fill here: a phone has no fill handle to drag (ADR-0700 s11).
+        if (this.#touchHandles && this.#showFillHandle && this.#fillHeard !== undefined) {
+            core.push(coreCommand(gridCommandIds.fill, fillHandleRange(this.#held.selection) !== undefined, () => { this.#enterTouchFill(); }));
+        }
         const { column } = itemAt(this.#columns, cell.column);
         const version = this.#sequence();
         const context: GridContextMenuContext<Row> = Object.freeze({
@@ -9501,13 +9538,14 @@ export class GridView<Row> {
             this.#visualViewport = rect;
             this.#placePopover();
             this.#placeEditDialog();
+            this.#placeFillBar();
         });
     }
 
     // Stops hearing it once the last frame placed against it is gone.
     #releaseVisualViewport(): void {
         const popover = this.#popover;
-        if ((popover?.kind === 'context' && popover.client !== undefined) || this.#edit?.dialog !== undefined) return;
+        if ((popover?.kind === 'context' && popover.client !== undefined) || this.#edit?.dialog !== undefined || this.#touchFill !== undefined) return;
         this.#stopVisualViewport?.();
         this.#stopVisualViewport = undefined;
         this.#visualViewport = undefined;
@@ -11715,7 +11753,7 @@ export class GridView<Row> {
     #fillPaint(handle: { readonly range: SelectionRange; readonly corner: FillHandleCorner } | undefined, readable: ReadableEdge | undefined): FillPaint {
         const selectionHandle = this.#selectionHandle();
         return {
-            outline: this.#handleOutline,
+            outline: this.#handleOutline ?? this.#touchFill?.outline,
             handle: handle === undefined || readable === undefined ? undefined : { ...handle, sizePx: this.#metrics.fillHandleSizePx, readable },
             selectionHandle: selectionHandle === undefined || readable === undefined ? undefined : {
                 ...selectionHandle, grabPx: touchParameters.selectionHandleGrabPx, dotPx: touchParameters.selectionHandleDotPx, readable,
@@ -11726,6 +11764,9 @@ export class GridView<Row> {
     // The Selection Handle where it is painted (ADR-0045 Q6/Q17, ADR-0700): while touch is the presentation, with no edit
     // open, on a Selection of one range that is not every cell.
     #selectionHandle(): { readonly range: SelectionRange; readonly corner: SelectionHandleCorner } | undefined {
+        // A Fill by touch stands its handle on the preview's far corner instead (ADR-0700 section 11).
+        const fill = this.#touchFill;
+        if (fill !== undefined) return this.#edit === undefined ? touchFillHandleAt(fill.source, fill.outline, this.#extent) : undefined;
         return !this.#touchHandles || this.#edit !== undefined ? undefined : selectionHandleAt(this.#held.selection, this.#extent);
     }
 
@@ -11814,6 +11855,12 @@ export class GridView<Row> {
         // An edit opened while the button was held takes the handle away, and with it the drag: nothing is raised
         // under an open editor (ADR-0034).
         if (this.#destroyed || drag === undefined || pointer === undefined || this.#edit !== undefined) return;
+        this.#raiseHandleFill(drag, pointer);
+    }
+
+    // The Fill a handle reached `pointer` from `drag`'s source raises: by the mouse's release, or by touch's Apply
+    // (ADR-0045 Q10), the same judgement either way.
+    #raiseHandleFill(drag: { readonly source: SelectionRange; readonly sequence: number; readonly binding: GridSource<Row> }, pointer: CellPosition): void {
         const columns = this.#columns;
         const decision = planHandleFill(drag.source, pointer, column => column >= 0 && column < columns.length && itemAt(columns, column).editable);
         // A release back inside the source raises nothing, under any order.
@@ -11837,6 +11884,111 @@ export class GridView<Row> {
         const { extension } = decision;
         // The cells the fill would write are asked by their rows (ADR-0520), the source's own never.
         this.#askTarget([extension.target], undefined, () => { this.#handleFilled(drag, extension); });
+    }
+
+    // Fill, chosen from the Context Menu while touch is the input (ADR-0045 Q10, ADR-0700 section 11): the Selection's one
+    // range is the source, taken with the order and the source it was chosen under. Its handle stands where the
+    // Selection Handle stood, a drag of it previews the cells the Fill would write, and a bar across the bottom of the
+    // visual viewport says so and holds Cancel and Apply. Nothing is written until Apply.
+    #enterTouchFill(): void {
+        this.#reconcileSelection();
+        const source = fillHandleRange(this.#held.selection);
+        if (this.#destroyed || source === undefined || this.#edit !== undefined || this.#fillHeard === undefined) return;
+        this.#cancelTouchFill();
+        const doc = this.#root.ownerDocument;
+        const make = (tag: string, className: string): HTMLElement => {
+            const made = doc.createElement(tag);
+            made.className = className;
+            return made;
+        };
+        const bar = make('div', 'ex-edit-dialog ex-fill-bar');
+        bar.setAttribute('role', 'group');
+        const said = make('div', 'ex-edit-dialog-title');
+        said.id = `${this.#ids}fill-bar`;
+        said.textContent = this.#labelOf(gridLabelIds.fillBar);
+        bar.setAttribute('aria-labelledby', said.id);
+        const actions = make('div', 'ex-edit-dialog-actions');
+        const button = (id: string, run: () => void): HTMLButtonElement => {
+            const made = doc.createElement('button');
+            made.className = `ex-edit-dialog-button ex-${id}`;
+            made.type = 'button';
+            made.textContent = this.#labelOf(id);
+            const press = (): void => {
+                if (this.#touchFill?.bar !== bar || made.disabled) return;
+                this.#answered += 1;
+                run();
+                this.#invalidate();
+            };
+            // A finger lifted on the button presses it then: Chrome sends no click for a tap that follows a drag's lift
+            // by less than about 100 ms, and the handle's drag is what comes just before Apply. The click that may
+            // follow finds the Fill ended and does nothing (principle 6).
+            let touchedOn: number | undefined;
+            made.addEventListener('pointerdown', event => { touchedOn = event.pointerType === 'touch' ? event.pointerId : undefined; });
+            made.addEventListener('pointerup', event => {
+                const pressed = event.pointerType === 'touch' && event.pointerId === touchedOn && event.target === made;
+                touchedOn = undefined;
+                if (pressed) press();
+            });
+            made.addEventListener('pointercancel', () => { touchedOn = undefined; });
+            made.addEventListener('click', press);
+            return made;
+        };
+        const apply = button(gridLabelIds.fillApply, () => { this.#applyTouchFill(); });
+        // Nothing to apply until the handle has reached past the source.
+        apply.disabled = true;
+        actions.append(button(gridLabelIds.fillCancel, () => { this.#cancelTouchFill(); }), apply);
+        bar.append(said, actions);
+        this.#touchFill = { source, sequence: this.#sequence(), binding: this.#source, bar, apply, outline: undefined, reached: undefined };
+        this.#scroller.after(bar);
+        this.#hearVisualViewport();
+        this.#placeFillBar();
+        this.#invalidate();
+    }
+
+    // The Fill's handle reached `at`: the preview is the source and the cells the Fill would write, as the mouse's
+    // drag outlines them (ADR-0050, item 5). An order moved under the drag ends it, and Apply will refuse.
+    #moveTouchFill(fill: TouchFill<Row>, version: number, at: CellPosition): boolean {
+        if (this.#sequence() !== version) {
+            this.#setDragging(false);
+            return false;
+        }
+        const reached = fillExtensionFor(fill.source, at);
+        fill.reached = reached === undefined ? undefined : at;
+        fill.apply.disabled = reached === undefined;
+        const outline = reached === undefined ? undefined : boundingRange(fill.source, reached.target);
+        const was = fill.outline;
+        if (outline === undefined ? was === undefined : was !== undefined && sameSelectionRange(outline, was)) return false;
+        fill.outline = outline;
+        return true;
+    }
+
+    // Apply: the Fill the preview shows, raised once, judged as the mouse's release is, against the source, the order
+    // and the source it was chosen under: never rebound to rows that have moved since (ADR-0045 Q10).
+    #applyTouchFill(): void {
+        const fill = this.#touchFill;
+        if (fill === undefined) return;
+        const { reached } = fill;
+        this.#cancelTouchFill();
+        if (this.#destroyed || reached === undefined || this.#edit !== undefined) return;
+        this.#raiseHandleFill(fill, reached);
+    }
+
+    // The Fill ends, written nothing: Cancel, Escape, a contact elsewhere or an interrupted drag.
+    #cancelTouchFill(): void {
+        const fill = this.#touchFill;
+        if (fill === undefined) return;
+        this.#touchFill = undefined;
+        fill.bar.remove();
+        this.#releaseVisualViewport();
+        this.#invalidate();
+    }
+
+    // The bar stands across the bottom of the visual viewport, clear of the cells a finger drags over above it.
+    #placeFillBar(): void {
+        const fill = this.#touchFill;
+        const rect = this.#visualViewport;
+        if (fill === undefined || rect === undefined) return;
+        setAttribute(fill.bar, 'style', fillBarStyle(rect));
     }
 
     // A Fill Handle drag's extension, its target judged: its one Fill Intent raised.
@@ -12803,7 +12955,7 @@ export class GridView<Row> {
             selection: this.#held.selection, copied: this.#copied, start: visible?.start, count: visible?.count, styles: this.#styles,
             rowHeightPx: this.#metrics.rowHeightPx, scrollLeftPx: this.#scrollLeftPx, firstOpenRow,
             handleRange: handle?.range, handleCorner: handle?.corner, handleSizePx: this.#metrics.fillHandleSizePx,
-            readableTopPx: readable?.topPx, readableLeftPx: readable?.leftPx, fillOutline: this.#handleOutline,
+            readableTopPx: readable?.topPx, readableLeftPx: readable?.leftPx, fillOutline: this.#handleOutline ?? this.#touchFill?.outline,
             // The Selection Handle's presentation, and an edit that takes it away (ADR-0700).
             touchHandles: this.#touchHandles, editing: this.#edit !== undefined,
             // A row the source has since taken away has no band; the next movement finds the row there now.

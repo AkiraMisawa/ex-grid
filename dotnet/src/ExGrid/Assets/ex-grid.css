@@ -1209,6 +1209,8 @@
     padding: 0 16px;
     cursor: pointer;
 }
+/* Apply on a Fill by touch, before the handle has reached past the source (ADR-0700 section 11). */
+.ex-edit-dialog-button:disabled { opacity: 0.5; cursor: default; }
 /* A cell's message (ADR-0034): the same popover machinery, carrying a sentence rather
    than commands. Never an element in the row — the row's height does not move
    (ADR-0013) — and outside the scroll container like every other popover. A sentence

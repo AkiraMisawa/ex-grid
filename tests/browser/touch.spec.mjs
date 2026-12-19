@@ -267,3 +267,53 @@ test('RT-11 / ADR-0700 section 10: by touch, Move by dragging stands a handle wh
         await context.close();
     }
 });
+
+test('RT-6 / ADR-0700 section 11: on a Sheet, Fill from a long press previews under the handle, writes nothing on the lift, and Apply fills once, one Undo step @behaviour', async ({ browser }) => {
+    const { context, page, grid, tap, longPress, centre, touch, errors } = await phone(browser, undefined, '/sheet');
+    // The middle of an element, read where it stands now.
+    const middle = async (locator) => {
+        const box = await locator.boundingBox();
+        return { x: Math.round(box.x + (box.width / 2)), y: Math.round(box.y + (box.height / 2)) };
+    };
+    const column = async (sheetColumn) => grid.evaluate((root, c) => [1, 2, 3]
+        .map(row => root.querySelector(`[id$='-r${row}c${c}']`)?.textContent), sheetColumn);
+    try {
+        // D2:D4, the Amounts, chosen by the Selection Handle.
+        await tap(1, 3);
+        const handle = grid.locator('.ex-selection-handle');
+        await expect(handle).toHaveCount(1);
+        let from = await middle(handle);
+        const to = await centre(3, 3);
+        await touch('touchStart', from);
+        await touch('touchMove', { x: from.x, y: Math.round((from.y + to.y) / 2) });
+        await touch('touchMove', { x: from.x, y: to.y + 4 });
+        await touch('touchEnd');
+        await settled(grid);
+        await longPress(2, 3);
+        const menu = grid.locator(':scope > .ex-popover[role=menu]');
+        await touch('touchStart', await middle(menu.getByRole('menuitem', { name: 'Fill', exact: true })));
+        await touch('touchEnd');
+        const bar = grid.locator(':scope > .ex-fill-bar');
+        await expect(bar).toBeVisible();
+        await expect(bar.getByRole('button', { name: 'Apply' })).toBeDisabled();
+        // The handle dragged one column across, into E, and lifted: the preview stands and nothing is written.
+        from = await middle(handle);
+        const across = await centre(3, 4);
+        await touch('touchStart', from);
+        await touch('touchMove', { x: Math.round((from.x + across.x) / 2), y: from.y });
+        await touch('touchMove', { x: across.x + 4, y: from.y });
+        await touch('touchEnd');
+        await expect(grid.locator('.ex-fill-target')).toHaveCount(1);
+        expect(await column(4)).toEqual(['', '', '']);
+        await touch('touchStart', await middle(bar.getByRole('button', { name: 'Apply' })));
+        await touch('touchEnd');
+        await expect(bar).toHaveCount(0);
+        // =C2*D2 and its two below, the Formulas with their References shifted one column.
+        await expect.poll(() => column(4)).toEqual(['3', '3.9375', '0.8']);
+        await page.locator('#sheet-undo').click();
+        await expect.poll(() => column(4)).toEqual(['', '', '']);
+        expect(errors).toEqual([]);
+    } finally {
+        await context.close();
+    }
+});

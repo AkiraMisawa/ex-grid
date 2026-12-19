@@ -52,4 +52,14 @@ public static class GridLabelIds
 
     /// <summary>The editing dialog's button that cancels the edit, as Escape does (ADR-0045 Q27, ADR-0700).</summary>
     public const string EditDialogCancel = "edit-dialog-cancel";
+
+    /// <summary>The words of the bar a Fill by touch stands with, which say what the handle does (ADR-0700 section
+    /// 11).</summary>
+    public const string FillBar = "fill-bar";
+
+    /// <summary>The Fill bar's button that writes the previewed Fill, once (ADR-0045 Q10, ADR-0700 section 11).</summary>
+    public const string FillApply = "fill-apply";
+
+    /// <summary>The Fill bar's button that ends the Fill and writes nothing (ADR-0045 Q27, ADR-0700 section 11).</summary>
+    public const string FillCancel = "fill-cancel";
 }
