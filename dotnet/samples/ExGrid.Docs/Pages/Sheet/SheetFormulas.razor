@@ -366,6 +366,15 @@
                 at the text's end, however it got there, the caret stays after it.
             </li>
             <li>
+                <b>Pointing by touch.</b> An edit begun by touch opens in a dialog (<a href="exgrid/editing#editing-by-touch">Editing
+                by touch</a>), whose <em>Select cells</em> is on wherever a Reference can go at the caret. It moves the
+                dialog to the bottom of the screen and lowers the keyboard, while the edit stays open on its cell: a tap
+                on a cell writes its Reference, and dragging the round handle on the pointed cell writes a range. A tap
+                on a grid of the Sheet's <code>PointingScope</code> writes what reads its row by key, as a press does.
+                <em>Done</em> goes back to the edit with the Reference written; <em>Cancel</em>, or <kbd>Escape</kbd>,
+                puts the text back as it stood when <em>Select cells</em> was tapped, and the edit goes on.
+            </li>
+            <li>
                 <b>Reference outlines.</b> Each Reference in the Formula being edited wears a colour, and the cells it
                 names are outlined on the Sheet in that colour. An outline can be dragged, as in Excel: drag its edge
                 (the pointer becomes a four-way arrow) to move the Reference, keeping its size, and drag one of the
@@ -374,7 +383,7 @@
                 <code>$C$1</code>, <code>Sheet1!A1</code> keeps its Sheet, and <code>A:A</code> moved stays a whole
                 column — while the caret stays where you left it. Held at the Sheet's edge, the drag scrolls. Escape
                 during the drag puts the Reference back and keeps the edit open; a second Escape cancels the edit. A
-                touch cannot drag an outline yet.
+                touch cannot drag an outline yet; it points with Select cells instead.
             </li>
         </ul>
         <p>

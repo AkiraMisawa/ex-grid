@@ -481,6 +481,17 @@ rules.evaluate(trades, columns);   // after each apply, over the whole collectio
             (<code>GridLabelIds.FillBar</code>, <code>FillCancel</code> and <code>FillApply</code>), and the command is
             <code>gridCommandIds.fill</code> (<code>GridCommandIds.Fill</code>).
         </p>
+        <p>
+            On a grid that points (<code>pointAt</code> and <code>referenceText</code>, which ExSheet sets) the dialog
+            also has <strong>Select cells</strong>, on while a Reference can go at the caret. It keeps the same edit
+            open: the dialog moves to the bottom of the screen, the field asks for no keyboard, a tap on a cell writes
+            its Reference and the round handle on the pointed cell extends it to a range. <em>Done</em> goes back to the
+            edit; <em>Cancel</em> and <kbd>Escape</kbd> put back the text and caret it began with. Its words are the
+            labels <code>edit-dialog-point</code>, <code>edit-dialog-pointing</code>, <code>edit-dialog-point-cancel</code>
+            and <code>edit-dialog-point-done</code> (<code>GridLabelIds.EditDialogPoint</code>,
+            <code>EditDialogPointing</code>, <code>EditDialogPointCancel</code> and <code>EditDialogPointDone</code>).
+            <a href="exsheet/formulas#completion--hints-and-pointing">Formulas</a> shows it on a Sheet.
+        </p>
     </DocsSection>
 
     <DocsSection Title="API">

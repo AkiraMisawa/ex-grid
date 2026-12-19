@@ -1268,6 +1268,10 @@ export const gridLabelIds: Readonly<{
     readonly fillBar: 'fill-bar';
     readonly fillApply: 'fill-apply';
     readonly fillCancel: 'fill-cancel';
+    readonly editDialogPoint: 'edit-dialog-point';
+    readonly editDialogPointing: 'edit-dialog-pointing';
+    readonly editDialogPointDone: 'edit-dialog-point-done';
+    readonly editDialogPointCancel: 'edit-dialog-point-cancel';
 }>;
 
 // @public

@@ -1746,6 +1746,28 @@ interface EditDialog {
     readonly frame: HTMLElement;
     readonly field: HTMLElement;
     readonly said: HTMLElement;
+    readonly title: HTMLElement;
+    // The dialog's name, said again once a stage of choosing a Reference ends.
+    readonly name: string;
+    readonly actions: HTMLElement;
+    // Select cells, where the grid points (ADR-0700 section 12); its buttons, and the stage's.
+    readonly point: HTMLButtonElement | undefined;
+    readonly ordinary: readonly HTMLElement[];
+    readonly staged: readonly HTMLElement[];
+    // The stage of choosing a Reference by touch, while it stands.
+    stage: ReferenceStage | undefined;
+    // Where the double tap that opened the edit was made, in the layout viewport: the edited cell as the user saw it.
+    readonly openedFrom: ClientPoint | undefined;
+}
+
+// A stage of choosing a Reference by touch (ADR-0045 Q14/Q21, ADR-0700 section 12): the edit as it stood when the stage
+// began, which its Cancel puts back, and the field's own `inputmode`, which the stage set aside so that the software
+// keyboard goes down while the cells are chosen.
+interface ReferenceStage {
+    readonly entry: EditState;
+    readonly mode: 'overwrite' | 'caret' | 'point';
+    readonly surface: HTMLElement;
+    readonly inputMode: string | null;
 }
 
 // A point in the layout viewport's coordinates, as a pointer event's clientX and clientY give it.
@@ -1757,6 +1779,33 @@ interface ClientPoint {
 // A press on the editing dialog's button keeps the keyboard in the field, and the software keyboard up (ADR-0700).
 function keepKeyboard(event: Event): void {
     event.preventDefault();
+}
+
+// A frame's button (ADR-0700 sections 9, 11 and 12) is pressed by a finger lifted on it, and otherwise by its click.
+// Chrome sends no click for a tap that follows a drag's lift by less than about 100 ms, and a handle's drag is what
+// comes just before Apply or Done. The lift's compatibility mousedown and click, which would land on whatever stands
+// there once the press has changed the frame (the stage's next buttons, or a cell under a bar gone), are stopped at its
+// touchend; a click that still comes finds its frame changed and does nothing (principle 6).
+function pressedOnLift(button: HTMLButtonElement, press: () => void): void {
+    let touchedOn: number | undefined;
+    let pressedByLift = false;
+    button.addEventListener('pointerdown', event => {
+        touchedOn = event.pointerType === 'touch' ? event.pointerId : undefined;
+        pressedByLift = false;
+    });
+    button.addEventListener('pointerup', event => {
+        const pressed = event.pointerType === 'touch' && event.pointerId === touchedOn && event.target === button;
+        touchedOn = undefined;
+        if (!pressed) return;
+        pressedByLift = true;
+        press();
+    });
+    button.addEventListener('pointercancel', () => { touchedOn = undefined; });
+    button.addEventListener('touchend', event => {
+        if (pressedByLift && event.cancelable) event.preventDefault();
+        pressedByLift = false;
+    });
+    button.addEventListener('click', press);
 }
 
 // A long press on a column handle opens no menu of the browser's: the press is the handle's.
@@ -2065,6 +2114,8 @@ export class GridView<Row> {
     readonly #gestures: TouchGestures;
     #touchPress: TouchPress | undefined;
     #touchTaken = false;
+    // Where the double tap that is opening an edit in its dialog was made, while it opens (ADR-0700 section 12).
+    #framedFrom: ClientPoint | undefined;
     // The handles' presentation (ADR-0045 revised Q9, ADR-0260): the Selection Handle while touch is the input, the fill
     // handle (where declared) while the mouse is. First what the browser reports of its pointers, then the input
     // itself. The Selection Handle as drawn, and its drag; and a first touch that landed on a painted fill handle,
@@ -4449,6 +4500,13 @@ export class GridView<Row> {
             this.#taken(event);
             return;
         }
+        // A stage of choosing a Reference is peeled next: the edit's text and caret go back, and the edit goes on (Q21).
+        if (escape && !event.repeat && this.#edit?.dialog?.stage !== undefined) {
+            this.#leaveReferenceStage(false);
+            this.#escapeAnswered = true;
+            this.#taken(event);
+            return;
+        }
         // A Fill by touch is peeled next: it ends, and nothing is written (ADR-0045 Q27).
         if (escape && !event.repeat && this.#touchFill !== undefined) {
             this.#setDragging(false);
@@ -5137,6 +5195,12 @@ export class GridView<Row> {
             if (surface !== undefined && this.#root.ownerDocument.activeElement !== surface) surface.focus({ preventScroll: true });
             return;
         }
+        // While cells are chosen for a Reference, a press that points at nothing commits nothing either: the stage
+        // ends by its own Done or Cancel (ADR-0700 section 12).
+        if (this.#edit?.dialog?.stage !== undefined) {
+            event.preventDefault();
+            return;
+        }
         // A press past an open editor commits it, as Excel's click-away does; a Reject or a refusal holds it,
         // and the press keeps no meaning of its own: the keyboard stays in the editor (ADR-0034).
         if (!this.#commitEdit()) {
@@ -5658,25 +5722,36 @@ export class GridView<Row> {
         const field = make('div', 'ex-edit-dialog-field');
         const said = make('div', 'ex-edit-dialog-said');
         const actions = make('div', 'ex-edit-dialog-actions');
-        const button = (id: string, run: () => void): HTMLElement => {
-            const made = make('button', `ex-edit-dialog-button ex-${id}`);
+        const button = (id: string, run: () => void): HTMLButtonElement => {
+            const made = doc.createElement('button');
+            made.className = `ex-edit-dialog-button ex-${id}`;
             made.setAttribute('type', 'button');
             made.textContent = this.#labelOf(id);
             made.addEventListener('mousedown', keepKeyboard);
-            made.addEventListener('click', () => {
-                if (this.#edit?.dialog?.frame !== frame) return;
+            pressedOnLift(made, () => {
+                if (this.#edit?.dialog?.frame !== frame || made.disabled) return;
                 this.#answered += 1;
                 run();
                 this.#invalidate();
             });
             return made;
         };
-        actions.append(
+        // Where the grid points, Select cells opens the stage of choosing a Reference (ADR-0045 Q14, ADR-0700 section 12).
+        const { pointAt, referenceText } = this.#point;
+        const point = pointAt === undefined || referenceText === undefined ? undefined
+            : button(gridLabelIds.editDialogPoint, () => { this.#enterReferenceStage(); });
+        const ordinary = [
+            ...(point === undefined ? [] : [point]),
             button(gridLabelIds.editDialogCancel, () => { this.#endEdit(undefined); }),
             button(gridLabelIds.editDialogCommit, () => { this.#commitEdit(); }),
-        );
+        ];
+        const staged = [
+            button(gridLabelIds.editDialogPointCancel, () => { this.#leaveReferenceStage(false); }),
+            button(gridLabelIds.editDialogPointDone, () => { this.#leaveReferenceStage(true); }),
+        ];
+        actions.append(...ordinary);
         frame.append(title, field, said, actions);
-        return { frame, field, said };
+        return { frame, field, said, title, name, actions, point, ordinary, staged, stage: undefined, openedFrom: this.#framedFrom };
     }
 
     // Raises the key when it is declared (ADR-0050, item 14), and answers whether it was: the key then means nothing
@@ -7261,6 +7336,9 @@ export class GridView<Row> {
     #tellPointState(): void {
         // A Chrome's cell editor hears the mode where it changed, Point's steps among them (ADR-0390).
         this.#edit?.slot?.review();
+        // Select cells is offered where a Reference can go at the caret (ADR-0700 section 12).
+        const point = this.#edit?.dialog?.point;
+        if (point !== undefined) point.disabled = this.#currentPointState() === 'none';
         const told = this.#point.onPointStateChanged;
         if (told === undefined) return;
         const state = this.#currentPointState();
@@ -7373,14 +7451,83 @@ export class GridView<Row> {
         this.#writePointedReference(edit, false);
     }
 
+    // ---- Choosing a Reference by touch (ADR-0045 Q14/Q21, ADR-0700 section 12) -------------------------------------
+
+    // Select cells: the editing dialog stands aside across the bottom, the software keyboard goes down, and a tap on a
+    // cell points at it as a press does, the edit staying open and the Focus on its cell. Only where a Reference can go
+    // at the caret.
+    #enterReferenceStage(): void {
+        const edit = this.#edit;
+        const dialog = edit?.dialog;
+        if (edit === undefined || dialog === undefined || dialog.stage !== undefined || this.#currentPointState() === 'none') return;
+        const surface = this.#surfaceOf(edit);
+        if (surface === undefined) return;
+        dialog.stage = { entry: this.#editState(edit), mode: edit.mode, surface, inputMode: surface.getAttribute('inputmode') };
+        // The field keeps the keyboard, so no composition or caret is lost; it only asks for no software keyboard.
+        surface.setAttribute('inputmode', 'none');
+        dialog.frame.setAttribute('data-ex-stage', 'point');
+        dialog.title.textContent = this.#labelOf(gridLabelIds.editDialogPointing);
+        dialog.actions.replaceChildren(...dialog.staged);
+        this.#closeCompletion();
+        this.#placeEditDialog();
+        this.#invalidate();
+    }
+
+    // Done keeps what was pointed, Cancel puts back the text and caret the stage began with (Q21): either way the edit
+    // goes on in its dialog, the field asking for the software keyboard again.
+    #leaveReferenceStage(keep: boolean): void {
+        const edit = this.#edit;
+        const dialog = edit?.dialog;
+        const stage = dialog?.stage;
+        if (edit === undefined || dialog === undefined || stage === undefined) return;
+        dialog.stage = undefined;
+        if (this.#selectionDrag !== undefined) this.#setDragging(false);
+        if (stage.inputMode === null) stage.surface.removeAttribute('inputmode');
+        else stage.surface.setAttribute('inputmode', stage.inputMode);
+        dialog.frame.removeAttribute('data-ex-stage');
+        dialog.title.textContent = dialog.name;
+        dialog.actions.replaceChildren(...dialog.ordinary);
+        if (!keep) {
+            const stood = this.#endPointing();
+            edit.mode = stage.mode;
+            const { text, start, end } = stage.entry;
+            if (stood || this.#editorText(edit) !== text) this.#writeEditText(edit, text, start, end);
+            else this.#surfaceOf(edit)?.setSelectionRange(start, end);
+            this.#askReferences();
+        }
+        if (this.#root.ownerDocument.activeElement !== stage.surface) stage.surface.focus({ preventScroll: true });
+        this.#placeEditDialog();
+        this.#tellPointState();
+        this.#invalidate();
+    }
+
+    // The outline's handle reached `at`: the outline extends to it from its Focus, as a Selection's handle extends a
+    // Selection, and the Reference written for it is written again.
+    #movePointHandle(edit: OpenEdit<Row>, at: CellPosition): boolean {
+        const pointer = this.#pointer;
+        if (pointer === undefined || !this.#pointingContinues(edit)) {
+            this.#setDragging(false);
+            return false;
+        }
+        const next = selectionHandleMove(pointer, at, this.#extent);
+        if (next === undefined) return false;
+        const [was, now] = [elementAt(pointer.ranges, 0), elementAt(next.ranges, 0)];
+        if (sameSelectionRange(was, now)) return false;
+        this.#pointer = next;
+        this.#writePointedReference(edit, false);
+        return true;
+    }
+
     // ---- Dragging a Reference Outline (ADR-0480) ---------------------------------------------------------------
 
     // Whether the open edit's outlines carry grips: a Reference can be dragged while an edit is open whose References
     // the Consumer answers and rewrites, its commit not waiting on a verdict, and pointed at from outside by no one.
     #gripsShown(): boolean {
         const { referencesIn, moveReference } = this.#referenceOptions;
+        // While cells are chosen for a Reference by touch, the outline's own handle extends it, and no grip stands over
+        // that handle (ADR-0700 section 12).
         return this.#edit !== undefined && referencesIn !== undefined && moveReference !== undefined && this.#pending === undefined
-            && !this.#pointedAtNow();
+            && !this.#pointedAtNow() && this.#edit.dialog?.stage === undefined;
     }
 
     // The outlines that carry grips, by their place among the colouring's outlines, as they are drawn on the grid.
@@ -9030,7 +9177,8 @@ export class GridView<Row> {
         }
         const candidate = this.#gestures.up(touchFact(event));
         if (!this.#gestures.active) this.#viewport.removeEventListener('pointermove', this.#onTouchMove);
-        if (candidate?.kind !== 'doubleTap') return;
+        // While cells are chosen for a Reference, a second tap points again, as the first did (ADR-0700 section 12).
+        if (candidate?.kind !== 'doubleTap' || this.#edit?.dialog?.stage !== undefined) return;
         this.#touchTaken = true;
         this.#takeTouch(candidate);
     };
@@ -9133,6 +9281,8 @@ export class GridView<Row> {
         if (drag === undefined) return false;
         const fill = this.#touchFill;
         if (fill !== undefined) return this.#moveTouchFill(fill, drag.version, at);
+        const edit = this.#edit;
+        if (edit?.dialog?.stage !== undefined) return this.#movePointHandle(edit, at);
         if (this.#sequence() !== drag.version || this.#handedOver()) {
             this.#setDragging(false);
             return false;
@@ -9150,6 +9300,8 @@ export class GridView<Row> {
         this.#invalidate();
         // A Fill's handle lifted writes nothing: its preview stands for Apply (ADR-0045 Q10).
         if (this.#touchFill !== undefined) return;
+        // The outline's handle lifted leaves the Reference it wrote standing (ADR-0700 section 12).
+        if (this.#edit?.dialog?.stage !== undefined) return;
         if (drag === undefined || drag.moved || down === undefined || this.#sequence() !== drag.version) return;
         this.#answered += 1;
         if (!this.#held.selection.contains(down)) this.#apply(this.#held.selection.click(down, this.#extent));
@@ -9170,8 +9322,10 @@ export class GridView<Row> {
         if (press?.pointerId !== candidate.pointerId) return;
         const take = (): void => {
             if (this.#destroyed || press.at === undefined || press.topPx === undefined || this.#sequence() !== press.version || this.#handedOver()) return;
+            // While cells are chosen for a Reference, a tap points and nothing else opens (ADR-0700 section 12).
+            if (this.#edit?.dialog?.stage !== undefined) return;
             if (candidate.kind === 'longPress') this.#touchContextMenu(press.at, press.leftPx, press.topPx, press.client);
-            else if (candidate.kind === 'doubleTap') this.#touchEdit(press.at);
+            else if (candidate.kind === 'doubleTap') this.#touchEdit(press.at, press.client);
         };
         if (!this.#stepInTurn(take)) take();
     }
@@ -9192,14 +9346,19 @@ export class GridView<Row> {
     // A double tap on the rows: the edit a double click opens, where the cell edits (ADR-0045 Q4); elsewhere the
     // Consumer hears it, as a double click is heard. The field the edit is typed in has no `inputmode="none"`, so the
     // software keyboard opens for it in this gesture (ADR-0261).
-    #touchEdit(at: CellPosition): void {
+    #touchEdit(at: CellPosition, client: ClientPoint): void {
         if (this.#edit !== undefined) return;
         this.#reconcileSelection();
         this.#answered += 1;
         this.#invalidate();
         if (this.#isEditableCell(at)) {
             this.#apply(this.#held.selection.click(at, this.#extent));
-            this.#startEdit(at, 'caret', this.#openingTextAt(at), 'cell', true, true);
+            this.#framedFrom = client;
+            try {
+                this.#startEdit(at, 'caret', this.#openingTextAt(at), 'cell', true, true);
+            } finally {
+                this.#framedFrom = undefined;
+            }
             return;
         }
         this.#tellEditNotOpened(at);
@@ -9557,7 +9716,11 @@ export class GridView<Row> {
         const dialog = this.#edit?.dialog;
         const rect = this.#visualViewport;
         if (dialog === undefined || rect === undefined) return;
-        setAttribute(dialog.frame, 'style', editDialogStyle(rect));
+        // While cells are chosen for a Reference, with the software keyboard down, it stands across the bottom, as the
+        // Fill bar does, clear of the cells above it, or across the top where the edit was opened in the lower half of
+        // what the screen shows: the cells about the edited one stay clear of it either way (ADR-0700 section 12).
+        const low = dialog.openedFrom !== undefined && dialog.openedFrom.y > rect.top + (rect.height / 2);
+        setAttribute(dialog.frame, 'style', dialog.stage === undefined || low ? editDialogStyle(rect) : fillBarStyle(rect));
     }
 
     // The popover's place and bounds, from the geometry the grid already holds (ADR-0040): written again as the
@@ -11767,6 +11930,12 @@ export class GridView<Row> {
         // A Fill by touch stands its handle on the preview's far corner instead (ADR-0700 section 11).
         const fill = this.#touchFill;
         if (fill !== undefined) return this.#edit === undefined ? touchFillHandleAt(fill.source, fill.outline, this.#extent) : undefined;
+        // While cells are chosen for a Reference, on the outline pointed, which it extends (ADR-0700 section 12).
+        const edit = this.#edit;
+        if (edit?.dialog?.stage !== undefined) {
+            const pointer = this.#pointer;
+            return pointer === undefined || !this.#pointingContinues(edit) ? undefined : selectionHandleAt(pointer, this.#extent);
+        }
         return !this.#touchHandles || this.#edit !== undefined ? undefined : selectionHandleAt(this.#held.selection, this.#extent);
     }
 
@@ -11913,24 +12082,12 @@ export class GridView<Row> {
             made.className = `ex-edit-dialog-button ex-${id}`;
             made.type = 'button';
             made.textContent = this.#labelOf(id);
-            const press = (): void => {
+            pressedOnLift(made, () => {
                 if (this.#touchFill?.bar !== bar || made.disabled) return;
                 this.#answered += 1;
                 run();
                 this.#invalidate();
-            };
-            // A finger lifted on the button presses it then: Chrome sends no click for a tap that follows a drag's lift
-            // by less than about 100 ms, and the handle's drag is what comes just before Apply. The click that may
-            // follow finds the Fill ended and does nothing (principle 6).
-            let touchedOn: number | undefined;
-            made.addEventListener('pointerdown', event => { touchedOn = event.pointerType === 'touch' ? event.pointerId : undefined; });
-            made.addEventListener('pointerup', event => {
-                const pressed = event.pointerType === 'touch' && event.pointerId === touchedOn && event.target === made;
-                touchedOn = undefined;
-                if (pressed) press();
             });
-            made.addEventListener('pointercancel', () => { touchedOn = undefined; });
-            made.addEventListener('click', press);
             return made;
         };
         const apply = button(gridLabelIds.fillApply, () => { this.#applyTouchFill(); });

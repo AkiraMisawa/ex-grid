@@ -243,6 +243,42 @@ shape rules, a preview shows it, the lift writes nothing, and Apply writes once.
   Fill as one Undo step, as it records the mouse's.
 - **Cancel, Escape, a contact anywhere else on the rows, an actual mouse press and an interrupted drag end the
   Fill and write nothing** (Q20, Q27).
+- **The lift's compatibility events are stopped once a lift has pressed** *(2026-12-19, section 12)*: where the
+  press changes what stands under the finger (a bar gone, a stage's next buttons), Chrome's mousedown and click
+  for that tap would land on it. The button's own touchend is cancelled after a lift pressed it, so they never
+  come.
+
+### 12. Choosing a Reference by touch *(2026-12-19)*
+
+ADR-0045 Q14 and Q21 say what the stage means: the same edit, the Focus on its cell, the chosen range written under
+the Point rules (ADR-0051), Cancel putting back the draft and caret it began with, and the Pointing Scope
+(ADR-0058) still reaching other grids. These are the choices they left open.
+
+- **Select cells is a button of the editing dialog** (section 9), on a grid that points (`pointAt` and
+  `referenceText`, which ExSheet sets), enabled only while a Reference can go at the caret, as F2's Point is.
+- **The stage keeps the field, the keyboard and the edit.** The field stays where it is, in the dialog, and keeps
+  DOM focus, so its text, caret and any composition stand; it only takes `inputmode="none"`, which asks the
+  browser for no software keyboard, and gives the field's own `inputmode` back when the stage ends. Replacing or
+  blurring the field would end a composition and, by the Pointing Scope's rule, the pointing.
+- **The dialog stands across the bottom of the visual viewport**, as the Fill bar does (section 11), saying what a
+  tap and the handle do, with Cancel and Done. Where the double tap that opened the edit was made in the lower half
+  of the visual viewport, it stays across the top instead, so the cells about the edited one, which a Reference
+  most often names, are not under it. The double tap's own client point says where that was; nothing is measured. The field stays in view in it, so the Formula being written can be
+  read as it grows.
+- **A tap points as a press does** (ADR-0051): on this grid it writes the cell's Reference at the caret, or
+  replaces the one it wrote; on another grid of the Pointing Scope it writes what that grid's Consumer answers. A
+  tap that cannot point commits nothing. A long press and a double tap open nothing while the stage stands; their
+  taps point as a tap does.
+- **The outline's own handle extends it**: the Selection Handle (section 7) stands on the pointed outline instead
+  of the Selection, and its drag extends the outline from its Focus, writing the Reference again at each cell it
+  reaches. The Reference Outlines' grips (ADR-0480), a mouse's affordance, are not drawn meanwhile, so none
+  covers the handle. A range on another grid is that grid's Consumer's to name, by key; the handle stands on
+  this grid's outline only.
+- **Done goes back to the edit** with what was pointed written, the dialog at the top again and the field asking
+  for the software keyboard; it commits nothing. **Cancel and Escape put back the text and caret the stage began
+  with**, and the edit goes on (Q21); only the dialog's own Cancel, after that, cancels the edit.
+- Whether the software keyboard comes back on Done without another tap on the field, and how a real IME behaves
+  across the stage, is the real-device record's (RT-18), as the keyboard's other behaviour is.
 
 ## Consequences
 

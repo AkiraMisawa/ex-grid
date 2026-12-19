@@ -45,6 +45,10 @@ export const japaneseGridWordTable: ReadonlyMap<string, string> = new Map([
     ['fill-bar', 'ハンドルをフィルするセルまでドラッグしてください'],
     ['fill-apply', '適用'],
     ['fill-cancel', 'キャンセル'],
+    ['edit-dialog-point', 'セルを選択'],
+    ['edit-dialog-pointing', 'セルをタップするか、ハンドルをドラッグして範囲を選んでください'],
+    ['edit-dialog-point-done', '完了'],
+    ['edit-dialog-point-cancel', 'キャンセル'],
     ['reload-notice-stylesheet', 'このページには別のバージョンのスタイルシートがあります。ページを再読み込みしてください。'],
 
     ['find', '検索'],

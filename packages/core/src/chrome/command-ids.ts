@@ -95,4 +95,14 @@ export const gridLabelIds = Object.freeze({
     fillApply: 'fill-apply',
     /** The Fill bar's button that ends the Fill and writes nothing (ADR-0045 Q27, ADR-0700 section 11). */
     fillCancel: 'fill-cancel',
+    /** The editing dialog's button that opens its stage of choosing a Reference by touch, where the edit can point
+     * (ADR-0045 Q14, ADR-0700 section 12). */
+    editDialogPoint: 'edit-dialog-point',
+    /** The words the editing dialog says while its stage of choosing a Reference stands (ADR-0700 section 12). */
+    editDialogPointing: 'edit-dialog-pointing',
+    /** The button that ends that stage keeping the Reference chosen, back to the edit (ADR-0045 Q14, ADR-0700 section 12). */
+    editDialogPointDone: 'edit-dialog-point-done',
+    /** The button that ends that stage, the edit's text and caret back as they stood at its start (ADR-0045 Q21,
+     * ADR-0700 section 12). */
+    editDialogPointCancel: 'edit-dialog-point-cancel',
 } as const);

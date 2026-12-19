@@ -317,3 +317,103 @@ test('RT-6 / ADR-0700 section 11: on a Sheet, Fill from a long press previews un
         await context.close();
     }
 });
+
+// Choosing a Reference by touch (ADR-0045 Q14/Q21, ADR-0700 section 12): the editing dialog's Select cells, a tap and the
+// outline's handle, Done and Cancel, on a Sheet, as only a browser's touches, focus and Formulas show them.
+test('RT-9 / ADR-0700 section 12: on a Sheet, Select cells points by tap and handle inside the same edit; Done goes back to it, Cancel puts its text back @behaviour', async ({ browser }) => {
+    const { context, page, grid, tap, centre, touch, errors } = await phone(browser, undefined, '/sheet');
+    const middle = async (locator) => {
+        const box = await locator.boundingBox();
+        return { x: Math.round(box.x + (box.width / 2)), y: Math.round(box.y + (box.height / 2)) };
+    };
+    const press = async (locator) => {
+        await touch('touchStart', await middle(locator));
+        await touch('touchEnd');
+    };
+    const cell = (row, column) => grid.locator(`[id$='-r${row}c${column}']`);
+    try {
+        const amounts = await grid.evaluate(root => [1, 2, 3].map(row => Number(root.querySelector(`[id$='-r${row}c3']`)?.textContent)));
+        await tap(1, 4);
+        await tap(1, 4);
+        const dialog = grid.locator(':scope > .ex-edit-dialog[role=dialog]');
+        const field = dialog.locator('input.ex-editor');
+        await expect(field).toBeFocused();
+        await page.keyboard.type('=SUM(');
+        await press(dialog.getByRole('button', { name: 'Select cells', exact: true }));
+        await expect(dialog).toHaveAttribute('data-ex-stage', 'point');
+        // The field keeps the keyboard and asks for no software keyboard while the cells are chosen.
+        await expect(field).toBeFocused();
+        await expect(field).toHaveAttribute('inputmode', 'none');
+        await tap(1, 3);
+        await expect(field).toHaveValue('=SUM(D2');
+        const handle = grid.locator('.ex-selection-handle');
+        await expect(handle).toHaveCount(1);
+        const from = await middle(handle);
+        const to = await centre(3, 3);
+        await touch('touchStart', from);
+        await touch('touchMove', { x: from.x, y: Math.round((from.y + to.y) / 2) });
+        await touch('touchMove', { x: from.x, y: to.y + 4 });
+        await touch('touchEnd');
+        await expect(field).toHaveValue('=SUM(D2:D4');
+        // Done straight after the drag's lift: the finger lifted on it presses it, though Chrome sends no click then.
+        await press(dialog.getByRole('button', { name: 'Done', exact: true }));
+        await expect(dialog).not.toHaveAttribute('data-ex-stage', 'point');
+        await expect(field).toBeFocused();
+        await expect(field).not.toHaveAttribute('inputmode', 'none');
+        await page.keyboard.type(')');
+        await press(dialog.getByRole('button', { name: 'OK', exact: true }));
+        await expect(dialog).toHaveCount(0);
+        await expect(cell(1, 4)).toHaveText(String(amounts.reduce((sum, amount) => sum + amount, 0)));
+        // Cancel puts back the text the stage began with, and the edit goes on.
+        await tap(2, 4);
+        await tap(2, 4);
+        await expect(field).toBeFocused();
+        await page.keyboard.type('=');
+        await press(dialog.getByRole('button', { name: 'Select cells', exact: true }));
+        await tap(2, 3);
+        await expect(field).toHaveValue('=D3');
+        await press(dialog.getByRole('button', { name: 'Cancel', exact: true }));
+        await expect(dialog).not.toHaveAttribute('data-ex-stage', 'point');
+        await expect(field).toHaveValue('=');
+        await expect(field).toBeFocused();
+        await press(dialog.getByRole('button', { name: 'Cancel', exact: true }));
+        await expect(dialog).toHaveCount(0);
+        await expect(cell(2, 4)).toHaveText('');
+        expect(errors).toEqual([]);
+    } finally {
+        await context.close();
+    }
+});
+
+test('RT-9 / ADR-0058: Select cells reaches another grid of the Pointing Scope, a tap there writing what reads its row by key @behaviour', async ({ browser }) => {
+    const { context, page, grid, tap, touch, errors } = await phone(browser, { width: 1000, height: 900 }, '/pointing');
+    const middle = async (locator) => {
+        const box = await locator.boundingBox();
+        return { x: Math.round(box.x + (box.width / 2)), y: Math.round(box.y + (box.height / 2)) };
+    };
+    const press = async (locator) => {
+        await touch('touchStart', await middle(locator));
+        await touch('touchEnd');
+    };
+    try {
+        await tap(2, 1);
+        await tap(2, 1);
+        const dialog = grid.locator(':scope > .ex-edit-dialog[role=dialog]');
+        const field = dialog.locator('input.ex-editor');
+        await expect(field).toBeFocused();
+        await page.keyboard.type('=');
+        await press(dialog.getByRole('button', { name: 'Select cells', exact: true }));
+        await expect(dialog).toHaveAttribute('data-ex-stage', 'point');
+        const positions = page.locator('#pointing-positions .ex-grid');
+        await press(positions.locator("[id$='-r0c2']"));
+        await expect(field).toHaveValue('=XLOOKUP("R-1", Positions[Id], Positions[PV])');
+        await press(dialog.getByRole('button', { name: 'Done', exact: true }));
+        await expect(dialog).not.toHaveAttribute('data-ex-stage', 'point');
+        await press(dialog.getByRole('button', { name: 'OK', exact: true }));
+        await expect(dialog).toHaveCount(0);
+        await expect(grid.locator("[id$='-r2c1']")).toHaveText('10');
+        expect(errors).toEqual([]);
+    } finally {
+        await context.close();
+    }
+});

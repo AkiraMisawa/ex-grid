@@ -62,4 +62,20 @@ public static class GridLabelIds
 
     /// <summary>The Fill bar's button that ends the Fill and writes nothing (ADR-0045 Q27, ADR-0700 section 11).</summary>
     public const string FillCancel = "fill-cancel";
+
+    /// <summary>The editing dialog's button that opens its stage of choosing a Reference by touch, where the edit can
+    /// point (ADR-0045 Q14, ADR-0700 section 12).</summary>
+    public const string EditDialogPoint = "edit-dialog-point";
+
+    /// <summary>The words the editing dialog says while its stage of choosing a Reference stands (ADR-0700 section
+    /// 12).</summary>
+    public const string EditDialogPointing = "edit-dialog-pointing";
+
+    /// <summary>The button that ends that stage keeping the Reference chosen, back to the edit (ADR-0045 Q14, ADR-0700
+    /// section 12).</summary>
+    public const string EditDialogPointDone = "edit-dialog-point-done";
+
+    /// <summary>The button that ends that stage, the edit's text and caret back as they stood at its start (ADR-0045
+    /// Q21, ADR-0700 section 12).</summary>
+    public const string EditDialogPointCancel = "edit-dialog-point-cancel";
 }

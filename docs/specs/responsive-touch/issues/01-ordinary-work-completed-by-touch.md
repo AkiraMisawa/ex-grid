@@ -59,4 +59,11 @@ header swipe pans. Checked by layers 1 and 2 and by `touch.spec.mjs`; not yet on
 Context Menu while touch is the input, the handle's drag previews the target, the lift writes nothing, and the bar's
 Apply raises the one Fill Intent under the existing refusals (Source and order changes refused, never rebound); Cancel,
 Escape, a contact elsewhere and an interrupted drag write nothing. Checked by layers 1 and 2 and by `touch.spec.mjs`;
-not yet on a real device. Reference selection by touch (RT-9) is next.
+not yet on a real device.
+
+**In since 2026-12-19, sixth part (ADR-0700 section 12):** RT-9's reference selection by touch, for ExSheet and any grid
+that points: the editing dialog's Select cells opens a stage of the same edit, the field keeping focus with
+`inputmode="none"`; a tap points, the outline's handle extends it, a tap on another grid of the Pointing Scope writes
+by key; Done returns to the edit, Cancel and Escape restore the entry text and caret (Q21). Checked by layers 1 and 2
+and by `touch.spec.mjs` on the same Sheet and on `/pointing`; the keyboard's return and a real IME are the real-device
+record's. The ExPivot Field List by touch (RT-10) is next.
