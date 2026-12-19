@@ -5,7 +5,7 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 
 | Product | TS line | TS branch | .NET line | .NET branch |
 |---|---|---|---|---|
-| ExGrid | 93.9% | 85% | 87.6% | 76.5% |
+| ExGrid | 93.9% | 85.1% | 87.6% | 76.5% |
 | ExSheet | 93.8% | 85.7% | 86.6% | 85.9% |
 | ExPivot | 92.7% | 81.8% | 84.2% | 80.8% |
 | ExChart | 92.3% | 83.3% | 90.3% | 84.3% |
@@ -17,11 +17,11 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 
 | Package | Product | Line | Branch | Lines |
 |---|---|---|---|---|
-| `packages/core` | ExGrid | 95.1% | 86.7% | 16118 |
+| `packages/core` | ExGrid | 95.1% | 86.7% | 16131 |
 | `packages/react` | ExGrid | 88.8% | 83.6% | 198 |
 | `packages/mantine` | ExGrid | 83.5% | 73.7% | 97 |
 | `packages/mui` | ExGrid | 85.8% | 75.7% | 106 |
-| `packages/blazor` | ExGrid | 83.8% | 67.3% | 1534 |
+| `packages/blazor` | ExGrid | 83.8% | 67.2% | 1534 |
 | `packages/sheet` | ExSheet | 89.1% | 78.2% | 4180 |
 | `packages/sheet-engine` | ExSheet | 96.6% | 89.6% | 9391 |
 | `packages/sheet-xlsx` | ExSheet | 95.4% | 87.1% | 1366 |
@@ -54,7 +54,7 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 
 |||
 |:---|:---|
-| Generated on: | 12/19/2026 - 04:05:47 |
+| Generated on: | 12/19/2026 - 05:04:22 |
 | Parser: | MultiReport (44x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1174 |
