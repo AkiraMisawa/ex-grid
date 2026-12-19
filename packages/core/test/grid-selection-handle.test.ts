@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { defined } from '../src/must';
 import type { GridColumn } from '../src/dom/grid-column';
 import type { GridSelection } from '../src/selection/selection';
+import type { GridClearIntent } from '../src/clipboard/clear-intent';
 import { mount, painted, q, styleOf, trades, unmountAll, type Told, type Trade } from './grid-harness';
 
 const columns: readonly GridColumn<Trade>[] = [
@@ -201,5 +202,98 @@ describe('the Selection Handle (ADR-0700)', () => {
         touchHandle(root, 'pointerup', 30, 30);
         await painted();
         expect(selection().ranges).toEqual([{ topRow: 4, leftColumn: 2, rowCount: 1, columnCount: 1 }]);
+    });
+});
+
+// The Selection's actions button (ADR-0700 section 14), its style, and a touch on it in its box's offsets.
+const actions = (root: HTMLElement): (string | null)[] =>
+    [...root.querySelectorAll('.ex-viewport > .ex-selection > .ex-selection-actions')].map(piece => styleOf(piece));
+function touchActions(root: HTMLElement, type: string, x: number, y: number): PointerEvent {
+    return dispatch(q(root, '.ex-viewport > .ex-selection > .ex-selection-actions'), type, x, y, { pointerType: 'touch', pointerId: 9, clientX: x, clientY: y });
+}
+const menuLabels = (root: HTMLElement): (string | null)[] =>
+    [...root.querySelectorAll(':scope > .ex-popover[role=menu] button[role=menuitem]')].map(item => item.textContent);
+function menuItem(root: HTMLElement, name: string): HTMLButtonElement {
+    return defined([...root.querySelectorAll<HTMLButtonElement>(':scope > .ex-popover[role=menu] button[role=menuitem]')]
+        .find(item => item.textContent === name), name);
+}
+
+function cleared(): { readonly root: HTMLElement; readonly selection: () => GridSelection; readonly clears: GridClearIntent[] } {
+    let selection: GridSelection | undefined;
+    const clears: GridClearIntent[] = [];
+    const { root } = mount<Trade>({
+        columns, rows: trades(100), rowHeight: 24, viewportHeight: 320, viewportWidth: 720,
+        onSelectionChanged: next => { selection = next; }, onEdit: () => undefined, onClear: intent => { clears.push(intent); },
+    }, { finely: false });
+    return { root, selection: () => defined(selection, 'the Selection heard'), clears };
+}
+
+describe('the Selection\'s actions button (ADR-0700 section 14)', () => {
+    it('RT-3 / ADR-0045 Q5: it stands off the range at the Focus\'s corner, across from the handle, and only while touch is the input', async () => {
+        expect.hasAssertions();
+        const { root } = cleared();
+        await painted();
+        await selectBlock(root);
+        // The Focus is (2, 0), the handle at (220, 96): the button stands above the block, beside its left edge, held at
+        // the grid's left.
+        expect([actions(root), handles(root).length]).toEqual([['left: 0px; top: 8px; width: 40px; height: 40px'], 1]);
+        // The Focus moved to the block's bottom-right corner puts the handle at the top-left and the button below the
+        // block, beside its right edge.
+        mouse(root, 'mousedown', columnX(1), rowY(3));
+        mouse(root, 'mouseup', columnX(1), rowY(3));
+        mouse(root, 'mousedown', columnX(0), rowY(2), { shiftKey: true });
+        mouse(root, 'mouseup', columnX(0), rowY(2), { shiftKey: true });
+        await painted();
+        expect(actions(root)).toEqual(['left: 220px; top: 96px; width: 40px; height: 40px']);
+        // A mouse press takes the touch presentation away, and the button with it.
+        mouse(root, 'mousedown', columnX(0), rowY(2), {}, true);
+        mouse(root, 'mouseup', columnX(0), rowY(2));
+        await painted();
+        expect(actions(root)).toEqual([]);
+    });
+
+    it('RT-3 / ADR-0045 Q5: a tap on it opens the menu over the Selection as it stands, with Edit and Clear contents; Clear clears the whole range', async () => {
+        expect.hasAssertions();
+        const { root, selection, clears } = cleared();
+        await painted();
+        await selectBlock(root);
+        touchActions(root, 'pointerdown', 20, 20);
+        touchActions(root, 'pointerup', 21, 20);
+        const end = new Event('touchend', { bubbles: true, cancelable: true });
+        q(root, '.ex-viewport').dispatchEvent(end);
+        await painted();
+        expect([end.defaultPrevented, selection().ranges, menuLabels(root)])
+            .toEqual([true, [{ topRow: 2, leftColumn: 0, rowCount: 2, columnCount: 2 }], ['Copy', 'Copy with headers', 'Edit', 'Clear contents']]);
+        menuItem(root, 'Clear contents').click();
+        expect(clears.map(intent => intent.targets)).toEqual([[{ topRow: 2, leftColumn: 0, rowCount: 2, columnCount: 2 }]]);
+    });
+
+    it('RT-3 / ADR-0045 Q4: the menu\'s Edit opens the editing dialog on the Focus, and the button goes while it stands', async () => {
+        expect.hasAssertions();
+        const { root, selection } = cleared();
+        await painted();
+        await selectBlock(root);
+        touchActions(root, 'pointerdown', 20, 20);
+        touchActions(root, 'pointerup', 20, 20);
+        menuItem(root, 'Edit').click();
+        await painted();
+        expect([root.querySelector(':scope > .ex-edit-dialog') !== null, selection().focus, actions(root)]).toEqual([true, { row: 2, column: 0 }, []]);
+    });
+
+    it('RT-12: a finger that moved off the button before it lifted, or that the browser took back for a pan, opens nothing', async () => {
+        expect.hasAssertions();
+        const { root } = cleared();
+        await painted();
+        await selectBlock(root);
+        touchActions(root, 'pointerdown', 20, 20);
+        touchActions(root, 'pointerup', 60, 20);
+        await painted();
+        expect(menuLabels(root)).toEqual([]);
+        time += 1000;
+        touchActions(root, 'pointerdown', 20, 20);
+        touchActions(root, 'pointercancel', 20, 20);
+        touchActions(root, 'pointerup', 20, 20);
+        await painted();
+        expect(menuLabels(root)).toEqual([]);
     });
 });

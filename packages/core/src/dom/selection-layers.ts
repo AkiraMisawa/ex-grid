@@ -9,7 +9,7 @@
 import type { ColumnGeometry } from '../columns/column-geometry';
 import {
     box, copied as copiedStyle, focusStyle, handle as handleStyle, pinned as pinnedPart, reaches, gripResizes, referenceGrips, referenceSquareMarginPx, scrollable as scrollablePart,
-    selectionHandle as selectionHandleStyle, tint,
+    selectionActions as selectionActionsStyle, selectionHandle as selectionHandleStyle, tint,
     tinted, whole, type OutlineCover, type ReadableEdge, type ReferenceGripKind,
 } from '../paint/selection-styles';
 import type { ReferenceColour } from '../cells/reference-colouring';
@@ -29,6 +29,8 @@ export interface LayerPiece {
     readonly style: string;
     readonly grip?: LayerGrip | undefined;
     readonly selectionHandle?: { readonly leftPx: number; readonly topPx: number } | undefined;
+    /** The Selection's actions button (ADR-0700 section 14), which a tap on opens the Context Menu. */
+    readonly selectionActions?: true | undefined;
 }
 
 /** A grip as its layer drew it (ADR-0480): the outline's place among the open edit's outlines, its kind, and the
@@ -56,6 +58,14 @@ function selectionHandlePieces(fill: FillPaint, columns: ColumnGeometry, rowHeig
     const drawn = shown === undefined ? undefined
         : selectionHandleStyle(shown.range, shown.corner, columns, rowHeightPx, painted, shown.grabPx, shown.dotPx, pinnedLayer, shown.readable);
     return drawn === undefined ? [] : [{ className: 'ex-selection-handle', style: drawn.style, selectionHandle: { leftPx: drawn.leftPx, topPx: drawn.topPx } }];
+}
+
+// The Selection's actions button in one layer, or nothing (ADR-0700 section 14).
+function selectionActionsPieces(fill: FillPaint, columns: ColumnGeometry, rowHeightPx: number, painted: RowRange, pinnedLayer: boolean): readonly LayerPiece[] {
+    const shown = fill.selectionActions;
+    const drawn = shown === undefined ? undefined
+        : selectionActionsStyle(shown.range, shown.corner, columns, rowHeightPx, painted, shown.grabPx, pinnedLayer, shown.readable);
+    return drawn === undefined ? [] : [{ className: 'ex-selection-actions', style: drawn.style, selectionActions: true }];
 }
 
 const nothing: SelectionLayers = Object.freeze({ shade: undefined, pinned: Object.freeze([]), scrollable: Object.freeze([]) });
@@ -87,6 +97,13 @@ export interface FillPaint {
         readonly corner: SelectionHandleCorner;
         readonly grabPx: number;
         readonly dotPx: number;
+        readonly readable: ReadableEdge;
+    } | undefined;
+    /** The Selection's actions button, beside the Selection Handle where nothing else is under way (ADR-0700 section 14). */
+    readonly selectionActions?: {
+        readonly range: SelectionRange;
+        readonly corner: SelectionHandleCorner;
+        readonly grabPx: number;
         readonly readable: ReadableEdge;
     } | undefined;
 }
@@ -156,6 +173,7 @@ export function selectionLayers(
         ...(fill.handle === undefined ? []
             : pieceOf('ex-fill-handle', handleStyle(fill.handle.range, fill.handle.corner, columns, rowHeightPx, painted, fill.handle.sizePx, pinnedLayer, fill.handle.readable))),
         ...selectionHandlePieces(fill, columns, rowHeightPx, painted, pinnedLayer),
+        ...selectionActionsPieces(fill, columns, rowHeightPx, painted, pinnedLayer),
     ];
     // A Reference Outline is drawn whole in each layer it reaches, as a range's box is, over the ranges; a column's
     // is cut at the boundary, as a whole-column range is. Selection or none, as a Linked Table's grid has none.

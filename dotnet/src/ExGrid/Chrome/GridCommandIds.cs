@@ -67,4 +67,12 @@ public static class GridCommandIds
     /// nothing is written until Apply (ADR-0045 Q10, ADR-0700 section 11). Shown while touch is the input, on a grid
     /// that fills.</summary>
     public const string Fill = "fill";
+
+    /// <summary>Edits the Focus, as a double tap does: the editing dialog by touch (ADR-0045 Q5, ADR-0700 section 14).
+    /// Shown while touch is the input, on a grid that edits.</summary>
+    public const string Edit = "edit";
+
+    /// <summary>Clears the Selection's contents, as Delete does (ADR-0054, ADR-0700 section 14). Shown while touch is the
+    /// input, on a grid that hears a clear.</summary>
+    public const string Clear = "clear";
 }

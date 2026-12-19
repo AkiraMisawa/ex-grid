@@ -920,6 +920,8 @@ export const gridCommandIds: Readonly<{
     readonly copyWithHeaders: 'copy-with-headers';
     readonly paste: 'paste';
     readonly fill: 'fill';
+    readonly edit: 'edit';
+    readonly clear: 'clear';
 }>;
 
 // @public

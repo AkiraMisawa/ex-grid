@@ -311,10 +311,35 @@ the instance's own targets. These are the choices they left open.
   way between it and the report. The pane stays shown by default, as on a desktop: a Consumer whose phone users
   should meet the report first sets `showFieldList` to false there.
 
+### 14. The Selection's actions button, and Edit and Clear in the menu *(2026-12-19)*
+
+ADR-0045 Q5 asks for "a visible entry point as well as long press", and for Copy, Paste, Edit and Clear to be
+reached through the existing command meanings. Sections 5 and 11 gave the menu Paste and Fill; this is the rest.
+
+- **A button stands beside the Selection Handle**, drawn in the selection layers as the handle is (class
+  `ex-selection-actions`), a box of the handle's grab size with a round button of three dots inside it. It stands
+  while the handle does and nothing else is under way: touch is the presentation, no edit is open and no Fill by
+  touch stands. Whole columns and whole rows have none: their header and Row Heading open their own menus.
+- **It stands off the range at the Focus's corner**, across from the handle on both axes, so the two never meet:
+  across, outside the range beside the Focus's edge, held at the readable area's left where that edge is the grid's
+  first; down, above the range where the readable area has room above it, and below it otherwise. Its box takes the
+  pointer with `touch-action: manipulation`, so a finger that pans from it pans the rows and the browser takes the
+  contact back (`pointercancel`), which opens nothing. It is `aria-hidden`: a screen reader reaches the same menu
+  with the ContextMenu key or Shift+F10 (ADR-0036).
+- **A tap on it opens the Context Menu over the Selection as it stands**, at the Focus, placed in the visual
+  viewport from the finger as a long press's is (section 8), and taken in its place in the Input Order. A lift
+  further than the slop from where it went down opens nothing. The lift's compatibility events are stopped.
+- **While touch is the input, the menu also offers Edit and Clear contents** (`gridCommandIds.edit` and
+  `gridCommandIds.clear`). Edit is enabled where the Focus's cell edits and opens the edit a double tap would
+  (section 9's dialog on a phone), in the tap, so the software keyboard can open (ADR-0261). Clear contents is
+  offered on a grid that hears a clear and is Delete's Clear Intent over the whole Selection (ADR-0054), judged and
+  refused as Delete's. A mouse's menu offers neither: Delete and a double click or F2 are a keyboard's and a mouse's.
+
 ## Consequences
 
 - ADR-0045, ADR-0260 to ADR-0263 and section 34 carry a dated note pointing here; their text is not
   rewritten.
 - The Context Menu has a Paste item on every grid that edits, also for a mouse, and a Fill item while touch is
-  the input on a grid that fills.
+  the input on a grid that fills; while touch is the input it also has Edit, and Clear contents on a grid that
+  clears (section 14).
 - RT-13's "MudBlazor uses its dialog infrastructure" extends to Mantine's and MUI's own.

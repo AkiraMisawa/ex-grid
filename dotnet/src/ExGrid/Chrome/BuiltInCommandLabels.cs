@@ -53,6 +53,8 @@ public static class BuiltInCommandLabels
         GridCommandIds.Copy => "Copy",
         GridCommandIds.Paste => "Paste",
         GridCommandIds.Fill => "Fill",
+        GridCommandIds.Edit => "Edit",
+        GridCommandIds.Clear => "Clear contents",
         GridLabelIds.FillBar => "Drag the handle over the cells to fill",
         GridLabelIds.FillApply => "Apply",
         GridLabelIds.FillCancel => "Cancel",

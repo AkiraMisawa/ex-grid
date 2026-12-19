@@ -930,6 +930,20 @@
     background: var(--ex-selection-handle-color, var(--ex-focus-outline, CanvasText));
     border: calc(2 * var(--ex-rule-width, 1px)) solid Canvas;
 }
+/* The Selection's actions button (ADR-0045 Q5, ADR-0700 section 14), beside the Selection Handle while touch is the
+   input: a box a finger takes, its side and place inline from the touch parameters, drawn as a round button of the
+   grid's ground ringed in the Focus outline's colour with three dots across it. A tap on it opens the Context Menu; a
+   finger that pans from it pans the rows, and the browser takes it back. Its own size is the box's, in proportion. */
+.ex-selection-actions { position: absolute; box-sizing: border-box; pointer-events: auto; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.ex-selection-actions::after {
+    content: ''; position: absolute; box-sizing: border-box; inset: 15%; border-radius: 50%;
+    border: calc(2 * var(--ex-rule-width, 1px)) solid var(--ex-selection-handle-color, var(--ex-focus-outline, CanvasText));
+    background:
+        radial-gradient(circle, var(--ex-selection-handle-color, var(--ex-focus-outline, CanvasText)) 45%, transparent 55%) 22% 50% / 18% 18% no-repeat,
+        radial-gradient(circle, var(--ex-selection-handle-color, var(--ex-focus-outline, CanvasText)) 45%, transparent 55%) 50% 50% / 18% 18% no-repeat,
+        radial-gradient(circle, var(--ex-selection-handle-color, var(--ex-focus-outline, CanvasText)) 45%, transparent 55%) 78% 50% / 18% 18% no-repeat,
+        var(--ex-background, Canvas);
+}
 /* A column handle (ADR-0700 section 10) is the Selection Handle's box and dot, standing in the header band from the
    column menu's Resize by dragging or Move by dragging: above the band, beside the guide or the drop indicator. */
 .ex-column-handle { z-index: 8; }
@@ -980,7 +994,7 @@
    Template's control — let the press through to the rows or the header, which hand it on as the
    cell or the column it landed on. Nothing else marks the grid. */
 .ex-pointed-at > .ex-scroller > .ex-spacer > :is(.ex-viewport, .ex-header) { cursor: cell; }
-.ex-pointed-at > .ex-scroller > .ex-spacer > :is(.ex-viewport, .ex-header, .ex-pinned-rows) :is(.ex-menu-button, .ex-resize-grip, .ex-mark, .ex-action, .ex-interactive, .ex-header-group-toggle, .ex-hidden-mark, .ex-reference-grip, .ex-selection-handle) { pointer-events: none; }
+.ex-pointed-at > .ex-scroller > .ex-spacer > :is(.ex-viewport, .ex-header, .ex-pinned-rows) :is(.ex-menu-button, .ex-resize-grip, .ex-mark, .ex-action, .ex-interactive, .ex-header-group-toggle, .ex-hidden-mark, .ex-reference-grip, .ex-selection-handle, .ex-selection-actions) { pointer-events: none; }
 .ex-reference-1 { color: var(--ex-reference-1, light-dark(#326ac7, color-mix(in srgb, #326ac7 67%, white))); }
 .ex-reference-2 { color: var(--ex-reference-2, light-dark(#c0353e, color-mix(in srgb, #c0353e 67%, white))); }
 .ex-reference-3 { color: var(--ex-reference-3, light-dark(#8157b7, color-mix(in srgb, #8157b7 67%, white))); }
@@ -1677,6 +1691,10 @@
     .ex-header-cell[data-ex-filtered] > :is(.ex-menu-button, .ex-header-state)::after,
     .ex-header[data-ex-header-display="compact"] .ex-header-cell:is([aria-sort="ascending"], [aria-sort="descending"]) > :is(.ex-menu-button, .ex-header-state)::after { forced-color-adjust: none; background-color: CanvasText; }
     .ex-hidden-mark { forced-color-adjust: none; background: Highlight; }
+    /* The Selection's actions button keeps its dots, drawn as images, which forced colours would discard: in the system
+       colours a range is restated in (ADR-0700 section 14). */
+    .ex-selection-actions { --ex-selection-handle-color: Highlight; --ex-background: Canvas; }
+    .ex-selection-actions::after { forced-color-adjust: none; }
     /* A group row keeps its weight; a total row's rule becomes an overline — a text
        decoration survives where the gradient does not. */
     .ex-row-total .ex-cell { text-decoration: overline; }

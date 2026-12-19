@@ -28,6 +28,8 @@ export const japaneseGridWordTable: ReadonlyMap<string, string> = new Map([
     ['copy-with-headers', '見出しを含めてコピー'],
     ['paste', '貼り付け'],
     ['fill', 'フィル'],
+    ['edit', '編集'],
+    ['clear', '数式と値のクリア'],
     ['grid', 'グリッド'],
     ['name-box', '名前ボックス'],
     ['formula-bar', '数式バー'],
