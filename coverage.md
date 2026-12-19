@@ -5,19 +5,19 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 
 | Product | TS line | TS branch | .NET line | .NET branch |
 |---|---|---|---|---|
-| ExGrid | 93.9% | 85.1% | 87.6% | 76.3% |
+| ExGrid | 94% | 85% | 87.6% | 75.8% |
 | ExSheet | 93.8% | 85.7% | 86.5% | 85.9% |
 | ExPivot | 92.7% | 81.9% | 84.1% | 80.7% |
 | ExChart | 92.3% | 83.3% | 90.3% | 84.3% |
 | ExBoard | 93.2% | 75.8% | 65.6% | 58.5% |
 | Data | 94.6% | 84.3% | 94.9% | 90.2% |
-| **Total** | **93.5%** | **84.1%** | **86.4%** | **82.1%** |
+| **Total** | **93.6%** | **84.1%** | **86.4%** | **82%** |
 
 <details><summary>TypeScript coverage per package</summary>
 
 | Package | Product | Line | Branch | Lines |
 |---|---|---|---|---|
-| `packages/core` | ExGrid | 95.1% | 86.7% | 16231 |
+| `packages/core` | ExGrid | 95.1% | 86.6% | 16410 |
 | `packages/react` | ExGrid | 88.8% | 83.6% | 198 |
 | `packages/mantine` | ExGrid | 83.5% | 73.7% | 97 |
 | `packages/mui` | ExGrid | 85.8% | 75.7% | 106 |
@@ -29,12 +29,12 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 | `packages/sheet-mantine` | ExSheet | 81.2% | 75.8% | 171 |
 | `packages/sheet-mui` | ExSheet | 83.6% | 74.1% | 184 |
 | `packages/sheet-blazor` | ExSheet | 85.7% | 65% | 672 |
-| `packages/pivot` | ExPivot | 94.2% | 81.7% | 3497 |
+| `packages/pivot` | ExPivot | 94.4% | 82% | 3558 |
 | `packages/pivot-engine` | ExPivot | 93.8% | 84% | 7026 |
 | `packages/pivot-xlsx` | ExPivot | 96.6% | 88% | 302 |
 | `packages/pivot-react` | ExPivot | 94.1% | 76.6% | 86 |
-| `packages/pivot-mantine` | ExPivot | 70.6% | 62.9% | 116 |
-| `packages/pivot-mui` | ExPivot | 74% | 65% | 127 |
+| `packages/pivot-mantine` | ExPivot | 70.9% | 62.9% | 117 |
+| `packages/pivot-mui` | ExPivot | 74.2% | 65% | 128 |
 | `packages/pivot-blazor` | ExPivot | 75.9% | 58.3% | 581 |
 | `packages/chart` | ExChart | 92.7% | 84.6% | 5981 |
 | `packages/chart-react` | ExChart | 93.2% | 75% | 149 |
@@ -54,19 +54,19 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 
 |||
 |:---|:---|
-| Generated on: | 12/19/2026 - 09:25:38 |
+| Generated on: | 12/19/2026 - 12:06:01 |
 | Parser: | MultiReport (44x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1174 |
 | Files: | 518 |
-| **Line coverage:** | 86.4% (64049 of 74093) |
+| **Line coverage:** | 86.4% (64049 of 74101) |
 | Covered lines: | 64049 |
-| Uncovered lines: | 10044 |
-| Coverable lines: | 74093 |
-| Total lines: | 111139 |
-| **Branch coverage:** | 82.1% (37865 of 46093) |
-| Covered branches: | 37865 |
-| Total branches: | 46093 |
+| Uncovered lines: | 10052 |
+| Coverable lines: | 74101 |
+| Total lines: | 111153 |
+| **Branch coverage:** | 82% (37864 of 46141) |
+| Covered branches: | 37864 |
+| Total branches: | 46141 |
 | **Method coverage:** | [Feature is only available for sponsors](https://reportgenerator.io/pro) |
 
 </details>
@@ -161,7 +161,7 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 |ExChart.Components.ChartRazorSlot|95.5%|86.1%|
 |ExChart.Components.ChartWire|81%|75%|
 |ExChart.Components.DrawingState|100%||
-|ExChart.Components.ExChart|88.1%|87.3%|
+|ExChart.Components.ExChart|88.1%|86.6%|
 |ExChart.Components.ExChartStylesheet|0%||
 |ExChart.Components.ExSurface|79%|62.9%|
 |ExChart.Components.RowKeys|77.5%|71.6%|
@@ -307,11 +307,11 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 |ExChart.MudBlazor.MudExChartStylesheet|0%||
 
 </details>
-<details><summary>ExGrid - 87.5%</summary>
+<details><summary>ExGrid - 87.4%</summary>
 
 |**Name**|**Line**|**Branch**|
 |:---|---:|---:|
-|**ExGrid**|**87.5%**|**77.2%**|
+|**ExGrid**|**87.4%**|**76.7%**|
 |ExGrid.CellChangeTimes.KeyTimes<TRow>|76.6%|66.6%|
 |ExGrid.CellChangeTimes<TRow>|90.2%|78.5%|
 |ExGrid.Cells.Border|90%|75%|
@@ -331,7 +331,7 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 |ExGrid.Cells.RgbColour|87.5%|100%|
 |ExGrid.Cells.TemplateCellContext<TRow>|100%||
 |ExGrid.ChangeGatherer|97.8%|90.9%|
-|ExGrid.Chrome.BuiltInCommandLabels|44.1%|24.3%|
+|ExGrid.Chrome.BuiltInCommandLabels|41.6%|22%|
 |ExGrid.Chrome.ChromeStylesheet|100%||
 |ExGrid.Chrome.ContextMenuContext<TRow>|100%||
 |ExGrid.Chrome.DistinctValues|100%||
