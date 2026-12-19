@@ -310,11 +310,14 @@ nix develop .#browser -c bash -c 'npm ci && npm test'           # layers 1 and 2
     local failure in a spec the change does not touch is left to CI, not settled by a full run
     of the base.
   - **CI runs a pull request only while it merges cleanly with its base**, so resolve conflicts
-    before waiting on it. **Two or more pull requests ready together go in on a train**
-    ([ADR-0690](docs/adr/0690-ready-pull-requests-merge-together-on-a-train-that-ci-judges-once.md)):
-    `tools/scripts/train.sh claude/train-<name> <pr> …` merges each green head onto one branch, its
-    pull request is judged once and merged with a merge commit, and a conflict between them is resolved
-    there, never by pushing to a pull request that is already green. A release cut still merges alone.
+    before waiting on it. **A ready pull request goes in through GitHub's merge queue**
+    ([ADR-0690](docs/adr/0690-ready-pull-requests-merge-together-on-a-train-that-ci-judges-once.md)'s
+    rewrite of 2026-12-18): **Merge when ready** queues it, the queue judges it with what was queued
+    beside it, and one taken out of the queue by a conflict merges `main` in, goes green and is queued
+    again. A release cut is still queued alone. A session queues a pull request, only on the user's word,
+    by adding the label `merge-queue` (`.github/workflows/queue.yml`); a pull request green on its head may
+    also be merged directly, squashed, through the bypass the ruleset gives a Repository admin for pull
+    requests, which is for one ready alone.
   - **A background agent's brief carries the same scope.** An agent that writes or rewrites a spec
     runs it as above before it reports, under the one-at-a-time rule of "Working in parallel"; when
     agents work at once, the orchestrator runs their specs in turn before the push.
