@@ -94,7 +94,8 @@ import { PageGeometry } from '../viewport/page-geometry';
 import { ViewportGeometry } from '../viewport/viewport-geometry';
 import type { BrowserReports, FontLoadReport, ViewportReport } from './browser-reports';
 import { FontLedger } from './font-ledger';
-import { checkedGridFont, familyNames, fontKeyText, stylesheetFontFamily, type FontKey, type FontReading, type GridFont, type MeasuredFont } from '../columns/measured-font';
+import { checkedGridFont, familyNames, fontKeyText, type FontKey, type FontReading, type GridFont, type MeasuredFont } from '../columns/measured-font';
+import { gridFontKey } from '../text-geometry';
 import { ClipboardLedger, type LedgerWrite } from './clipboard-ledger';
 import { ColumnStyles } from './column-styles';
 import { cellBox, editorAway, keyFieldBox, opensAnEdit } from './cell-editing';
@@ -3085,10 +3086,7 @@ export class GridView<Row> {
         if (onFontProblem !== undefined && typeof onFontProblem !== 'function') {
             throw new TypeError('onFontProblem is a function of the font problem (ADR-0630).');
         }
-        const fontKey: FontKey | undefined = font === undefined ? undefined : Object.freeze({
-            sizePx: font.sizePx ?? GridMetrics.presetFontSizePx(density),
-            family: font.family ?? defaults?.fontFamily ?? stylesheetFontFamily,
-        });
+        const fontKey: FontKey | undefined = font === undefined ? undefined : gridFontKey(font, density, defaults);
         const measuredFont = fontKey === undefined || cellMetrics !== undefined ? undefined : this.#measuredFont(fontKey);
         const resolved = GridMetrics.resolve({
             density,

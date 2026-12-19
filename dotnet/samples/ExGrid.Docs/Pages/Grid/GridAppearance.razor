@@ -54,10 +54,18 @@
             React, a Wrapper's <code>font</code> takes either its own font with recorded widths or the grid's.
         </p>
         <p>
-            A Sheet and a pivot do not take a font yet: ExSheet and ExPivot paint at their Density's size. Nor do the
-            helpers <code>@@ex-grid/core</code> gives for sizing columns outside the grid, <code>metricsAt</code> and
-            <code>cellTextMeasure</code>: they keep the Density's widths, so a width sized with them is not the one a
-            grid given a font charges.
+            In React, the helpers <code>@@ex-grid/core</code> gives for sizing columns beside the grid,
+            <code>cellTextMeasure</code>, <code>gridTextGeometry</code>, <code>gridCellMetrics</code> and
+            <code>gridHeaderRequiredPx</code>, take the same <code>font</code> with the <code>document</code> the grid is
+            drawn in, and charge text as a grid of that font does. They share the page's one reading of the font: a
+            helper asked first reads it, and the grid after it reads nothing. Under a Wrapper, hand them the Wrapper's
+            <code>presentationDefaults</code> too, or name the family, so the family resolves as the grid's does. A font
+            with no <code>document</code> is refused, rather than charged the Density's widths. Asked after a web font
+            has loaded, they answer with its widths. The React Example below sizes its figure columns this way, figures and headers, when you tick
+            the box. In Blazor, <code>GridMetrics</code> keeps the Density's size: .NET has no browser to measure in.
+        </p>
+        <p>
+            A Sheet and a pivot do not take a font yet: ExSheet and ExPivot paint at their Density's size.
         </p>
         <DocsExample Title="A grid at any size and family" Builtin="typeof(SizedFontGrid)" Mud="typeof(SizedFontGridMud)"
                      Files="@(["Examples/Grid/Position.cs"])" />
