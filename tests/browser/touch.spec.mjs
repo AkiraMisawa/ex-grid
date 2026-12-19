@@ -1,5 +1,6 @@
 import { test, expect, ownContext, settled } from './fixtures.mjs';
 import { BASE_URL } from './hosting.mjs';
+import { inVisualViewport, phone } from './touch.mjs';
 import { expectActiveDescendant } from './keyboard.mjs';
 
 // The touch path's base (ADR-0045 Q4/Q5, ADR-0700): a phone's touch, as Chrome's touch emulation makes it with
@@ -10,55 +11,6 @@ import { expectActiveDescendant } from './keyboard.mjs';
 
 const KIND = 1;
 const QUANTITY = 3;
-
-// Where an element stands against the visual viewport, both read in the page in the layout viewport's coordinates (on a
-// phone the visual viewport can be panned inside a wider layout viewport): 'inside', or the two rectangles. A frame is
-// placed from the browser's visual viewport reports, which arrive after the pan a focus or a tap may make, so a test
-// waits for the settled answer with expect.poll rather than reading it once.
-const inVisualViewport = (locator) => locator.evaluate((element) => {
-    const box = element.getBoundingClientRect();
-    const left = visualViewport.offsetLeft;
-    const top = visualViewport.offsetTop;
-    const inside = box.left >= left && box.right <= left + visualViewport.width && box.top >= top && box.bottom <= top + visualViewport.height;
-    return inside ? 'inside' : JSON.stringify({ box: [box.left, box.top, box.right, box.bottom], view: [left, top, visualViewport.width, visualViewport.height] });
-});
-
-async function phone(browser, viewport = { width: 800, height: 900 }, path = '/editable-rows') {
-    const context = await ownContext(browser, {
-        // By default a window as wide as the page's grid, so every cell a test touches is on screen; the frame test
-        // below asks for a phone's width.
-        baseURL: BASE_URL, viewport, hasTouch: true, isMobile: viewport.width < 800,
-    });
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    const page = await context.newPage();
-    const errors = [];
-    page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
-    page.on('pageerror', (error) => errors.push(String(error)));
-    await page.goto(path);
-    const grid = page.locator('.ex-grid').first();
-    await expect(grid.locator('.ex-row').first()).toBeVisible();
-    const cdp = await context.newCDPSession(page);
-    const touch = (type, point) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: point === undefined ? [] : [point] });
-    // The middle of a cell, read where it stands now: a tap is aimed where the user sees the cell.
-    const centre = async (row, column) => {
-        const cellBox = await grid.locator(`[id$='r${row}c${column}']`).boundingBox();
-        return { x: Math.round(cellBox.x + (cellBox.width / 2)), y: Math.round(cellBox.y + (cellBox.height / 2)) };
-    };
-    const tap = async (row, column) => {
-        const point = await centre(row, column);
-        await touch('touchStart', point);
-        await touch('touchEnd');
-    };
-    // A long press: the contact is held until the menu it raises stands, then lifted. Nothing waits a set time; the
-    // grid's own long-press time is what the menu waits for.
-    const longPress = async (row, column) => {
-        const point = await centre(row, column);
-        await touch('touchStart', point);
-        await expect(grid.locator(':scope > .ex-popover[role=menu]')).toBeVisible();
-        await touch('touchEnd');
-    };
-    return { context, page, grid, tap, longPress, centre, touch, errors };
-}
 
 test('RT-2 / ADR-0700 section 4: a tap selects its cell and the field it focuses asks for no software keyboard; a double tap edits @behaviour', async ({ browser }) => {
     const { context, page, grid, tap, errors } = await phone(browser);
