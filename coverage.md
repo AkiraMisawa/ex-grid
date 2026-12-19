@@ -54,7 +54,7 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 
 |||
 |:---|:---|
-| Generated on: | 12/19/2026 - 05:04:22 |
+| Generated on: | 12/19/2026 - 07:47:52 |
 | Parser: | MultiReport (44x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1174 |
@@ -64,8 +64,8 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 | Uncovered lines: | 10007 |
 | Coverable lines: | 74044 |
 | Total lines: | 111084 |
-| **Branch coverage:** | 82.1% (37856 of 46055) |
-| Covered branches: | 37856 |
+| **Branch coverage:** | 82.1% (37855 of 46055) |
+| Covered branches: | 37855 |
 | Total branches: | 46055 |
 | **Method coverage:** | [Feature is only available for sponsors](https://reportgenerator.io/pro) |
 
@@ -161,7 +161,7 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 |ExChart.Components.ChartRazorSlot|95.5%|86.1%|
 |ExChart.Components.ChartWire|81%|75%|
 |ExChart.Components.DrawingState|100%||
-|ExChart.Components.ExChart|88.1%|87.3%|
+|ExChart.Components.ExChart|88.1%|86.6%|
 |ExChart.Components.ExChartStylesheet|0%||
 |ExChart.Components.ExSurface|79%|62.9%|
 |ExChart.Components.RowKeys|77.5%|71.6%|
