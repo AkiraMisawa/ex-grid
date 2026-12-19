@@ -83,6 +83,17 @@ public sealed partial class ExSheet : ComponentBase, IAsyncDisposable
     /// <summary>Every row's height, in pixels, when <see cref="RowHeight"/> is not given: Excel's at 100% zoom.</summary>
     public const double DefaultRowHeightPx = 28;
 
+    /// <summary>The font the cells paint in, any size and any family (ADR-0630): a part given beats the Wrapper's, which
+    /// beats the Density's size and the stylesheet's family. The browser measures it once per size, family and page;
+    /// the columns are measured in its characters, so a column of 8.43 characters is 8.43 of its digits, measured again
+    /// when a face of it loads, and <c>####</c> is judged by its widths. The size is refused where its line, 1.2 times
+    /// the size, is taller than <see cref="RowHeight"/>. None unless set.</summary>
+    [Parameter] public GridFont? Font { get; set; }
+
+    /// <summary>Hears that a face of <see cref="Font"/>'s family failed to load (ADR-0630 section 4): the cells stay on
+    /// the face the browser paints instead, measured.</summary>
+    [Parameter] public EventCallback<GridFontProblem> OnFontProblem { get; set; }
+
     /// <summary>
     /// How many rows and columns every Sheet holds (ADR-0460); null is Excel's 1,048,576 by 16,384. Every move stops at
     /// its edge, and a paste, a fill or an insertion that would put an Entry past it is refused by name, never cut; a
@@ -685,6 +696,8 @@ public sealed partial class ExSheet : ComponentBase, IAsyncDisposable
         }
         if (Presentation is { } presentation)
             ScriptMetricsJson.WritePresentationDefaults(json, "presentationDefaults", presentation);
+        if (Font is { } font)
+            ScriptMetricsJson.WriteFont(json, "font", font);
         WriteSize(json, "viewportWidth", ViewportWidth);
         WriteSize(json, "viewportHeight", ViewportHeight);
         if (Today is { } today)
@@ -751,6 +764,8 @@ public sealed partial class ExSheet : ComponentBase, IAsyncDisposable
             json.WriteStringValue("pointingRefused");
         if (OnLinkedColumnColoursChanged.HasDelegate)
             json.WriteStringValue("linkedColumnColoursChanged");
+        if (OnFontProblem.HasDelegate)
+            json.WriteStringValue("fontProblem");
         json.WriteEndArray();
         json.WriteEndObject();
     });
@@ -1070,6 +1085,11 @@ public sealed partial class ExSheet : ComponentBase, IAsyncDisposable
             {
                 var refusal = new PointingRefusal(Member<PointingRefusalReason>(Text(payload.GetProperty("reason"))), Text(payload.GetProperty("message")));
                 return () => OnPointingRefused.InvokeAsync(refusal);
+            }
+            case "fontProblem":
+            {
+                var problem = ScriptMetricsJson.ReadFontProblem(payload);
+                return () => OnFontProblem.InvokeAsync(problem);
             }
             case "linkedColumnColoursChanged":
             {

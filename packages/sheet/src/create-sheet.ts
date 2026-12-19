@@ -13,7 +13,7 @@ import {
     type GridReplaceRequest, type GridReplaceResult, type GridFindRequest, type GridFindResult, type GridFindPanelSlotContext, type GridFindAllList, type FindOutcome, type FindPanelRefusedCell, type GridDeclaredKeyPress, findOutcomeText,
     type GridFillIntent, type GridOverwriteNotice, type GridPasteIntent, type GridRefusal, type GridSelection, type GridViewRead, type EditDiscardReason, type SelectionRange,
     type ViewportSize, type GridCommand, type GridContextMenuContext, type GridEditorReference, type ReferenceKeyColour, type GridPointArrow, type GridPointState, type EditorCompletion,
-    type SelectionSummary, type SummaryFigure, builtInCommandLabel, reloadNoticeLabelIds,
+    type SelectionSummary, type SummaryFigure, builtInCommandLabel, reloadNoticeLabelIds, onGridFontLoaded, GridMetrics, type FontProblem, type GridFont,
 } from '@ex-grid/core';
 import {
     BorderChange, BorderLine, CellAddress, CellFill, CellFormatChange, CellRange, Culture, Entry, NumberFormat, FormulaSyntaxError, RepeatedKeyError, SheetEdit, SheetRefusedError, SheetSize, Value, Workbook,
@@ -216,6 +216,16 @@ export interface SheetOptions {
      * the Sheet's columns are measured in its characters, and the Sheet decides what fits by them (ADR-0016, ADR-0071).
      */
     readonly presentationDefaults?: GridPresentationDefaults;
+    /**
+     * The font the Sheet's cells are painted in, any size and any family, as the grid takes it (ADR-0630): a part given
+     * beats the Wrapper's family and the Density's size. The browser measures it once per document, and the Sheet's
+     * columns are measured in its characters, so Excel's 8.43 characters of a column are 8.43 of this font's digits;
+     * when a face of it loads, the columns are measured again. Its line, the size times 1.2, fits the row or is refused.
+     */
+    readonly font?: GridFont;
+    /** Hears that a face of `font`'s family failed to load (ADR-0630 section 4): the cells stay in the face the browser
+     * paints instead, measured. */
+    readonly onFontProblem?: (problem: FontProblem) => void;
     /** The height of a row in pixels (ADR-0013). */
     readonly rowHeight?: number;
     /**
@@ -660,6 +670,11 @@ class SheetView {
     #document: SheetDocument | WorkbookDocument | undefined;
     readonly #source: SheetSource;
     #columns: SheetColumns;
+    // The Cell Metrics the columns are measured with: compared with the next, so a face that loads measures them again
+    // only where its widths moved.
+    #columnMetrics: CellTextMetrics;
+    // Stops hearing the faces of the Sheet's font, while it has one (ADR-0630 section 4).
+    #fontWatch: (() => void) | undefined;
     #reading = 0;
     #appearance: ReturnType<typeof appearanceLookup>;
     #grid: GridHandle<SheetRow> | undefined;
@@ -746,7 +761,8 @@ class SheetView {
         this.#chosenSeed = chooseSeed();
         this.#workbook = this.#open(this.#options);
         this.#source = new SheetSource(this.#workbook.shown, () => this.#words, this.#findStepOf);
-        this.#columns = new SheetColumns(SheetView.#metricsOf(this.#options), error => this.#words.formulaUnreadable(error));
+        this.#columnMetrics = SheetView.#metricsOf(this.#options, element.ownerDocument);
+        this.#columns = new SheetColumns(this.#columnMetrics, error => this.#words.formulaUnreadable(error));
         this.#columns.read(this.#workbook.shown);
         this.#appearance = appearanceLookup(this.#reading);
         // Everything a refusal could come from is asked before the element is touched, so a refused Sheet leaves it as
@@ -809,6 +825,8 @@ class SheetView {
         element.addEventListener('focusout', this.#onKeyboardOut);
         this.#holdsKeyboard = element.contains(element.ownerDocument.activeElement);
         this.#grid = createGrid(this.#gridElement, gridOptions);
+        // Heard once the grid hears it, so the grid has read the face again when the columns are measured again.
+        this.#watchFont();
         // Excel's keys for the Sheet Tabs, heard on the Sheet before its grid hears them, wherever in it the keyboard
         // is, so the browser does not move among its own tabs (ADR-0331 §4). Listened to once the grid is, so a key the
         // grid holds behind a commit or an opening is heard here in its turn, not before it (ADR-0240).
@@ -833,6 +851,9 @@ class SheetView {
         const next = SheetView.#checked(options);
         // A height too short for the bands is refused before anything changes, so the Sheet keeps the options it had.
         this.#gridHeight(next);
+        // A font whose line does not fit the row is refused before anything changes too (ADR-0630). Measured again only
+        // where the widths are others: defaults made again with the same widths change nothing.
+        const metrics = SheetView.#metricsOf(next, this.#element.ownerDocument);
         // Judged by the culture the Sheet holds, so a locale naming that culture again changes nothing; with a document,
         // the document's culture is the one, as the option says.
         // A file opened since is a document of its own, whose culture the file's opening declared (ADR-0330 §10).
@@ -849,9 +870,8 @@ class SheetView {
         // An edit open may stand on a cell past a smaller edge, so a smaller size waits for it, as a command does.
         if (!reopening && shrinks) this.#refuseWhileEditing();
         const resized = reopening || size.equals(before) ? undefined : this.#workbook.resize(size);
-        // Measured again only where the widths are others: defaults made again with the same widths change nothing.
-        const metrics = SheetView.#metricsOf(next);
-        if (!metrics.equals(SheetView.#metricsOf(this.#options))) {
+        if (!metrics.equals(this.#columnMetrics)) {
+            this.#columnMetrics = metrics;
             this.#columns = new SheetColumns(metrics, error => this.#words.formulaUnreadable(error));
             this.#columns.read(this.#source.sheet);
         }
@@ -864,6 +884,13 @@ class SheetView {
         const seedBefore = this.#options.seed;
         const previous = this.#options;
         this.#options = next;
+        // The family heard is resolved from the Density and the Wrapper's defaults too (ADR-0630 section 1); defaults made
+        // again in a new object, as a framework's render may, leave the listener standing.
+        if (next.font?.sizePx !== previous.font?.sizePx || next.font?.family !== previous.font?.family || next.density !== previous.density
+            || next.presentationDefaults?.density !== previous.presentationDefaults?.density
+            || next.presentationDefaults?.fontFamily !== previous.presentationDefaults?.fontFamily) {
+            this.#watchFont();
+        }
         // Other figures handed over replace the choice made in the menu; the same figures again leave it standing.
         if (!sameFigures(next.summaryFigures, previous.summaryFigures)) this.#summaryChoice = undefined;
         // A document this Sheet raised, handed back, is its own state: nothing is opened again.
@@ -1312,6 +1339,8 @@ class SheetView {
         const grid = this.#grid;
         this.#grid = undefined;
         grid?.destroy();
+        this.#fontWatch?.();
+        this.#fontWatch = undefined;
         // A Chrome's toolbar contents and tab faces go with the Sheet.
         this.#toolbar.dispose();
         this.#tabs.dispose();
@@ -1333,14 +1362,38 @@ class SheetView {
 
     // ---- The grid ---------------------------------------------------------------------------------------------
 
+    // Hears the faces of the Sheet's font while it has one, and measures its columns again when one loads: they are sized
+    // in the font's characters, which the grid has read again by then (ADR-0630 section 4, issue #637).
+    #watchFont(): void {
+        this.#fontWatch?.();
+        this.#fontWatch = undefined;
+        const { font, density, presentationDefaults } = this.#options;
+        if (font === undefined) return;
+        this.#fontWatch = onGridFontLoaded(this.#element, {
+            font, ...(density === undefined ? {} : { density }), ...(presentationDefaults === undefined ? {} : { presentationDefaults }),
+        }, () => { this.#fontLoaded(); });
+    }
+
+    #fontLoaded(): void {
+        if (this.#destroyed) return;
+        const metrics = SheetView.#metricsOf(this.#options, this.#element.ownerDocument);
+        if (metrics.equals(this.#columnMetrics)) return;
+        this.#columnMetrics = metrics;
+        this.#columns = new SheetColumns(metrics, error => this.#words.formulaUnreadable(error));
+        this.#columns.read(this.#source.sheet);
+        this.#grid?.update(this.#gridOptions());
+    }
+
     #gridOptions(): GridOptions<SheetRow> {
-        const { rowHeight, viewportWidth, density, presentationDefaults } = this.#options;
+        const { rowHeight, viewportWidth, density, presentationDefaults, font, onFontProblem } = this.#options;
         const viewportHeight = this.#gridHeight(this.#options);
         return {
             columns: this.#columns.all,
             source: this.#source,
             ...(density === undefined ? {} : { density }),
             ...(presentationDefaults === undefined ? {} : { presentationDefaults }),
+            ...(font === undefined ? {} : { font }),
+            ...(onFontProblem === undefined ? {} : { onFontProblem }),
             ...(rowHeight === undefined ? {} : { rowHeight }),
             ...(viewportWidth === undefined ? {} : { viewportWidth }),
             ...(viewportHeight === undefined ? {} : { viewportHeight }),
@@ -1907,10 +1960,22 @@ class SheetView {
         return options.density ?? options.presentationDefaults?.density ?? 'compact';
     }
 
-    // The Cell Metrics the grid paints with, as it resolves them: its Density's, or a Wrapper's widths at it (ADR-0030).
-    static #metricsOf(options: SheetOptions): CellTextMetrics {
-        const { density, presentationDefaults } = options;
-        return gridCellMetrics({ ...(density === undefined ? {} : { density }), ...(presentationDefaults === undefined ? {} : { presentationDefaults }) });
+    // The Cell Metrics the grid paints with, as it resolves them: its Density's, a Wrapper's widths at it (ADR-0030), or
+    // its font's as the browser measured them in `doc`, the grid's own document (ADR-0630).
+    static #metricsOf(options: SheetOptions, doc: Document): CellTextMetrics {
+        const { density, presentationDefaults, font, rowHeight } = options;
+        const metrics = gridCellMetrics({
+            ...(density === undefined ? {} : { density }), ...(presentationDefaults === undefined ? {} : { presentationDefaults }),
+            ...(font === undefined ? {} : { font, document: doc }),
+        });
+        // A size whose line does not fit the row is refused here, before anything changes, as the grid would refuse it
+        // once the Sheet had taken it (ADR-0630 section 5).
+        if (font?.sizePx !== undefined) {
+            GridMetrics.resolve({
+                density: SheetView.#densityOf(options), fontSizePx: font.sizePx, cellMetrics: metrics, ...(rowHeight === undefined ? {} : { rowHeightPx: rowHeight }),
+            });
+        }
+        return metrics;
     }
 
     get #tabsHeightPx(): number {
@@ -3488,6 +3553,8 @@ class SheetView {
         if (figures !== undefined && (!Array.isArray(figures) || figures.some((figure: unknown) => !summaryFigureOrder.some(known => known === figure)))) {
             throw new TypeError(`summaryFigures is a list of the figures ${summaryFigureOrder.join(', ')} (ADR-0130).`);
         }
+        const onFontProblem: unknown = options.onFontProblem;
+        if (onFontProblem !== undefined && typeof onFontProblem !== 'function') throw new TypeError('onFontProblem is a function of the font problem (ADR-0630).');
         const defaults: unknown = options.presentationDefaults;
         if (defaults !== undefined && !(defaults instanceof GridPresentationDefaults)) {
             throw new TypeError('presentationDefaults is a GridPresentationDefaults, as a Wrapper makes one (ADR-0030).');

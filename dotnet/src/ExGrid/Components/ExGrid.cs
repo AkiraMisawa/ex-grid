@@ -1226,14 +1226,7 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
         if (Presentation is { } presentation)
             ScriptMetricsJson.WritePresentationDefaults(json, "presentationDefaults", presentation);
         if (Font is { } font)
-        {
-            json.WriteStartObject("font");
-            if (font.SizePx is { } size)
-                json.WriteNumber("sizePx", size);
-            if (font.Family is { } family)
-                json.WriteString("family", family);
-            json.WriteEndObject();
-        }
+            ScriptMetricsJson.WriteFont(json, "font", font);
         json.WriteBoolean("hideColumnMenu", HideColumnMenu);
         json.WriteString("headerDisplay", ScriptJson.Camel(HeaderDisplay));
         json.WriteBoolean("hideCopyWithHeaders", HideCopyWithHeaders);
@@ -2429,8 +2422,7 @@ public sealed partial class ExGrid<TRow> : ComponentBase, IAsyncDisposable
                 return NameAParentWithoutHeight;
             case "fontProblem":
             {
-                var font = payload.GetProperty("font");
-                var problem = new GridFontProblem(font.GetProperty("sizePx").GetDouble(), Text(font, "family"), Text(payload, "family"));
+                var problem = ScriptMetricsJson.ReadFontProblem(payload);
                 return () => OnFontProblem.InvokeAsync(problem);
             }
             case "overwriteNotice":

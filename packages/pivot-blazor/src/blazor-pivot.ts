@@ -14,7 +14,7 @@ import { RazorPivotSlots, type PivotGrids, type WireRazorSlots } from './razor-p
 
 /** The events .NET listens to: each one the component has a handler for, and no other. The layout is always heard,
  * since the one the pivot raised is the one it is handed back. */
-export type HeardKind = 'layoutChanged' | 'showFieldListChanged' | 'showDetails' | 'selectionChanged' | 'summaryFiguresChanged' | 'selectionSummaryChanged';
+export type HeardKind = 'layoutChanged' | 'showFieldListChanged' | 'showDetails' | 'selectionChanged' | 'summaryFiguresChanged' | 'selectionSummaryChanged' | 'fontProblem';
 
 /** Every id the pivot and the grid it draws through have words for: its own, a date part's, and the grid's. .NET
  * cannot hand a function across, so it answers each of them once and sends the words (ADR-0370 section 10). */
@@ -25,11 +25,11 @@ export function labelIds(): readonly string[] {
 /** The options .NET sets as they are, with no function or object of the browser's in them. */
 type PassedOption =
     | 'showFieldList' | 'fieldListWidth' | 'viewportHeight' | 'viewportWidth' | 'rowHeight' | 'density' | 'maxLeaves' | 'maxRows' | 'maxColumns'
-    | 'redrawInterval' | 'changeHighlightDuration' | 'detailsView' | 'showSelectionSummary' | 'summaryFigures' | 'slicing' | 'ariaLabel';
+    | 'redrawInterval' | 'changeHighlightDuration' | 'detailsView' | 'showSelectionSummary' | 'summaryFigures' | 'slicing' | 'ariaLabel' | 'font';
 
 const passedOptions: readonly PassedOption[] = Object.freeze([
     'showFieldList', 'fieldListWidth', 'viewportHeight', 'viewportWidth', 'rowHeight', 'density', 'maxLeaves', 'maxRows', 'maxColumns',
-    'redrawInterval', 'changeHighlightDuration', 'detailsView', 'showSelectionSummary', 'summaryFigures', 'slicing', 'ariaLabel',
+    'redrawInterval', 'changeHighlightDuration', 'detailsView', 'showSelectionSummary', 'summaryFigures', 'slicing', 'ariaLabel', 'font',
 ]);
 
 /** The component's parameters, as the Script Core's options are spelt. .NET sends only what the Consumer set, and
@@ -199,7 +199,8 @@ export function parsed<T>(json: string): T {
 }
 
 type Handlers = Required<Pick<PivotViewOptions,
-    'onLayoutChanged' | 'onShowFieldListChanged' | 'onShowDetails' | 'onSelectionChanged' | 'onSummaryFiguresChanged' | 'onSelectionSummaryChanged'>>;
+    'onLayoutChanged' | 'onShowFieldListChanged' | 'onShowDetails' | 'onSelectionChanged' | 'onSummaryFiguresChanged' | 'onSelectionSummaryChanged'
+    | 'onFontProblem'>>;
 
 // One function per event, made once, so the pivot sees the same handler on every update. The layout raised is kept
 // whether or not .NET listens, since it is the layout on screen.
@@ -213,6 +214,8 @@ function handlers(
             void send('layoutChanged', { layout: writePivotLayoutJson(event.layout), layoutsSent: layoutsSent() });
         },
         onShowFieldListChanged: event => { void send('showFieldListChanged', event.shown); },
+        // A face of the pivot's font that failed to load, which .NET reads back as a GridFontProblem (ADR-0630).
+        onFontProblem: problem => { void send('fontProblem', problem); },
         // The figures menu's choice, which the pivot holds; .NET raises it as SummaryFigures.
         onSummaryFiguresChanged: figures => { void send('summaryFiguresChanged', figures); },
         // The Selection Summary as it stands, which .NET reads back as a SelectionSummary.
@@ -324,6 +327,7 @@ function pivotOptions(
         ...(hears.has('selectionChanged') ? { onSelectionChanged: heard.onSelectionChanged } : {}),
         ...(hears.has('summaryFiguresChanged') ? { onSummaryFiguresChanged: heard.onSummaryFiguresChanged } : {}),
         ...(hears.has('selectionSummaryChanged') ? { onSelectionSummaryChanged: heard.onSelectionSummaryChanged } : {}),
+        ...(hears.has('fontProblem') ? { onFontProblem: heard.onFontProblem } : {}),
     };
 }
 

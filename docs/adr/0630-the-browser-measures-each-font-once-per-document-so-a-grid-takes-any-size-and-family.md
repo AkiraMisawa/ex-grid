@@ -194,8 +194,8 @@ is the option this ADR rejects.
   is clipped, never hashed, so a pair kerned wider is at worst a pixel clipped.
 - `CLAUDE.md`'s rule 2 is restated to section 3's wording.
 - ExSheet and ExPivot do not take a `font` yet: each draws its grid through options of its own, and passing
-  one through is a change of their own, with its own Example: #637. The text-geometry helpers a Consumer
-  sizes columns with took a font on 2026-12-18 (#638, the note below).
+  one through is a change of their own, with its own Example: #637, done on 2026-12-18 (the second note below).
+  The text-geometry helpers a Consumer sizes columns with took a font the same day (#638, the note below).
 - The estimate is over by the class model's margin (ADR-0016): each digit-class glyph is charged the class's
   widest member, so in a face whose currency signs are wider than its digits a figure shows `####` a few
   percent before it would overflow (CI's Linux face at 11px: 87.95px of text hashed in a 95px room). Charging
@@ -247,3 +247,25 @@ Explicit Cell Metrics still beat the font, and then nothing is read.
   defaults (`mantinePresentationDefaults`, `muiPresentationDefaults`) or name the family, and its Examples do.
 - **Blazor** has no counterpart: `GridMetrics.Resolve` runs in .NET, where there is no document to measure in,
   and keeps refusing a size other than the preset's without Cell Metrics.
+
+## Note of 2026-12-18: ExSheet and ExPivot take a font
+
+Issue #637. `SheetOptions` and `PivotViewOptions` take `font` and `onFontProblem`, and the Razor components
+`Font` and `OnFontProblem`, handed to every grid each draws: the Sheet's, the report's and Show Details'.
+
+- **What each sizes beside its grid is sized in the font.** A Sheet measures its columns in the grid's
+  characters (Excel's 8.43), and a pivot estimates its label columns in the grid's text geometry. Both now ask the
+  helpers of the note above with the font and their element's document, so the widths are the Measured Font the
+  grids judge `####` by, read once between them.
+- **A face that loads later sizes them again.** Each listens, as its grids do, on its document's `FontFaceSet`
+  while it has a font, through `onGridFontLoaded`, a helper `@ex-grid/core` gives any Consumer that sized
+  something with the helpers. It has the ledger read the font again for that report, once however many grids and
+  helpers hear it (`measuredAfter`, section 4), and then calls back; the Sheet measures its columns again and the
+  pivot asks its report again where the widths moved. A face that fails is the grids' to tell, through
+  `onFontProblem`. The listener is the instance's own and goes when the font does or the instance is destroyed
+  (ADR-0018).
+- **A size whose line does not fit the row is refused before anything changes**, as section 5 refuses it: the
+  Sheet and the pivot check it as they take their options, since their grids would refuse it only once drawn,
+  a pivot's maybe long after.
+- **A Sheet's per-cell Cell Formats are unchanged.** The font is the whole Sheet's, as the Density's size was; a
+  size or a family per cell is not carried.

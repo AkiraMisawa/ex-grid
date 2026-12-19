@@ -5,7 +5,7 @@
 
 import {
     builtInLabelIds, type AggregateResult, type GridChromeStylesheet, type GridSelection, type GridSummaryRequest, type GridSummaryResult, type SelectionSummary,
-    type SummaryFigure, type ViewportSize,
+    type GridFont, type SummaryFigure, type ViewportSize,
 } from '@ex-grid/core';
 import {
     crossingCalls, HeldMessages, holdPointingScope, isGridRazorSlotName, RazorSlotHost, slotHostOptionsOf, takeMount, WireMetrics, type GridRazorSlotName,
@@ -28,7 +28,7 @@ import { isSheetRazorSlotName, sheetRazorSlotKinds, toolbarContentSlotName, type
  * always heard, since the component answers `IsEditing`. */
 export type HeardKind =
     | 'workbookChanged' | 'documentChanged' | 'sheetsChanged' | 'showToolbarChanged' | 'summaryFiguresChanged' | 'selectionChanged'
-    | 'selectionSummaryChanged' | 'formatKeyRefused' | 'pointingRefused' | 'linkedColumnColoursChanged';
+    | 'selectionSummaryChanged' | 'formatKeyRefused' | 'pointingRefused' | 'linkedColumnColoursChanged' | 'fontProblem';
 
 /** ExSheet's command ids as the Razor component names them (`SheetCommandIds`), each with the id the Script Core
  * words it by, so a Consumer's `CommandLabel` words both components alike. */
@@ -51,12 +51,12 @@ export function labelIds(): readonly string[] {
 type PassedOption =
     | 'showFormulaBar' | 'pinnedColumnCount' | 'showRowHeadings' | 'showColumnHeadings' | 'showSheetTabs' | 'showToolbar'
     | 'showSelectionSummary' | 'summaryFigures' | 'allowCopyWithHeaders' | 'allowSheetProtection' | 'rowHeight' | 'viewportWidth' | 'viewportHeight'
-    | 'today' | 'timeZone' | 'sheetSize' | 'ariaLabel';
+    | 'today' | 'timeZone' | 'sheetSize' | 'ariaLabel' | 'font';
 
 const passedOptions: readonly PassedOption[] = Object.freeze([
     'showFormulaBar', 'pinnedColumnCount', 'showRowHeadings', 'showColumnHeadings', 'showSheetTabs', 'showToolbar',
     'showSelectionSummary', 'summaryFigures', 'allowCopyWithHeaders', 'allowSheetProtection', 'rowHeight', 'viewportWidth', 'viewportHeight',
-    'today', 'timeZone', 'sheetSize', 'ariaLabel',
+    'today', 'timeZone', 'sheetSize', 'ariaLabel', 'font',
 ]);
 
 /** The component's parameters, as the Script Core's options are spelt. .NET sends what the Razor component defaults,
@@ -83,6 +83,8 @@ export interface WireOptions {
     readonly viewportHeight?: ViewportSize;
     /** The Wrapper's widths and Density its paper cascades (ADR-0030), which the cells are painted and measured in. */
     readonly presentationDefaults?: WirePresentationDefaults;
+    /** The component's font (ADR-0630), each part where the Consumer gave it. */
+    readonly font?: GridFont;
     readonly today?: SheetDay;
     readonly timeZone?: string;
     /** The Sheet Seed, an unsigned 64-bit integer written in decimal: JSON's numbers cannot hold one. */
@@ -604,7 +606,7 @@ function sheetDocumentOf(sheet: SheetHandle): string | null {
 
 type Handlers = Required<Pick<SheetOptions,
     'onWorkbookChanged' | 'onSheetsChanged' | 'onShowToolbarChanged' | 'onSummaryFiguresChanged' | 'onSelectionChanged' | 'onEditingChanged'
-    | 'onHistoryChanged' | 'onSelectionSummaryChanged' | 'onFormatKeyRefused' | 'onPointingRefused' | 'onLinkedColumnColoursChanged'>>;
+    | 'onHistoryChanged' | 'onSelectionSummaryChanged' | 'onFormatKeyRefused' | 'onPointingRefused' | 'onLinkedColumnColoursChanged' | 'onFontProblem'>>;
 
 // One function per event, made once, so the Sheet sees the same handler on every update.
 function handlers(
@@ -638,6 +640,8 @@ function handlers(
         onLinkedColumnColoursChanged: columns => {
             send('linkedColumnColoursChanged', columns.map(({ column, colour }) => ({ table: column.table, column: column.column, colour })));
         },
+        // A face of the Sheet's font that failed to load, which .NET reads back as a GridFontProblem (ADR-0630).
+        onFontProblem: problem => { send('fontProblem', problem); },
     });
 }
 
@@ -790,6 +794,7 @@ function sheetOptions(
         ...(toolbar === undefined ? {} : { toolbar }),
         ...(hears.has('pointingRefused') ? { onPointingRefused: heard.onPointingRefused } : {}),
         ...(hears.has('linkedColumnColoursChanged') ? { onLinkedColumnColoursChanged: heard.onLinkedColumnColoursChanged } : {}),
+        ...(hears.has('fontProblem') ? { onFontProblem: heard.onFontProblem } : {}),
         onEditingChanged: heard.onEditingChanged,
         // Always: .NET's CanUndo and CanRedo read it.
         onHistoryChanged: heard.onHistoryChanged,

@@ -6,7 +6,7 @@
 // share (ADR-0630, issue #638).
 
 import type { CellTextMetrics } from './columns/cell-text-metrics';
-import { checkedGridFont, fontKeyText, stylesheetFontFamily, type FontKey, type GridFont, type MeasuredFont } from './columns/measured-font';
+import { checkedGridFont, familyNames, fontKeyText, stylesheetFontFamily, type FontKey, type GridFont, type MeasuredFont } from './columns/measured-font';
 import { isA } from './dom/any-window';
 import { browserReports } from './dom/browser-reports';
 import { FontLedger } from './dom/font-ledger';
@@ -169,5 +169,31 @@ export function gridHeaderRequiredPx(label: string,
     const { menuButton, sortable, headerDisplay, filtered } = options;
     return metricsAt(options).headerRequiredPx({
         label, menuButton, sortable, ...(headerDisplay === undefined ? {} : { display: headerDisplay }), ...(filtered === undefined ? {} : { filtered }),
+    });
+}
+
+/**
+ * Hears a face of the font a grid drawn with `options` paints in load in `element`'s document, and calls `loaded` for
+ * each such report (ADR-0630 section 4, issue #637), once the font has been read again for it, so the helpers asked
+ * again answer with the face. A Consumer that sized something with these helpers, as a Sheet sizes its columns in
+ * characters, sizes it again in `loaded` by asking the helpers once more. `options` must give a `font`. A face that fails to load is the grid's to tell (`onFontProblem`).
+ * Returns the function that stops hearing; hear only while the font is in use (ADR-0018).
+ */
+export function onGridFontLoaded(element: HTMLElement, options: GridTextOptions, loaded: () => void): () => void {
+    const font = checkedGridFont(options.font);
+    if (font === undefined) throw new TypeError('onGridFontLoaded hears the faces of a font: options give none (ADR-0630).');
+    if (typeof loaded !== 'function') throw new TypeError('loaded is a function, called when a face of the font loads (ADR-0630).');
+    // oxlint-disable-next-line ex-grid/no-stand-in-default -- ADR-0028: an untouched grid is compact, as createGrid's is
+    const density = options.density ?? options.presentationDefaults?.density ?? 'compact';
+    const key = gridFontKey(font, density, options.presentationDefaults);
+    const names = familyNames(key.family);
+    return browserReports.observeFontLoading(element, report => {
+        if (report.outcome !== 'loaded' || !report.families.some(family => names.includes(family))) return;
+        // The font is read again for this report, once however many grids and helpers hear it, as a grid reads it
+        // (ADR-0630 section 4): whichever hears it first reads, and the rest take that reading.
+        const doc = element.ownerDocument;
+        FontLedger.of(doc).measuredAfter(key, report.cause,
+            () => browserReports.readFont(doc.documentElement, key), () => browserReports.fontSettled(doc.documentElement, key));
+        loaded();
     });
 }

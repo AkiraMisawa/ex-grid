@@ -12,7 +12,7 @@
 
 import { machineLocale } from '@ex-grid/data';
 import {
-    CellTextMetrics, GridPresentationDefaults, gridTextGeometry, type GridColumnWidthChange, type GridDensity, type GridHandle, type GridOptions,
+    CellTextMetrics, GridMetrics, GridPresentationDefaults, gridCellMetrics, gridTextGeometry, onGridFontLoaded, type FontProblem, type GridFont, type GridColumnWidthChange, type GridDensity, type GridHandle, type GridOptions,
     type GridSelection, type GridTextGeometry, type GridTextOptions,
     type CellPosition, type GridCommand, type GridContextMenuContext,
     type FetchingGridSource, type GridRefusal, type ViewportSize, type GridColumn, type GridCopyAnswer, type GridCopyRequest,
@@ -157,6 +157,16 @@ export interface PivotViewOptions {
     /** What a Wrapper hands the report's grids (ADR-0030): the widths of the font it sets, its Density, and its hover
      * band and Row Stripes. A value the pivot is given beats these. */
     readonly presentationDefaults?: GridPresentationDefaults;
+    /**
+     * The font the report and its records are painted in, any size and any family, as the grid takes it (ADR-0630): a
+     * part given beats the Wrapper's family and the Density's size. The browser measures it once per document; the
+     * report's labels are estimated in its widths, and estimated again when a face of it loads. Its line, the size
+     * times 1.2, fits the row or is refused. Explicit `cellMetrics` beat its widths.
+     */
+    readonly font?: GridFont;
+    /** Hears that a face of `font`'s family failed to load (ADR-0630 section 4): the cells stay in the face the browser
+     * paints instead, measured. */
+    readonly onFontProblem?: (problem: FontProblem) => void;
     /** How long the Change Highlight marks a value that changed with the data, in milliseconds: one second unless
      * given (ADR-0068). The source's changes are marked when newer data is shown, and a Refresh marks what changed
      * too; a move of the user's marks nothing. Zero marks nothing, and a negative or endless one is refused. */
@@ -328,13 +338,37 @@ function showsNothing(layout: PivotLayout): boolean {
     return layout.rows.length === 0 && layout.columns.length === 0 && layout.values.length === 0;
 }
 
-/** What the report's text is charged by, as its grids resolve it (ADR-0028). */
-function textOf(options: PivotViewOptions): GridTextOptions {
+/** What the report's text is charged by, as its grids resolve it (ADR-0028): its font measured in `doc`, the document
+ * its grids are drawn in (ADR-0630). */
+function textOf(options: PivotViewOptions, doc: Document): GridTextOptions {
     return {
         ...(options.density === undefined ? {} : { density: options.density }),
         ...(options.cellMetrics === undefined ? {} : { cellMetrics: options.cellMetrics }),
         ...(options.presentationDefaults === undefined ? {} : { presentationDefaults: options.presentationDefaults }),
+        ...(options.font === undefined ? {} : { font: options.font, document: doc }),
     };
+}
+
+/** Whether two fonts, either of them none, are the same font. */
+function sameFont(a: GridFont | undefined, b: GridFont | undefined): boolean {
+    return a?.sizePx === b?.sizePx && a?.family === b?.family;
+}
+
+/** The report's text geometry under `options`, a font size whose line does not fit the row refused first, as the grids
+ * would refuse it once the report was drawn, maybe long after (ADR-0630 section 5). */
+function checkedGeometry(options: PivotViewOptions, doc: Document): GridTextGeometry {
+    const text = textOf(options, doc);
+    const geometry = gridTextGeometry(text);
+    const sizePx = options.font?.sizePx;
+    if (sizePx !== undefined) {
+        // oxlint-disable-next-line ex-grid/no-stand-in-default -- ADR-0028: an untouched grid is compact, as createGrid's is
+        const density = options.density ?? options.presentationDefaults?.density ?? 'compact';
+        GridMetrics.resolve({
+            density, fontSizePx: sizePx, cellMetrics: gridCellMetrics(text),
+            ...(options.rowHeight === undefined ? {} : { rowHeightPx: options.rowHeight }),
+        });
+    }
+    return geometry;
 }
 
 /** Whether two Cell Metrics, either of them none, charge every glyph alike. */
@@ -347,7 +381,7 @@ function sameDefaults(a: GridPresentationDefaults | undefined, b: GridPresentati
     if (a === b) return true;
     if (a === undefined || b === undefined) return false;
     const read = ['wideWidthPx', 'digitWidthPx', 'narrowWidthPx', 'boldWideWidthPx', 'boldDigitWidthPx', 'boldNarrowWidthPx', 'otherWidthPx',
-        'boldOtherWidthPx', 'glyphWidths', 'fontSizePx', 'density', 'highlightHoverRow', 'stripeRows'] as const;
+        'boldOtherWidthPx', 'glyphWidths', 'fontSizePx', 'fontFamily', 'density', 'highlightHoverRow', 'stripeRows'] as const;
     return read.every(name => a[name] === b[name]);
 }
 
@@ -383,6 +417,9 @@ function checkedOptions(options: PivotViewOptions): PivotViewOptions {
     }
     if (given['cellMetrics'] !== undefined && !(given['cellMetrics'] instanceof CellTextMetrics)) {
         throw new TypeError('cellMetrics is a CellTextMetrics: the widths the report\'s grids charge each glyph (ADR-0016).');
+    }
+    if (given['onFontProblem'] !== undefined && typeof given['onFontProblem'] !== 'function') {
+        throw new TypeError('onFontProblem is a function of the font problem (ADR-0630).');
     }
     if (given['presentationDefaults'] !== undefined && !(given['presentationDefaults'] instanceof GridPresentationDefaults)) {
         throw new TypeError('presentationDefaults is a GridPresentationDefaults, as a Wrapper makes one (ADR-0030).');
@@ -554,6 +591,8 @@ export class PivotView {
     #lastDataShown: number | undefined;
     #redrawTimer: ReturnType<typeof setTimeout> | undefined;
     #stopHearing: (() => void) | undefined;
+    // Stops hearing the faces of the pivot's font, while it has one (ADR-0630 section 4).
+    #fontWatch: (() => void) | undefined;
     #fieldListShown: boolean;
     #counts: PivotItemCounts | undefined;
     #countsAsked: AbortController | undefined;
@@ -591,7 +630,7 @@ export class PivotView {
         this.#summaryFiguresHanded = options.summaryFigures;
         this.#summaryFigures = options.summaryFigures ?? defaultSummaryFigures;
         this.#commandLabel = this.#commandLabelOf(options.label);
-        this.#geometry = gridTextGeometry(textOf(options));
+        this.#geometry = checkedGeometry(this.#options, root.ownerDocument);
         this.#columns = this.#columnsOf(options);
         this.#settings = this.#settingsOf(options);
         this.#fieldListShown = options.showFieldList !== false;
@@ -717,7 +756,8 @@ export class PivotView {
             words: () => this.#words,
             look: () => ({
                 rowHeight: this.#options.rowHeight, density: this.#options.density, cellMetrics: this.#options.cellMetrics,
-                presentationDefaults: this.#options.presentationDefaults, commandLabel: this.#options.label, chrome: this.#chrome?.grid,
+                presentationDefaults: this.#options.presentationDefaults, font: this.#options.font, onFontProblem: this.#options.onFontProblem,
+                commandLabel: this.#options.label, chrome: this.#chrome?.grid,
             }),
             problemText: problem => detailsProblemText(problem, this.#words),
             changed: () => { this.#draw(); },
@@ -730,6 +770,7 @@ export class PivotView {
             parts: this.#parts,
             chrome: () => this.#chrome,
         });
+        this.#watchFont();
         // A drag that moves on from an Area, anywhere in the pivot, leaves it unmarked; and one that leaves the
         // pivot for an element the browser names. WebKit names none on leaving one element for another, so a
         // leave that names nothing is not taken as one.
@@ -798,6 +839,8 @@ export class PivotView {
         const asked = consumerLayout ?? (sourceMoved ? this.#layoutAhead : undefined);
         // Checked against the source it will be asked of before anything changes; a new source is always asked.
         if (asked !== undefined) validateLayout(asked, this.#declared(options.source));
+        // A font whose line does not fit the row is refused here too, before anything changes (ADR-0630).
+        const geometry = checkedGeometry(options, this.#root.ownerDocument);
         this.#options = options;
         if (layoutMoved) this.#layoutGiven = options.layout;
         // The Consumer's layout replaces the user's, a pending one too. A pending layout placing a field the new source
@@ -809,17 +852,21 @@ export class PivotView {
         }
         // What the report's text is charged by: a label's width is estimated under it, so the report is asked again
         // when it charges otherwise, and not for equal widths handed again in a new object, as a framework's render may.
-        const geometry = gridTextGeometry(textOf(options));
         const textMoved = options.density !== before.density || !sameGeometry(geometry, this.#geometry);
         // The grids are handed what they resolve their own metrics from when it charges or reads otherwise, not when
         // equal values come again in new objects.
-        const metricsGiven = !sameCellMetrics(options.cellMetrics, before.cellMetrics) || !sameDefaults(options.presentationDefaults, before.presentationDefaults);
+        const metricsGiven = !sameCellMetrics(options.cellMetrics, before.cellMetrics) || !sameDefaults(options.presentationDefaults, before.presentationDefaults)
+            || !sameFont(options.font, before.font) || options.onFontProblem !== before.onFontProblem;
         const settingsMoved = options.locale !== before.locale || options.label !== before.label || textMoved;
         if (options.label !== before.label) {
             this.#words = new PivotScreenWords(options.label);
             this.#commandLabel = this.#commandLabelOf(options.label);
         }
         if (textMoved) this.#geometry = geometry;
+        // The family heard is resolved from the Density and the Wrapper's defaults too (ADR-0630 section 1).
+        if (!sameFont(options.font, before.font) || options.density !== before.density || !sameDefaults(options.presentationDefaults, before.presentationDefaults)) {
+            this.#watchFont();
+        }
         if (options.label !== before.label || textMoved) this.#columns = this.#columnsOf(options);
         // A highlight's length is the next question's to carry, which keeps what it compares that long; the report on
         // screen is not asked again for it, and the grid paints by it at once.
@@ -896,6 +943,8 @@ export class PivotView {
         this.#listening.abort();
         this.#stopHearing?.();
         this.#stopHearing = undefined;
+        this.#fontWatch?.();
+        this.#fontWatch = undefined;
         this.#disarmRedraw();
         this.#takeDown();
         this.#toolbarSlot.hide();
@@ -999,13 +1048,27 @@ export class PivotView {
         return roundHalfToEven(this.#geometry.fullWidthPx);
     }
 
+    // Hears the faces of the pivot's font while it has one: a face that loads has the report's labels estimated again in
+    // its widths, which the grids have read again by then or read as they are asked (ADR-0630 section 4, issue #637).
+    #watchFont(): void {
+        this.#fontWatch?.();
+        this.#fontWatch = undefined;
+        const { font, density, presentationDefaults } = this.#options;
+        if (font === undefined) return;
+        this.#fontWatch = onGridFontLoaded(this.#root, {
+            font, ...(density === undefined ? {} : { density }), ...(presentationDefaults === undefined ? {} : { presentationDefaults }),
+        }, () => {
+            if (!this.#destroyed) this.update(this.#options);
+        });
+    }
+
     #columnsOf(options: PivotViewOptions): ReportColumns {
         const words = this.#words;
         return new ReportColumns(Object.freeze({
             indentPx: this.#indentPx,
             toggleName: (toggle: PivotToggle) => words.fill(toggle.isCollapsed ? 'expand-item' : 'collapse-item', toggle.itemLabel),
             toggles: this.#toggles,
-        }), textOf(options));
+        }), textOf(options, this.#root.ownerDocument));
     }
 
     #localeOf(options: PivotViewOptions): string {
@@ -1550,7 +1613,7 @@ export class PivotView {
         const { columns, headerGroups, pinnedColumnCount } = this.#columns.of(answer.metadata, this.#userWidths);
         this.#gridColumns = columns;
         this.#valueColumnIndexes = new Map(answer.metadata.valueColumns.map((column, index) => [column.name, index]));
-        const { rowHeight, density, cellMetrics, presentationDefaults } = this.#options;
+        const { rowHeight, density, cellMetrics, presentationDefaults, font, onFontProblem } = this.#options;
         const gridChrome = this.#chrome?.grid;
         const options: GridOptions<PivotDisplayRow> = {
             columns,
@@ -1588,6 +1651,8 @@ export class PivotView {
             ...(density === undefined ? {} : { density }),
             ...(cellMetrics === undefined ? {} : { cellMetrics }),
             ...(presentationDefaults === undefined ? {} : { presentationDefaults }),
+            ...(font === undefined ? {} : { font }),
+            ...(onFontProblem === undefined ? {} : { onFontProblem }),
         };
         if (this.#grid === undefined) {
             // Made standing in the sheet, inside the pivot's box: the grid reads its Input Root once, as it is made, and

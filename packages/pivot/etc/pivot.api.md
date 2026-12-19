@@ -5,8 +5,10 @@
 ```ts
 
 import { CellTextMetrics } from '@ex-grid/core';
+import { FontProblem } from '@ex-grid/core';
 import type { GridChrome } from '@ex-grid/core';
 import { GridDensity } from '@ex-grid/core';
+import { GridFont } from '@ex-grid/core';
 import { GridHandle } from '@ex-grid/core';
 import { GridPresentationDefaults } from '@ex-grid/core';
 import { GridSelection } from '@ex-grid/core';
@@ -490,6 +492,7 @@ export interface PivotViewOptions {
     readonly density?: GridDensity;
     readonly detailsView?: PivotDetailsView;
     readonly fieldListWidth?: number;
+    readonly font?: GridFont;
     readonly label?: PivotLabel;
     readonly layout?: PivotLayout;
     readonly locale?: string;
@@ -497,6 +500,7 @@ export interface PivotViewOptions {
     readonly maxLeaves?: number;
     readonly maxRows?: number;
     readonly onFailed?: (event: PivotFailedEvent) => void;
+    readonly onFontProblem?: (problem: FontProblem) => void;
     readonly onLayoutChanged?: (event: PivotLayoutChangedEvent) => void;
     readonly onRefused?: (event: PivotRefusedEvent) => void;
     readonly onSelectionChanged?: (event: PivotSelectionChangedEvent) => void;

@@ -87,6 +87,17 @@ public sealed class ExPivot : ComponentBase, IAsyncDisposable
     /// widths are judged by the face on screen. The Density's unless set.</summary>
     [Parameter] public CellTextMetrics? CellMetrics { get; set; }
 
+    /// <summary>The font the report and its records paint in, any size and any family (ADR-0630): a part given beats the
+    /// Wrapper's, which beats the Density's size and the stylesheet's family. The browser measures it once per size,
+    /// family and page; the report's label columns are sized in its widths, again when a face of it loads, and
+    /// <c>####</c> is judged by them. The size is refused where its line, 1.2 times the size, is taller than the row.
+    /// <see cref="CellMetrics"/> still beat the measured widths. None unless set.</summary>
+    [Parameter] public GridFont? Font { get; set; }
+
+    /// <summary>Hears that a face of <see cref="Font"/>'s family failed to load (ADR-0630 section 4): the report stays
+    /// on the face the browser paints instead, measured.</summary>
+    [Parameter] public EventCallback<GridFontProblem> OnFontProblem { get; set; }
+
     /// <summary>What a Wrapper cascades (ADR-0030): the widths of the font its Theme sets and its Density, which the
     /// report's grids and its label columns are sized by where the pivot is given none.</summary>
     [CascadingParameter] public GridPresentationDefaults? Presentation { get; set; }
@@ -592,6 +603,8 @@ public sealed class ExPivot : ComponentBase, IAsyncDisposable
             ScriptMetricsJson.WriteCellMetrics(json, "cellMetrics", metrics);
         if (Presentation is { } presentation)
             ScriptMetricsJson.WritePresentationDefaults(json, "presentationDefaults", presentation);
+        if (Font is { } font)
+            ScriptMetricsJson.WriteFont(json, "font", font);
         if (Caps is { } caps)
         {
             json.WriteNumber("maxLeaves", caps.MaxLeaves);
@@ -648,6 +661,8 @@ public sealed class ExPivot : ComponentBase, IAsyncDisposable
             json.WriteStringValue("summaryFiguresChanged");
         if (OnSelectionSummaryChanged.HasDelegate)
             json.WriteStringValue("selectionSummaryChanged");
+        if (OnFontProblem.HasDelegate)
+            json.WriteStringValue("fontProblem");
         json.WriteEndArray();
         json.WriteEndObject();
     });
@@ -803,6 +818,11 @@ public sealed class ExPivot : ComponentBase, IAsyncDisposable
             {
                 var figures = FiguresOf(payload);
                 return () => SummaryFiguresChanged.InvokeAsync(figures);
+            }
+            case "fontProblem":
+            {
+                var problem = ScriptMetricsJson.ReadFontProblem(payload);
+                return () => OnFontProblem.InvokeAsync(problem);
             }
             case "selectionSummaryChanged":
             {
