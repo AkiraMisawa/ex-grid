@@ -913,6 +913,9 @@ export const gridCommandIds: Readonly<{
     readonly moveLeft: 'move-left';
     readonly moveRight: 'move-right';
     readonly columnWidth: 'column-width';
+    readonly selectColumn: 'select-column';
+    readonly resizeColumn: 'resize-column';
+    readonly moveColumn: 'move-column';
     readonly copy: 'copy';
     readonly copyWithHeaders: 'copy-with-headers';
     readonly paste: 'paste';

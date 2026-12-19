@@ -197,6 +197,26 @@ met by the grid itself for touch's frames. What it leaves: under an ancestor wit
 `contain` a fixed element is placed against that ancestor and not the visual viewport, so a Consumer who puts a
 grid inside such an ancestor sees the frame there; the Docs say so.
 
+### 10. Column operations by touch *(2026-12-18)*
+
+ADR-0045 Q16 gives touch a width change and a reorder that start explicitly, a header tap that keeps its meaning and
+an explicit column selection in the menu. The grip a mouse drags is 5 px wide at the header cell's right edge, beside
+the ▾, and a band a finger could hit there would take the ▾'s taps; a header drag, under touch, is the pan. So:
+
+- **A header tap keeps its meaning and a header swipe pans.** Both come from the browser: a tap's compatibility
+  click sorts (or selects, where the header selects), and a contact that panned sends none.
+- **The column menu has Select column** for every input: it selects the whole column, as a click on a header that
+  selects would (ADR-0050 item 1).
+- **While touch is the input, the column menu has Resize by dragging and Move by dragging**, where the grid hears
+  the width or the order (otherwise shown disabled, as the menu's other commands are). Each stands a **column
+  handle** in the header band, a 40 px box with a 14 px dot, as the Selection Handle is (section 7): on the
+  column's right edge with the resize guide, or on the column's middle with the drop indicator, at the height of
+  the column's own leaf, so under Header Groups it never covers a group's label. Dragging the handle
+  moves the guide or the indicator as the mouse's drag moves them, under the same limits (MinWidth, the pinned
+  boundary, a Header Group's edges, ADR-0016, ADR-0032); the release applies through the same notification, once.
+  A cancelled contact, a tap anywhere else and Escape take the handle away and apply nothing (RT-12).
+- **Move left, Move right and Column width… stay** the routes with no drag (ADR-0581).
+
 ## Consequences
 
 - ADR-0045, ADR-0260 to ADR-0263 and section 34 carry a dated note pointing here; their text is not

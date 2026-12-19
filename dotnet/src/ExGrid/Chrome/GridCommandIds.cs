@@ -41,6 +41,18 @@ public static class GridCommandIds
     /// where a width change is heard. Its words are <see cref="ColumnWidthLabelIds"/>.</summary>
     public const string ColumnWidth = "column-width";
 
+    /// <summary>Selects the whole column: ExGrid's explicit column selection, for an input with no Shift+click
+    /// (ADR-0700 section 10).</summary>
+    public const string SelectColumn = "select-column";
+
+    /// <summary>Stands a handle on the column's right edge that a drag resizes it by; shown while touch is the input
+    /// (ADR-0700 section 10).</summary>
+    public const string ResizeColumn = "resize-column";
+
+    /// <summary>Stands a handle on the column that a drag moves it by; shown while touch is the input (ADR-0700
+    /// section 10).</summary>
+    public const string MoveColumn = "move-column";
+
     /// <summary>The Context Menu's copy of the selection (ADR-0036).</summary>
     public const string Copy = "copy";
 

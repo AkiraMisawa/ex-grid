@@ -135,11 +135,12 @@ test('KB-30 / ADR-0390: a column menu drawn in MUI\'s list item buttons is cross
     const menu = grid(page).locator('.ex-popover [role=menu]');
     await expect(menu).toBeVisible();
     const items = await menu.locator('button[role=menuitem]:not([disabled])').allTextContents();
-    // Book's commands: its two sorts, and Clear filter, not enabled while nothing filters it.
-    expect(items).toEqual(['Sort ascending', 'Sort descending']);
+    // Book's commands: its two sorts and Select column (ADR-0700 section 10), and Clear filter, not enabled while
+    // nothing filters it.
+    expect(items).toEqual(['Sort ascending', 'Sort descending', 'Select column']);
     const active = () => page.evaluate(() => document.activeElement?.textContent?.trim() ?? null);
     await expect.poll(active).toBe(items[0]);
-    for (const [key, lands] of [['ArrowDown', 1], ['ArrowDown', 0], ['End', 1], ['Home', 0], ['ArrowUp', 1]]) {
+    for (const [key, lands] of [['ArrowDown', 1], ['ArrowDown', 2], ['ArrowDown', 0], ['End', 2], ['Home', 0], ['ArrowUp', 2], ['ArrowUp', 1]]) {
         await page.keyboard.press(key);
         await expect.poll(active, `${key} lands on ${items[lands]}`).toBe(items[lands]);
     }

@@ -23,7 +23,7 @@ const inVisualViewport = (locator) => locator.evaluate((element) => {
     return inside ? 'inside' : JSON.stringify({ box: [box.left, box.top, box.right, box.bottom], view: [left, top, visualViewport.width, visualViewport.height] });
 });
 
-async function phone(browser, viewport = { width: 800, height: 900 }) {
+async function phone(browser, viewport = { width: 800, height: 900 }, path = '/editable-rows') {
     const context = await ownContext(browser, {
         // By default a window as wide as the page's grid, so every cell a test touches is on screen; the frame test
         // below asks for a phone's width.
@@ -34,7 +34,7 @@ async function phone(browser, viewport = { width: 800, height: 900 }) {
     const errors = [];
     page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
     page.on('pageerror', (error) => errors.push(String(error)));
-    await page.goto('/editable-rows');
+    await page.goto(path);
     const grid = page.locator('.ex-grid').first();
     await expect(grid.locator('.ex-row').first()).toBeVisible();
     const cdp = await context.newCDPSession(page);
@@ -180,6 +180,88 @@ test('RT-7 / ADR-0045 Q11: on a phone, a double tap edits in a dialog inside the
         await settled(grid);
         await expect(page.locator('#edit-status')).toHaveText(/Quantity=250$/u);
         await expectActiveDescendant(grid, /r3c3$/u);
+        expect(errors).toEqual([]);
+    } finally {
+        await context.close();
+    }
+});
+
+// The column menu's items by touch on /features: the ▾ brought into what the phone shows, tapped, the item brought into
+// the menu, which the grid's box holds (ADR-0040) and which scrolls, and tapped. Chrome sends no click for a tap that
+// comes within about 100 ms of a finger lifted from a drag, whatever the page does, so a test runs no tap after a
+// drag: each drag below has a test of its own.
+function columnMenuByTouch(grid, touch) {
+    const header = (name) => grid.locator('.ex-header-cell', { hasText: name }).first();
+    const centreOf = async (locator) => {
+        const box = await locator.boundingBox();
+        return { x: Math.round(box.x + (box.width / 2)), y: Math.round(box.y + (box.height / 2)) };
+    };
+    const tapAt = async (point) => { await touch('touchStart', point); await touch('touchEnd'); };
+    const runFromMenu = async (column, label) => {
+        const button = header(column).locator('.ex-menu-button');
+        await button.evaluate((element) => { element.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+        await tapAt(await centreOf(button));
+        const menu = grid.locator(':scope > .ex-popover');
+        await expect(menu).toBeVisible();
+        const item = menu.getByRole('menuitem', { name: label, exact: true });
+        await item.evaluate((element) => { element.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+        await tapAt(await centreOf(item));
+        await expect(menu).toBeHidden();
+    };
+    return { header, centreOf, runFromMenu, handle: grid.locator('.ex-spacer > .ex-column-handle') };
+}
+
+test('RT-11 / ADR-0700 section 10: by touch, Resize by dragging stands a handle whose drag reports the width once @behaviour', async ({ browser }) => {
+    const { context, page, grid, touch, errors } = await phone(browser, { width: 412, height: 839 }, '/features');
+    try {
+        const { centreOf, runFromMenu, handle } = columnMenuByTouch(grid, touch);
+        await runFromMenu('Book', 'Resize by dragging');
+        await expect(handle).toBeVisible();
+        const grip = await centreOf(handle);
+        await touch('touchStart', grip);
+        for (const step of [10, 25, 40]) await touch('touchMove', { x: grip.x + step, y: grip.y });
+        await expect(grid.locator('.ex-spacer > .ex-resize-guide')).toBeVisible();
+        await touch('touchEnd');
+        await expect(handle).toHaveCount(0);
+        await expect(page.locator('#width-status')).toHaveText(/^Width: Book=\d+$/u);
+        const width = Number((await page.locator('#width-status').textContent()).split('=')[1]);
+        expect(width).toBeGreaterThan(100);
+        expect(errors).toEqual([]);
+    } finally {
+        await context.close();
+    }
+});
+
+test('RT-11 / ADR-0700 section 10: by touch, Move by dragging stands a handle whose drag reports the order, and a header swipe pans without sorting @behaviour', async ({ browser }) => {
+    const { context, page, grid, touch, errors } = await phone(browser, { width: 412, height: 839 }, '/features');
+    try {
+        const { header, centreOf, runFromMenu, handle } = columnMenuByTouch(grid, touch);
+        const order = page.locator('#order-status');
+        const was = (await order.textContent()).replace('Order: ', '').split(',');
+        await runFromMenu('Book', 'Move by dragging');
+        await expect(handle).toBeVisible();
+        const lifted = await centreOf(handle);
+        const past = await header('Notional').boundingBox();
+        await touch('touchStart', lifted);
+        for (const x of [lifted.x + 20, Math.round(past.x + past.width - 10)]) await touch('touchMove', { x, y: lifted.y });
+        await expect(grid.locator('.ex-spacer > .ex-drop-indicator')).toBeVisible();
+        await touch('touchEnd');
+        await expect(handle).toHaveCount(0);
+        const book = was.indexOf('Book');
+        const moved = [...was.slice(0, book), was[book + 1], 'Book', ...was.slice(book + 2)];
+        await expect(order).toHaveText(`Order: ${moved.join(',')}`);
+
+        // A swipe across the header pans, the grid's scroller or the page, whichever has room, and sorts nothing: the
+        // browser sends no click after a pan.
+        await settled(grid);
+        const panned = () => page.evaluate(() => [document.querySelector('.ex-scroller').scrollLeft, visualViewport.pageLeft].join(' '));
+        const before = await panned();
+        const start = await centreOf(header('Notional'));
+        await touch('touchStart', start);
+        for (const step of [20, 60, 120, 180]) await touch('touchMove', { x: start.x - step, y: start.y });
+        await touch('touchEnd');
+        await expect.poll(panned).not.toBe(before);
+        await expect(grid.locator('.ex-header-cell[aria-sort=ascending], .ex-header-cell[aria-sort=descending]')).toHaveCount(0);
         expect(errors).toEqual([]);
     } finally {
         await context.close();

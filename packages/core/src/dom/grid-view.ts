@@ -230,6 +230,15 @@ interface SelectionDrag {
     moved: boolean;
     reached: CellPosition | undefined;
 }
+// A column handle standing (ADR-0700 section 10): what a drag of it does, the column it stands on by name, its element,
+// whether a drag of it is under way, and where that drag has taken it, in content space.
+interface ColumnHandle {
+    readonly kind: 'resize' | 'move';
+    readonly name: string;
+    readonly element: HTMLElement;
+    dragging: boolean;
+    dragLeftPx: number | undefined;
+}
 interface PinnedRowCounts {
     readonly leading: number;
     readonly trailing: number;
@@ -1737,6 +1746,11 @@ function keepKeyboard(event: Event): void {
     event.preventDefault();
 }
 
+// A long press on a column handle opens no menu of the browser's: the press is the handle's.
+function preventDefault(event: Event): void {
+    event.preventDefault();
+}
+
 // A touch pointer event's facts, as the recogniser takes them.
 function touchFact(event: PointerEvent): { readonly pointerId: number; readonly x: number; readonly y: number; readonly time: number } {
     return { pointerId: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp };
@@ -2253,7 +2267,12 @@ export class GridView<Row> {
     #onColumnWidthChanged: ((change: GridColumnWidthChange) => void) | undefined;
     #onColumnOrderChanged: ((order: readonly string[]) => void) | undefined;
     #columnGesture: ColumnGesture | undefined;
+    // Whether the drag in hand is a pointer's from a column handle (ADR-0700 section 10), heard as pointer events, and
+    // followed by no click of its own to swallow.
+    #columnGesturePointer = false;
     #gestureLine: HTMLElement | undefined;
+    // The column handle a touch drags a column's width or place by, while it stands (ADR-0700 section 10).
+    #columnHandle: ColumnHandle | undefined;
     // Each painted grip's column, so a press tells this grid's grips from anything else in its header.
     #grips = new Map<Element, number>();
     #reorderDrops: { readonly geometry: ColumnGeometry; readonly layout: HeaderGroupLayout; readonly boundaries: readonly number[] } | undefined;
@@ -4412,6 +4431,15 @@ export class GridView<Row> {
         }
         // A grip drag is the innermost layer Escape peels: the Reference goes back, and the edit stays (ADR-0480, section 6).
         if (escape && !event.repeat && this.#gripDrag !== undefined && this.#cancelGripDrag()) {
+            this.#taken(event);
+            return;
+        }
+        // A column handle standing is peeled next: it goes, and a drag of it applies nothing (ADR-0700 section 10).
+        if (escape && !event.repeat && this.#columnHandle !== undefined) {
+            this.#endColumnGesture();
+            this.#dropColumnHandle();
+            this.#escapeAnswered = true;
+            this.#invalidate();
             this.#taken(event);
             return;
         }
@@ -8903,6 +8931,12 @@ export class GridView<Row> {
     // Keyboard Field in `inputmode="none"`, so focusing it opens no software keyboard, and an actual mouse press takes
     // that off. A pen or a pointer the browser cannot name changes nothing.
     readonly #onPointerKind = (event: PointerEvent): void => {
+        // A contact anywhere else in the grid takes a standing column handle away (ADR-0700 section 10).
+        const handle = this.#columnHandle;
+        if (handle !== undefined && event.target !== handle.element && this.#columnGesture === undefined) {
+            this.#dropColumnHandle();
+            this.#invalidate();
+        }
         if (event.pointerType === 'touch') {
             this.#keyField.setAttribute('inputmode', 'none');
             // A touch takes the Selection Handle, but not while a drag holds the meaning it began with (Q9). A first touch
@@ -9721,6 +9755,15 @@ export class GridView<Row> {
             coreCommand(gridCommandIds.moveLeft, this.#moveBoundary(column, -1) !== undefined, () => { this.#moveColumn(name, -1); }),
             coreCommand(gridCommandIds.moveRight, this.#moveBoundary(column, 1) !== undefined, () => { this.#moveColumn(name, 1); }),
             coreCommand(gridCommandIds.columnWidth, widths !== undefined, () => { this.#openColumnWidth(name); }),
+            // ExGrid's explicit column selection, for an input with no Shift+click (ADR-0045 Q16, ADR-0700 section 10).
+            coreCommand(gridCommandIds.selectColumn, true, () => { this.#selectWholeColumn(name); }),
+            // While touch is the input, the header's drags start here, from a handle the menu stands (ADR-0700 section 10).
+            ...(this.#touchHandles ? [
+                coreCommand(gridCommandIds.resizeColumn, widths !== undefined, () => { this.#standColumnHandle('resize', name); }),
+                coreCommand(gridCommandIds.moveColumn,
+                    this.#moveBoundary(column, -1) !== undefined || this.#moveBoundary(column, 1) !== undefined,
+                    () => { this.#standColumnHandle('move', name); }),
+            ] : []),
         ]);
     }
 
@@ -9746,6 +9789,90 @@ export class GridView<Row> {
         this.#keepFocusFor({ moved: name });
         heard(reorderColumns({ names: this.#columns.map(({ column: { name: named } }) => named), unitFirst: column, unitCount: 1, insertAt: boundary }));
     }
+
+    // Select column (ADR-0700 section 10): the whole column, as a click on a header that selects makes it, the Focus on
+    // the first row on screen.
+    #selectWholeColumn(name: string): void {
+        const column = this.#columnNamed(name);
+        const extent = this.#extent;
+        if (column === undefined || extent.rowCount <= 0) return;
+        this.#reconcileSelection();
+        if (this.#apply(this.#held.selection.selectColumn(column, extent, this.#firstVisibleRow))) this.#invalidate();
+    }
+
+    // Resize by dragging or Move by dragging (ADR-0700 section 10): the column's handle stands in the header band until
+    // a drag of it ends, a contact anywhere else in the grid, or Escape.
+    #standColumnHandle(kind: ColumnHandle['kind'], name: string): void {
+        this.#dropColumnHandle();
+        const element = this.#root.ownerDocument.createElement('div');
+        element.className = `ex-selection-handle ex-column-handle ex-column-handle-${kind}`;
+        element.setAttribute('aria-hidden', 'true');
+        element.addEventListener('pointerdown', this.#onColumnHandleDown);
+        element.addEventListener('contextmenu', preventDefault);
+        this.#spacer.append(element);
+        this.#columnHandle = { kind, name, element, dragging: false, dragLeftPx: undefined };
+        this.#invalidate();
+    }
+
+    #dropColumnHandle(): void {
+        const handle = this.#columnHandle;
+        if (handle === undefined) return;
+        this.#columnHandle = undefined;
+        handle.element.removeEventListener('pointerdown', this.#onColumnHandleDown);
+        handle.element.removeEventListener('contextmenu', preventDefault);
+        handle.element.remove();
+    }
+
+    // The handle stands in the header band, which sticks to the scroller's top: on the column's right edge for a resize,
+    // on its middle for a move, and under the finger's place while it is dragged. Placed from the geometry, never
+    // measured; a column gone takes the handle with it.
+    #placeColumnHandle(): void {
+        const handle = this.#columnHandle;
+        if (handle === undefined) return;
+        const column = this.#columnNamed(handle.name);
+        if (column === undefined) {
+            this.#dropColumnHandle();
+            return;
+        }
+        const geometry = this.#styles.geometry;
+        const rides = column < geometry.pinnedCount ? this.#scrollLeftPx : 0;
+        const leftPx = handle.dragLeftPx ?? (handle.kind === 'resize'
+            ? guideLeftPx(geometry, column, geometry.declaredWidthPxOf(column), this.#scrollLeftPx)
+            : rides + geometry.offsetPxOf(column) + (geometry.widthPxOf(column) / 2));
+        const grabPx = touchParameters.selectionHandleGrabPx;
+        // Under Header Groups it stands on the column's own leaf, anchored to the band's bottom, never on a group's
+        // label above it (ADR-0032).
+        const layout = this.#headerLayout;
+        const leafPx = layout.tierCount === 0 ? this.#bandHeightPx : layout.leafTierSpanOf(column) * this.#metrics.headerHeightPx;
+        const topPx = this.#scrollTopPx + this.#bandHeightPx - (leafPx / 2) - (grabPx / 2);
+        writeStyle(handle.element, `left: ${leftPx - (grabPx / 2)}px; top: ${topPx}px; width: ${grabPx}px; height: ${grabPx}px; `
+            + `--ex-selection-handle-dot: ${touchParameters.selectionHandleDotPx}px`);
+    }
+
+    // A contact on the handle begins the drag the handle stands for, as the mouse's grip or header drag would begin it,
+    // heard as pointer events until it lifts or is cancelled.
+    readonly #onColumnHandleDown = (event: PointerEvent): void => {
+        const handle = this.#columnHandle;
+        if (handle === undefined || event.button !== 0 || this.#columnGesture !== undefined) return;
+        const column = this.#columnNamed(handle.name);
+        if (column === undefined) return;
+        event.preventDefault();
+        if (typeof handle.element.setPointerCapture === 'function') handle.element.setPointerCapture(event.pointerId);
+        const geometry = this.#styles.geometry;
+        if (handle.kind === 'resize') {
+            const startWidthPx = geometry.declaredWidthPxOf(column);
+            this.#beginColumnGesture({ kind: 'resize', name: handle.name, startClientX: event.clientX, startWidthPx }, true);
+            this.#showGestureLine('ex-resize-guide', guideLeftPx(geometry, column, startWidthPx, this.#scrollLeftPx));
+        } else {
+            const rides = column < geometry.pinnedCount ? this.#scrollLeftPx : 0;
+            this.#beginColumnGesture({
+                kind: 'reorder', names: this.#columns.map(({ column: { name } }) => name), unitFirst: column, unitCount: 1,
+                startClientX: event.clientX, startContentX: rides + geometry.offsetPxOf(column) + (geometry.widthPxOf(column) / 2),
+                reordering: false, boundary: undefined,
+            }, true);
+        }
+        handle.dragging = true;
+    };
 
     // Column width… (ADR-0581): the grid's own form in the popover frame, its field holding the declared width,
     // selected. A width it accepts is reported as a grip's drag would report it.
@@ -11949,12 +12076,26 @@ export class GridView<Row> {
     }
 
     // The drag is heard on the root, over the header and the rows alike, and only while it runs.
-    #beginColumnGesture(gesture: ColumnGesture): void {
+    #beginColumnGesture(gesture: ColumnGesture, pointer = false): void {
         this.#endColumnGesture();
         this.#columnGesture = gesture;
+        this.#columnGesturePointer = pointer;
+        if (pointer) {
+            this.#root.addEventListener('pointermove', this.#onColumnGestureMove);
+            this.#root.addEventListener('pointerup', this.#onColumnGestureEnd);
+            this.#root.addEventListener('pointercancel', this.#onColumnGestureCancel);
+            return;
+        }
         this.#root.addEventListener('mousemove', this.#onColumnGestureMove);
         this.#root.addEventListener('mouseup', this.#onColumnGestureEnd);
     }
+
+    // A cancelled contact applies nothing (RT-12): the guide or the indicator goes, and the handle with it.
+    readonly #onColumnGestureCancel = (): void => {
+        if (this.#columnGesture === undefined) return;
+        this.#endColumnGesture();
+        this.#invalidate();
+    };
 
     #endColumnGesture(): void {
         this.#columnGesture = undefined;
@@ -11963,6 +12104,11 @@ export class GridView<Row> {
         this.#gestureLine = undefined;
         this.#root.removeEventListener('mousemove', this.#onColumnGestureMove);
         this.#root.removeEventListener('mouseup', this.#onColumnGestureEnd);
+        this.#root.removeEventListener('pointermove', this.#onColumnGestureMove);
+        this.#root.removeEventListener('pointerup', this.#onColumnGestureEnd);
+        this.#root.removeEventListener('pointercancel', this.#onColumnGestureCancel);
+        // A handle's drag is one operation: it ends with the drag, applied or not.
+        if (this.#columnHandle?.dragging === true) this.#dropColumnHandle();
     }
 
     // The guide or the indicator: one element over the band and the rows, its left edge on a Device Pixel as a
@@ -12008,7 +12154,9 @@ export class GridView<Row> {
                 return;
             }
             const widthPx = Math.max(itemAt(this.#columns, column).spec.minWidthPx, gesture.startWidthPx + (event.clientX - gesture.startClientX));
-            this.#showGestureLine('ex-resize-guide', guideLeftPx(geometry, column, widthPx, this.#scrollLeftPx));
+            const guidePx = guideLeftPx(geometry, column, widthPx, this.#scrollLeftPx);
+            this.#showGestureLine('ex-resize-guide', guidePx);
+            this.#followColumnHandle(guidePx);
             return;
         }
         if (!this.#inOrder(gesture.names)) {
@@ -12028,7 +12176,16 @@ export class GridView<Row> {
         // Where the unit will land: it stops at the pinned boundary and at a group's edge rather than promising a
         // drop that would be refused (ADR-0011).
         this.#showGestureLine('ex-drop-indicator', boundaryLeftPx(geometry, boundary, gesture.unitFirst, this.#scrollLeftPx));
+        this.#followColumnHandle(contentX);
     };
+
+    // A dragged handle stands where the finger has taken it: on the guide, or under the finger along the header.
+    #followColumnHandle(leftPx: number): void {
+        const handle = this.#columnHandle;
+        if (handle?.dragging !== true) return;
+        handle.dragLeftPx = leftPx;
+        this.#placeColumnHandle();
+    }
 
     readonly #onColumnGestureEnd = (event: MouseEvent): void => {
         const gesture = this.#columnGesture;
@@ -12037,9 +12194,11 @@ export class GridView<Row> {
         this.#endColumnGesture();
         this.#answered += 1;
         this.#invalidate();
+        // A pointer's drag from a handle is followed by no click of its own: the next click is the user's.
+        const pointer = this.#columnGesturePointer;
         if (gesture.kind === 'resize') {
             // The click that ends it is the gesture's tail, not a sort.
-            this.#gestureConsumedClick = true;
+            if (!pointer) this.#gestureConsumedClick = true;
             const deltaPx = event.clientX - gesture.startClientX;
             const grabbed = this.#columnNamed(gesture.name);
             const heard = this.#onColumnWidthChanged;
@@ -12059,7 +12218,7 @@ export class GridView<Row> {
         }
         // A candidate that never crossed the threshold: the click that follows stays a sort.
         if (!gesture.reordering) return;
-        this.#gestureConsumedClick = true;
+        if (!pointer) this.#gestureConsumedClick = true;
         const { boundary, unitFirst, unitCount, names } = gesture;
         const heard = this.#onColumnOrderChanged;
         // Dropped on its own edges, the unit stays where it was, and nothing is heard.
@@ -12953,6 +13112,7 @@ export class GridView<Row> {
         this.#paintFormulaBar();
         this.#paintCompletion();
         this.#placePopover();
+        this.#placeColumnHandle();
     }
 
     // The Size Tip's text (ADR-0052, 2026-09-29): the Consumer's size label for the range, while a Heading drag covers
