@@ -66,4 +66,11 @@ that points: the editing dialog's Select cells opens a stage of the same edit, t
 `inputmode="none"`; a tap points, the outline's handle extends it, a tap on another grid of the Pointing Scope writes
 by key; Done returns to the edit, Cancel and Escape restore the entry text and caret (Q21). Checked by layers 1 and 2
 and by `touch.spec.mjs` on the same Sheet and on `/pointing`; the keyboard's return and a real IME are the real-device
-record's. The ExPivot Field List by touch (RT-10) is next.
+record's.
+
+**In since 2026-12-19, seventh part (ADR-0700 section 13):** RT-10's Field List by touch, under the built-in pane,
+MudBlazor, Mantine and MUI: a grip on each field and entry drags it by touch through the pane's own drag listeners,
+the target and insertion mark shown as for the mouse; a lift outside the pane, a second contact or a cancelled touch
+drops nothing; under 600 px the pane is a surface of its own over the report. Tap commands were already the entry
+menu's. Checked by layer 2 and by `touch.spec.mjs` on the React host; the Blazor hosts and real devices are CI's and
+the real-device record's.

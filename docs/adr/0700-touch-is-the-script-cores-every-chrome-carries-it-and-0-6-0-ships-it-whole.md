@@ -280,6 +280,37 @@ the Point rules (ADR-0051), Cancel putting back the draft and caret it began wit
 - Whether the software keyboard comes back on Done without another tap on the field, and how a real IME behaves
   across the stage, is the real-device record's (RT-18), as the keyboard's other behaviour is.
 
+### 13. The Field List by touch *(2026-12-19)*
+
+ADR-0045 Q8 and Q12 decide both routes, tap commands and a touch drag from a dedicated grip, and a dedicated surface
+for a narrow Field List; ADR-0263 lets the browser name the target under the finger during that drag only, among
+the instance's own targets. These are the choices they left open.
+
+- **The tap route is the one already there**: a tap ticks a field into the layout and opens an entry's menu, whose
+  Move Up, Move Down, Move to Beginning, Move to End, Move to Filters, Rows, Columns or Values, and Remove Field
+  are Q8's commands (ADR-0061). Nothing new is drawn for it.
+- **A grip is an element of the class `pivotGripClass` (`ex-pivot-grip`) inside the item the mouse drags**, at the
+  item's end, drawn by the built-in pane and by the MudBlazor, Mantine and MUI Field Lists. ExPivot's stylesheet
+  shows it only under `(any-pointer: coarse)`, with `touch-action: none`, so the rest of an item stays a tap's and
+  the list scrolls natively under a finger.
+- **A finger on a grip drags through the pane's own drag listeners.** The pivot sends the item `dragstart`, each
+  element of the pane the finger moves onto `dragenter`, `dragleave` and `dragover`, the one it lifts on `drop`
+  where its `dragover` took the drag, and the item `dragend`: the events the browser's drag and drop sends the
+  mouse, so a drop by touch is decided by the very code that decides the mouse's, under every Chrome, and the
+  target and insertion marks are the mouse's. A Chrome adds no listener of its own for touch. This is how
+  ADR-0263's "registered targets" are met: the pane's drop targets are the elements that listen for drops, and
+  the element under the finger is asked of the browser (`elementFromPoint`) only while a touch drag is on and
+  taken only inside this instance's Field List. Nothing about cells is read.
+- **A lift outside the pane drops nothing**, the report included, which the mouse's drag may drop on to remove a
+  field: the list of fields is the removal target inside the pane, with Remove Field. A second contact, the
+  browser's `pointercancel` and a lost capture end the drag with no drop (Q20). The layout a drag began on is
+  still the one a drop is judged against (ADR-0061), so a pane drawn again under the finger refuses it as it
+  refuses the mouse's.
+- **The dedicated surface is the pane itself, over the report, below 600 px of screen width** (a media query): the
+  Field List box stands across the whole pivot, and its close button and the toolbar's Field List toggle are the
+  way between it and the report. The pane stays shown by default, as on a desktop: a Consumer whose phone users
+  should meet the report first sets `showFieldList` to false there.
+
 ## Consequences
 
 - ADR-0045, ADR-0260 to ADR-0263 and section 34 carry a dated note pointing here; their text is not

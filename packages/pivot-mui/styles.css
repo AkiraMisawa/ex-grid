@@ -182,3 +182,7 @@
 
 /* The ▾ after a button's words at the words' size: MUI sets an end icon's child at an icon's. */
 .mui-ex-pivot .MuiButton-endIcon > .mui-ex-pivot-opens { font-size: inherit; }
+
+/* An entry's button and its grip, side by side; a menu opened on the entry stands under them (ADR-0700 section 13). */
+.mui-ex-pivot-entry-row { display: flex; align-items: center; gap: 2px; }
+.mui-ex-pivot-entry-row > button { flex: 1 1 auto; min-width: 0; }

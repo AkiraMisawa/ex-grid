@@ -410,6 +410,40 @@
 }
 .ex-pivot-toggle:focus-visible { outline: 2px solid var(--ex-focus-outline, CanvasText); outline-offset: 0; }
 
+/* Touch (ADR-0045 Q8/Q12, ADR-0700 section 13). A field or an entry is dragged by a finger on its grip, shown
+   where a pointer is coarse; the rest of the item stays a tap's and the list's native scroll's. Where the screen
+   is narrow the Field List is a surface of its own over the report, which a drag by touch never reaches: a lift
+   outside the surface drops nothing. */
+.ex-pivot-grip { display: none; }
+@media (any-pointer: coarse) {
+    .ex-pivot-grip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        min-width: 32px;
+        min-height: 32px;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        cursor: grab;
+        color: var(--ex-pivot-muted-color, GrayText);
+    }
+    /* The built-in pane's entry: its button and grip side by side, a menu opened on it under them. */
+    .ex-pivot-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+    .ex-pivot-entry > .ex-pivot-entry-button { flex: 1 1 0; width: auto; min-width: 0; }
+    .ex-pivot-entry > :not(.ex-pivot-entry-button, .ex-pivot-grip) { flex: 0 0 100%; }
+}
+@media (max-width: 599px) {
+    .ex-pivot-field-list {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        width: auto;
+        border-left: 0;
+    }
+}
+
 @media (forced-colors: active) {
     .ex-pivot-area.ex-pivot-drop-target, .ex-pivot-fields.ex-pivot-drop-remove { outline-color: Highlight; }
     .ex-pivot-area.ex-pivot-drop-over-cap { outline-color: Mark; }

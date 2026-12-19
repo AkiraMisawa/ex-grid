@@ -22,3 +22,4 @@ export type {
     PivotFailedEvent, PivotFieldListShownEvent, PivotLayoutChangedEvent, PivotRefusedEvent, PivotSelectionChangedEvent, PivotViewOptions,
 } from './pivot-view';
 export type { PivotCellItems } from './report-grid';
+export { pivotGripClass } from './touch-field-drag';

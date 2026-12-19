@@ -230,6 +230,9 @@ export interface PivotFieldSettingsView {
 }
 
 // @public
+export const pivotGripClass = "ex-pivot-grip";
+
+// @public
 export interface PivotHandle {
     destroy(): void;
     gridAround(element: Element): GridHandle<unknown> | undefined;

@@ -417,3 +417,51 @@ test('RT-9 / ADR-0058: Select cells reaches another grid of the Pointing Scope, 
         await context.close();
     }
 });
+
+// The Field List by touch (ADR-0045 Q8/Q12, ADR-0263, ADR-0700 section 13), on a phone's width, where the pane is a
+// surface of its own over the report: a field dragged by its grip into Rows lands where the insertion mark said, and an
+// entry dragged back onto the list of fields leaves the report.
+test('RT-10 / ADR-0700 section 13: on a phone, the Field List covers the report, and its grips drag a field into Rows and an entry back out @behaviour', async ({ browser }) => {
+    const context = await ownContext(browser, { baseURL: BASE_URL, viewport: { width: 412, height: 860 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+    page.on('pageerror', (error) => errors.push(String(error)));
+    try {
+        await page.goto('/pivot');
+        const pivot = page.locator('.ex-pivot').first();
+        await expect(pivot.locator('.ex-row').first()).toBeAttached();
+        const pane = pivot.locator('.ex-pivot-field-list');
+        await pane.evaluate(element => element.scrollIntoView({ block: 'start' }));
+        // The pane stands over the report, as wide as the pivot.
+        const [paneBox, pivotBox] = await Promise.all([pane.boundingBox(), pivot.boundingBox()]);
+        expect([Math.round(paneBox.x), Math.round(paneBox.width)]).toEqual([Math.round(pivotBox.x), Math.round(pivotBox.width)]);
+        const cdp = await context.newCDPSession(page);
+        const touch = (type, point) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: point === undefined ? [] : [point] });
+        const middle = async (locator) => {
+            const box = await locator.boundingBox();
+            return { x: Math.round(box.x + (box.width / 2)), y: Math.round(box.y + (box.height / 2)) };
+        };
+        const drag = async (from, to) => {
+            await touch('touchStart', from);
+            await touch('touchMove', { x: Math.round((from.x + to.x) / 2), y: Math.round((from.y + to.y) / 2) });
+            await touch('touchMove', to);
+            await touch('touchEnd');
+        };
+        const rows = pane.locator('.ex-pivot-area[data-ex-area="rows"]');
+        const rowEntries = () => rows.locator('.ex-pivot-entry-caption').allTextContents();
+        expect(await rowEntries()).toEqual(['Region', 'Desk']);
+        // Book, by its grip, onto Desk's entry: it goes before Desk, as the mouse's drop there puts it.
+        const book = pane.locator('.ex-pivot-field[data-ex-field="Book"] .ex-pivot-grip');
+        const desk = rows.locator('.ex-pivot-entry').nth(1);
+        await drag(await middle(book), await middle(desk.locator('.ex-pivot-entry-button')));
+        await expect.poll(rowEntries).toEqual(['Region', 'Book', 'Desk']);
+        // Desk, by its entry's grip, onto the list of fields: it leaves the report.
+        await drag(await middle(rows.locator('.ex-pivot-entry').nth(2).locator('.ex-pivot-grip')), await middle(pane.locator('.ex-pivot-field[data-ex-field="Region"]')));
+        await expect.poll(rowEntries).toEqual(['Region', 'Book']);
+        await expect(pivot.locator('.ex-pivot-dragging')).toHaveCount(0);
+        expect(errors).toEqual([]);
+    } finally {
+        await context.close();
+    }
+});
