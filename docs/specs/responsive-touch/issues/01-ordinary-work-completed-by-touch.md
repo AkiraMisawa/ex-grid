@@ -74,3 +74,11 @@ the target and insertion mark shown as for the mouse; a lift outside the pane, a
 drops nothing; under 600 px the pane is a surface of its own over the report. Tap commands were already the entry
 menu's. Checked by layer 2 and by `touch.spec.mjs` on the React host; the Blazor hosts and real devices are CI's and
 the real-device record's.
+
+**In since 2026-12-19, eighth part (checks on the Blazor hosts and the record):** `touch-blazor.spec.mjs` runs RT-8,
+RT-13, RT-6 and RT-10 on both Blazor hosts, with a 150 ms round trip on the Server host: text typed the moment a
+double tap lands goes into that edit whole and once, a cell that takes no write opens nothing, the MudBlazor Chrome's
+edit frame stands inside the screen and commits through .NET, Fill's Apply writes once and .NET's Undo takes it back,
+and a Field List grip drag reaches the layout .NET binds. RT-15: a grid destroyed while a frame stands stops hearing
+the visual viewport (it did not). RT-19's first record, Chrome's emulation on the Server host, is
+`verification/2026-12-19-linux/README.md`. Still open: the real-device record (RT-18).
