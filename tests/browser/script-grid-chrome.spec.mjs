@@ -48,11 +48,13 @@ test('ADR-0410: the column menu is MudBlazor\'s, and keys typed as it opens are 
     await settled(grid(page));
     await expect(grid(page).locator('.ex-popover')).toHaveCount(0);
 
-    // Opened again and run at once, a round trip before the Razor stands in the slot on Server: End and Enter are
-    // answered against the place the core keeps for the menu, and run its last command, Hide.
+    // Opened again and run at once, a round trip before the Razor stands in the slot on Server: End, Up and Enter are
+    // answered against the place the core keeps for the menu, and run the command before its last, Select column
+    // (ADR-0700 section 10): Hide, the disabled ones between skipped.
     await setRoundTrip(150);
     await page.keyboard.press('Alt+ArrowDown');
     await page.keyboard.press('End');
+    await page.keyboard.press('ArrowUp');
     await page.keyboard.press('Enter');
     await settled(grid(page));
     await circuitQuiet();
