@@ -5,19 +5,19 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 
 | Product | TS line | TS branch | .NET line | .NET branch |
 |---|---|---|---|---|
-| ExGrid | 94% | 85.1% | 87.6% | 76.6% |
+| ExGrid | 93.9% | 85% | 87.6% | 76.5% |
 | ExSheet | 93.8% | 85.7% | 86.6% | 85.9% |
 | ExPivot | 92.7% | 81.8% | 84.2% | 80.8% |
 | ExChart | 92.3% | 83.3% | 90.3% | 84.3% |
 | ExBoard | 93.2% | 75.8% | 65.6% | 58.5% |
 | Data | 94.6% | 84.3% | 94.9% | 90.2% |
-| **Total** | **93.5%** | **84.1%** | **86.4%** | **82.2%** |
+| **Total** | **93.5%** | **84.1%** | **86.4%** | **82.1%** |
 
 <details><summary>TypeScript coverage per package</summary>
 
 | Package | Product | Line | Branch | Lines |
 |---|---|---|---|---|
-| `packages/core` | ExGrid | 95.1% | 86.8% | 15892 |
+| `packages/core` | ExGrid | 95.1% | 86.7% | 16118 |
 | `packages/react` | ExGrid | 88.8% | 83.6% | 198 |
 | `packages/mantine` | ExGrid | 83.5% | 73.7% | 97 |
 | `packages/mui` | ExGrid | 85.8% | 75.7% | 106 |
@@ -54,19 +54,19 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 
 |||
 |:---|:---|
-| Generated on: | 12/18/2026 - 11:52:57 |
+| Generated on: | 12/19/2026 - 04:05:47 |
 | Parser: | MultiReport (44x Cobertura) |
 | Assemblies: | 16 |
 | Classes: | 1174 |
 | Files: | 518 |
-| **Line coverage:** | 86.4% (64036 of 74042) |
-| Covered lines: | 64036 |
-| Uncovered lines: | 10006 |
-| Coverable lines: | 74042 |
-| Total lines: | 111082 |
-| **Branch coverage:** | 82.2% (37857 of 46047) |
-| Covered branches: | 37857 |
-| Total branches: | 46047 |
+| **Line coverage:** | 86.4% (64037 of 74044) |
+| Covered lines: | 64037 |
+| Uncovered lines: | 10007 |
+| Coverable lines: | 74044 |
+| Total lines: | 111084 |
+| **Branch coverage:** | 82.1% (37856 of 46055) |
+| Covered branches: | 37856 |
+| Total branches: | 46055 |
 | **Method coverage:** | [Feature is only available for sponsors](https://reportgenerator.io/pro) |
 
 </details>
@@ -311,7 +311,7 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 
 |**Name**|**Line**|**Branch**|
 |:---|---:|---:|
-|**ExGrid**|**87.5%**|**77.5%**|
+|**ExGrid**|**87.5%**|**77.4%**|
 |ExGrid.CellChangeTimes.KeyTimes<TRow>|76.6%|66.6%|
 |ExGrid.CellChangeTimes<TRow>|90.2%|78.5%|
 |ExGrid.Cells.Border|90%|75%|
@@ -331,7 +331,7 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 |ExGrid.Cells.RgbColour|87.5%|100%|
 |ExGrid.Cells.TemplateCellContext<TRow>|100%||
 |ExGrid.ChangeGatherer|97.8%|90.9%|
-|ExGrid.Chrome.BuiltInCommandLabels|45.9%|25.1%|
+|ExGrid.Chrome.BuiltInCommandLabels|45.2%|24.4%|
 |ExGrid.Chrome.ChromeStylesheet|100%||
 |ExGrid.Chrome.ContextMenuContext<TRow>|100%||
 |ExGrid.Chrome.DistinctValues|100%||
@@ -552,7 +552,7 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 
 |**Name**|**Line**|**Branch**|
 |:---|---:|---:|
-|**ExGrid.Data**|**96.2%**|**92.6%**|
+|**ExGrid.Data**|**96.2%**|**92.7%**|
 |ExGrid.Cultures.ConventionsName|100%|75%|
 |ExGrid.Cultures.CulturesWithConventions|98.3%|97%|
 |ExGrid.Cultures.CulturesWithConventions.Carried|100%||
@@ -661,7 +661,7 @@ the seventeen NuGet packages' assemblies (.NET). Each is counted against every t
 |ExGrid.Data.Storage.DoubleColumnWriter|100%||
 |ExGrid.Data.Storage.DoubleData|100%||
 |ExGrid.Data.Storage.DoubleObjectColumn<T>|100%|100%|
-|ExGrid.Data.Storage.FixedCodes|93.5%|75%|
+|ExGrid.Data.Storage.FixedCodes|96.7%|87.5%|
 |ExGrid.Data.Storage.Gather|98.8%|96.1%|
 |ExGrid.Data.Storage.Int32ObjectColumn<T>|82.3%|100%|
 |ExGrid.Data.Storage.IntegerColumnWriter|100%||
