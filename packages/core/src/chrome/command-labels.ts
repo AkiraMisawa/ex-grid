@@ -39,6 +39,8 @@ const words: ReadonlyMap<string, string> = new Map([
     [gridLabelIds.editorModeEnter, 'Enter mode'],
     [gridLabelIds.editorModeEdit, 'Edit mode'],
     [gridLabelIds.editorModePoint, 'Point mode'],
+    [gridLabelIds.editDialogCommit, 'OK'],
+    [gridLabelIds.editDialogCancel, 'Cancel'],
     [reloadNoticeLabelIds.stylesheet, 'This page holds another version\'s stylesheet. Reload the page.'],
     ...findPanelWords,
     ...filterPanelWords,

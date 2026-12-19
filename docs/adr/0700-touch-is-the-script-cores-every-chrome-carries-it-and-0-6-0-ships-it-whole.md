@@ -104,6 +104,99 @@ ADR-0045 left the numbers to the implementation, to be documented and tested. Th
 A cancelled candidate does nothing when its timer runs out (ADR-0045: "the timer alone must not make a
 cancelled gesture act").
 
+*(2026-12-18, the Selection Handle.)* Three more:
+
+| Parameter | Value | Why |
+|---|---|---|
+| The Selection Handle's box | 40 CSS px square, centred on its corner | near the platforms' smallest comfortable touch target (44 to 48), and small enough that it covers little of the cells around it |
+| The Selection Handle's dot | 14 CSS px across | visible beside a 1 px outline at a phone's density; the box, not the dot, takes the finger |
+| What the corner reaches | the cell the corner lies in after it is moved half a row height towards the range | a drag reaches the next cell when the corner is half a row into it, not at the first pixel, so a finger that trembles at a boundary does not flicker the Extent |
+
+### 7. The Selection Handle *(2026-12-18)*
+
+ADR-0045 (Q6, Q9, Q15, Q17) says what the handle means; these are the choices it left open.
+
+- **The first presentation is `(any-pointer: fine) and (any-hover: hover)`**, read once as the grid is made
+  (ADR-0260's one-time capability report). A browser that answers yes starts with the fill handle where
+  Fill is declared; one that answers no, or cannot be asked, starts with the Selection Handle (Q24). After
+  that, a `pointerdown` whose `pointerType` is `touch` chooses the Selection Handle and one whose type is
+  `mouse` chooses the mouse's, while no drag is running. A pen chooses nothing.
+- **It stands at the corner across from the Focus**, which is where the Extent is: a range one cell deep
+  on an axis puts it on the bottom or the right. Whole columns hold it at the readable area's top and whole
+  rows at the first column's left, inside the range, as the fill handle's are; a drag of it keeps whole
+  columns whole columns and whole rows whole rows (RT-5). A range that covers every column is whole rows,
+  as it is for the fill handle and the Selection's own `extendToRow`.
+- **Its box takes the pointer** (`pointer-events: auto; touch-action: pinch-zoom`), the one rectangle of
+  the selection layers that does, as a Reference Outline's grips do (ADR-0480). So a finger on it pans
+  nothing and a second finger still pinches (ADR-0260). The Viewport takes the pointer's capture, so the
+  moves are read in its offsets by the rows' arithmetic, whatever the layers repaint meanwhile.
+- **The corner keeps its distance from the finger.** Wherever in the box the finger came down, the corner
+  moves with it, so a finger that lands off-centre does not make the Extent jump.
+- **A lift that never passed the slop is a tap where the box lies.** Its box lies over the cells around
+  the corner, so a tap there that meant a cell outside the Selection selects that cell; inside the
+  Selection the Selection stands. A double tap there opens no edit; the user taps beside the handle.
+- **A cancelled drag keeps the last Selection it reached** (RT-12), and a Row Sequence Version that moved
+  under the drag ends it with nothing more moved (principle 6).
+
+### 8. A menu opened by touch stands in the visual viewport *(2026-12-18)*
+
+On a phone the grid's box is often wider than the screen, and a Context Menu held inside that box (ADR-0040) opened
+past the screen's edge, where a finger cannot reach it. ADR-0045 lets an adaptive command surface use space outside
+the grid's box, and ADR-0262 places such a frame against the visual viewport. So a Context Menu opened by a long
+press stands `position: fixed` at the finger, held inside the visual viewport less an 8 px margin: to the right of
+the finger where the menu's least width fits there, else to its left, hanging by its own width; down on the side
+with more room, hanging by its own height above, as ADR-0040 already hangs it. The grid hears the visual viewport
+only while such a menu stands, and places it again when the browser reports it resized or scrolled (a software
+keyboard, a pinch). A menu opened by the mouse or the keyboard keeps ADR-0040's place inside the grid's box.
+
+The menu's element stays inside the grid's root, so its keyboard, focus and Input Order are the grid's as before.
+A fixed element is placed against the layout viewport only where no ancestor of the grid makes a containing block
+for it (a `transform`, `filter` or `contain` on a Consumer's panel); there it is placed against that ancestor. Where
+these frames live was decided with the user in section 9.
+
+### 9. An edit begun by touch opens in an editing dialog *(2026-12-18)*
+
+ADR-0045 Q11 puts an edit begun by touch into an editing dialog that shows its field, commit and cancel from the
+start. A double tap opens it (section 4); a mouse, a key and a typed character keep the inline Cell Editor.
+
+- **The dialog is a frame across the top of the visual viewport**, `position: fixed`, inset by section 8's 8 px
+  margin and as wide as the visual viewport less those margins, its height capped by what the visual viewport
+  leaves. The grid hears the visual viewport only while the dialog is open (ADR-0262) and places it again on
+  every report, so a software keyboard that rises, a rotation or a pinch moves the frame and never the edit:
+  the field is the same element, its text and caret kept (Q11, "presentation is retained").
+- **It is `role="dialog"`, named by its cell** with the Cell Editor's own label (ADR-0580, for example
+  "Book, row 3"), and holds the field, the cell's message when the edit is refused (ADR-0011's message, said
+  inside the dialog, not over a cell the dialog may cover), and two buttons, Cancel and OK, labelled through
+  `gridLabelIds.editDialogCancel` and `editDialogCommit` so that a Consumer's or a language's words reach them as
+  every other label does.
+- **The field is the edit's own field**, the core's input or the Chrome's `cellEditor` slot, moved into the
+  dialog. So the edit's draft, its validation, its commit and its cancel are the inline edit's, and a Chrome swap
+  changes the look and nothing else (spine 4). OK commits the edit and leaves the Focus on its cell; Cancel
+  cancels as Escape does. Neither button takes the keyboard from the field on its press, so a refused commit
+  leaves the caret where it was.
+- **Its targets are at least 44 px** and the field's text at least 16 px, so that iOS Safari does not zoom the
+  page when the field takes the keyboard. These lengths are named in the stylesheet-lengths test as a frame's.
+- **A frame stands on the frame layer**, the Visual Token `--ex-frame-layer`, which is its `z-index`. Fixed against
+  the visual viewport, a frame competes with the page's own fixed bars: on the Docs Site the app bar covered the
+  dialog's title at the grid's popover level. The default is 1400, the level design systems give a modal, above an
+  app bar; each Wrapper maps it onto its design system's own modal level (`--mud-zindex-dialog`,
+  `--mantine-z-index-modal`, `--mui-zIndex-modal`), so that the design system's popups opened from inside the frame
+  still stand above it, which is why ADR-0040 refused the top layer. Section 8's menu stands on it too while it is
+  framed (`data-ex-framed`).
+- **The Chrome's field fills the framed box**, a Blazor Chrome's through the `display: contents` holder its slot is
+  drawn in, and the buttons are drawn whole by the core's stylesheet, so a page's reset of its own buttons does
+  not leave two bare words.
+- **Nothing stands over the cell while the dialog is open.** The Selection and the Focus are painted as for an
+  inline edit, and the cell scrolls with the rows as usual; the dialog does not follow it.
+
+**The grid provides the frames' place itself** (decided with the user, 2026-12-18, over a host component the
+Consumer places). The dialog's element, like section 8's menu, is drawn by the grid inside its own root and fixed
+against the visual viewport, so a Consumer installs nothing, and keys, focus and the Input Order stay the
+instance's (ADR-0018, ADR-0240). This reads ADR-0045 Q22's "shared dialog host installed at application level" as
+met by the grid itself for touch's frames. What it leaves: under an ancestor with a `transform`, `filter` or
+`contain` a fixed element is placed against that ancestor and not the visual viewport, so a Consumer who puts a
+grid inside such an ancestor sees the frame there; the Docs say so.
+
 ## Consequences
 
 - ADR-0045, ADR-0260 to ADR-0263 and section 34 carry a dated note pointing here; their text is not

@@ -38,3 +38,14 @@ opens the inline edit (the editing dialog follows), a long press that opens the 
 Paste beside its Copy. Checked by layers 1 and 2 and by `touch.spec.mjs` under Chrome's touch emulation; nothing is
 recorded on a real device yet. The user decided on 2026-12-18 that 0.6.0 ships this ticket whole, for all three
 products and four Chromes (ADR-0700 sections 2 and 3).
+
+**In since 2026-12-18, second part ([ADR-0700](../../../adr/0700-touch-is-the-script-cores-every-chrome-carries-it-and-0-6-0-ships-it-whole.md) section 7):**
+the Selection Handle (RT-4's presentation switch and first capability report, RT-5's drag with whole axes kept and
+no handle on a disjoint Selection, RT-12's cancelled drag keeping the last Selection). Checked by layers 1 and 2 and
+by `touch.spec.mjs`; not yet on a real device.
+
+**In since 2026-12-18, third part (ADR-0700 sections 8 and 9):** a Context Menu opened by a long press stands in
+the visual viewport beside the finger (Q11's adaptive frame, ADR-0262), and an edit begun by a double tap opens in
+the editing dialog (Q11, RT-7: field, Cancel and OK from the start, the same field and draft kept as the visual
+viewport moves). The grid places these frames itself, inside its root (Q22, decided with the user 2026-12-18; ADR-0700 section 9). Checked by layers 1
+and 2 and by `touch.spec.mjs`; not yet on a real device.

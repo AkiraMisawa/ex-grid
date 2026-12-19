@@ -12,6 +12,10 @@ export const touchParameters = Object.freeze({
     doubleTapMs: 350,
     /** How near the first a second tap must land to make a double tap. */
     doubleTapPx: 24,
+    /** The side of the square a finger takes the Selection Handle in. */
+    selectionHandleGrabPx: 40,
+    /** The side of the Selection Handle's dot, drawn at the centre of that square. */
+    selectionHandleDotPx: 14,
 });
 
 /** What the browser says of one touch contact at one moment. */

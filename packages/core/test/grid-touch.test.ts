@@ -10,7 +10,7 @@ import type { GridPasteIntent } from '../src/clipboard/paste-intent';
 import type { GridRefusal } from '../src/dom/grid-refusal';
 import type { GridSelection } from '../src/selection/selection';
 import { touchParameters } from '../src/dom/touch-gestures';
-import { mount, painted, q, trades, type Told, type Trade } from './grid-harness';
+import { mount, painted, q, styleOf, trades, type Told, type Trade } from './grid-harness';
 
 const editable: readonly GridColumn<Trade>[] = [
     { name: 'Book', type: 'text', value: trade => trade.book, width: 120, editable: true },
@@ -45,6 +45,31 @@ const menu = (root: HTMLElement): HTMLElement | null => root.querySelector<HTMLE
 const labels = (root: HTMLElement): (string | null)[] => [...root.querySelectorAll('.ex-popover button[role=menuitem]')].map(item => item.textContent);
 const keyField = (root: HTMLElement): HTMLInputElement => q(root, 'input.ex-key-field') as HTMLInputElement;
 const hasEditor = (root: HTMLElement): boolean => root.querySelector('.ex-editor') !== null;
+// A double tap at a Viewport offset, as two quick touches.
+function doubleTap(root: HTMLElement, x: number, y: number): void {
+    time += 1000;
+    touch(root, 'pointerdown', x, y);
+    time += 40;
+    touch(root, 'pointerup', x, y);
+    time += 120;
+    touch(root, 'pointerdown', x, y);
+    time += 40;
+    touch(root, 'pointerup', x, y);
+}
+// The editing dialog when one is open, as null when none is, and its parts, which throw when missing.
+const dialog = (root: HTMLElement): HTMLElement | null => root.querySelector<HTMLElement>(':scope > .ex-edit-dialog');
+const dialogField = (root: HTMLElement): HTMLInputElement => q(root, '.ex-edit-dialog-field > input.ex-editor') as HTMLInputElement;
+const button = (root: HTMLElement, name: string): HTMLButtonElement =>
+    defined([...root.querySelectorAll<HTMLButtonElement>('.ex-edit-dialog button')].find(found => found.textContent === name), name);
+
+function edited(): { readonly root: HTMLElement; readonly told: Told; readonly edits: unknown[] } {
+    const edits: unknown[] = [];
+    const { root, told } = mount<Trade>({
+        columns: editable, rows: trades(100), rowHeight: 24, viewportHeight: 320, viewportWidth: 720, onEdit: edit => { edits.push(edit); },
+    });
+    return { root, told, edits };
+}
+
 const settle = (): Promise<void> => new Promise(resolve => { setTimeout(resolve, 0); });
 
 function heard(options: Partial<GridOptions<Trade>> = {}, pastes = true): {
@@ -175,5 +200,107 @@ describe('the touch path (ADR-0700)', () => {
         touch(root, 'pointerdown', 20, rowY(3));
         told.clock.advance(touchParameters.longPressMs);
         expect(labels(root)).toEqual(['Copy', 'Copy with headers']);
+    });
+
+    it('ADR-0045 Q11 / ADR-0262: a long press\'s menu stands in a frame held inside the visual viewport, follows it while it stands, and stops hearing of it once closed', async () => {
+        expect.hasAssertions();
+        const { root, told } = heard();
+        await painted();
+        // A phone's screen, 412 px wide: the finger at 380 would put a menu opened to its right past the edge.
+        touch(root, 'pointerdown', 380, rowY(4));
+        told.clock.advance(touchParameters.longPressMs);
+        const shown = q(root, ':scope > .ex-popover[role=menu]');
+        // Too little room right of the finger for the menu's least width (200): it opens to the finger's left, hanging
+        // from it by its own width, at the finger's height.
+        expect(styleOf(shown)).toBe('position: fixed; left: 380px; top: 101px; transform: translate(-100%, 0); min-width: 200px; max-width: 320px; max-height: 691px');
+        // On the frame layer, above the page's own fixed bars (ADR-0700 section 9).
+        expect(shown.hasAttribute('data-ex-framed')).toBe(true);
+        // A software keyboard takes the lower half: the menu keeps its place, bounded by the room left above the keyboard.
+        told.visualMoved({ left: 0, top: 0, width: 412, height: 400 });
+        expect(styleOf(shown)).toBe('position: fixed; left: 380px; top: 101px; transform: translate(-100%, 0); min-width: 200px; max-width: 320px; max-height: 291px');
+        touch(root, 'pointerup', 380, rowY(4));
+        q(root, '.ex-popover').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        expect(menu(root)).toBeNull();
+        expect(told.visualHeard).toBeUndefined();
+    });
+
+    it('ADR-0040: a menu opened by the mouse stays in the grid\'s box', async () => {
+        expect.hasAssertions();
+        const { root, told } = heard();
+        await painted();
+        const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 380, clientY: 101 });
+        Object.defineProperty(event, 'offsetX', { value: 380 });
+        Object.defineProperty(event, 'offsetY', { value: rowY(4) });
+        q(root, '.ex-viewport').dispatchEvent(event);
+        const shown = q(root, ':scope > .ex-popover[role=menu]');
+        expect(styleOf(shown)).not.toContain('position: fixed');
+        expect(shown.hasAttribute('data-ex-framed')).toBe(false);
+        expect(told.visualHeard).toBeUndefined();
+    });
+
+    describe('the editing dialog (ADR-0045 Q11, ADR-0700 section 9)', () => {
+        it('RT-7: a double tap opens the edit in a dialog across the top of the visual viewport, named by its cell, with the field, Cancel and OK', async () => {
+            expect.hasAssertions();
+            const { root } = edited();
+            await painted();
+            // The first tap's compatibility press puts the keyboard on the grid, as a browser's does.
+            keyField(root).focus();
+            doubleTap(root, 20, rowY(2));
+            await painted();
+            const shown = q(root, ':scope > .ex-edit-dialog');
+            expect([shown.getAttribute('role'), shown.querySelector('.ex-edit-dialog-title')?.textContent, styleOf(shown)])
+                .toEqual(['dialog', 'Book, row 3', 'position: fixed; left: 8px; top: 8px; width: 396px; max-height: 784px']);
+            const field = dialogField(root);
+            expect([document.activeElement === field, field.getAttribute('inputmode'), field.getAttribute('style')]).toEqual([true, null, null]);
+            expect([...shown.querySelectorAll('button')].map(found => found.textContent)).toEqual(['Cancel', 'OK']);
+            // Nothing over the cell.
+            expect(root.querySelector('.ex-viewport .ex-editor')).toBeNull();
+        });
+
+        it('RT-7: OK commits what was typed and closes the dialog; the visual viewport is no longer heard', async () => {
+            expect.hasAssertions();
+            const { root, told, edits } = edited();
+            await painted();
+            doubleTap(root, 20, rowY(2));
+            await painted();
+            const field = dialogField(root);
+            field.value = 'Typed';
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+            const ok = button(root, 'OK');
+            const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+            ok.dispatchEvent(press);
+            ok.click();
+            await painted();
+            expect([press.defaultPrevented, edits.length, dialog(root), told.visualHeard]).toEqual([true, 1, null, undefined]);
+        });
+
+        it('RT-14 / ADR-0045 Q27: Cancel closes the dialog and writes nothing', async () => {
+            expect.hasAssertions();
+            const { root, edits } = edited();
+            await painted();
+            doubleTap(root, 20, rowY(2));
+            await painted();
+            const field = dialogField(root);
+            field.value = 'Typed';
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+            button(root, 'Cancel').click();
+            await painted();
+            expect([edits.length, dialog(root), hasEditor(root)]).toEqual([0, null, false]);
+        });
+
+        it('RT-7: a software keyboard that shrinks the visual viewport moves the dialog with it, its text kept', async () => {
+            expect.hasAssertions();
+            const { root, told } = edited();
+            await painted();
+            doubleTap(root, 20, rowY(2));
+            await painted();
+            const field = dialogField(root);
+            field.value = 'Half';
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+            told.visualMoved({ left: 0, top: 120, width: 412, height: 300 });
+            await painted();
+            expect([styleOf(q(root, ':scope > .ex-edit-dialog')), field.value, field.isConnected])
+                .toEqual(['position: fixed; left: 8px; top: 128px; width: 396px; max-height: 284px', 'Half', true]);
+        });
     });
 });

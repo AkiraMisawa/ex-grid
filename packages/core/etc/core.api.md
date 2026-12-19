@@ -1259,6 +1259,8 @@ export const gridLabelIds: Readonly<{
     readonly editorModeEnter: 'editor-mode-enter';
     readonly editorModeEdit: 'editor-mode-edit';
     readonly editorModePoint: 'editor-mode-point';
+    readonly editDialogCommit: 'edit-dialog-commit';
+    readonly editDialogCancel: 'edit-dialog-cancel';
 }>;
 
 // @public

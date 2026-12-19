@@ -6,6 +6,9 @@
    selector of its own, and works under whichever colorSchemeSelector the theme was made with. It touches no
    geometry, no internal class and no ARIA (ADR-0029/0030). */
 .mui-ex-grid {
+    /* The frame layer (the editing dialog, a menu opened by touch): MUI's own modal level, so that MUI's popups
+       opened from inside a frame stand above it (ADR-0700 section 9). */
+    --ex-frame-layer: var(--mui-zIndex-modal);
     /* Ground. No --ex-font-family: it is metrics-bearing (ADR-0027/0030), so MuiExGrid writes it inline, its font's
        family beside the widths it hands the grid in the same render, never the theme's typography, whose widths the
        grid would not know. A frame without it keeps the core's font and the core's widths. */

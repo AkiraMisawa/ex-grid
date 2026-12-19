@@ -45,6 +45,8 @@ public static class BuiltInCommandLabels
         GridLabelIds.EditorModeEnter => "Enter mode",
         GridLabelIds.EditorModeEdit => "Edit mode",
         GridLabelIds.EditorModePoint => "Point mode",
+        GridLabelIds.EditDialogCommit => "OK",
+        GridLabelIds.EditDialogCancel => "Cancel",
         GridCommandIds.Copy => "Copy",
         GridCommandIds.Paste => "Paste",
         GridCommandIds.CopyWithHeaders => "Copy with headers",

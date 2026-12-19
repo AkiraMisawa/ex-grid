@@ -3,6 +3,7 @@
 import { defined } from '../src/must';
 import type { CopyFlavours } from '../src/clipboard/clipboard-data';
 import type { BrowserReports, FontLoadReport, ViewportReport } from '../src/dom/browser-reports';
+import type { VisualRect } from '../src/dom/menu-popover';
 import { measuredGlyphs, measuredWeights, runLength, type FontKey, type FontReading } from '../src/columns/measured-font';
 import type { GridColumn } from '../src/dom/grid-column';
 import { GridView, type GridOptions } from '../src/dom/grid-view';
@@ -119,6 +120,29 @@ export class Told implements BrowserReports {
         };
     }
 
+    /** The visual viewport a frame placed against it reads (ADR-0262), and who hears it while one stands. */
+    visual: VisualRect = { left: 0, top: 0, width: 412, height: 800 };
+    visualHeard: ((rect: VisualRect) => void) | undefined = undefined;
+
+    observeVisualViewport(_element: HTMLElement, tell: (rect: VisualRect) => void): () => void {
+        this.visualHeard = tell;
+        tell(this.visual);
+        return () => { this.visualHeard = undefined; };
+    }
+
+    /** The visual viewport moved or resized: a software keyboard, a pinch, a scroll. */
+    visualMoved(rect: VisualRect): void {
+        this.visual = rect;
+        this.visualHeard?.(rect);
+    }
+
+    /** What the browser reports of its pointers (ADR-0260): a mouse's, unless a test says otherwise. */
+    finely: boolean | undefined = true;
+
+    pointsFinely(_element: HTMLElement): boolean | undefined {
+        return this.finely;
+    }
+
     /** What a read of the clipboard answers: `undefined` as a browser that refused it. */
     readable: { readonly text: string; readonly html: string } | undefined = undefined;
 
@@ -221,7 +245,7 @@ export function unmountAll(): void {
 /** Mounts a grid; `browser` sets what the browser can do before the grid attaches, and `parent` is what the grid's
  * root is placed in. */
 export function mount<Row>(
-    options: GridOptions<Row>, browser: Partial<Pick<Told, 'clipboardWatched' | 'primaryIsMeta' | 'devicePixelRatio' | 'glyphWidth' | 'fontSettled'>> = {}, parent: HTMLElement = document.body,
+    options: GridOptions<Row>, browser: Partial<Pick<Told, 'clipboardWatched' | 'primaryIsMeta' | 'devicePixelRatio' | 'glyphWidth' | 'fontSettled' | 'finely'>> = {}, parent: HTMLElement = document.body,
 ): { readonly root: HTMLElement; readonly view: GridView<Row>; readonly told: Told } {
     const root = document.createElement('div');
     parent.append(root);
