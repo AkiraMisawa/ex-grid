@@ -1,0 +1,187 @@
+import { test, expect, ownContext, settled } from './fixtures.mjs';
+import { BASE_URL } from './hosting.mjs';
+import { expectActiveDescendant } from './keyboard.mjs';
+
+// The touch path's base (ADR-0045 Q4/Q5, ADR-0700): a phone's touch, as Chrome's touch emulation makes it with
+// Input.dispatchTouchEvent, on /editable-rows. What only a browser shows: that a tap's compatibility events still
+// select, that the field the grid then focuses asks for no software keyboard, that a double tap's own compatibility
+// events are stopped, and that a long press's menu copies and pastes through the real clipboard. What a real phone
+// does with the keyboard, the paste callout and native panning is the real-device record's (RT-18), not this file's.
+
+const KIND = 1;
+const QUANTITY = 3;
+
+// Where an element stands against the visual viewport, both read in the page in the layout viewport's coordinates (on a
+// phone the visual viewport can be panned inside a wider layout viewport): 'inside', or the two rectangles. A frame is
+// placed from the browser's visual viewport reports, which arrive after the pan a focus or a tap may make, so a test
+// waits for the settled answer with expect.poll rather than reading it once.
+const inVisualViewport = (locator) => locator.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const left = visualViewport.offsetLeft;
+    const top = visualViewport.offsetTop;
+    const inside = box.left >= left && box.right <= left + visualViewport.width && box.top >= top && box.bottom <= top + visualViewport.height;
+    return inside ? 'inside' : JSON.stringify({ box: [box.left, box.top, box.right, box.bottom], view: [left, top, visualViewport.width, visualViewport.height] });
+});
+
+async function phone(browser, viewport = { width: 800, height: 900 }) {
+    const context = await ownContext(browser, {
+        // By default a window as wide as the page's grid, so every cell a test touches is on screen; the frame test
+        // below asks for a phone's width.
+        baseURL: BASE_URL, viewport, hasTouch: true, isMobile: viewport.width < 800,
+    });
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const page = await context.newPage();
+    const errors = [];
+    page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+    page.on('pageerror', (error) => errors.push(String(error)));
+    await page.goto('/editable-rows');
+    const grid = page.locator('.ex-grid').first();
+    await expect(grid.locator('.ex-row').first()).toBeVisible();
+    const cdp = await context.newCDPSession(page);
+    const touch = (type, point) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: point === undefined ? [] : [point] });
+    // The middle of a cell, read where it stands now: a tap is aimed where the user sees the cell.
+    const centre = async (row, column) => {
+        const cellBox = await grid.locator(`[id$='r${row}c${column}']`).boundingBox();
+        return { x: Math.round(cellBox.x + (cellBox.width / 2)), y: Math.round(cellBox.y + (cellBox.height / 2)) };
+    };
+    const tap = async (row, column) => {
+        const point = await centre(row, column);
+        await touch('touchStart', point);
+        await touch('touchEnd');
+    };
+    // A long press: the contact is held until the menu it raises stands, then lifted. Nothing waits a set time; the
+    // grid's own long-press time is what the menu waits for.
+    const longPress = async (row, column) => {
+        const point = await centre(row, column);
+        await touch('touchStart', point);
+        await expect(grid.locator(':scope > .ex-popover[role=menu]')).toBeVisible();
+        await touch('touchEnd');
+    };
+    return { context, page, grid, tap, longPress, centre, touch, errors };
+}
+
+test('RT-2 / ADR-0700 section 4: a tap selects its cell and the field it focuses asks for no software keyboard; a double tap edits @behaviour', async ({ browser }) => {
+    const { context, page, grid, tap, errors } = await phone(browser);
+    try {
+        await tap(2, QUANTITY);
+        await expectActiveDescendant(grid, /r2c3$/u);
+        const field = grid.locator('input.ex-key-field');
+        await expect(field).toBeFocused();
+        await expect(field).toHaveAttribute('inputmode', 'none');
+        await tap(3, QUANTITY);
+        await tap(3, QUANTITY);
+        const editor = grid.locator('.ex-editor');
+        await expect(editor).toBeFocused();
+        await expect(editor).not.toHaveAttribute('inputmode', 'none');
+        await settled(grid);
+        // One edit, at the double-tapped cell: the second lift's compatibility click did not move the Focus.
+        await expectActiveDescendant(grid, /r3c3$/u);
+        await expect(page.locator('#edit-status')).toHaveText('Edited: —');
+        expect(errors).toEqual([]);
+    } finally {
+        await context.close();
+    }
+});
+
+test('ADR-0700 section 5: a long press opens the Selection\'s actions, whose Copy and Paste go through the real clipboard @behaviour', async ({ browser }) => {
+    const { context, page, grid, longPress, errors } = await phone(browser);
+    try {
+        await longPress(1, QUANTITY);
+        const menu = grid.locator(':scope > .ex-popover[role=menu]');
+        await expect(menu.getByRole('menuitem')).toHaveText(['Copy', 'Copy with headers', 'Paste']);
+        await expectActiveDescendant(grid, /r1c3$/u);
+        await menu.getByRole('menuitem', { name: 'Copy', exact: true }).tap();
+        await expect(menu).toBeHidden();
+        // The copy's plain text is the cell as shown, ended as a row of a copy is (ADR-0005).
+        await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/^2500\s*$/u);
+        await longPress(2, QUANTITY);
+        await menu.getByRole('menuitem', { name: 'Paste', exact: true }).tap();
+        await expect(page.locator('#paste-status')).toHaveText('Pasted: 3:Quantity');
+        await expect(grid.locator(`[id$='r2c${QUANTITY}']`)).toHaveText('2500');
+        // A long press on a line whose Kind takes no write still opens the actions: the menu writes nothing.
+        await longPress(0, KIND);
+        await expect(menu).toBeVisible();
+        expect(errors).toEqual([]);
+    } finally {
+        await context.close();
+    }
+});
+
+test('RT-5 / ADR-0045 Q6: the Selection Handle a tap shows moves the Extent under the finger, and a long press copies the range it made @behaviour', async ({ browser }) => {
+    const { context, page, grid, tap, longPress, centre, touch, errors } = await phone(browser);
+    try {
+        await tap(1, KIND);
+        const handle = grid.locator('.ex-selection-handle');
+        await expect(handle).toHaveCount(1);
+        const box = await handle.boundingBox();
+        const from = { x: Math.round(box.x + (box.width / 2)), y: Math.round(box.y + (box.height / 2)) };
+        // The handle's corner keeps its place against the finger, and reaches a cell once it is half a row into it:
+        // a finger a little below a cell's middle has taken the corner there.
+        const to = await centre(3, QUANTITY);
+        await touch('touchStart', from);
+        await touch('touchMove', { x: Math.round((from.x + to.x) / 2), y: Math.round((from.y + to.y) / 2) });
+        await touch('touchMove', { x: to.x, y: to.y + 4 });
+        await touch('touchEnd');
+        await settled(grid);
+        // The Focus still on line 1's Kind; the range, Kind to Quantity on lines 1 to 3, is what the copy below holds.
+        await expectActiveDescendant(grid, new RegExp(`r1c${KIND}$`, 'u'));
+        await expect(handle).toHaveCount(1);
+        // Inside the Selection, a long press keeps it and copies all of it.
+        await longPress(2, KIND + 1);
+        const menu = grid.locator(':scope > .ex-popover[role=menu]');
+        await menu.getByRole('menuitem', { name: 'Copy', exact: true }).tap();
+        await expect(menu).toBeHidden();
+        await expect.poll(async () => (await page.evaluate(() => navigator.clipboard.readText())).trimEnd().split(/\r?\n/u)
+            .map(line => line.split('\t').length)).toEqual([3, 3, 3]);
+        expect(errors).toEqual([]);
+    } finally {
+        await context.close();
+    }
+});
+
+test('ADR-0045 Q11 / ADR-0262: on a phone narrower than the grid, a long press\'s menu stands inside the screen, not where the grid\'s box would put it @behaviour', async ({ browser }) => {
+    const width = 412;
+    const { context, grid, longPress, errors } = await phone(browser, { width, height: 839 });
+    try {
+        const cell = grid.locator(`[id$='r3c2']`);
+        await cell.scrollIntoViewIfNeeded();
+        // The cell reaches past the screen's right half, where a menu opened to the finger's right would not fit.
+        const box = await cell.boundingBox();
+        expect(box.x + box.width).toBeGreaterThan(width / 2);
+        await longPress(3, 2);
+        const menu = grid.locator(':scope > .ex-popover[role=menu]');
+        await expect.poll(() => inVisualViewport(menu)).toBe('inside');
+        await menu.getByRole('menuitem', { name: 'Copy', exact: true }).tap();
+        await expect(menu).toBeHidden();
+        expect(errors).toEqual([]);
+    } finally {
+        await context.close();
+    }
+});
+
+test('RT-7 / ADR-0045 Q11: on a phone, a double tap edits in a dialog inside the screen, and its OK commits what was typed @behaviour', async ({ browser }) => {
+    const width = 412;
+    const { context, page, grid, tap, errors } = await phone(browser, { width, height: 839 });
+    try {
+        await tap(3, QUANTITY);
+        await tap(3, QUANTITY);
+        const dialog = grid.locator(':scope > .ex-edit-dialog[role=dialog]');
+        await expect(dialog).toBeVisible();
+        // Named by its cell, with the field focused and asking for the keyboard, and its two buttons.
+        await expect(dialog).toHaveAccessibleName(/, row 4$/u);
+        const field = dialog.locator('input.ex-editor');
+        await expect(field).toBeFocused();
+        await expect(field).not.toHaveAttribute('inputmode', 'none');
+        // The frame stands inside what the phone shows, though the grid's box is wider than the screen.
+        await expect.poll(() => inVisualViewport(dialog)).toBe('inside');
+        await field.fill('250');
+        await dialog.getByRole('button', { name: 'OK', exact: true }).tap();
+        await expect(dialog).toBeHidden();
+        await settled(grid);
+        await expect(page.locator('#edit-status')).toHaveText(/Quantity=250$/u);
+        await expectActiveDescendant(grid, /r3c3$/u);
+        expect(errors).toEqual([]);
+    } finally {
+        await context.close();
+    }
+});

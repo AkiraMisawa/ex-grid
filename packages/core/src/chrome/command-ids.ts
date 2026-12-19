@@ -28,6 +28,9 @@ export const gridCommandIds = Object.freeze({
     copy: 'copy',
     /** The Context Menu's copy of the selection with its headers (ADR-0005, ADR-0036). */
     copyWithHeaders: 'copy-with-headers',
+    /** The Context Menu's paste onto the selection, read from the clipboard in the tap or click that chose it: the path a
+     * phone, which has no Ctrl+V, pastes by (ADR-0700 section 5). Shown on a grid that edits. */
+    paste: 'paste',
 } as const);
 
 /**
@@ -71,4 +74,8 @@ export const gridLabelIds = Object.freeze({
     editorModeEdit: 'editor-mode-edit',
     /** The Cell Editor in Point, where an arrow points at a Reference (ADR-0051, ADR-0580). */
     editorModePoint: 'editor-mode-point',
+    /** The editing dialog's button that commits the edit, as Enter does but moving nothing (ADR-0045 Q11, ADR-0700). */
+    editDialogCommit: 'edit-dialog-commit',
+    /** The editing dialog's button that cancels the edit, as Escape does (ADR-0045 Q27, ADR-0700). */
+    editDialogCancel: 'edit-dialog-cancel',
 } as const);

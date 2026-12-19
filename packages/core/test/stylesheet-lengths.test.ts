@@ -28,6 +28,7 @@ const em = 'a glyph\'s box in the em of the emitted font size (--ex-font-size), 
 const mark = 'a painted mark on a pseudo-element or a placeholder bar, positioned over its box and laid out nowhere (ADR-0006/0013)';
 const visuallyHidden = 'the live region\'s visually-hidden clip, present to assistive technology only (ADR-0033)';
 const scrollbar = 'the grid\'s own scrollbar, which the browser lays out and reports as the Scrollbar Gutter (ADR-0013/0021/0029)';
+const touchFrame = 'the editing dialog a touch opens, a frame placed in the visual viewport outside the row flow, whose box no arithmetic reads; its targets are 44px for touch and its field at least 16px so that iOS does not zoom (ADR-0700 section 9)';
 const referenceInset = 'a Reference outline\'s painted inset inside a box the grid places (ADR-0058)';
 
 /** The Visual Tokens whose default is a length, as `token literal`, with the reason it is appearance and not geometry. */
@@ -139,6 +140,18 @@ const bareLengths = new Map<string, string>([
     ['.ex-scroller::-webkit-scrollbar-thumb | border | 2px', scrollbar],
 
     ['.ex-reference-outline | padding | 3px', referenceInset],
+
+    ['.ex-edit-dialog | padding | 12px', touchFrame],
+    ['.ex-edit-dialog | gap | 8px', touchFrame],
+    ['.ex-edit-dialog | box-shadow | 4px', touchFrame],
+    ['.ex-edit-dialog | box-shadow | 16px', touchFrame],
+    ['.ex-edit-dialog .ex-editor.ex-editor-framed | min-height | 44px', touchFrame],
+    ['.ex-edit-dialog .ex-editor.ex-editor-framed | font-size | 16px', touchFrame],
+    ['.ex-edit-dialog .ex-editor.ex-editor-framed | font-size | 1em', touchFrame],
+    ['.ex-edit-dialog-actions | gap | 8px', touchFrame],
+    ['.ex-edit-dialog-button | min-height | 44px', touchFrame],
+    ['.ex-edit-dialog-button | min-width | 88px', touchFrame],
+    ['.ex-edit-dialog-button | padding | 16px', touchFrame],
 ]);
 
 interface Found {

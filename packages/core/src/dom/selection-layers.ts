@@ -8,23 +8,27 @@
 
 import type { ColumnGeometry } from '../columns/column-geometry';
 import {
-    box, copied as copiedStyle, focusStyle, handle as handleStyle, pinned as pinnedPart, reaches, gripResizes, referenceGrips, referenceSquareMarginPx, scrollable as scrollablePart, tint,
+    box, copied as copiedStyle, focusStyle, handle as handleStyle, pinned as pinnedPart, reaches, gripResizes, referenceGrips, referenceSquareMarginPx, scrollable as scrollablePart,
+    selectionHandle as selectionHandleStyle, tint,
     tinted, whole, type OutlineCover, type ReadableEdge, type ReferenceGripKind,
 } from '../paint/selection-styles';
 import type { ReferenceColour } from '../cells/reference-colouring';
 import type { OutlinedRange } from './reference-outlines';
 import type { FillHandleCorner } from '../selection/fill-rules';
+import type { SelectionHandleCorner } from '../selection/selection-handle';
 import type { CellPosition } from '../selection/cell';
 import { selectionRange, type SelectionRange } from '../selection/range';
 import type { Selection } from '../selection/selection';
 import type { RowRange } from '../viewport/row-range';
 
 /** One rectangle of a layer: its classes and its inline style, and for a Reference Outline's grip (ADR-0480) which
- * outline and which grip it is, and where its box stands in the layer, so a press on it is read without the layout. */
+ * outline and which grip it is, and where its box stands in the layer, so a press on it is read without the layout;
+ * the Selection Handle's box likewise (ADR-0700). */
 export interface LayerPiece {
     readonly className: string;
     readonly style: string;
     readonly grip?: LayerGrip | undefined;
+    readonly selectionHandle?: { readonly leftPx: number; readonly topPx: number } | undefined;
 }
 
 /** A grip as its layer drew it (ADR-0480): the outline's place among the open edit's outlines, its kind, and the
@@ -45,6 +49,14 @@ export interface SelectionLayers {
 
 const pieceOf = (className: string, style: string | undefined): readonly LayerPiece[] =>
     (style === undefined ? [] : [{ className, style }]);
+
+// The Selection Handle's box in one layer, or nothing (ADR-0700).
+function selectionHandlePieces(fill: FillPaint, columns: ColumnGeometry, rowHeightPx: number, painted: RowRange, pinnedLayer: boolean): readonly LayerPiece[] {
+    const shown = fill.selectionHandle;
+    const drawn = shown === undefined ? undefined
+        : selectionHandleStyle(shown.range, shown.corner, columns, rowHeightPx, painted, shown.grabPx, shown.dotPx, pinnedLayer, shown.readable);
+    return drawn === undefined ? [] : [{ className: 'ex-selection-handle', style: drawn.style, selectionHandle: { leftPx: drawn.leftPx, topPx: drawn.topPx } }];
+}
 
 const nothing: SelectionLayers = Object.freeze({ shade: undefined, pinned: Object.freeze([]), scrollable: Object.freeze([]) });
 
@@ -67,6 +79,14 @@ export interface FillPaint {
         readonly range: SelectionRange;
         readonly corner: FillHandleCorner;
         readonly sizePx: number;
+        readonly readable: ReadableEdge;
+    } | undefined;
+    /** The Selection Handle, painted in place of the fill handle while touch is the presentation (ADR-0045 Q9). */
+    readonly selectionHandle?: {
+        readonly range: SelectionRange;
+        readonly corner: SelectionHandleCorner;
+        readonly grabPx: number;
+        readonly dotPx: number;
         readonly readable: ReadableEdge;
     } | undefined;
 }
@@ -135,6 +155,7 @@ export function selectionLayers(
             : pieceOf('ex-fill-target', pinnedLayer ? pinnedPart(fill.outline, columns, rowHeightPx, painted) : scrollablePart(fill.outline, columns, rowHeightPx, painted))),
         ...(fill.handle === undefined ? []
             : pieceOf('ex-fill-handle', handleStyle(fill.handle.range, fill.handle.corner, columns, rowHeightPx, painted, fill.handle.sizePx, pinnedLayer, fill.handle.readable))),
+        ...selectionHandlePieces(fill, columns, rowHeightPx, painted, pinnedLayer),
     ];
     // A Reference Outline is drawn whole in each layer it reaches, as a range's box is, over the ranges; a column's
     // is cut at the boundary, as a whole-column range is. Selection or none, as a Linked Table's grid has none.

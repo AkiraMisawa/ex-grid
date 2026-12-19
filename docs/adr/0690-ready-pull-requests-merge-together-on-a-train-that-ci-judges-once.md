@@ -100,6 +100,12 @@ CI once, and merged with a merge commit.
   domain `ex-grid.com` for the Docs Site first, so that the move breaks no address (ADR-0110's note of
   2026-12-18). Ahead of the move, `ci.yml` runs on `merge_group`, which does nothing until a ruleset asks for
   the queue. Once the queue is on, this ADR is rewritten to retire the train.
+- *(Added 2026-12-18, the queue on.)* `main` now takes changes through the merge queue alone (its ruleset), and a
+  pull request enters it by its button or by GraphQL's `enqueuePullRequest`. An agent's session has GitHub's REST API
+  only, so the user asked for a way in from there: `.github/workflows/queue.yml` queues a pull request when the
+  label `merge-queue` is added to it, or from its own form given the number and the head. It queues the head the
+  asker saw, refused by the queue if the pull request moved since (the spine's sixth rule), and only for an admin or
+  a maintainer. A thread still queues a pull request only on the user's word to merge it.
 
 ## The merge queue replaces the train (2026-12-18)
 
@@ -115,10 +121,12 @@ CI once, and merged with a merge commit.
   `merge_group` too, but only the required check holds a group back, as it held a single pull request before;
   the train's rule that every job be green is not carried over. A red job that is not required is read and
   answered as on a pull request.
-- **A thread queues through auto-merge.** A direct merge into `main` is refused once the queue is required, and
-  a session's GitHub access has no GraphQL, so it cannot press **Merge when ready**. It turns on auto-merge
-  instead (squash), which queues the pull request when its required check passes; the repository's **Allow
-  auto-merge** must be on for that. As before, a thread does it only when the user asks for the merge.
+- **How a pull request goes in.** A thread has GitHub's REST API only, so it cannot press **Merge when
+  ready** nor call GraphQL's `enqueuePullRequest`. It queues a pull request with the label `merge-queue`
+  (`.github/workflows/queue.yml`, the note above). The user also gave the role Repository admin a bypass of the
+  ruleset for pull requests only (2026-12-19): a pull request whose CI is green on its head may be merged
+  directly, squashed, as before the queue, and the queue is for when several are ready together. Either way, a
+  thread merges or queues only on the user's word.
 - **A conflict between two queued pull requests** removes the later one from the queue; its thread merges
   `main` into it, gets it green again, and queues it again. A conflict that is a decision is still the user's.
 - **A stack** goes in from the bottom: a pull request is queued once its base is `main`, after the one below it
